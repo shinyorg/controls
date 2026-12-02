@@ -121,6 +121,26 @@ Rules worth knowing:
 `Badge = ""` renders a dot rather than a count. `ShinyTabBar` is `position: fixed` by default
 (`Fixed="false"` makes it sticky inside a container).
 
+### Hiding the tab bar
+
+```razor
+<ShinyTabBar Items="@tabs"
+             @bind-SelectedKey="selectedKey"
+             IsVisible="@showTabs"
+             HideAnimation="TabBarHideAnimation.Fade"
+             ScrollBehavior="TabBarScrollBehavior.Slide"
+             ScrollTarget="#page-scroller" />
+```
+
+- `IsVisible` hides the bar with `HideAnimation` (`Slide` default, `Fade`, `None`). Prefer it over `@if`, which
+  removes the bar with no animation. A hidden bar is `inert`.
+- `ScrollBehavior` (`None` default, `Slide`, `Fade`) hides the bar after `ScrollThreshold` px (24) of scrolling
+  down and shows it after the same distance up, at the top, or on a tab change. It never writes `IsVisible`.
+- `ScrollTarget` is a CSS selector for the scroller. Leave it null when the bar sits inside the scroller (the
+  nearest scrolling ancestor is used) or the page itself scrolls (the window). Set it when the scroller is a
+  sibling of the bar.
+- `HideAnimationDuration` (ms, 250) times both. `prefers-reduced-motion` turns the animation off.
+
 ## Placement
 
 - `ShinyToolbar` defaults to `Sticky="true"` (`position: sticky`) — pass `Sticky="false"` when the shell
@@ -142,7 +162,8 @@ Rules worth knowing:
 
 `ShinyTabBar`: `Items`, `SelectedKey` (`@bind-SelectedKey`), `Dock`, `Fixed`, `BackgroundColor`,
 `ActiveColor`, `InactiveColor`, `ShowLabels`, `Height`, `IconSize`, `Frosted`, `BlurRadius`, `TintColor`,
-`HasShadow`, `BorderColor`, `BorderThickness`, `SafeArea`, `ZIndex`, `CssClass`, `Style`, `ItemClicked`.
+`HasShadow`, `BorderColor`, `BorderThickness`, `SafeArea`, `ZIndex`, `IsVisible`, `HideAnimation`,
+`HideAnimationDuration`, `ScrollBehavior`, `ScrollTarget`, `ScrollThreshold`, `CssClass`, `Style`, `ItemClicked`.
 
 `TabBarItem`: `Key`, `Icon`, `ActiveIcon`, `Label`, `Href`, `Badge`, `IsDisabled`, `Tag`.
 

@@ -1,7 +1,9 @@
 @namespace Shiny.Blazor.Controls
 @using Shiny.Blazor.Controls.Theming
+@inject IJSRuntime JS
+@implements IAsyncDisposable
 
-<div class="@RootClass" style="@RootStyle">
+<div @ref="rootEl" class="@RootClass" style="@RootStyle" inert="@(!IsVisible)" aria-hidden="@(IsVisible ? null : "true")">
     <div class="shiny-tabbar-inner">
         @if (Items != null)
         {
@@ -92,6 +94,42 @@
     [Parameter] public string? CssClass { get; set; }
     [Parameter] public string? Style { get; set; }
 
+    /// <summary>
+    /// Shows or hides the bar with <see cref="HideAnimation"/>. Unlike removing it with <c>@if</c>, the
+    /// bar slides (or fades) away and back. A hidden bar is <c>inert</c>, so it takes no taps or focus.
+    /// </summary>
+    [Parameter] public bool IsVisible { get; set; } = true;
+
+    /// <summary>How the bar leaves and comes back when <see cref="IsVisible"/> changes. Defaults to <see cref="TabBarHideAnimation.Slide"/>.</summary>
+    [Parameter] public TabBarHideAnimation HideAnimation { get; set; } = TabBarHideAnimation.Slide;
+
+    /// <summary>Length of the hide/show animation in milliseconds, for both <see cref="IsVisible"/> and <see cref="ScrollBehavior"/>.</summary>
+    [Parameter] public int HideAnimationDuration { get; set; } = DefaultHideDuration;
+
+    /// <summary>
+    /// Slides or fades the bar away while the content scrolls down and brings it back on the way up.
+    /// Never writes <see cref="IsVisible"/>: a bar hidden on purpose stays hidden.
+    /// </summary>
+    [Parameter] public TabBarScrollBehavior ScrollBehavior { get; set; } = TabBarScrollBehavior.None;
+
+    /// <summary>
+    /// CSS selector of the element whose scrolling drives <see cref="ScrollBehavior"/>. When null, the
+    /// nearest scrolling ancestor of the bar, or the window when there is none.
+    /// </summary>
+    [Parameter] public string? ScrollTarget { get; set; }
+
+    /// <summary>Pixels the content must scroll in one direction before the bar hides or comes back. Defaults to 24.</summary>
+    [Parameter] public double ScrollThreshold { get; set; } = 24;
+
+    const int DefaultHideDuration = 250;
+
+    ElementReference rootEl;
+    IJSObjectReference? module;
+    bool loadingModule;
+    bool disposed;
+    string? attachedKey;
+    string? lastRenderedKey;
+
     bool IsTop => Dock == ToolbarDock.Top;
 
     bool IsActive(TabBarItem item) => item.Key != null && item.Key == selectedKey;
@@ -105,6 +143,15 @@
             if (Frosted) c += " shiny-tabbar--frosted";
             if (HasShadow) c += " shiny-tabbar--shadow";
             if (!ShowLabels) c += " shiny-tabbar--no-labels";
+            if (!IsVisible) c += " shiny-tabbar--hidden";
+            c += HideAnimation switch
+            {
+                TabBarHideAnimation.Fade => " shiny-tabbar--hide-fade",
+                TabBarHideAnimation.None => " shiny-tabbar--hide-none",
+                _ => " shiny-tabbar--hide-slide"
+            };
+            if (ScrollBehavior == TabBarScrollBehavior.Slide) c += " shiny-tabbar--scroll-slide";
+            else if (ScrollBehavior == TabBarScrollBehavior.Fade) c += " shiny-tabbar--scroll-fade";
             if (!string.IsNullOrEmpty(CssClass)) c += " " + CssClass;
             return c;
         }
@@ -148,6 +195,9 @@
 
             if (SafeArea)
                 sb.Append(IsTop ? "padding-top:env(safe-area-inset-top);" : "padding-bottom:env(safe-area-inset-bottom);");
+
+            if (HideAnimationDuration != DefaultHideDuration)
+                sb.Append("--shiny-tabbar-hide-duration:").Append(Math.Max(0, HideAnimationDuration)).Append("ms;");
 
             if (!string.IsNullOrEmpty(Style)) sb.Append(Style);
             return sb.ToString();
@@ -197,6 +247,68 @@
         }
         if (ItemClicked.HasDelegate)
             await ItemClicked.InvokeAsync(item);
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (disposed) return;
+        try
+        {
+            var wanted = ScrollBehavior == TabBarScrollBehavior.None
+                ? null
+                : $"{ScrollTarget}|{ScrollThreshold.ToInv()}";
+
+            // loaded on demand: a bar that never hides on scroll never needs JS
+            if (wanted != null && module == null && !loadingModule)
+            {
+                loadingModule = true;
+                var loaded = await JS.InvokeAsync<IJSObjectReference>("import", "./_content/Shiny.Blazor.Controls/tab-bar.js");
+                loadingModule = false;
+                if (disposed) { await loaded.ReleaseLateAsync(); return; }
+                module = loaded;
+            }
+
+            if (module == null || disposed)
+                return;
+
+            if (wanted != attachedKey)
+            {
+                attachedKey = wanted;
+                if (wanted == null)
+                    await module.InvokeVoidAsync("detach", rootEl);
+                else
+                    await module.InvokeVoidAsync("attach", rootEl, ScrollTarget, ScrollThreshold);
+            }
+            else if (wanted != null && lastRenderedKey != selectedKey)
+            {
+                // a new tab starts with its chrome showing, whatever the last one was scrolled to
+                await module.InvokeVoidAsync("reset", rootEl);
+            }
+            lastRenderedKey = selectedKey;
+        }
+        catch (ObjectDisposedException) { }
+        catch (JSDisconnectedException) { }
+        catch (TaskCanceledException) { }
+        catch (OperationCanceledException) { }
+        catch (Microsoft.JSInterop.JSException) { }
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        disposed = true;
+        try
+        {
+            if (module != null)
+            {
+                await module.InvokeVoidAsync("detach", rootEl);
+                await module.DisposeAsync();
+            }
+        }
+        catch (JSDisconnectedException) { }
+        catch (ObjectDisposedException) { }
+        catch (TaskCanceledException) { }
+        catch (OperationCanceledException) { }
+        catch (Microsoft.JSInterop.JSException) { }
     }
 
     static bool IsImageUrl(string s)

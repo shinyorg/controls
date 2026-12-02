@@ -28,6 +28,45 @@
 </section>
 
 <section class="demo-section">
+    <h2>Hiding: on demand and on scroll</h2>
+    <div class="tabbar-options">
+        <label><input type="checkbox" @bind="barVisible" /> IsVisible</label>
+        <label>
+            HideAnimation
+            <select @bind="hideAnimation">
+                <option value="@TabBarHideAnimation.Slide">Slide</option>
+                <option value="@TabBarHideAnimation.Fade">Fade</option>
+                <option value="@TabBarHideAnimation.None">None</option>
+            </select>
+        </label>
+        <label>
+            ScrollBehavior
+            <select @bind="scrollBehavior">
+                <option value="@TabBarScrollBehavior.None">None</option>
+                <option value="@TabBarScrollBehavior.Slide">Slide</option>
+                <option value="@TabBarScrollBehavior.Fade">Fade</option>
+            </select>
+        </label>
+    </div>
+    <div class="phone">
+        <div id="tabbar-hide-scroller" class="phone-body demo-frame">
+            <h3>Scroll me</h3>
+            @for (var i = 1; i <= 30; i++)
+            {
+                <div class="phone-row">Row @i</div>
+            }
+        </div>
+        <ShinyTabBar Items="@tabs"
+                     @bind-SelectedKey="selected3"
+                     Fixed="false"
+                     IsVisible="barVisible"
+                     HideAnimation="hideAnimation"
+                     ScrollBehavior="scrollBehavior"
+                     ScrollTarget="#tabbar-hide-scroller" />
+    </div>
+</section>
+
+<section class="demo-section">
     <h2>Solid, icon-only (no labels)</h2>
     <div class="phone">
         <div class="phone-body demo-frame">
@@ -49,6 +88,10 @@
 @code {
     string? selected = "home";
     string? selected2 = "home";
+    string? selected3 = "home";
+    bool barVisible = true;
+    TabBarHideAnimation hideAnimation = TabBarHideAnimation.Slide;
+    TabBarScrollBehavior scrollBehavior = TabBarScrollBehavior.Slide;
 
     string CurrentLabel => tabs.FirstOrDefault(t => t.Key == selected)?.Label ?? "Home";
 
@@ -70,6 +113,14 @@
 }
 
 <style>
+    .tabbar-options {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        justify-content: center;
+        margin-bottom: 12px;
+    }
+
     .phone {
         position: relative;
         width: 300px;

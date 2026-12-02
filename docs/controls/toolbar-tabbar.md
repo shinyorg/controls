@@ -128,9 +128,24 @@ Events: `ItemClicked` — fires the `ToolbarItem` that was tapped (items with an
 | HasShadow / BorderColor / BorderThickness | bool / string? / double | true / null / 0 | Edge chrome |
 | SafeArea | bool | true | Adds `env(safe-area-inset-bottom)` padding (home-indicator clearance) |
 | ZIndex | int | 100 | Stacking order |
+| IsVisible | bool | true | Slides/fades the bar away and back (`HideAnimation`); a hidden bar is `inert` |
+| HideAnimation | TabBarHideAnimation | Slide | `Slide`, `Fade` or `None` when `IsVisible` changes |
+| HideAnimationDuration | int | 250 | Hide/show animation length (ms), for `IsVisible` and the scroll |
+| ScrollBehavior | TabBarScrollBehavior | None | `Slide` / `Fade` the bar away while scrolling down, back on the way up |
+| ScrollTarget | string? | null | CSS selector of the scroller to follow; default nearest scrolling ancestor, else the window |
+| ScrollThreshold | double | 24 | Pixels scrolled in one direction before the bar hides or returns |
 | CssClass / Style | string? | null | Extra root class / inline style |
 
 Events: `SelectedKeyChanged` (two-way bind via `@bind-SelectedKey`), `ItemClicked` — fires the tapped `TabBarItem`.
+
+**Hiding the bar**: bind `IsVisible` to hide it with `HideAnimation`, and set `ScrollBehavior` to hide it
+while the content scrolls down. Scrolling never writes `IsVisible`, so a bar hidden on purpose stays hidden,
+and switching tabs brings a scroll-hidden bar back. A `Fixed` bar overlays the page, so page padding kept
+for it stays when it hides.
+
+```razor
+<ShinyTabBar Items="@tabs" IsVisible="@showTabs" ScrollBehavior="TabBarScrollBehavior.Slide" ScrollTarget="#content" />
+```
 
 **TabBarItem** properties: `Key`, `Icon`, `ActiveIcon` (optional filled variant shown when selected), `Label`, `Href` (selecting also navigates), `Badge` (empty string `""` renders a dot), `IsDisabled`, `Tag`.
 

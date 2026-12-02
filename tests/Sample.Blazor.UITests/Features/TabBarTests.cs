@@ -9,7 +9,9 @@ public class TabBarTests : BlazorTest
 
     // the sample layout has its own tab bar in the footer, so stay inside the mock phones
     ILocator FirstBar => Page.Locator(".phone .shiny-tabbar").Nth(0);
-    ILocator SecondBar => Page.Locator(".phone .shiny-tabbar").Nth(1);
+    ILocator HideBar => Page.Locator(".phone .shiny-tabbar").Nth(1);
+    ILocator SecondBar => Page.Locator(".phone .shiny-tabbar").Nth(2);
+    ILocator HideScroller => Page.Locator("#tabbar-hide-scroller");
     ILocator SelectedKey => Page.Locator("p.state strong");
 
     ILocator Item(ILocator bar, string label) => bar.Locator(".shiny-tabbar-item").Filter(new() { HasTextString = label });
@@ -63,6 +65,53 @@ public class TabBarTests : BlazorTest
         await Expect(SecondBar.Locator(".shiny-tabbar-item").Nth(2)).ToHaveClassAsync(Active);
         await Expect(SelectedKey).ToHaveTextAsync("home");
         await Expect(Item(FirstBar, "Home")).ToHaveClassAsync(Active);
+        await AssertNoConsoleErrors();
+    }
+
+    [Test]
+    public async Task IsVisible_False_Hides_The_Bar_And_Makes_It_Inert()
+    {
+        await Open("tabbar");
+        await Expect(HideBar).ToBeVisibleAsync();
+
+        await Page.GetByLabel("IsVisible").UncheckAsync();
+        await Expect(HideBar).ToHaveClassAsync(new Regex(@"\bshiny-tabbar--hidden\b"));
+        await Expect(HideBar).ToHaveAttributeAsync("inert", "");
+        await Expect(HideBar).ToBeHiddenAsync();
+
+        await Page.GetByLabel("IsVisible").CheckAsync();
+        await Expect(HideBar).ToBeVisibleAsync();
+        await Expect(HideBar).Not.ToHaveAttributeAsync("inert", new Regex(".*"));
+        await AssertNoConsoleErrors();
+    }
+
+    [Test]
+    public async Task Scrolling_Down_Hides_The_Bar_And_Scrolling_Up_Brings_It_Back()
+    {
+        await Open("tabbar");
+        await Expect(HideBar).ToHaveClassAsync(new Regex(@"\bshiny-tabbar--scroll-slide\b"));
+
+        await HideScroller.EvaluateAsync("el => el.scrollTop = 300");
+        await Expect(HideBar).ToHaveAttributeAsync("data-scroll-hidden", "");
+        await Expect(HideBar).ToBeHiddenAsync();
+
+        await HideScroller.EvaluateAsync("el => el.scrollTop = 200");
+        await Expect(HideBar).Not.ToHaveAttributeAsync("data-scroll-hidden", new Regex(".*"));
+        await Expect(HideBar).ToBeVisibleAsync();
+        await AssertNoConsoleErrors();
+    }
+
+    [Test]
+    public async Task Scroll_Behavior_None_Leaves_The_Bar_In_Place()
+    {
+        await Open("tabbar");
+        await Page.GetByLabel("ScrollBehavior").SelectOptionAsync("None");
+        await Expect(HideBar).Not.ToHaveClassAsync(new Regex(@"\bshiny-tabbar--scroll-"));
+
+        await HideScroller.EvaluateAsync("el => el.scrollTop = 300");
+        await Page.WaitForTimeoutAsync(400);
+        await Expect(HideBar).Not.ToHaveAttributeAsync("data-scroll-hidden", new Regex(".*"));
+        await Expect(HideBar).ToBeVisibleAsync();
         await AssertNoConsoleErrors();
     }
 }

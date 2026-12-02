@@ -7,6 +7,54 @@
     box-sizing: border-box;
     font-family: var(--shiny-type-font-family, inherit);
     overflow: hidden;
+    /* visibility flips at the start of a show and (see the hidden rules) at the end of a hide, so the
+       bar leaves the tab order only once it has gone */
+    transition:
+        transform var(--shiny-tabbar-hide-duration, 250ms) cubic-bezier(0.2, 0, 0, 1),
+        opacity var(--shiny-tabbar-hide-duration, 250ms) cubic-bezier(0.2, 0, 0, 1),
+        visibility 0s linear 0s;
+}
+
+/* Hidden - by IsVisible="false" (shiny-tabbar--hidden + the HideAnimation class) or by the scroll
+   (data-scroll-hidden, set from tab-bar.js, + the ScrollBehavior class). The two never write each
+   other, so a bar hidden on purpose is not brought back by scrolling up. */
+.shiny-tabbar--hidden,
+.shiny-tabbar--scroll-slide[data-scroll-hidden],
+.shiny-tabbar--scroll-fade[data-scroll-hidden] {
+    pointer-events: none;
+    visibility: hidden;
+    transition:
+        transform var(--shiny-tabbar-hide-duration, 250ms) cubic-bezier(0.3, 0, 1, 1),
+        opacity var(--shiny-tabbar-hide-duration, 250ms) cubic-bezier(0.3, 0, 1, 1),
+        visibility 0s linear var(--shiny-tabbar-hide-duration, 250ms);
+}
+
+/* the extra 12px carries the shadow off screen with the bar */
+.shiny-tabbar--bottom.shiny-tabbar--hidden.shiny-tabbar--hide-slide,
+.shiny-tabbar--bottom.shiny-tabbar--scroll-slide[data-scroll-hidden] {
+    transform: translateY(calc(100% + 12px));
+}
+
+.shiny-tabbar--top.shiny-tabbar--hidden.shiny-tabbar--hide-slide,
+.shiny-tabbar--top.shiny-tabbar--scroll-slide[data-scroll-hidden] {
+    transform: translateY(calc(-100% - 12px));
+}
+
+.shiny-tabbar--hidden.shiny-tabbar--hide-fade,
+.shiny-tabbar--scroll-fade[data-scroll-hidden] {
+    opacity: 0;
+}
+
+.shiny-tabbar--hidden.shiny-tabbar--hide-none {
+    transition: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .shiny-tabbar,
+    .shiny-tabbar--hidden,
+    .shiny-tabbar[data-scroll-hidden] {
+        transition: none;
+    }
 }
 
 .shiny-tabbar--frosted {
