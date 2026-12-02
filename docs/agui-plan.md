@@ -67,6 +67,8 @@ STJ source-gen context):
 
 ### Phase 0 findings (spike: `spikes/AgUiSpike`, report: `spikes/AgUiSpike/fixtures/REPORT.md`)
 
+> The `spikes/` projects have since been removed; they're in the git history.
+
 A scripted `IChatClient` (+ `FunctionInvokingChatClient`) hosted with `AGUI.Server`, recorded over
 real HTTP/SSE, then read back two ways: raw events, and through `AGUIChatClient`.
 
@@ -486,7 +488,7 @@ Phases 2 and 3 can run in parallel once Phase 1 lands.
     iPhone and the trimmed publish. The Your key tests run against a mock OpenAI server.
   - DevFlow: `AgentViewTests` and `A2UIGalleryTests`, green on the iOS simulator, the Android emulator and
     the macOS head. The Your key test reaches its mock through `adb reverse` on Android.
-  - An opt-in live test (`AGUI_ENDPOINT`) runs against `spikes/AgUiSpike -- serve`.
+  - An opt-in live test (`AGUI_ENDPOINT`) runs against any AG-UI server.
 - **Known gaps:**
   - MAUI can't see Shift, so a desktop composer with `SendOnEnter` gets new lines only by pasting.
   - A MAUI DataGrid in a message caps at 12 rows, with "Show all" opening a modal.

@@ -5,8 +5,8 @@ using Shiny.Controls.AgentUI.A2UI;
 namespace Shiny.Controls.AgentUI.Tests;
 
 /// <summary>
-/// End to end against a real AG-UI server over HTTP + SSE. Opt-in: start the spike
-/// (<c>dotnet run --project spikes/AgUiSpike -- serve</c>) and set <c>AGUI_ENDPOINT=http://localhost:5299/agent</c>.
+/// End to end against a real AG-UI server over HTTP + SSE. Opt-in: start any AG-UI server
+/// and set <c>AGUI_ENDPOINT</c> to its agent URL (for example <c>http://localhost:5299/agent</c>).
 /// </summary>
 public class LiveEndpointTests
 {
