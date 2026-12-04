@@ -129,9 +129,15 @@
 
 .shiny-rangecal-cell.preview-end { border-right: 1px dashed var(--rc-accent); border-radius: 0 999px 999px 0; }
 
+/* The day centres its own number rather than leaning on the UA's button centring: an app stylesheet
+   that makes every button a flex box (a common reset) would otherwise push the digit to the left
+   edge of the circle. */
 .shiny-rangecal-day {
     position: relative;
     z-index: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
     width: calc(var(--rc-cell) - 4px);
     height: calc(var(--rc-cell) - 4px);
     padding: 0;
