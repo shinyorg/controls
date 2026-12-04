@@ -161,7 +161,7 @@ public partial class ChatView
         Stream uploadStream;
         try
         {
-            using var source = await file.OpenReadAsync();
+            using var source = await file.OpenReadStreamAsync();
             previewPath = Path.Combine(FileSystem.CacheDirectory, $"chat_{clientId}_{file.FileName}");
             using (var fs = File.Create(previewPath))
                 await source.CopyToAsync(fs);

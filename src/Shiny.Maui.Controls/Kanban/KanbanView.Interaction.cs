@@ -1,5 +1,7 @@
+using Microsoft.Maui.Controls.Shapes;
 using Shiny.Maui.Controls.Infrastructure;
 using Shiny.Maui.Controls.Kanban.Internal;
+using Shiny.Maui.Controls.Themes;
 
 namespace Shiny.Maui.Controls.Kanban;
 
@@ -16,9 +18,13 @@ namespace Shiny.Maui.Controls.Kanban;
 /// everywhere, and the board turns that delta into a column, a swimlane and an index itself.
 /// </para>
 /// <para>
-/// Nothing is re-laid out while a finger is down. The card travels on <c>TranslationX/Y</c>, the
-/// insertion line is painted into a separate absolute layer, and the model is not touched until the
-/// gesture ends. That is not only for smoothness: on Android a layout pass under an in-flight
+/// Nothing is re-laid out while a finger is down. A copy of the card travels on <c>TranslationX/Y</c>
+/// in a separate absolute layer over the whole board, next to the insertion line, and the model is not
+/// touched until the gesture ends. The copy, not the card, because the card lives inside its column's
+/// <see cref="Border"/>, which clips to its shape on every platform: moved itself, the card was cut off
+/// at its own column's edge and looked as if it slid behind the next column. The card stays in its slot,
+/// faded, as the placeholder - and it keeps the pan, which must never be moved to another parent
+/// mid-gesture. That is not only for smoothness: on Android a layout pass under an in-flight
 /// gesture cancels it, so a board that inserted a placeholder between two cards would drop the very
 /// drag that asked for it.
 /// </para>
@@ -33,6 +39,7 @@ public partial class KanbanView
 
     KanbanCard? dragCard;
     View? dragHost;
+    View? dragGhost;
     Rect dragOrigin;
     Point dragPoint;
     LaneCell? dropCell;
@@ -138,8 +145,9 @@ public partial class KanbanView
         this.dragOrigin = origin;
         this.dragPoint = origin.Center;
 
-        host.Opacity = 0.9;
-        DragTouchHook.Raise(host, true);
+        this.dragGhost = this.BuildDragGhost(card, origin);
+        this.dropLayer.Add(this.dragGhost);
+        host.Opacity = 0.35;
 
         FeedbackHelper.Execute(this, "DragStarted");
         this.StartAutoScroll();
@@ -151,8 +159,11 @@ public partial class KanbanView
         if (this.dragHost is null || this.dragCard is null)
             return;
 
-        this.dragHost.TranslationX = totalX;
-        this.dragHost.TranslationY = totalY;
+        if (this.dragGhost is not null)
+        {
+            this.dragGhost.TranslationX = totalX;
+            this.dragGhost.TranslationY = totalY;
+        }
 
         this.dragPoint = new Point(this.dragOrigin.Center.X + totalX, this.dragOrigin.Center.Y + totalY);
         this.ResolveDropTarget();
@@ -215,6 +226,34 @@ public partial class KanbanView
     }
 
 
+    /// <summary>
+    /// The copy of the card that follows the pointer: the same content, at the card's size, placed over
+    /// its slot in the drop layer. Built bare - no tap, no pan, not registered as the card's host - so it
+    /// cannot be mistaken for the card by anything that looks the card up.
+    /// </summary>
+    View BuildDragGhost(KanbanCard card, Rect origin)
+    {
+        var content = this.CardTemplate is { } template
+            ? BuildTemplate(template, card)
+            : new KanbanCardView(this, card);
+
+        var ghost = new Border
+        {
+            Content = content,
+            StrokeThickness = 0,
+            BackgroundColor = Colors.Transparent,
+            Padding = 0,
+            InputTransparent = true,
+            Opacity = 0.95,
+            Rotation = 2,
+            Shadow = new Shadow { Radius = 12, Opacity = 0.3f, Offset = new Point(0, 6), Brush = Colors.Black },
+            StrokeShape = new RoundRectangle().WithCornerRadius(ShinyThemeKeys.Shape.CornerMediumRadius)
+        };
+        AbsoluteLayout.SetLayoutBounds(ghost, origin);
+        return ghost;
+    }
+
+
     int ResolveIndex(LaneCell cell, double y)
     {
         for (var i = 0; i < cell.CardViews.Count; i++)
@@ -222,9 +261,8 @@ public partial class KanbanView
             if (ViewGeometry.BoundsIn(cell.CardViews[i], this.bodyContent) is not { } bounds)
                 continue;
 
-            // The card being dragged has been translated out from under itself, so measuring it
-            // would place the line wherever the finger happens to be. Its original slot is the one
-            // that matters, and PlanMove is what takes it back out of the count.
+            // The card being dragged stays in its slot while its copy follows the finger. That slot
+            // is the one that matters for the line, and PlanMove is what takes it back out of the count.
             if (ReferenceEquals(cell.CardViews[i], this.dragHost))
             {
                 if (y < this.dragOrigin.Center.Y)
@@ -367,11 +405,12 @@ public partial class KanbanView
         this.StopAutoScroll();
 
         if (this.dragHost is not null)
-        {
-            this.dragHost.TranslationX = 0;
-            this.dragHost.TranslationY = 0;
             this.dragHost.Opacity = 1;
-            DragTouchHook.Raise(this.dragHost, false);
+
+        if (this.dragGhost is not null)
+        {
+            this.dropLayer.Remove(this.dragGhost);
+            this.dragGhost = null;
         }
 
         this.dragCard = null;

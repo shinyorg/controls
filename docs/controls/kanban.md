@@ -150,6 +150,12 @@ platform recognizers are broken on Mac Catalyst and missing entirely from the Ap
 and even where they work the event carries no pointer position — which on a board would mean knowing
 a card was dropped on a column but not *where* in it.
 
+While a card is dragged, a lifted copy of it (tilted, with a shadow) follows the pointer above every
+column, and the card itself stays faded in its slot until the drop. The copy is drawn in the board's
+overlay layer because a column is a `Border`, which clips its content on every platform, so a card moved
+inside its own column was cut off at the column's edge. If you use a `CardTemplate`, the copy is built
+from it too, so it should not depend on being inside a column.
+
 ## Blazor
 
 ```razor

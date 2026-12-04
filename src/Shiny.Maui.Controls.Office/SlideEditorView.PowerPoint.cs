@@ -1738,7 +1738,7 @@ public partial class SlideEditorView
             if (result is null)
                 return;
 
-            await using var stream = await result.OpenReadAsync();
+            await using var stream = await result.OpenReadStreamAsync();
             using var buffer = new MemoryStream();
             await stream.CopyToAsync(buffer);
 

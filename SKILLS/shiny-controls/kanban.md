@@ -109,7 +109,9 @@ Events: `CardMoving` (cancellable), `CardMoved`, `DropRejected`, `CardTapped`,
 Commands: `CardTappedCommand`, `CardMovedCommand`, `AddCardCommand`.
 
 The drag is a `PanGestureRecognizer` on every platform — **never** generate a
-`DragGestureRecognizer`/`DropGestureRecognizer` for this control.
+`DragGestureRecognizer`/`DropGestureRecognizer` for this control. While dragging, a copy of the card
+(built from `CardTemplate` when there is one) follows the pointer in the board's overlay layer, so a
+`CardTemplate` must render correctly outside its column.
 
 ## Blazor
 

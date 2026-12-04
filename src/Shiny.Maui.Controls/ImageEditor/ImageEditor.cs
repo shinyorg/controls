@@ -689,7 +689,7 @@ public partial class ImageEditor : ContentView
                 if (stream != null)
                 {
                     await using (stream)
-                        drawable.Image = Microsoft.Maui.Graphics.Platform.PlatformImage.FromStream(stream);
+                        drawable.Image = await Infrastructure.GraphicsServices.FromStreamAsync(stream);
 
                 }
                 else

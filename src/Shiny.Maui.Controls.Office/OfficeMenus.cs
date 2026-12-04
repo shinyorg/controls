@@ -3,6 +3,7 @@ using Shiny.Controls.Office.Packaging;
 using Shiny.Controls.Office.Shapes;
 using Shiny.Controls.Office.Spreadsheet;
 using Shiny.Controls.Office.Text;
+using Shiny.Maui.Controls.Infrastructure;
 
 namespace Shiny.Maui.Controls.Office;
 
@@ -208,7 +209,7 @@ static class OfficeMenus
 
         try
         {
-            using var stream = await file.OpenReadAsync();
+            using var stream = await file.OpenReadStreamAsync();
             using var buffer = new MemoryStream();
             await stream.CopyToAsync(buffer);
 

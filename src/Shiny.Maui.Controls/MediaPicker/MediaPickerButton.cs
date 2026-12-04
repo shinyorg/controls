@@ -117,7 +117,19 @@ public class MediaPickerButton : ContentView
 
         this.addHost = new ContentView { Content = this.addTrigger };
         var addTap = new TapGestureRecognizer();
-        addTap.Tapped += (_, _) => _ = OnAddTappedAsync();
+        addTap.Tapped += async (_, _) =>
+        {
+            // A discarded task swallowed every failure here, so a picker that threw looked like a button
+            // that did nothing at all.
+            try
+            {
+                await OnAddTappedAsync();
+            }
+            catch (Exception ex)
+            {
+                LogError("Adding a photo failed", ex);
+            }
+        };
         this.addHost.GestureRecognizers.Add(addTap);
 
         this.permissionLabel = new Label
@@ -459,7 +471,7 @@ public class MediaPickerButton : ContentView
         if (file == null)
             return; // user cancelled
 
-        await using var stream = await file.OpenReadAsync();
+        await using var stream = await file.OpenReadStreamAsync();
         var quality = MediaImageProcessor.NormalizeQuality(this.CompressionQuality);
         var item = await MediaImageProcessor.ProcessAsync(stream, this.OutputFormat, quality, this.MaxImageDimension);
         if (item == null)
@@ -820,6 +832,16 @@ public class MediaPickerButton : ContentView
     #endregion
 
     #region Helpers
+
+    void LogError(string message, Exception ex)
+    {
+        var services = this.Handler?.MauiContext?.Services ?? IPlatformApplication.Current?.Services;
+        var logger = services?.GetService<Microsoft.Extensions.Logging.ILoggerFactory>()?.CreateLogger("Shiny.MediaPickerButton");
+        if (logger is not null)
+            Microsoft.Extensions.Logging.LoggerExtensions.LogError(logger, ex, "{Message}", message);
+        else
+            System.Diagnostics.Trace.TraceError($"[Shiny.MediaPickerButton] {message}: {ex}");
+    }
 
     Page? GetPage()
     {

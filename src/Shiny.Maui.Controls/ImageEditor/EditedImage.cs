@@ -30,16 +30,17 @@ public sealed class EditedImage
         foreach (var action in state.Actions)
             exportDrawable.State.Push(action);
 
-#if IOS || MACCATALYST || ANDROID
-        using var context = new Microsoft.Maui.Graphics.Platform.PlatformBitmapExportContext(targetWidth, targetHeight, 1f);
+        // The app's IBitmapExportService when it has one (the browser host registers Skia), the
+        // platform export context on iOS / Mac Catalyst / Android, and nothing elsewhere.
+        using var context = Infrastructure.GraphicsServices.CreateBitmap(targetWidth, targetHeight);
+        if (context is null)
+            return Stream.Null;
+
         exportDrawable.Draw(context.Canvas, new RectF(0, 0, targetWidth, targetHeight));
 
         var rendered = context.Image;
         var result = rendered.AsStream(format.ToBitmapFormat(), quality);
         return result;
-#else
-        return Stream.Null;
-#endif
     }
 }
 

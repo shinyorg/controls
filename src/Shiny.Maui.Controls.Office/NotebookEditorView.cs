@@ -9,6 +9,7 @@ using Shiny.Maui.Controls.ColorPicker;
 using Shiny.Maui.Controls.FontPicker;
 using Shiny.Maui.Controls.Ribbons;
 using TextAlignment = Shiny.Controls.Office.Text.TextAlignment;
+using Shiny.Maui.Controls.Infrastructure;
 
 namespace Shiny.Maui.Controls.Office;
 
@@ -1042,7 +1043,7 @@ public class NotebookEditorView : ContentView, IDisposable
                 return;
             }
 
-            await using var stream = await picked.OpenReadAsync().ConfigureAwait(true);
+            await using var stream = await picked.OpenReadStreamAsync().ConfigureAwait(true);
             using var buffer = new MemoryStream();
             await stream.CopyToAsync(buffer).ConfigureAwait(true);
 

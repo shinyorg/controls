@@ -2,6 +2,7 @@ using System.Diagnostics.CodeAnalysis;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Shiny.Controls.Office.Shell;
+using Shiny.Maui.Controls.Infrastructure;
 
 namespace Shiny.Maui.Controls.Office;
 
@@ -54,7 +55,7 @@ public class MauiOfficeDocumentStore(string? folder = null, TimeProvider? time =
         if (!string.IsNullOrEmpty(file.FullPath) && File.Exists(file.FullPath) && IsInside(file.FullPath, this.Folder))
             return this.RefFor(file.FullPath);
 
-        await using var source = await file.OpenReadAsync();
+        await using var source = await file.OpenReadStreamAsync();
         return await this.ImportAsync(source, file.FileName, cancellationToken);
     }
 
