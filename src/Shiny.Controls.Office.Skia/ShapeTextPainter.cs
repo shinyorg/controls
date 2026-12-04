@@ -54,7 +54,8 @@ public static class ShapeTextPainter
                 fill.Color = ToSk(Ink(block.BulletStyle.Color, defaultInk));
                 fill.Shader = null;
 
-                canvas.DrawText(
+                measurer.DrawText(
+                    canvas,
                     bullet,
                     left - (float)block.BulletAdvance,
                     top + (float)block.Lines[0].Ascent,
@@ -94,7 +95,7 @@ public static class ShapeTextPainter
                     }
 
                     fill.Color = ToSk(Ink(run.Style.Color, defaultInk));
-                    canvas.DrawText(run.Text, x, baseline, SKTextAlign.Left, glyphFont, fill);
+                    measurer.DrawText(canvas, run.Text, x, baseline, SKTextAlign.Left, glyphFont, fill);
 
                     if (run.Style.Underline != UnderlineStyle.None)
                     {

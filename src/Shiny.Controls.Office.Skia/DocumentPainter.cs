@@ -410,7 +410,7 @@ public sealed class DocumentPainter(SkiaTextMeasurer measurer) : IDisposable
         canvas.ClipRect(rect);
 
         this.fill.Color = ToSk(theme.CommentText);
-        canvas.DrawText(mark.Comment.Author, rect.Left + 6, rect.Top + 14, SKTextAlign.Left, measurer.GetFont(authorStyle), this.fill);
+        measurer.DrawText(canvas, mark.Comment.Author, rect.Left + 6, rect.Top + 14, SKTextAlign.Left, measurer.GetFont(authorStyle), this.fill);
 
         // Wrapped to the balloon by the same engine the page uses, so a long comment breaks between words.
         var engine = new TextLayoutEngine(measurer);
@@ -425,7 +425,7 @@ public sealed class DocumentPainter(SkiaTextMeasurer measurer) : IDisposable
             foreach (var piece in line.Runs)
             {
                 if (piece.Text.Length > 0)
-                    canvas.DrawText(piece.Text, rect.Left + 6 + (float)piece.X, y + (float)line.Ascent, SKTextAlign.Left, measurer.GetFont(bodyStyle), this.fill);
+                    measurer.DrawText(canvas, piece.Text, rect.Left + 6 + (float)piece.X, y + (float)line.Ascent, SKTextAlign.Left, measurer.GetFont(bodyStyle), this.fill);
             }
 
             y += (float)line.Height;
@@ -444,7 +444,7 @@ public sealed class DocumentPainter(SkiaTextMeasurer measurer) : IDisposable
         var diagonal = Math.Sqrt((page.Width * page.Width) + (page.Height * page.Height));
         var style = TextStyle.Default with { FontFamily = "Calibri", FontSize = 100, Bold = true };
         var font = measurer.GetFont(style);
-        var width = font.MeasureText(text);
+        var width = measurer.MeasureText(text, font);
 
         // Sized to run most of the way along the diagonal, which is what Word's automatic size does.
         var scale = width > 0 ? (float)(diagonal * 0.7 / width) : 1f;
@@ -456,7 +456,7 @@ public sealed class DocumentPainter(SkiaTextMeasurer measurer) : IDisposable
         canvas.Scale(scale);
 
         this.fill.Color = ToSk(theme.WatermarkInk);
-        canvas.DrawText(text, 0, (float)(font.Metrics.CapHeight / 2), SKTextAlign.Center, font, this.fill);
+        measurer.DrawText(canvas, text, 0, (float)(font.Metrics.CapHeight / 2), SKTextAlign.Center, font, this.fill);
         canvas.Restore();
     }
 
@@ -700,7 +700,7 @@ public sealed class DocumentPainter(SkiaTextMeasurer measurer) : IDisposable
             var style = paragraph.LabelStyle;
 
             this.fill.Color = ToSk(Ink(style.Color, theme, ground));
-            canvas.DrawText(label, (float)paragraph.LabelX, (float)baseline, SKTextAlign.Left, measurer.GetFont(style), this.fill);
+            measurer.DrawText(canvas, label, (float)paragraph.LabelX, (float)baseline, SKTextAlign.Left, measurer.GetFont(style), this.fill);
         }
 
         if (paragraph.Format.Borders is { Any: true } borders)
@@ -780,7 +780,7 @@ public sealed class DocumentPainter(SkiaTextMeasurer measurer) : IDisposable
         if (style.FontSize <= 0)
             style = TextStyle.Default;
 
-        canvas.DrawText("\u00B6", (float)x + 1, (float)(paragraph.Y + last.Y + last.Ascent), SKTextAlign.Left, measurer.GetFont(style with { Bold = false, Italic = false, BaselineShift = 0, SizeScale = 1 }), this.fill);
+        measurer.DrawText(canvas, "\u00B6", (float)x + 1, (float)(paragraph.Y + last.Y + last.Ascent), SKTextAlign.Left, measurer.GetFont(style with { Bold = false, Italic = false, BaselineShift = 0, SizeScale = 1 }), this.fill);
     }
 
     /// <summary>Draws the frame and handles around the selected inline object.</summary>
@@ -871,7 +871,7 @@ public sealed class DocumentPainter(SkiaTextMeasurer measurer) : IDisposable
                 : Ink(style.Color, theme, ground);
 
         this.fill.Color = ToSk(color);
-        canvas.DrawText(run.Text, (float)x, (float)y, SKTextAlign.Left, font, this.fill);
+        measurer.DrawText(canvas, run.Text, (float)x, (float)y, SKTextAlign.Left, font, this.fill);
 
         // A tracked insertion is underlined and a deletion struck through, in the reviewer's ink, over
         // whatever formatting the text has of its own - Word's simple markup.
@@ -935,7 +935,8 @@ public sealed class DocumentPainter(SkiaTextMeasurer measurer) : IDisposable
                     continue;
 
                 this.fill.Color = ToSk(Ink(piece.Style.Color, theme, ground));
-                canvas.DrawText(
+                measurer.DrawText(
+                    canvas,
                     piece.Text,
                     box.Left + inset + (float)piece.X,
                     baseline,

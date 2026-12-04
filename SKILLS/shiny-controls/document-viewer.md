@@ -35,6 +35,27 @@ OfficeFonts.Register(await http.GetByteArrayAsync("fonts/MyFont.ttf"));
 On **MAUI** no bundle is needed — the platform's own fonts are used, with the same substitution table
 applied on top.
 
+### Non-Latin scripts (fallback + shaping)
+
+Characters the run's font has no glyph for fall back per character to a face that has them — a face in
+`OfficeFontRegistry` first, then the platform's fonts — and each piece is shaped with HarfBuzz
+(`SkiaSharp.HarfBuzz`), so Devanagari conjuncts, Thai marks and Arabic joining are right. Latin-only
+text skips it. On MAUI nothing is needed. On **Blazor**, register a font per script the documents use;
+fallback picks it up automatically:
+
+```csharp
+OfficeFonts.Register(await http.GetByteArrayAsync("fonts/NotoSansDevanagari-Regular.ttf"));
+OfficeFonts.Register(await http.GetByteArrayAsync("fonts/NotoSansJP-Regular.ttf"));
+
+// Replace a family outright (tried before the built-in Carlito/Caladea substitutes):
+OfficeFontRegistry.Default.AddSubstitute("Calibri", "Noto Sans");   // or OfficeFonts.AddSubstitute
+```
+
+Custom painting code that draws Office text must go through `SkiaTextMeasurer.MeasureText(text, font)`
+and `SkiaTextMeasurer.DrawText(canvas, text, x, y, align, font|style, paint)`, never
+`SKFont.MeasureText` / `SKCanvas.DrawText`, so fallback and shaping apply and widths match what is
+drawn. Not yet supported: bidi line layout for RTL paragraphs, and wrapping text with no spaces.
+
 ## Word — `DocumentView`
 
 ```csharp
