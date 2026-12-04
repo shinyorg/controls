@@ -37,7 +37,7 @@ public class MauiOfficeDocumentStore(string? folder = null, TimeProvider? time =
             file = await FilePicker.Default.PickAsync(new PickOptions
             {
                 PickerTitle = $"Open a {OfficeAppInfo.For(app).DocumentNoun}",
-                FileTypes = FileTypesFor(app)
+                FileTypes = PickerFileTypes.Or(() => FileTypesFor(app))
             });
         }
         catch (Exception ex) when (ex is not OperationCanceledException)

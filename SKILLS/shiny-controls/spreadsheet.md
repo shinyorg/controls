@@ -424,7 +424,7 @@ Popup menus (right-click, a validated cell's dropdown) arrive as `controller.Men
 a browser's `KeyboardEvent.key` names it. Blazor wires it for you (plus Ctrl/Cmd+S = Save and
 Ctrl/Cmd+P = Print in the shell); on MAUI call `SpreadsheetView.HandleKey` from your platform key hook —
 the Office package has no MAUI physical-key hook (neither does `DocumentEditor`), so a MAUI host without
-one gets no keyboard shortcuts. Covered: arrows (Ctrl = to edge, Shift =
+one gets no keyboard shortcuts (a double tap on a cell still opens its in-cell editor). Covered: arrows (Ctrl = to edge, Shift =
 extend), Tab/Enter, Home/Ctrl+Home/Ctrl+End, PageUp/Down, Ctrl+PageUp/Down (sheets), F2, Shift+F2 (note),
 Shift+F3 (insert function), Ctrl+F3 (names), F5/Ctrl+G, F9, Delete, Escape, Ctrl+Space / Shift+Space,
 Ctrl+A (region, then all), Ctrl+C/X/V/Z/Y, Ctrl+B/I/U/5, Ctrl+D/R, Ctrl+K, Ctrl+1, Ctrl+9/0,

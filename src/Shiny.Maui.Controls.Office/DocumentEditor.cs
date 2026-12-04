@@ -34,6 +34,10 @@ public partial class DocumentEditor : ContentView, IDisposable
     DocumentEditorController? controller;
     bool suppressInputEvents;
     bool focused;
+    CaretBlink? blink;
+
+    /// <summary>Blinks the painted caret while focused; every <see cref="Invalidate"/> shows it solid again.</summary>
+    CaretBlink Blink => this.blink ??= new CaretBlink(this, () => this.canvas.InvalidateSurface());
     double lastPanY;
     double panOriginX;
     double panOriginY;
@@ -319,7 +323,11 @@ public partial class DocumentEditor : ContentView, IDisposable
         this.Invalidate();
     }
 
-    void Invalidate() => this.canvas.InvalidateSurface();
+    void Invalidate()
+    {
+        this.Blink.Restart();
+        this.canvas.InvalidateSurface();
+    }
 
     void OnPaintSurface(object? sender, SKPaintSurfaceEventArgs e)
     {
@@ -352,7 +360,7 @@ public partial class DocumentEditor : ContentView, IDisposable
             Selection = this.controller.SelectionRects().ToList(),
             FindMatches = this.controller.FindMatchRects().ToList(),
             Spelling = this.controller.SpellingRects().ToList(),
-            Caret = this.focused && !this.IsReadOnly && this.controller.SelectedObject is null
+            Caret = this.focused && this.Blink.Visible && !this.IsReadOnly && this.controller.SelectedObject is null
                 ? this.controller.CaretRect(this.controller.Selection.Focus)
                 : null,
 
@@ -962,6 +970,7 @@ public partial class DocumentEditor : ContentView, IDisposable
     void OnInputFocused(object? sender, FocusEventArgs e)
     {
         this.focused = true;
+        this.Blink.Start();
         this.consumedInput = string.Empty;
 #if MACOS
         this.sawInputSinceFocus = false;
@@ -973,6 +982,7 @@ public partial class DocumentEditor : ContentView, IDisposable
     void OnInputUnfocused(object? sender, FocusEventArgs e)
     {
         this.focused = false;
+        this.Blink.Stop();
         this.consumedInput = string.Empty;
 #if MACOS
         this.sawInputSinceFocus = false;
@@ -1089,6 +1099,7 @@ public partial class DocumentEditor : ContentView, IDisposable
             return;
 
         this.disposed = true;
+        this.blink?.Stop();
         this.Detach();
 
         this.canvas.PaintSurface -= this.OnPaintSurface;

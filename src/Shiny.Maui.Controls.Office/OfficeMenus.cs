@@ -278,14 +278,18 @@ static class OfficeMenus
         return await FilePicker.Default.PickAsync(new PickOptions
         {
             PickerTitle = "Choose a picture",
-            FileTypes = ImageFileTypes
+            FileTypes = PickerFileTypes.Or(ImageFileTypes)
         });
 #endif
     }
 
 #if !MACOS
     /// <summary>Exactly the formats <see cref="ImageContentTypes"/> knows how to store.</summary>
-    static readonly FilePickerFileType ImageFileTypes = new(
+    /// <remarks>
+    /// Built on demand rather than held in a static field: MAUI's <c>net11.0</c> build can't construct a
+    /// <see cref="FilePickerFileType"/>, and a field would make every use of this class throw there.
+    /// </remarks>
+    static FilePickerFileType ImageFileTypes() => new(
         new Dictionary<DevicePlatform, IEnumerable<string>>
         {
             // Windows wants extensions, Android MIME types, and Apple uniform type identifiers.

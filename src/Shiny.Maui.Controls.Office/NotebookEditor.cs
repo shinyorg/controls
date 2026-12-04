@@ -39,6 +39,10 @@ public class NotebookEditor : ContentView, IDisposable
     NotebookEditorController? controller;
     bool suppressInputEvents;
     bool focused;
+    CaretBlink? blink;
+
+    /// <summary>Blinks the painted caret while focused; every <see cref="Invalidate"/> shows it solid again.</summary>
+    CaretBlink Blink => this.blink ??= new CaretBlink(this, () => this.canvas.InvalidateSurface());
     bool disposed;
 
     public NotebookEditor()
@@ -267,7 +271,11 @@ public class NotebookEditor : ContentView, IDisposable
         this.NotebookChanged?.Invoke(this, EventArgs.Empty);
     }
 
-    void Invalidate() => this.canvas.InvalidateSurface();
+    void Invalidate()
+    {
+        this.Blink.Restart();
+        this.canvas.InvalidateSurface();
+    }
 
     // ---- painting ----
 
@@ -315,7 +323,7 @@ public class NotebookEditor : ContentView, IDisposable
 
         var chrome = NotebookChrome.From(controller, theme.Accent);
 
-        return this.focused ? chrome : chrome with { Caret = null };
+        return this.focused && this.Blink.Visible ? chrome : chrome with { Caret = null };
     }
 
     // ---- pointer ----
@@ -551,6 +559,7 @@ public class NotebookEditor : ContentView, IDisposable
     void OnInputFocused(object? sender, FocusEventArgs e)
     {
         this.focused = true;
+        this.Blink.Start();
         this.consumedInput = string.Empty;
 #if MACOS
         this.sawInputSinceFocus = false;
@@ -561,6 +570,7 @@ public class NotebookEditor : ContentView, IDisposable
     void OnInputUnfocused(object? sender, FocusEventArgs e)
     {
         this.focused = false;
+        this.Blink.Stop();
         this.consumedInput = string.Empty;
 #if MACOS
         this.sawInputSinceFocus = false;
@@ -712,6 +722,7 @@ public class NotebookEditor : ContentView, IDisposable
             return;
 
         this.disposed = true;
+        this.blink?.Stop();
 
         if (this.controller is not null)
         {

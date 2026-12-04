@@ -34,6 +34,10 @@ public partial class SlideEditor : ContentView, IDisposable
     SlideEditorController? controller;
     bool suppressInputEvents;
     bool focused;
+    CaretBlink? blink;
+
+    /// <summary>Blinks the painted caret while focused; every <see cref="Invalidate"/> shows it solid again.</summary>
+    CaretBlink Blink => this.blink ??= new CaretBlink(this, () => this.canvas.InvalidateSurface());
     bool disposed;
 
     public SlideEditor()
@@ -236,7 +240,11 @@ public partial class SlideEditor : ContentView, IDisposable
 
     void OnEdited(object? sender, EventArgs e) => this.RaiseDeckChanged();
 
-    void Invalidate() => this.canvas.InvalidateSurface();
+    void Invalidate()
+    {
+        this.Blink.Restart();
+        this.canvas.InvalidateSurface();
+    }
 
     public void Next() => this.controller?.Next();
 
@@ -271,7 +279,8 @@ public partial class SlideEditor : ContentView, IDisposable
         {
             Theme = this.EffectiveTheme,
             Scale = scale,
-            IsFocused = this.focused,
+            // Only the caret reads this, so the blink switching it off hides the caret alone.
+            IsFocused = this.focused && this.Blink.Visible,
             IsReadOnly = this.IsReadOnly,
             Watermark = this.Watermark,
             Accent = this.ChromeAccent ?? new ArgbColor(255, 0x2F, 0x6F, 0xED)
@@ -648,6 +657,7 @@ public partial class SlideEditor : ContentView, IDisposable
     void OnInputFocused(object? sender, FocusEventArgs e)
     {
         this.focused = true;
+        this.Blink.Start();
         this.consumedInput = string.Empty;
 #if MACOS
         this.sawInputSinceFocus = false;
@@ -658,6 +668,7 @@ public partial class SlideEditor : ContentView, IDisposable
     void OnInputUnfocused(object? sender, FocusEventArgs e)
     {
         this.focused = false;
+        this.Blink.Stop();
         this.consumedInput = string.Empty;
 #if MACOS
         this.sawInputSinceFocus = false;
@@ -805,6 +816,7 @@ public partial class SlideEditor : ContentView, IDisposable
             return;
 
         this.disposed = true;
+        this.blink?.Stop();
 
         if (this.controller is not null)
         {

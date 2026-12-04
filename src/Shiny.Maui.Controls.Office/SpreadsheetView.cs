@@ -506,6 +506,14 @@ public partial class SpreadsheetView : ContentView, IDisposable
                     break;
                 }
 
+                // A second press on the same spot opens the cell for editing (or fits a column on its
+                // divider), as a double-click does in Excel.
+                if (this.IsDoubleTap(x, y))
+                {
+                    this.controller.DoubleClick(x, y);
+                    break;
+                }
+
                 // SKTouchEventArgs carries no modifier state, so a Ctrl-click cannot be told from a click
                 // here; a desktop host that can see modifiers reaches links through HandleKey or the
                 // context menu's Open Hyperlink.
@@ -590,6 +598,39 @@ public partial class SpreadsheetView : ContentView, IDisposable
         }
     }
 
+    /// <summary>The previous press's <see cref="TimeProvider.GetTimestamp"/>; 0 before the first, and after a double tap.</summary>
+    long lastTapTime;
+    double lastTapX;
+    double lastTapY;
+
+    /// <summary>
+    /// Whether this press continues a double tap.
+    /// </summary>
+    /// <remarks>
+    /// Timed here, as <see cref="SlideEditor"/> does, rather than with a <c>TapGestureRecognizer</c>
+    /// (<c>NumberOfTapsRequired=2</c>): that reports only the second tap and competes with the touch
+    /// events the grid needs for selecting and dragging. The first press has already selected the cell.
+    /// </remarks>
+    bool IsDoubleTap(double x, double y)
+    {
+        var time = ShinyTime.For(this);
+        var now = time.GetTimestamp();
+        var isDouble = this.lastTapTime != 0 &&
+            time.GetElapsedTime(this.lastTapTime, now).TotalMilliseconds < 400 &&
+            Math.Abs(x - this.lastTapX) < 12 &&
+            Math.Abs(y - this.lastTapY) < 12;
+
+        this.lastTapTime = now;
+        this.lastTapX = x;
+        this.lastTapY = y;
+
+        // A double tap must not seed a triple: three quick presses are a double then a single.
+        if (isDouble)
+            this.lastTapTime = 0;
+
+        return isDouble;
+    }
+
     // ---- editing ----
 
     void OnEditingChanged(object? sender, CellRef? cell)
@@ -601,8 +642,13 @@ public partial class SpreadsheetView : ContentView, IDisposable
 
         if (cell is null || this.controller.EditorBounds is not { } bounds)
         {
+            // Hand the keyboard back to the grid, so typing after Enter edits the next cell. Only a host
+            // whose canvas can take focus (the web) does anything with this.
+            var hadKeyboard = this.editor.IsFocused;
             this.editor.IsVisible = false;
             this.assist.Hide();
+            if (hadKeyboard)
+                this.canvas.Focus();
             return;
         }
 

@@ -1732,7 +1732,7 @@ public partial class SlideEditorView
             var result = await FilePicker.Default.PickAsync(new PickOptions
             {
                 PickerTitle = video ? "Insert Video" : "Insert Audio",
-                FileTypes = video ? FilePickerFileType.Videos : null
+                FileTypes = video ? PickerFileTypes.Or(() => FilePickerFileType.Videos) : null
             });
 
             if (result is null)

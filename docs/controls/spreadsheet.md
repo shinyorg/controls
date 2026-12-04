@@ -443,6 +443,8 @@ Alt+=, Ctrl+1, Ctrl+B/I/U, Ctrl+D/R, Ctrl+K, Ctrl+` and the rest. Blazor wires i
 Ctrl/Cmd+S saves and Ctrl/Cmd+P prints. On MAUI call `SpreadsheetView.HandleKey` from a platform key
 hook: MAUI has no portable key-down event and the Office package ships no physical-key hook (the
 `DocumentEditor` has the same seam and the same gap), so without one a MAUI host gets no shortcuts.
+Without a key hook, a cell still opens for editing on a double tap (or double-click), or through the
+formula bar.
 
 **Formula autocomplete.** Typing `=SU` in a cell or the formula bar drops a list of matching functions
 and defined names; inside a call, a tip shows its signature. It is `FormulaAssist`, shared by both hosts.
