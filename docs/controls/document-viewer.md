@@ -85,6 +85,27 @@ render. SkiaSharp on WebAssembly has no access to system fonts and returns a wro
 fallback for every request, so without them every document renders in a single monospace face. MAUI
 uses the platform's own fonts and needs no bundle.
 
+**Every script draws, shaped.** A run's font often has no glyph for some of its characters (Calibri
+and Carlito have no Devanagari, Chinese, Japanese or Thai). Such characters fall back, one by one, to a
+font that has them: a face registered in `OfficeFontRegistry` first, then the platform's fonts. Each
+piece is then shaped with HarfBuzz, so Devanagari vowel signs reorder and conjuncts join, Thai marks
+stack and Arabic letters join ([#78](https://github.com/shinyorg/controls/issues/78)). This covers
+every Office view (document, spreadsheet, slides, notebook, charts) and PDF/PNG export. Text made only
+of Latin characters skips this and costs what it did before. On MAUI the platform fonts cover these
+scripts with nothing to set up. A browser has no system fonts, so a Blazor app registers a font for each
+script it needs, and fallback finds it without being told which family it stands in for:
+
+```csharp
+OfficeFonts.Register(await http.GetByteArrayAsync("fonts/NotoSansDevanagari-Regular.ttf"));
+OfficeFonts.Register(await http.GetByteArrayAsync("fonts/NotoSansSC-Regular.ttf"));
+```
+
+To replace a family outright, add a substitute. It is tried before the built-in ones (Carlito for
+Calibri and so on): `OfficeFontRegistry.Default.AddSubstitute("Calibri", "Noto Sans")`, or
+`OfficeFonts.AddSubstitute` on Blazor. Right-to-left paragraph layout (bidi) is not done yet: an Arabic
+or Hebrew run is shaped and joined, but a line is still laid out left to right. Text with no spaces
+(Chinese, Japanese, Thai) only wraps at spaces for now.
+
 Both preserve the package exactly — opening and saving is byte-identical — and both report what they
 could not draw:
 

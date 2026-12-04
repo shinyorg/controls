@@ -61,8 +61,8 @@ public sealed class ChartPainter : IDisposable
         {
             var titleFont = this.Font(14);
             this.fill.Color = new SKColor(0x59, 0x59, 0x59);
-            var width = titleFont.MeasureText(chart.Title);
-            canvas.DrawText(chart.Title, area.MidX - width / 2, area.Top - titleFont.Metrics.Ascent, SKTextAlign.Left, titleFont, this.fill);
+            var width = this.measurer.MeasureText(chart.Title, titleFont);
+            this.measurer.DrawText(canvas, chart.Title, area.MidX - width / 2, area.Top - titleFont.Metrics.Ascent, SKTextAlign.Left, titleFont, this.fill);
             area.Top += titleFont.Size + 10;
         }
 
@@ -85,8 +85,8 @@ public sealed class ChartPainter : IDisposable
     {
         var font = this.Font(11);
         this.fill.Color = new SKColor(0x80, 0x80, 0x80);
-        var width = font.MeasureText(text);
-        canvas.DrawText(text, area.MidX - width / 2, area.MidY, SKTextAlign.Left, font, this.fill);
+        var width = this.measurer.MeasureText(text, font);
+        this.measurer.DrawText(canvas, text, area.MidX - width / 2, area.MidY, SKTextAlign.Left, font, this.fill);
     }
 
     // ---- axes charts ----
@@ -144,11 +144,11 @@ public sealed class ChartPainter : IDisposable
 
         // Room for the value labels on the value axis and the category labels on the other.
         var valueLabelWidth = Enumerable.Range(0, (int)Math.Round((axisMax - axisMin) / step) + 1)
-            .Select(i => small.MeasureText(Format(axisMin + i * step)))
+            .Select(i => this.measurer.MeasureText(Format(axisMin + i * step), small))
             .DefaultIfEmpty(10)
             .Max();
 
-        var categoryLabelWidth = labels.Count == 0 ? 10 : labels.Take(50).Max(x => small.MeasureText(x));
+        var categoryLabelWidth = labels.Count == 0 ? 10 : labels.Take(50).Max(x => this.measurer.MeasureText(x, small));
 
         var plot = horizontal
             ? new SKRect(area.Left + Math.Min(categoryLabelWidth, area.Width / 3) + 6, area.Top + 4, area.Right - 4, area.Bottom - small.Size - 6)
@@ -175,14 +175,14 @@ public sealed class ChartPainter : IDisposable
             if (horizontal)
             {
                 canvas.DrawLine(position, plot.Top, position, plot.Bottom, this.stroke);
-                var width = small.MeasureText(text);
-                canvas.DrawText(text, position - width / 2, plot.Bottom + small.Size + 2, SKTextAlign.Left, small, this.fill);
+                var width = this.measurer.MeasureText(text, small);
+                this.measurer.DrawText(canvas, text, position - width / 2, plot.Bottom + small.Size + 2, SKTextAlign.Left, small, this.fill);
             }
             else
             {
                 canvas.DrawLine(plot.Left, position, plot.Right, position, this.stroke);
-                var width = small.MeasureText(text);
-                canvas.DrawText(text, plot.Left - width - 4, position + small.Size / 3, SKTextAlign.Left, small, this.fill);
+                var width = this.measurer.MeasureText(text, small);
+                this.measurer.DrawText(canvas, text, plot.Left - width - 4, position + small.Size / 3, SKTextAlign.Left, small, this.fill);
             }
         }
 
@@ -203,13 +203,13 @@ public sealed class ChartPainter : IDisposable
             if (horizontal)
             {
                 var y = plot.Top + band * (c + 0.5f) + small.Size / 3;
-                var width = Math.Min(small.MeasureText(label), plot.Left - area.Left - 6);
-                canvas.DrawText(label, plot.Left - width - 4, y, SKTextAlign.Left, small, this.fill);
+                var width = Math.Min(this.measurer.MeasureText(label, small), plot.Left - area.Left - 6);
+                this.measurer.DrawText(canvas, label, plot.Left - width - 4, y, SKTextAlign.Left, small, this.fill);
             }
             else if (c % labelEvery == 0)
             {
-                var width = small.MeasureText(label);
-                canvas.DrawText(label, plot.Left + band * (c + 0.5f) - width / 2, plot.Bottom + small.Size + 2, SKTextAlign.Left, small, this.fill);
+                var width = this.measurer.MeasureText(label, small);
+                this.measurer.DrawText(canvas, label, plot.Left + band * (c + 0.5f) - width / 2, plot.Bottom + small.Size + 2, SKTextAlign.Left, small, this.fill);
             }
         }
 
@@ -393,7 +393,7 @@ public sealed class ChartPainter : IDisposable
     {
         var font = this.Font(9);
         var swatch = 7f;
-        var widths = entries.Select(x => swatch + 4 + font.MeasureText(x.Name) + 12).ToList();
+        var widths = entries.Select(x => swatch + 4 + this.measurer.MeasureText(x.Name, font) + 12).ToList();
         var total = widths.Sum();
         var x = area.MidX - Math.Min(total, area.Width) / 2;
         var y = area.Bottom - font.Size / 2;
@@ -407,7 +407,7 @@ public sealed class ChartPainter : IDisposable
             canvas.DrawRect(new SKRect(x, y - swatch / 2 - 2, x + swatch, y + swatch / 2 - 2), this.fill);
 
             this.fill.Color = new SKColor(0x59, 0x59, 0x59);
-            canvas.DrawText(entries[i].Name, x + swatch + 4, y + font.Size / 3 - 1, SKTextAlign.Left, font, this.fill);
+            this.measurer.DrawText(canvas, entries[i].Name, x + swatch + 4, y + font.Size / 3 - 1, SKTextAlign.Left, font, this.fill);
             x += widths[i];
         }
 
@@ -419,7 +419,7 @@ public sealed class ChartPainter : IDisposable
     {
         var font = this.Font(9);
         var swatch = 7f;
-        var width = Math.Min(area.Width / 3, entries.Select(x => font.MeasureText(x.Name)).DefaultIfEmpty(0).Max() + swatch + 8);
+        var width = Math.Min(area.Width / 3, entries.Select(x => this.measurer.MeasureText(x.Name, font)).DefaultIfEmpty(0).Max() + swatch + 8);
         var left = area.Right - width;
         var lineHeight = font.Size + 5;
         var y = area.MidY - entries.Count * lineHeight / 2 + lineHeight / 2;
@@ -433,7 +433,7 @@ public sealed class ChartPainter : IDisposable
             canvas.DrawRect(new SKRect(left, y - swatch / 2 - 2, left + swatch, y + swatch / 2 - 2), this.fill);
 
             this.fill.Color = new SKColor(0x59, 0x59, 0x59);
-            canvas.DrawText(name, left + swatch + 4, y + font.Size / 3 - 1, SKTextAlign.Left, font, this.fill);
+            this.measurer.DrawText(canvas, name, left + swatch + 4, y + font.Size / 3 - 1, SKTextAlign.Left, font, this.fill);
             y += lineHeight;
         }
 

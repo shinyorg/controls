@@ -43,7 +43,7 @@ public sealed class SlideChartPainter(SkiaTextMeasurer measurer) : IDisposable
         {
             var font = measurer.GetFont(titleStyle);
             this.fill.Color = ToSk(Ink);
-            canvas.DrawText(chart.Title, area.MidX, area.Top + (float)titleStyle.FontSize, SKTextAlign.Center, font, this.fill);
+            measurer.DrawText(canvas, chart.Title, area.MidX, area.Top + (float)titleStyle.FontSize, SKTextAlign.Center, font, this.fill);
             area.Top += (float)titleStyle.FontSize * 1.6f;
         }
 
@@ -68,7 +68,7 @@ public sealed class SlideChartPainter(SkiaTextMeasurer measurer) : IDisposable
         var font = measurer.GetFont(style);
         var names = chart.Kind == SlideChartKind.Pie ? chart.Categories : chart.Series.Select(x => x.Name).ToList();
         var swatch = (float)style.FontSize * 0.8f;
-        var widths = names.Select(x => swatch + 4 + font.MeasureText(x) + 14).ToList();
+        var widths = names.Select(x => swatch + 4 + measurer.MeasureText(x, font) + 14).ToList();
         var total = widths.Sum();
         var x = area.MidX - total / 2;
         var y = area.Bottom - (float)style.FontSize * 0.4f;
@@ -79,7 +79,7 @@ public sealed class SlideChartPainter(SkiaTextMeasurer measurer) : IDisposable
             canvas.DrawRect(new SKRect(x, y - swatch, x + swatch, y), this.fill);
 
             this.fill.Color = ToSk(Ink);
-            canvas.DrawText(names[i], x + swatch + 4, y, SKTextAlign.Left, font, this.fill);
+            measurer.DrawText(canvas, names[i], x + swatch + 4, y, SKTextAlign.Left, font, this.fill);
             x += widths[i];
         }
 
@@ -128,9 +128,9 @@ public sealed class SlideChartPainter(SkiaTextMeasurer measurer) : IDisposable
         for (var v = min; v <= max + step / 2; v += step)
             labels.Add(Format(v));
 
-        var valueLabelWidth = labels.Select(x => font.MeasureText(x)).DefaultIfEmpty(0).Max() + 6;
+        var valueLabelWidth = labels.Select(x => measurer.MeasureText(x, font)).DefaultIfEmpty(0).Max() + 6;
         var categoryLabelHeight = (float)style.FontSize * 1.6f;
-        var categoryLabelWidth = chart.Categories.Select(x => font.MeasureText(x)).DefaultIfEmpty(0).Max() + 6;
+        var categoryLabelWidth = chart.Categories.Select(x => measurer.MeasureText(x, font)).DefaultIfEmpty(0).Max() + 6;
 
         var plot = horizontal
             ? new SKRect(area.Left + categoryLabelWidth, area.Top, area.Right, area.Bottom - categoryLabelHeight)
@@ -156,12 +156,12 @@ public sealed class SlideChartPainter(SkiaTextMeasurer measurer) : IDisposable
             if (horizontal)
             {
                 canvas.DrawLine(p, plot.Top, p, plot.Bottom, this.stroke);
-                canvas.DrawText(labels[i], p, plot.Bottom + (float)style.FontSize * 1.2f, SKTextAlign.Center, font, this.fill);
+                measurer.DrawText(canvas, labels[i], p, plot.Bottom + (float)style.FontSize * 1.2f, SKTextAlign.Center, font, this.fill);
             }
             else
             {
                 canvas.DrawLine(plot.Left, p, plot.Right, p, this.stroke);
-                canvas.DrawText(labels[i], plot.Left - 4, p + (float)style.FontSize * 0.35f, SKTextAlign.Right, font, this.fill);
+                measurer.DrawText(canvas, labels[i], plot.Left - 4, p + (float)style.FontSize * 0.35f, SKTextAlign.Right, font, this.fill);
             }
         }
 
@@ -176,9 +176,9 @@ public sealed class SlideChartPainter(SkiaTextMeasurer measurer) : IDisposable
             this.fill.Color = ToSk(Ink);
 
             if (horizontal)
-                canvas.DrawText(chart.Categories[c], plot.Left - 4, middle + (float)style.FontSize * 0.35f, SKTextAlign.Right, font, this.fill);
+                measurer.DrawText(canvas, chart.Categories[c], plot.Left - 4, middle + (float)style.FontSize * 0.35f, SKTextAlign.Right, font, this.fill);
             else
-                canvas.DrawText(chart.Categories[c], middle, plot.Bottom + (float)style.FontSize * 1.2f, SKTextAlign.Center, font, this.fill);
+                measurer.DrawText(canvas, chart.Categories[c], middle, plot.Bottom + (float)style.FontSize * 1.2f, SKTextAlign.Center, font, this.fill);
         }
 
         if (chart.Kind == SlideChartKind.Line)

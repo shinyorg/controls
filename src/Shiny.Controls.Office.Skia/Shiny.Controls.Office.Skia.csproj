@@ -9,6 +9,10 @@
 
     <ItemGroup>
         <PackageReference Include="SkiaSharp"/>
+        <!-- Text shaping (Devanagari conjuncts, Thai marks, Arabic joining). The measurer degrades to
+             unshaped glyphs when the native library is missing from a head. -->
+        <PackageReference Include="SkiaSharp.HarfBuzz"/>
+        <PackageReference Include="HarfBuzzSharp"/>
     </ItemGroup>
 
     <ItemGroup>

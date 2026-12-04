@@ -21,6 +21,7 @@ public sealed class OfficeFontRegistry
 {
     readonly Dictionary<FaceKey, SKTypeface> faces = new();
     readonly HashSet<string> families = new(StringComparer.OrdinalIgnoreCase);
+    readonly Dictionary<string, List<string>> substitutes = new(StringComparer.OrdinalIgnoreCase);
 
     readonly record struct FaceKey(string Family, bool Bold, bool Italic);
 
@@ -28,6 +29,12 @@ public sealed class OfficeFontRegistry
     public static OfficeFontRegistry Default { get; } = new();
 
     public int Count => this.faces.Count;
+
+    /// <summary>
+    /// Bumped by every change - a face registered, a substitute added, the registry cleared - so a
+    /// measurer knows its cached fonts are stale.
+    /// </summary>
+    public int Generation { get; private set; }
 
     /// <summary>Families registered here, whatever their weight or slant.</summary>
     public IReadOnlyCollection<string> Families => this.families;
@@ -77,7 +84,68 @@ public sealed class OfficeFontRegistry
 
         this.faces[key] = typeface;
         this.families.Add(family);
+        this.Generation++;
         return family;
+    }
+
+    /// <summary>
+    /// Sets a font up as a stand-in for a family the document names, tried before the built-in
+    /// substitutes (Carlito for Calibri and so on) and before the platform's fonts.
+    /// </summary>
+    /// <example>
+    /// <code>
+    /// registry.AddSubstitute("Calibri", "Noto Sans");
+    /// registry.AddSubstitute("MS Mincho", "Noto Serif JP");
+    /// </code>
+    /// </example>
+    /// <remarks>
+    /// The substitute is used when the requested family is neither registered here nor installed, and
+    /// substitutes added for the same family are tried in the order they were added. A substitute is
+    /// for the run's main face. Characters that face has no glyph for still fall back per character to
+    /// any registered face that has them, so a script font does not need to be a substitute to be used.
+    /// </remarks>
+    public void AddSubstitute(string family, string substitute)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(family);
+        ArgumentException.ThrowIfNullOrWhiteSpace(substitute);
+
+        if (!this.substitutes.TryGetValue(family, out var list))
+        {
+            list = new List<string>();
+            this.substitutes[family] = list;
+        }
+
+        if (list.Contains(substitute, StringComparer.OrdinalIgnoreCase))
+            return;
+
+        list.Add(substitute);
+        this.Generation++;
+    }
+
+    /// <summary>Removes every substitute added for a family.</summary>
+    public bool RemoveSubstitutes(string family)
+    {
+        if (!this.substitutes.Remove(family))
+            return false;
+
+        this.Generation++;
+        return true;
+    }
+
+    /// <summary>The substitutes added for a family, in the order they are tried.</summary>
+    public IReadOnlyList<string> GetSubstitutes(string family)
+        => this.substitutes.TryGetValue(family, out var list) ? list : [];
+
+    /// <summary>
+    /// A registered face that has a glyph for the character, preferring one in the requested style,
+    /// or null when none does.
+    /// </summary>
+    internal SKTypeface? FindCovering(int codepoint, bool bold, bool italic)
+    {
+        var covering = this.faces.Where(x => OfficeTextShaper.HasGlyph(x.Value, codepoint)).ToList();
+
+        return covering.FirstOrDefault(x => x.Key.Bold == bold && x.Key.Italic == italic).Value
+               ?? covering.FirstOrDefault().Value;
     }
 
     /// <summary>
@@ -117,6 +185,7 @@ public sealed class OfficeFontRegistry
 
     public bool Contains(string family) => this.families.Contains(family);
 
+    /// <summary>Removes and disposes every registered face. Substitutes are kept.</summary>
     public void Clear()
     {
         foreach (var typeface in this.faces.Values)
@@ -124,5 +193,6 @@ public sealed class OfficeFontRegistry
 
         this.faces.Clear();
         this.families.Clear();
+        this.Generation++;
     }
 }

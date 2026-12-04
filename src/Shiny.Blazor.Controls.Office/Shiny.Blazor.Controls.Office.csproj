@@ -17,6 +17,8 @@
         <SupportedPlatform Include="browser" />
         <PackageReference Include="Microsoft.AspNetCore.Components.Web"/>
         <PackageReference Include="SkiaSharp.Views.Blazor"/>
+        <!-- libHarfBuzzSharp.a, linked into the runtime alongside libSkiaSharp for text shaping. -->
+        <PackageReference Include="HarfBuzzSharp.NativeAssets.WebAssembly"/>
     </ItemGroup>
 
     <ItemGroup>

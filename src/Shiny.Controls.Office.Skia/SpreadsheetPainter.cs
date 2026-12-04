@@ -413,16 +413,16 @@ public sealed class SpreadsheetPainter : IDisposable
             return;
         }
 
-        var measured = font.MeasureText(text);
+        var measured = this.measurer.MeasureText(text, font);
 
         // A number that does not fit its column shows as ####, as in Excel — clipping the digits would
         // show a different number. General numbers are already shortened by the formatter instead.
         if (kind == CellValueKind.Number && measured > rect.Width - padding * 2 && !string.IsNullOrEmpty(format.NumberFormatCode) && format.NumberFormatCode != "General")
         {
-            var hash = font.MeasureText("#");
+            var hash = this.measurer.MeasureText("#", font);
             var count = Math.Max(1, (int)((rect.Width - padding * 2) / Math.Max(1, hash)));
             text = new string('#', count);
-            measured = font.MeasureText(text);
+            measured = this.measurer.MeasureText(text, font);
         }
 
         var x = alignment switch
@@ -447,7 +447,7 @@ public sealed class SpreadsheetPainter : IDisposable
 
         canvas.Save();
         canvas.ClipRect(clip);
-        canvas.DrawText(text, x, y, SKTextAlign.Left, font, this.fill);
+        this.measurer.DrawText(canvas, text, x, y, SKTextAlign.Left, font, this.fill);
 
         if (format.Underline)
             this.Rule(canvas, x, y + Math.Max(1.5f, metrics.UnderlinePosition ?? 1.5f), measured, ink, font.Size / 14f);
@@ -495,7 +495,7 @@ public sealed class SpreadsheetPainter : IDisposable
             foreach (var word in paragraph.Split(' '))
             {
                 var candidate = line.Length == 0 ? word : line + " " + word;
-                if (line.Length > 0 && font.MeasureText(candidate) > width)
+                if (line.Length > 0 && this.measurer.MeasureText(candidate, font) > width)
                 {
                     lines.Add(line);
                     line = word;
@@ -525,7 +525,7 @@ public sealed class SpreadsheetPainter : IDisposable
 
         for (var i = 0; i < lines.Count; i++)
         {
-            var measured = font.MeasureText(lines[i]);
+            var measured = this.measurer.MeasureText(lines[i], font);
             var x = alignment switch
             {
                 CellHorizontalAlignment.Right => rect.Right - padding - measured,
@@ -533,7 +533,7 @@ public sealed class SpreadsheetPainter : IDisposable
                 _ => rect.Left + padding + indent
             };
 
-            canvas.DrawText(lines[i], x, top + lineHeight * i - metrics.Ascent, SKTextAlign.Left, font, this.fill);
+            this.measurer.DrawText(canvas, lines[i], x, top + lineHeight * i - metrics.Ascent, SKTextAlign.Left, font, this.fill);
         }
 
         canvas.Restore();
@@ -1116,7 +1116,7 @@ public sealed class SpreadsheetPainter : IDisposable
                 foreach (var word in paragraph.Split(' '))
                 {
                     var candidate = line.Length == 0 ? word : line + " " + word;
-                    if (line.Length > 0 && font.MeasureText(candidate) > width - 10)
+                    if (line.Length > 0 && this.measurer.MeasureText(candidate, font) > width - 10)
                     {
                         lines.Add((line, font));
                         line = word;
@@ -1149,7 +1149,7 @@ public sealed class SpreadsheetPainter : IDisposable
             var y = box.Top + 5 - font.Metrics.Ascent;
             foreach (var (text, lineFont) in lines)
             {
-                canvas.DrawText(text, box.Left + 5, y, SKTextAlign.Left, lineFont, this.fill);
+                this.measurer.DrawText(canvas, text, box.Left + 5, y, SKTextAlign.Left, lineFont, this.fill);
                 y += font.Spacing;
             }
         }
@@ -1310,11 +1310,11 @@ public sealed class SpreadsheetPainter : IDisposable
         }
     }
 
-    static void DrawCentred(SKCanvas canvas, string text, SKRect rect, SKFont font, SKPaint paint)
+    void DrawCentred(SKCanvas canvas, string text, SKRect rect, SKFont font, SKPaint paint)
     {
-        var width = font.MeasureText(text);
+        var width = this.measurer.MeasureText(text, font);
         var metrics = font.Metrics;
-        canvas.DrawText(text, rect.MidX - width / 2, rect.MidY - (metrics.Ascent + metrics.Descent) / 2, SKTextAlign.Left, font, paint);
+        this.measurer.DrawText(canvas, text, rect.MidX - width / 2, rect.MidY - (metrics.Ascent + metrics.Descent) / 2, SKTextAlign.Left, font, paint);
     }
 
     /// <summary>
@@ -1367,7 +1367,7 @@ public sealed class SpreadsheetPainter : IDisposable
             {
                 var rect = ToSk(viewport.RangeRect(page));
                 if (rect.IntersectsWith(content))
-                    canvas.DrawText($"Page {number}", rect.MidX, rect.MidY + 12, SKTextAlign.Center, font, this.fill);
+                    this.measurer.DrawText(canvas, $"Page {number}", rect.MidX, rect.MidY + 12, SKTextAlign.Center, font, this.fill);
 
                 number++;
             }

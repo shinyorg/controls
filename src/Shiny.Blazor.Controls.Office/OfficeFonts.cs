@@ -103,4 +103,11 @@ public static class OfficeFonts
 
     /// <summary>Registers an additional font from its bytes, for a face the bundle does not include.</summary>
     public static string? Register(byte[] font) => OfficeFontRegistry.Default.Register(font);
+
+    /// <summary>
+    /// Uses a registered family in place of one documents name, before the built-in substitutes.
+    /// See <see cref="OfficeFontRegistry.AddSubstitute"/>.
+    /// </summary>
+    public static void AddSubstitute(string family, string substitute)
+        => OfficeFontRegistry.Default.AddSubstitute(family, substitute);
 }
