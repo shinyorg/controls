@@ -233,7 +233,8 @@ public class RangePickerTests
         picker.Open();
 
         // The calendar does not scroll vertically, so the card does - for a short or landscape screen.
-        picker.PopupCard.ShouldBeOfType<Border>().Content.ShouldBeOfType<ScrollView>();
+        // A ScrollView subclass that hugs its content on Android (#82), so not exactly ScrollView.
+        picker.PopupCard.ShouldBeOfType<Border>().Content.ShouldBeAssignableTo<ScrollView>();
         picker.Cancel();
     }
 

@@ -246,9 +246,10 @@ public partial class KanbanView
             InputTransparent = true,
             Opacity = 0.95,
             Rotation = 2,
-            Shadow = new Shadow { Radius = 12, Opacity = 0.3f, Offset = new Point(0, 6), Brush = Colors.Black },
             StrokeShape = new RoundRectangle().WithCornerRadius(ShinyThemeKeys.Shape.CornerMediumRadius)
         };
+        // Lifted off the board: the theme's elevation, so a flat or outline pack draws it its own way.
+        ghost.SetDynamicResource(ShadowProperty, ShinyThemeKeys.Elevation.Level3);
         AbsoluteLayout.SetLayoutBounds(ghost, origin);
         return ghost;
     }
