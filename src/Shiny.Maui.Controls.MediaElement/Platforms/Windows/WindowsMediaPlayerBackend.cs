@@ -1,5 +1,6 @@
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Media;
+using Windows.Media.Casting;
 using Windows.Media.Playback;
 using Windows.System.Display;
 using WinPlayer = Windows.Media.Playback.MediaPlayer;
@@ -24,6 +25,13 @@ class WindowsMediaPlayerBackend : IMediaPlayerBackend
     bool keepScreenOnActive;
     bool disposed;
 
+    // casting
+    bool allowsExternalPlayback = true;
+    CastingDevicePicker? castPicker;
+    CastingConnection? castConnection;
+    string? castDeviceName;
+    bool isCasting;
+
     public WindowsMediaPlayerBackend()
     {
         this.player.AutoPlay = false;
@@ -42,7 +50,8 @@ class WindowsMediaPlayerBackend : IMediaPlayerBackend
         MediaPlaybackCapabilities.BackgroundAudio
         | MediaPlaybackCapabilities.PlaybackRate
         | MediaPlaybackCapabilities.Volume
-        | MediaPlaybackCapabilities.BufferProgress;
+        | MediaPlaybackCapabilities.BufferProgress
+        | MediaPlaybackCapabilities.ExternalPlayback;
     // No PictureInPicture: WinUI has no per-element PiP. The nearest thing, a compact-overlay AppWindow,
     // shrinks the whole app window rather than detaching the video, so it is not offered as PiP.
 
@@ -69,6 +78,8 @@ class WindowsMediaPlayerBackend : IMediaPlayerBackend
     public event EventHandler<bool>? PictureInPictureChanged;
     public event EventHandler<MediaRemoteCommand>? RemoteCommandReceived;
 #pragma warning restore CS0067
+
+    public event EventHandler? ExternalPlaybackChanged;
 
 
     public void SetOutput(object? nativeView)
@@ -227,6 +238,181 @@ class WindowsMediaPlayerBackend : IMediaPlayerBackend
     public Task ExitPictureInPictureAsync() => Task.CompletedTask;
 
 
+    // ── casting (Miracast, DLNA and other cast receivers) ────────────────────────────────────────
+
+    public bool IsExternalPlaybackActive => this.isCasting;
+
+    public string? ExternalPlaybackDeviceName => this.isCasting ? this.castDeviceName : null;
+
+    public void SetAllowsExternalPlayback(bool allowed)
+    {
+        this.allowsExternalPlayback = allowed;
+        if (!allowed)
+            _ = this.StopExternalPlaybackAsync();
+    }
+
+    public Task<bool> TryShowExternalPlaybackPickerAsync(Rect anchor)
+    {
+        if (!this.allowsExternalPlayback || this.disposed)
+            return Task.FromResult(false);
+
+        var hwnd = GetWindowHandle();
+        if (hwnd == IntPtr.Zero)
+            return Task.FromResult(false);
+
+        try
+        {
+            this.ReleasePicker();
+
+            var picker = new CastingDevicePicker();
+            picker.Filter.SupportsVideo = true;
+            picker.Filter.SupportsAudio = true;
+            picker.Filter.SupportedCastingSources.Add(this.player.GetAsCastingSource());
+
+            // A WinUI 3 desktop app has no CoreWindow for the picker to find on its own, so it is told which window
+            // to belong to, the way FileOpenPicker is.
+            WinRT.Interop.InitializeWithWindow.Initialize(picker, hwnd);
+
+            picker.CastingDeviceSelected += this.OnCastingDeviceSelected;
+            this.castPicker = picker;
+
+            picker.Show(
+                new Windows.Foundation.Rect(anchor.X, anchor.Y, Math.Max(anchor.Width, 1), Math.Max(anchor.Height, 1)),
+                Windows.UI.Popups.Placement.Above);
+
+            return Task.FromResult(true);
+        }
+        catch (Exception)
+        {
+            // No picker in this host (some unpackaged or sandboxed configurations). A dead cast button beats a crash.
+            this.ReleasePicker();
+            return Task.FromResult(false);
+        }
+    }
+
+    public async Task StopExternalPlaybackAsync()
+    {
+        var connection = this.castConnection;
+        if (connection is null)
+            return;
+
+        try
+        {
+            await connection.DisconnectAsync();
+        }
+        catch (Exception)
+        {
+            // already gone
+        }
+
+        this.ReleaseConnection();
+        this.SetCasting(false);
+    }
+
+    // Arrives off the UI thread.
+    void OnCastingDeviceSelected(CastingDevicePicker sender, CastingDeviceSelectedEventArgs args)
+    {
+        var device = args.SelectedCastingDevice;
+        OnMain(async () =>
+        {
+            if (this.disposed)
+                return;
+
+            // Picking another receiver while casting moves the cast rather than stacking a second connection.
+            this.ReleaseConnection();
+
+            var connection = device.CreateCastingConnection();
+            connection.StateChanged += this.OnCastStateChanged;
+            connection.ErrorOccurred += this.OnCastError;
+            this.castConnection = connection;
+            this.castDeviceName = device.FriendlyName;
+
+            try
+            {
+                var status = await connection.RequestStartCastingAsync(this.player.GetAsCastingSource());
+                if (status != CastingConnectionErrorStatus.Succeeded)
+                {
+                    this.ReleaseConnection();
+                    this.SetCasting(false);
+                }
+            }
+            catch (Exception)
+            {
+                this.ReleaseConnection();
+                this.SetCasting(false);
+            }
+        });
+    }
+
+    void OnCastStateChanged(CastingConnection sender, object args)
+        => OnMain(() =>
+        {
+            if (!ReferenceEquals(sender, this.castConnection))
+                return;
+
+            switch (sender.State)
+            {
+                case CastingConnectionState.Connected:
+                case CastingConnectionState.Rendering:
+                    this.SetCasting(true);
+                    break;
+
+                case CastingConnectionState.Disconnected:
+                    this.ReleaseConnection();
+                    this.SetCasting(false);
+                    break;
+            }
+        });
+
+    void OnCastError(CastingConnection sender, CastingConnectionErrorOccurredEventArgs args)
+        => OnMain(() =>
+        {
+            if (!ReferenceEquals(sender, this.castConnection))
+                return;
+
+            this.ReleaseConnection();
+            this.SetCasting(false);
+        });
+
+    void SetCasting(bool casting)
+    {
+        if (casting == this.isCasting)
+            return;
+
+        this.isCasting = casting;
+        this.ExternalPlaybackChanged?.Invoke(this, EventArgs.Empty);
+    }
+
+    void ReleaseConnection()
+    {
+        if (this.castConnection is null)
+            return;
+
+        this.castConnection.StateChanged -= this.OnCastStateChanged;
+        this.castConnection.ErrorOccurred -= this.OnCastError;
+        this.castConnection.Dispose();
+        this.castConnection = null;
+    }
+
+    void ReleasePicker()
+    {
+        if (this.castPicker is null)
+            return;
+
+        this.castPicker.CastingDeviceSelected -= this.OnCastingDeviceSelected;
+        this.castPicker = null;
+    }
+
+    static IntPtr GetWindowHandle()
+    {
+        // Fully qualified: Microsoft.UI.Xaml has an Application too.
+        var window = Microsoft.Maui.Controls.Application.Current?.Windows.FirstOrDefault()?.Handler?.PlatformView
+            as Microsoft.UI.Xaml.Window;
+
+        return window is null ? IntPtr.Zero : WinRT.Interop.WindowNative.GetWindowHandle(window);
+    }
+
+
     // ── player events (all arrive off the UI thread) ─────────────────────────────────────────────
 
     void OnMediaOpened(WinPlayer sender, object args)
@@ -302,6 +488,24 @@ class WindowsMediaPlayerBackend : IMediaPlayerBackend
         this.disposed = true;
 
         this.SetKeepScreenOn(false);
+        this.ReleasePicker();
+
+        // End a cast in progress so the receiver doesn't keep playing a player that no longer exists. Not awaited
+        // (Dispose is synchronous), so the connection is unhooked but not disposed under its own disconnect.
+        if (this.castConnection is { } connection)
+        {
+            connection.StateChanged -= this.OnCastStateChanged;
+            connection.ErrorOccurred -= this.OnCastError;
+            this.castConnection = null;
+            try
+            {
+                _ = connection.DisconnectAsync();
+            }
+            catch (Exception)
+            {
+                // already gone
+            }
+        }
 
         this.player.MediaEnded -= this.OnMediaEnded;
         this.player.MediaFailed -= this.OnMediaFailed;

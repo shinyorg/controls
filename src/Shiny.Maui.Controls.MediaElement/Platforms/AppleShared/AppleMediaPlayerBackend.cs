@@ -26,9 +26,13 @@ partial class AppleMediaPlayerBackend : IMediaPlayerBackend
     IDisposable? timeControlObserver;
     IDisposable? loadedRangesObserver;
     IDisposable? presentationSizeObserver;
+    IDisposable? externalPlaybackObserver;
     NSObject? endObserver;
     NSObject? backgroundObserver;
     NSObject? foregroundObserver;
+#if IOS || MACCATALYST
+    NSObject? routeObserver;
+#endif
 
     MediaAspect aspect = MediaAspect.AspectFit;
     MediaMetadata? metadata;
@@ -38,6 +42,8 @@ partial class AppleMediaPlayerBackend : IMediaPlayerBackend
     double rate = 1d;
     bool isDetachedForBackground;
     bool disposed;
+    bool isExternalPlaybackActive;
+    string? externalDeviceName;
 
 #if IOS || MACCATALYST
     AVPictureInPictureController? pipController;
@@ -53,6 +59,19 @@ partial class AppleMediaPlayerBackend : IMediaPlayerBackend
 
         this.timeControlObserver = this.player.AddObserver(
             "timeControlStatus", NSKeyValueObservingOptions.New, _ => this.OnMain(this.SyncState));
+
+        // AirPlay. AVPlayer allows external playback by default; set it anyway so the default is ours, not the OS's.
+        this.player.AllowsExternalPlayback = true;
+#if IOS || MACCATALYST
+        // With screen mirroring on, send the video itself to the Apple TV rather than mirroring a phone-sized copy.
+        this.player.UsesExternalPlaybackWhileExternalScreenIsActive = true;
+
+        // Sound-only AirPlay (a HomePod, an AirPlay speaker) is an audio route change, not externalPlaybackActive.
+        this.routeObserver = NSNotificationCenter.DefaultCenter.AddObserver(
+            AVAudioSession.RouteChangeNotification, _ => this.OnMain(this.UpdateExternalPlayback));
+#endif
+        this.externalPlaybackObserver = this.player.AddObserver(
+            "externalPlaybackActive", NSKeyValueObservingOptions.New, _ => this.OnMain(this.UpdateExternalPlayback));
 
 #if IOS || MACCATALYST
         // Video decode is killed when the app backgrounds; audio survives only if the layer lets go of the
@@ -76,7 +95,8 @@ partial class AppleMediaPlayerBackend : IMediaPlayerBackend
                 | MediaPlaybackCapabilities.BufferProgress
                 | MediaPlaybackCapabilities.FrameAnalysis
                 | MediaPlaybackCapabilities.AudioAnalysis
-                | MediaPlaybackCapabilities.SourceAudioAnalysis;
+                | MediaPlaybackCapabilities.SourceAudioAnalysis
+                | MediaPlaybackCapabilities.ExternalPlayback;
 
 #if IOS || MACCATALYST
             // macOS AVKit can do PiP too, but the AppKit MAUI host is preview-quality and untested here,
@@ -122,6 +142,11 @@ partial class AppleMediaPlayerBackend : IMediaPlayerBackend
 
     public event EventHandler<MediaRemoteCommand>? RemoteCommandReceived;
 
+    public event EventHandler? ExternalPlaybackChanged;
+
+    /// <summary>The player itself, for the macOS AirPlay picker, which routes one particular player.</summary>
+    internal AVPlayer AVPlayer => this.player;
+
 
     // ── output ───────────────────────────────────────────────────────────────────────────────────
 
@@ -166,6 +191,7 @@ partial class AppleMediaPlayerBackend : IMediaPlayerBackend
         this.Duration = TimeSpan.Zero;
         this.BufferedProgress = 0;
         this.VideoSize = Size.Zero;
+        this.UpdateExternalPlayback();
 
         if (source is null)
         {
@@ -214,6 +240,7 @@ partial class AppleMediaPlayerBackend : IMediaPlayerBackend
                 this.OnItemReady(this.item);
                 this.Duration = ToTimeSpan(this.item.Duration);
                 this.UpdateVideoSize();
+                this.UpdateExternalPlayback();
                 this.UpdateBuffered();
                 this.MediaOpened?.Invoke(this, EventArgs.Empty);
                 this.SyncState();
@@ -258,6 +285,9 @@ partial class AppleMediaPlayerBackend : IMediaPlayerBackend
 
         this.VideoSize = next;
         this.VideoSizeChanged?.Invoke(this, EventArgs.Empty);
+
+        // whether sound-only AirPlay counts as "playing elsewhere" depends on there being a picture
+        this.UpdateExternalPlayback();
     }
 
     void UpdateBuffered()
@@ -497,6 +527,50 @@ partial class AppleMediaPlayerBackend : IMediaPlayerBackend
     }
 
 
+    // ── external playback (AirPlay) ──────────────────────────────────────────────────────────────
+
+    public bool IsExternalPlaybackActive => this.isExternalPlaybackActive;
+
+    public string? ExternalPlaybackDeviceName => this.externalDeviceName;
+
+    public void SetAllowsExternalPlayback(bool allowed) => this.player.AllowsExternalPlayback = allowed;
+
+    void UpdateExternalPlayback()
+    {
+        if (this.disposed)
+            return;
+
+        // The video is on an Apple TV (or AirPlay-capable TV).
+        var active = this.player.ExternalPlaybackActive;
+        string? name = null;
+
+#if IOS || MACCATALYST
+        // The route names the receiver. Sound-only AirPlay counts as playing elsewhere only when there is no picture
+        // here: the sound of a video going to a HomePod while the video stays on screen is like headphones.
+        var airPlay = AVAudioSession.SharedInstance().CurrentRoute.Outputs
+            .FirstOrDefault(o => String.Equals(o.PortType?.ToString(), AVAudioSession.PortAirPlay?.ToString(), StringComparison.Ordinal));
+
+        if (airPlay is not null)
+        {
+            name = airPlay.PortName;
+            // Ready, so an empty presentation size really means audio-only rather than "not known yet".
+            if (this.item is { Status: AVPlayerItemStatus.ReadyToPlay } && this.VideoSize == Size.Zero)
+                active = true;
+        }
+#endif
+        // macOS has no audio session to read a name from, so only the active state is known there.
+        if (!active)
+            name = null;
+
+        if (active == this.isExternalPlaybackActive && name == this.externalDeviceName)
+            return;
+
+        this.isExternalPlaybackActive = active;
+        this.externalDeviceName = name;
+        this.ExternalPlaybackChanged?.Invoke(this, EventArgs.Empty);
+    }
+
+
     // ── state ────────────────────────────────────────────────────────────────────────────────────
 
     void SyncState()
@@ -590,6 +664,16 @@ partial class AppleMediaPlayerBackend : IMediaPlayerBackend
 #endif
         this.timeControlObserver?.Dispose();
         this.timeControlObserver = null;
+        this.externalPlaybackObserver?.Dispose();
+        this.externalPlaybackObserver = null;
+
+#if IOS || MACCATALYST
+        if (this.routeObserver is not null)
+        {
+            NSNotificationCenter.DefaultCenter.RemoveObserver(this.routeObserver);
+            this.routeObserver = null;
+        }
+#endif
 
         if (this.backgroundObserver is not null)
         {

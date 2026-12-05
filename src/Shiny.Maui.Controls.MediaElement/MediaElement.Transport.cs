@@ -19,6 +19,7 @@ public partial class MediaElement
     MediaGlyphButton muteButton = null!;
     MediaGlyphButton fullScreenButton = null!;
     MediaGlyphButton pipButton = null!;
+    CastButton castButton = null!;
     MediaSeekBar seekBar = null!;
     // Shiny's Slider, not Microsoft.Maui.Controls.Slider — the enclosing namespace wins the lookup, but
     // the two are one character apart in a file that also uses plenty of MAUI types, so spell it out.
@@ -48,6 +49,9 @@ public partial class MediaElement
 
         this.pipButton = new MediaGlyphButton(MediaGlyph.PictureInPicture, "MediaPictureInPictureButton", "Picture in picture");
         this.pipButton.Tapped += async (_, _) => await this.TryEnterPictureInPictureAsync().ConfigureAwait(true);
+
+        // The AirPlay button on Apple (the system's own route button), a cast glyph on Windows.
+        this.castButton = new CastButton { Player = this, AutomationId = "MediaCastButton" };
 
         this.seekBar = new MediaSeekBar { HorizontalOptions = LayoutOptions.Fill };
         this.seekBar.DragStarted += (_, _) => this.isScrubbing = true;
@@ -100,6 +104,7 @@ public partial class MediaElement
                 new ColumnDefinition(GridLength.Auto),  // total
                 new ColumnDefinition(GridLength.Auto),  // mute
                 new ColumnDefinition(GridLength.Auto),  // volume
+                new ColumnDefinition(GridLength.Auto),  // cast / AirPlay
                 new ColumnDefinition(GridLength.Auto),  // picture-in-picture
                 new ColumnDefinition(GridLength.Auto)   // fullscreen
             }
@@ -111,8 +116,9 @@ public partial class MediaElement
         this.transportRow.Add(this.durationLabel, 3);
         this.transportRow.Add(this.muteButton, 4);
         this.transportRow.Add(this.volumeSlider, 5);
-        this.transportRow.Add(this.pipButton, 6);
-        this.transportRow.Add(this.fullScreenButton, 7);
+        this.transportRow.Add(this.castButton, 6);
+        this.transportRow.Add(this.pipButton, 7);
+        this.transportRow.Add(this.fullScreenButton, 8);
 
         this.transportBar = new Border
         {
@@ -163,6 +169,9 @@ public partial class MediaElement
             Content = this.errorLabel
         };
 
+        // Under the tap catcher so a tap on "Playing on …" still brings the bar back.
+        this.BuildExternalPlaybackOverlay();
+
         this.rootGrid.Add(this.tapCatcher);
         this.rootGrid.Add(this.busyOverlay);
         this.rootGrid.Add(this.errorOverlay);
@@ -201,6 +210,10 @@ public partial class MediaElement
 
         this.pipButton.IsVisible = this.ShowPictureInPictureButton
             && this.Capabilities.HasFlag(MediaPlaybackCapabilities.PictureInPicture);
+
+        this.castButton.IsVisible = this.ShowCastButton
+            && this.AllowsExternalPlayback
+            && this.Capabilities.HasFlag(MediaPlaybackCapabilities.ExternalPlayback);
 
         this.UpdateFullScreenGlyph();
     }
@@ -276,6 +289,9 @@ public partial class MediaElement
         this.muteButton.GlyphColor = control;
         this.fullScreenButton.GlyphColor = control;
         this.pipButton.GlyphColor = control;
+        this.castButton.Color = control;
+        this.externalGlyph.GlyphColor = control;
+        this.externalLabel.TextColor = control;
         this.positionLabel.TextColor = control;
         this.durationLabel.TextColor = control;
         this.errorLabel.TextColor = control;

@@ -90,6 +90,26 @@
     text-align: center;
 }
 
+/* "playing on another device" — the local picture stops while a TV plays it */
+.shiny-media-external {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: var(--shiny-spacing-2, 8px);
+    color: var(--shiny-media-control, #fff);
+    font-size: calc(0.82rem * var(--shiny-type-scale, 1));
+    line-height: 1.4;
+    pointer-events: none;
+}
+
+.shiny-media-external svg {
+    width: 44px;
+    height: 44px;
+}
+
 /* ── transport bar ────────────────────────────────────────────────────────────────────────────── */
 
 .shiny-media-bar {
@@ -151,6 +171,11 @@
     width: 100%;
     height: 100%;
     fill: currentColor;
+}
+
+/* casting: the button takes the theme's primary colour while playback is on another device */
+.shiny-media-btn-active {
+    color: var(--shiny-media-cast-active, var(--shiny-color-primary, #4C9AFF));
 }
 
 .shiny-media-time {

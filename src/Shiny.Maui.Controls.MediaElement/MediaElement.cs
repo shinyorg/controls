@@ -110,6 +110,7 @@ public partial class MediaElement : ContentView
         this.Duration = this.backend.Duration;
         this.Capabilities = this.backend.Capabilities;
         this.SetVideoSizeFromBackend();
+        this.SyncExternalPlayback();
 
         this.UpdatePlayPauseGlyph();
         this.UpdateBusyOverlay();
@@ -132,6 +133,7 @@ public partial class MediaElement : ContentView
         b.Failed += this.OnBackendFailed;
         b.PictureInPictureChanged += this.OnBackendPipChanged;
         b.RemoteCommandReceived += this.OnBackendRemoteCommand;
+        b.ExternalPlaybackChanged += this.OnBackendExternalPlaybackChanged;
     }
 
     void UnsubscribeBackend(IMediaPlayerBackend b)
@@ -143,6 +145,7 @@ public partial class MediaElement : ContentView
         b.Failed -= this.OnBackendFailed;
         b.PictureInPictureChanged -= this.OnBackendPipChanged;
         b.RemoteCommandReceived -= this.OnBackendRemoteCommand;
+        b.ExternalPlaybackChanged -= this.OnBackendExternalPlaybackChanged;
     }
 
     /// <summary>
@@ -177,6 +180,7 @@ public partial class MediaElement : ContentView
         this.SubscribeBackend(created);
         this.surface.Backend = created;
         this.ApplyTransportVisibility();
+        this.RaiseBackendChanged();
     }
 
     protected override void OnHandlerChanging(HandlerChangingEventArgs args)
@@ -206,6 +210,8 @@ public partial class MediaElement : ContentView
 
         this.backend = null;
         this.surface.Backend = null;
+        this.SyncExternalPlayback();
+        this.RaiseBackendChanged();
     }
 
     protected override void OnHandlerChanged()
@@ -243,6 +249,7 @@ public partial class MediaElement : ContentView
         this.backend.SetLooping(this.IsLooping);
         this.backend.SetAspect(this.Aspect);
         this.backend.SetKeepScreenOn(this.KeepScreenOn);
+        this.backend.SetAllowsExternalPlayback(this.AllowsExternalPlayback);
         this.ApplyBackgroundPlayback();
     }
 
@@ -259,6 +266,8 @@ public partial class MediaElement : ContentView
         this.ShowFullScreenButton = owner.ShowFullScreenButton;
         this.ShowTimeLabels = owner.ShowTimeLabels;
         this.ShowPictureInPictureButton = owner.ShowPictureInPictureButton;
+        this.ShowCastButton = owner.ShowCastButton;
+        this.AllowsExternalPlayback = owner.AllowsExternalPlayback;
         this.AutoHideTransportBar = owner.AutoHideTransportBar;
         this.TransportBarAutoHideDelay = owner.TransportBarAutoHideDelay;
         this.TransportBarBackgroundColor = owner.TransportBarBackgroundColor;

@@ -42,6 +42,8 @@ public partial class MediaElement : IAsyncDisposable
     bool appliedLoop;
     MediaAspect appliedAspect = (MediaAspect)(-1);
     string? appliedMetadataKey;
+    bool? appliedAllowsExternalPlayback;
+    bool isCastAvailable;
 
 
     // ── parameters ───────────────────────────────────────────────────────────────────────────────
@@ -109,6 +111,22 @@ public partial class MediaElement : IAsyncDisposable
 
     /// <summary>Show the Picture-in-Picture button. Hidden automatically where the browser lacks the API.</summary>
     [Parameter] public bool ShowPictureInPictureButton { get; set; }
+
+    /// <summary>
+    /// Show the cast button: Safari's AirPlay picker, or the Remote Playback (Chromecast) picker in Chrome and Edge.
+    /// Hidden where the browser has neither, while it has found no device, and while
+    /// <see cref="AllowsExternalPlayback"/> is off. Place a <see cref="CastButton"/> yourself to put it elsewhere.
+    /// </summary>
+    [Parameter] public bool ShowCastButton { get; set; }
+
+    /// <summary>
+    /// Allow the browser to send playback to another device (its own AirPlay or cast button included). Default
+    /// <c>true</c>. Sets <c>disableRemotePlayback</c> and <c>x-webkit-airplay</c> on the video element.
+    /// </summary>
+    [Parameter] public bool AllowsExternalPlayback { get; set; } = true;
+
+    /// <summary>Raised when playback moves to another device or comes back.</summary>
+    [Parameter] public EventCallback<bool> OnExternalPlaybackChanged { get; set; }
 
     /// <summary>Fade the transport bar out after <see cref="TransportBarAutoHideDelay"/> of no interaction while playing.</summary>
     [Parameter] public bool AutoHideTransportBar { get; set; } = true;
@@ -186,6 +204,25 @@ public partial class MediaElement : IAsyncDisposable
     /// <summary>What this browser will actually honour. Probed once on start.</summary>
     public MediaBrowserCapabilities Capabilities => this.capabilities;
 
+    /// <summary>
+    /// Whether the media is playing on another device (an Apple TV, a Chromecast). The browser doesn't say which, so
+    /// unlike the MAUI control there is no device name.
+    /// </summary>
+    public bool IsExternalPlaybackActive { get; private set; }
+
+    /// <summary>
+    /// Whether the browser has found a device to send playback to. The cast button stays hidden until it has. Where
+    /// the browser can't watch for devices in the background (Chrome on Android) this is <c>true</c> and the picker
+    /// itself reports an empty search.
+    /// </summary>
+    public bool IsCastAvailable => this.isCastAvailable;
+
+    /// <summary>Whether the cast button would be offered right now: supported, allowed and a device found.</summary>
+    public bool CanCast => this.capabilities.RemotePlayback && this.AllowsExternalPlayback && this.isCastAvailable;
+
+    // Lets a standalone CastButton re-render when the player's cast state changes.
+    internal event Action? ExternalPlaybackStateChanged;
+
 
     // ── lifecycle ────────────────────────────────────────────────────────────────────────────────
 
@@ -259,6 +296,13 @@ public partial class MediaElement : IAsyncDisposable
         {
             this.appliedAspect = this.Aspect;
             await this.module.InvokeVoidAsync("setObjectFit", this.mediaEl, ToObjectFit(this.Aspect)).ConfigureAwait(true);
+        }
+
+        if (this.appliedAllowsExternalPlayback != this.AllowsExternalPlayback)
+        {
+            this.appliedAllowsExternalPlayback = this.AllowsExternalPlayback;
+            await this.module.InvokeVoidAsync("setAllowsExternalPlayback", this.mediaEl, this.AllowsExternalPlayback).ConfigureAwait(true);
+            this.ExternalPlaybackStateChanged?.Invoke();
         }
 
         await this.ApplyAnalysisAsync().ConfigureAwait(true);
@@ -412,6 +456,21 @@ public partial class MediaElement : IAsyncDisposable
             await this.module.InvokeVoidAsync("exitPictureInPicture").ConfigureAwait(true);
     }
 
+    /// <summary>
+    /// Open the browser's device picker: AirPlay in Safari, the cast dialog in Chrome and Edge. Must be called from a
+    /// user gesture (a click), or the browser refuses. Returns <c>false</c> where the browser has no picker, external
+    /// playback is off, or the user dismissed it. While casting, the same picker is where the user stops: there is no
+    /// web API to end a cast from code.
+    /// </summary>
+    public async Task<bool> TryShowExternalPlaybackPickerAsync()
+    {
+        if (this.module is null || !this.capabilities.RemotePlayback || !this.AllowsExternalPlayback)
+            return false;
+
+        this.KeepTransportBarAwake();
+        return await this.module.InvokeAsync<bool>("showCastPicker", this.mediaEl).ConfigureAwait(true);
+    }
+
 
     // ── JS callbacks ─────────────────────────────────────────────────────────────────────────────
 
@@ -521,6 +580,31 @@ public partial class MediaElement : IAsyncDisposable
         this.StateHasChanged();
     }
 
+    /// <summary>Called by the JS module when playback moves to another device or comes back. Not for app code.</summary>
+    [JSInvokable]
+    public async Task OnExternalPlaybackChangedJs(bool isActive)
+    {
+        if (isActive == this.IsExternalPlaybackActive)
+            return;
+
+        this.IsExternalPlaybackActive = isActive;
+        this.ExternalPlaybackStateChanged?.Invoke();
+        await this.OnExternalPlaybackChanged.InvokeAsync(isActive).ConfigureAwait(true);
+        this.StateHasChanged();
+    }
+
+    /// <summary>Called by the JS module when the browser finds, or loses, a device to cast to. Not for app code.</summary>
+    [JSInvokable]
+    public void OnCastAvailabilityChangedJs(bool isAvailable)
+    {
+        if (isAvailable == this.isCastAvailable)
+            return;
+
+        this.isCastAvailable = isAvailable;
+        this.ExternalPlaybackStateChanged?.Invoke();
+        this.StateHasChanged();
+    }
+
     [JSInvokable]
     public void OnRemoteCommand(string command)
     {
@@ -549,6 +633,8 @@ public partial class MediaElement : IAsyncDisposable
     string MuteLabel => this.IsMuted ? "Unmute" : "Mute";
 
     string FullScreenLabel => this.IsFullScreen ? "Exit full screen" : "Enter full screen";
+
+    string CastLabel => this.IsExternalPlaybackActive ? "Playing on another device" : "Play on another device";
 
     double SeekMax => this.Duration > TimeSpan.Zero ? this.Duration.TotalSeconds : 1d;
 

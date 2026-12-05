@@ -1,0 +1,19 @@
+@namespace Shiny.Blazor.Controls.Media
+@implements IDisposable
+
+@if (Player is { CanCast: true })
+{
+    <button type="button"
+            class="shiny-cast-button @(Player.IsExternalPlaybackActive ? "shiny-cast-button-active" : null) @CssClass"
+            style="@Style"
+            title="@Label"
+            aria-label="@Label"
+            aria-pressed="@(Player.IsExternalPlaybackActive ? "true" : "false")"
+            @onclick="ShowPickerAsync">
+        <svg viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+            <path fill="none" d="M3 9V6.5A1.5 1.5 0 0 1 4.5 5h15A1.5 1.5 0 0 1 21 6.5v11a1.5 1.5 0 0 1-1.5 1.5H13" />
+            <path fill="none" d="M3 12a7 7 0 0 1 7 7M3 15.5A3.5 3.5 0 0 1 6.5 19" />
+            <circle cx="3.6" cy="18.4" r="1.3" fill="currentColor" stroke="none" />
+        </svg>
+    </button>
+}

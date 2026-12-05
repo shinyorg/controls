@@ -55,4 +55,10 @@ public class MediaBrowserCapabilities
 
     /// <summary>Whether <c>navigator.mediaSession</c> is available for OS transport metadata.</summary>
     public bool MediaSession { get; set; }
+
+    /// <summary>
+    /// Whether the browser can send playback to another device: Safari's AirPlay picker, or the Remote Playback API
+    /// (Chromecast in Chrome and Edge). Firefox has neither.
+    /// </summary>
+    public bool RemotePlayback { get; set; }
 }

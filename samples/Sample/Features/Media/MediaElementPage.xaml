@@ -23,7 +23,8 @@
                                     Source="https://media.w3.org/2010/05/sintel/trailer.mp4"
                                     HeightRequest="220"
                                     Aspect="AspectFit"
-                                    ShowPictureInPictureButton="True" />
+                                    ShowPictureInPictureButton="True"
+                                    ShowCastButton="True" />
 
                 <!-- ── live state ─────────────────────────────────────────────────────── -->
                 <Border Padding="12"
@@ -59,6 +60,16 @@
                                     <Span Text="{Binding Source={x:Reference Player}, Path=VideoSize.Width, Mode=OneWay, StringFormat='{0:0}'}" />
                                     <Span Text=" x " />
                                     <Span Text="{Binding Source={x:Reference Player}, Path=VideoSize.Height, Mode=OneWay, StringFormat='{0:0}'}" />
+                                </FormattedString>
+                            </Label.FormattedText>
+                        </Label>
+                        <Label FontSize="12">
+                            <Label.FormattedText>
+                                <FormattedString>
+                                    <Span Text="Playing elsewhere: " FontAttributes="Bold" />
+                                    <Span Text="{Binding Source={x:Reference Player}, Path=IsExternalPlaybackActive}" />
+                                    <Span Text="  " />
+                                    <Span Text="{Binding Source={x:Reference Player}, Path=ExternalPlaybackDeviceName}" />
                                 </FormattedString>
                             </Label.FormattedText>
                         </Label>
@@ -184,6 +195,22 @@
                         </x:Array>
                     </Picker.ItemsSource>
                 </Picker>
+
+                <!-- ── cast / AirPlay ─────────────────────────────────────────────────── -->
+                <Label Text="Cast and AirPlay" FontAttributes="Bold" FontSize="15" />
+                <Label Text="ShowCastButton puts the system AirPlay button in the bar on iOS, Mac Catalyst and macOS, and a cast button that opens the Windows cast picker on Windows. CastButton is the same button on its own, for a toolbar or your own controls."
+                       FontSize="12"
+                       TextColor="Gray" />
+
+                <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10">
+                    <media:CastButton Player="{x:Reference Player}"
+                                      AutomationId="StandaloneCastButton"
+                                      Color="{AppThemeBinding Light=#334155, Dark=#E2E8F0}"
+                                      ActiveColor="DodgerBlue" />
+                    <Label Grid.Column="1" Text="Allow external playback" VerticalOptions="Center" />
+                    <Switch Grid.Column="2"
+                            IsToggled="{Binding Source={x:Reference Player}, Path=AllowsExternalPlayback, Mode=TwoWay}" />
+                </Grid>
 
                 <!-- ── audio + background playback ────────────────────────────────────── -->
                 <Label Text="Audio with background playback"

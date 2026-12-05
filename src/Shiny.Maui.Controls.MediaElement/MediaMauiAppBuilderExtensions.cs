@@ -25,6 +25,10 @@ public static class MediaMauiAppBuilderExtensions
 #if ANDROID || IOS || MACCATALYST || MACOS
             handlers.AddHandler<VideoTextSurface, VideoTextHandler>();
 #endif
+#if IOS || MACCATALYST || MACOS
+            // the system AirPlay button inside CastButton
+            handlers.AddHandler<CastRouteSurface, CastRouteSurfaceHandler>();
+#endif
         });
 
 #if IOS || MACCATALYST || MACOS

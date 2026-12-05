@@ -157,6 +157,46 @@ public interface IMediaPlayerBackend : IDisposable
     /// <see cref="MediaPlaybackCapabilities.SourceAudioAnalysis"/>. Default <c>null</c>.
     /// </summary>
     IAsyncEnumerable<AudioFrame>? DecodeAudio(MediaSource source, AudioAnalysisFormat format, CancellationToken ct) => null;
+
+
+    // ── external playback (AirPlay / Cast) ──────────────────────────────────────────────────────
+    // Default members, so a backend written before external playback existed still compiles. Such a backend
+    // never plays anywhere else, which is the behaviour it had before.
+
+    /// <summary>
+    /// Whether the media is playing on another device (an Apple TV, a cast receiver) rather than here. Routing
+    /// only the sound to a speaker while the picture stays on screen does not count, just as headphones don't.
+    /// Advertise support with <see cref="MediaPlaybackCapabilities.ExternalPlayback"/>.
+    /// </summary>
+    bool IsExternalPlaybackActive => false;
+
+    /// <summary>The name of the device playback was sent to, or <c>null</c> when nothing is or the platform doesn't say.</summary>
+    string? ExternalPlaybackDeviceName => null;
+
+    /// <summary>Raised on the UI thread when <see cref="IsExternalPlaybackActive"/> or <see cref="ExternalPlaybackDeviceName"/> changes.</summary>
+    event EventHandler? ExternalPlaybackChanged
+    {
+        add { }
+        remove { }
+    }
+
+    /// <summary>
+    /// Allow or forbid sending playback to another device. Forbidding it while playback is elsewhere brings it back.
+    /// </summary>
+    void SetAllowsExternalPlayback(bool allowed) { }
+
+    /// <summary>
+    /// Show the platform's device picker from code, anchored to <paramref name="anchor"/> (window coordinates) where
+    /// the platform positions it. Returns <c>false</c> where there is no programmatic picker. Apple has none: its
+    /// AirPlay picker opens only from the system's own <c>AVRoutePickerView</c>, which <c>CastButton</c> hosts.
+    /// </summary>
+    Task<bool> TryShowExternalPlaybackPickerAsync(Rect anchor) => Task.FromResult(false);
+
+    /// <summary>
+    /// Bring playback back from another device, where the platform allows it from code (Windows). A no-op elsewhere:
+    /// on Apple the user ends AirPlay from the AirPlay button or Control Center.
+    /// </summary>
+    Task StopExternalPlaybackAsync() => Task.CompletedTask;
 }
 
 

@@ -108,6 +108,7 @@ across every target, themed from the active Shiny theme pack.
 | `ShowFullScreenButton` | true | the fullscreen toggle |
 | `ShowTimeLabels` | true | the elapsed / total labels |
 | `ShowPictureInPictureButton` | false | the PiP button (opt-in; needs an app manifest entry) |
+| `ShowCastButton` | false | the AirPlay / cast button (opt-in; see "AirPlay and casting") |
 
 `AutoHideTransportBar` (default true) fades the bar after `TransportBarAutoHideDelay` (3s) **while playing
 only** — a paused frame or an audio-only track keeps its controls, which is both conventional and what
@@ -175,12 +176,15 @@ itself.
 | `Metadata` | `MediaMetadata` | null | Title / Artist / Album / ArtworkUri |
 | `Capabilities` | `MediaPlaybackCapabilities` | None | read-only |
 | `Poster` | string | null | Blazor only |
+| `AllowsExternalPlayback` | bool | true | allow AirPlay / casting; turning it off brings playback back |
+| `IsExternalPlaybackActive` | bool | false | read-only; playing on another device |
+| `ExternalPlaybackDeviceName` | string? | null | MAUI only, read-only; known on iOS, Catalyst and Windows |
 
 **Events (MAUI):** `StateChanged`, `MediaOpened`, `VideoSizeChanged`, `MediaEnded`, `MediaFailed`,
-`PositionChanged`, `SeekCompleted`, `FullScreenChanged`, `PictureInPictureChanged`.
+`PositionChanged`, `SeekCompleted`, `FullScreenChanged`, `PictureInPictureChanged`, `ExternalPlaybackChanged`.
 **Blazor:** the same as `On*` `EventCallback` parameters (`OnStateChanged`, `OnMediaOpened`,
 `OnVideoSizeChanged`, `OnMediaEnded`, `OnMediaFailed`, `OnPositionChanged`, `OnFullScreenChanged`,
-`OnPictureInPictureChanged`), plus `@bind-IsMuted`.
+`OnPictureInPictureChanged`, `OnExternalPlaybackChanged`), plus `@bind-IsMuted`.
 
 ---
 
@@ -275,6 +279,43 @@ user collapsed the window (PiP still works; `IsPictureInPictureActive` just goes
 
 ---
 
+## AirPlay and casting
+
+```xml
+<media:MediaElement x:Name="Player" Source="clip.mp4" ShowCastButton="True" />
+
+<!-- the same button anywhere else -->
+<media:CastButton Player="{x:Reference Player}" Color="White" ActiveColor="DodgerBlue" />
+```
+
+```razor
+<MediaElement @ref="player" Source="clip.mp4" ShowCastButton="true" OnExternalPlaybackChanged="OnCast" />
+<CastButton Player="player" />
+```
+
+| Host | Button | Sends to |
+| --- | --- | --- |
+| iOS / Mac Catalyst | system `AVRoutePickerView` | AirPlay (routes the app's whole audio session) |
+| macOS AppKit | system `AVRoutePickerView` with `Player` set | AirPlay for that player |
+| Windows | Shiny glyph → `CastingDevicePicker` | Miracast / DLNA / cast receivers |
+| Blazor | Shiny glyph | Safari: AirPlay. Chrome/Edge: Chromecast (Remote Playback API). Firefox: none |
+| Android / Linux | nothing (`CastButton` collapses to 0x0) | not supported yet |
+
+Rules for generated code:
+- Gate custom cast UI on `Capabilities.HasFlag(MediaPlaybackCapabilities.ExternalPlayback)` (MAUI) or
+  `player.CanCast` (Blazor, which also waits for a device to be found).
+- **Never build an Apple AirPlay button from a plain `Button`.** Apple opens the picker only from its own
+  `AVRoutePickerView`, so `TryShowExternalPlaybackPickerAsync()` returns `false` on Apple. Use `CastButton` or
+  `ShowCastButton`; only `Color`/`ActiveColor` (and `PrioritizesVideoDevices`, iOS) can be changed.
+- `TryShowExternalPlaybackPickerAsync()` works from code on Windows and on Blazor (from a click only).
+- `StopExternalPlaybackAsync()` works on Windows only. AirPlay is ended by the user (AirPlay button or Control
+  Center), and on Blazor from the same picker.
+- Set `PrioritizesVideoDevices="False"` on a `CastButton` for audio players (iOS lists speakers first then).
+- Frame analyzers get no frames while the video plays elsewhere.
+- Blazor/Chromecast: the receiver fetches the URL itself, so blob and MSE sources can't be cast.
+
+---
+
 ## Fullscreen
 
 `IsFullScreen` / `ToggleFullScreen()` push a modal page carrying a second surface bound to the **same
@@ -289,14 +330,14 @@ element, and the `fullscreenchange` listener means an exit via Escape updates `I
 Support genuinely differs, so read `Capabilities` rather than assuming. The built-in transport bar already
 hides what the backend can't do.
 
-| | Background audio | PiP | Playback rate | Volume | Buffer progress |
-| --- | --- | --- | --- | --- | --- |
-| iOS / Mac Catalyst | ✅ | ✅ | ✅ | ✅ | ✅ |
-| Android | ✅ | ✅ (API 26+) | ✅ | ✅ | ✅ |
-| Windows | ✅ (SMTC) | ❌ no per-element API | ✅ | ✅ | ✅ |
-| macOS AppKit | ✅ | ❌ not advertised | ✅ | ✅ | ✅ |
-| Linux GTK4 | ❌ no MPRIS yet | ❌ | ❌ | ✅ | ❌ |
-| Blazor | browser's call | ✅ where available | ✅ | ⚠️ probed at runtime | ✅ |
+| | Background audio | PiP | Playback rate | Volume | Buffer progress | External playback |
+| --- | --- | --- | --- | --- | --- | --- |
+| iOS / Mac Catalyst | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ AirPlay |
+| Android | ✅ | ✅ (API 26+) | ✅ | ✅ | ✅ | ❌ planned (Google Cast) |
+| Windows | ✅ (SMTC) | ❌ no per-element API | ✅ | ✅ | ✅ | ✅ cast receivers |
+| macOS AppKit | ✅ | ❌ not advertised | ✅ | ✅ | ✅ | ✅ AirPlay |
+| Linux GTK4 | ❌ no MPRIS yet | ❌ | ❌ | ✅ | ❌ | ❌ |
+| Blazor | browser's call | ✅ where available | ✅ | ⚠️ probed at runtime | ✅ | ✅ Safari / Chrome / Edge |
 
 Notes: WinUI has no per-element PiP (a compact-overlay `AppWindow` shrinks the whole app window, which is a
 different thing, so it isn't offered as PiP). GTK continues playing while the window is hidden because a
@@ -339,6 +380,7 @@ first (a stub `IViewHandler` assigned to `element.Handler` is enough).
 - `CommandParameter` for `SeekCommand`: bare numbers are seconds, colon-separated values are clock times.
 - Don't offer a PiP or volume control unconditionally; gate on `Capabilities`, or just let the built-in
   transport bar do it.
+- For AirPlay/casting use `ShowCastButton` or `CastButton`, never a hand-made button on Apple.
 
 ## Analyzers (frames + audio) — see media-analysis.md
 - `Analyzer` (content property, any `FrameAnalyzer` from `Shiny.Maui.Controls.Analysis.*`) runs over the playing

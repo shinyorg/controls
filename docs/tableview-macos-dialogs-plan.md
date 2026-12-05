@@ -2,7 +2,7 @@
 
 Make every TableView cell that opens a picker or prompt work on the macOS AppKit head (`net10.0-macos`), using native AppKit UI (menus, popovers, alerts) supplied by `Shiny.Maui.Controls.Desktop`.
 
-**Status:** plan only. Nothing implemented.
+**Status:** barely started. Only `TextPickerCell` works on AppKit, by letting the native `NSPopUpButton` take the click. None of the design below exists yet: the `ICellPickerPresenter` seam, the Desktop presenter with its popovers and alerts, the tests, and the Part 2 scroll-height fix.
 **Found in:** ShinyNotch's settings window (October 2026). It's built on TableView, and had to avoid every cell below because "dialogs don't paint on the AppKit head". The same app also hit a TableView scroll-height bug on AppKit (Part 2).
 
 ## Context

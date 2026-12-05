@@ -47,5 +47,12 @@ public enum MediaPlaybackCapabilities
     /// The backend can decode a whole local source's audio ahead of playback for an analyzer that implements
     /// <c>ISourceAudioAnalyzer</c> — captions that line up with the picture instead of trailing it.
     /// </summary>
-    SourceAudioAnalysis = 1 << 7
+    SourceAudioAnalysis = 1 << 7,
+
+    /// <summary>
+    /// Playback can be sent to another device: AirPlay on iOS, Mac Catalyst and macOS, Cast/Miracast/DLNA receivers
+    /// on Windows, and the browser's own AirPlay or Remote Playback (Chromecast) picker on Blazor. Offer a cast
+    /// button only where this is set. While media plays elsewhere, frame analysis gets no frames.
+    /// </summary>
+    ExternalPlayback = 1 << 8
 }

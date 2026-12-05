@@ -78,8 +78,95 @@ function probeCapabilities(video) {
         fullscreen: typeof document.fullscreenEnabled === 'boolean'
             ? document.fullscreenEnabled
             : typeof video.webkitEnterFullscreen === 'function',
-        mediaSession: 'mediaSession' in navigator
+        mediaSession: 'mediaSession' in navigator,
+        remotePlayback: hasAirPlayPicker(video) || hasRemotePlayback(video)
     };
+}
+
+// ── external playback ───────────────────────────────────────────────────────────────────────────
+// Two APIs reach the same idea. Safari has its own AirPlay picker (webkitShowPlaybackTargetPicker) with its own
+// availability and "is wireless" events; Chromium has the standard Remote Playback API (video.remote), which casts
+// to Chromecast. Safari implements both, and the AirPlay one is the one that has always worked there, so it wins.
+
+function hasAirPlayPicker(video) {
+    return typeof video.webkitShowPlaybackTargetPicker === 'function';
+}
+
+function hasRemotePlayback(video) {
+    return !!video.remote && typeof video.remote.prompt === 'function';
+}
+
+function watchExternalPlayback(video, entry) {
+    const dotnet = entry.dotnet;
+
+    if (hasAirPlayPicker(video)) {
+        entry.externalHandlers = {
+            webkitplaybacktargetavailabilitychanged: e =>
+                dotnet.invokeMethodAsync('OnCastAvailabilityChangedJs', e.availability === 'available'),
+            webkitcurrentplaybacktargetiswirelesschanged: () =>
+                dotnet.invokeMethodAsync('OnExternalPlaybackChangedJs', !!video.webkitCurrentPlaybackTargetIsWireless)
+        };
+
+        for (const [name, fn] of Object.entries(entry.externalHandlers))
+            video.addEventListener(name, fn);
+        return;
+    }
+
+    if (!hasRemotePlayback(video))
+        return;
+
+    const remote = video.remote;
+    const report = () => dotnet.invokeMethodAsync('OnExternalPlaybackChangedJs', remote.state === 'connected');
+    entry.remoteHandlers = { connect: report, disconnect: report };
+    for (const [name, fn] of Object.entries(entry.remoteHandlers))
+        remote.addEventListener(name, fn);
+
+    // Some platforms (Chrome on Android, for one) can't watch for devices in the background and reject with
+    // NotSupportedError. The prompt still works there and says so itself if nothing is found, so offer the button.
+    remote.watchAvailability(available => dotnet.invokeMethodAsync('OnCastAvailabilityChangedJs', available))
+        .then(id => { entry.watchId = id; })
+        .catch(() => dotnet.invokeMethodAsync('OnCastAvailabilityChangedJs', true));
+}
+
+function unwatchExternalPlayback(video, entry) {
+    if (entry.externalHandlers) {
+        for (const [name, fn] of Object.entries(entry.externalHandlers))
+            video.removeEventListener(name, fn);
+    }
+
+    if (entry.remoteHandlers && video.remote) {
+        for (const [name, fn] of Object.entries(entry.remoteHandlers))
+            video.remote.removeEventListener(name, fn);
+    }
+
+    if (entry.watchId !== undefined && video.remote) {
+        try { video.remote.cancelWatchAvailability(entry.watchId).catch(() => { }); }
+        catch { /* already cancelled */ }
+    }
+}
+
+export async function showCastPicker(video) {
+    if (hasAirPlayPicker(video)) {
+        video.webkitShowPlaybackTargetPicker();
+        return true;
+    }
+
+    if (!hasRemotePlayback(video))
+        return false;
+
+    try {
+        // Resolves once the user picks a device; rejects if they dismiss it, nothing is found, or remote playback is
+        // disabled on the element. Picking again while casting is where Chrome offers "stop casting".
+        await video.remote.prompt();
+        return true;
+    } catch {
+        return false;
+    }
+}
+
+export function setAllowsExternalPlayback(video, allowed) {
+    video.disableRemotePlayback = !allowed;
+    video.setAttribute('x-webkit-airplay', allowed ? 'allow' : 'deny');
 }
 
 export function init(video, container, dotnet) {
@@ -127,7 +214,9 @@ export function init(video, container, dotnet) {
 
     document.addEventListener('fullscreenchange', onFullscreen);
 
-    registry.set(video, { handlers, onFullscreen, dotnet });
+    const entry = { handlers, onFullscreen, dotnet };
+    registry.set(video, entry);
+    watchExternalPlayback(video, entry);
     return probeCapabilities(video);
 }
 
@@ -139,6 +228,7 @@ export function dispose(video) {
         video.removeEventListener(name, fn);
 
     document.removeEventListener('fullscreenchange', entry.onFullscreen);
+    unwatchExternalPlayback(video, entry);
     registry.delete(video);
 
     if (mediaSessionOwner === video)

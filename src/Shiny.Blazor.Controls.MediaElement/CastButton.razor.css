@@ -1,0 +1,31 @@
+.shiny-cast-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    padding: calc(6px * var(--shiny-density-scale, 1));
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: var(--shiny-cast-button-color, currentColor);
+    cursor: pointer;
+}
+
+.shiny-cast-button:hover {
+    background: color-mix(in srgb, currentColor 14%, transparent);
+}
+
+.shiny-cast-button:focus-visible {
+    outline: var(--shiny-border-medium, 2px) solid var(--shiny-color-primary, #0055D9);
+    outline-offset: 1px;
+}
+
+.shiny-cast-button svg {
+    width: 100%;
+    height: 100%;
+}
+
+.shiny-cast-button-active {
+    color: var(--shiny-cast-button-active-color, var(--shiny-color-primary, #0055D9));
+}

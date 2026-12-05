@@ -10,7 +10,8 @@ enum MediaGlyph
     VolumeOff,
     FullScreenEnter,
     FullScreenExit,
-    PictureInPicture
+    PictureInPicture,
+    Cast
 }
 
 
@@ -73,6 +74,9 @@ class MediaGlyphDrawable : IDrawable
                 break;
             case MediaGlyph.PictureInPicture:
                 DrawPictureInPicture(canvas);
+                break;
+            case MediaGlyph.Cast:
+                DrawCast(canvas);
                 break;
         }
 
@@ -157,5 +161,28 @@ class MediaGlyphDrawable : IDrawable
         canvas.StrokeSize = 1.8f;
         canvas.DrawRoundedRectangle(3, 5, 18, 14, 2f);
         canvas.FillRoundedRectangle(11.5f, 11, 8, 6.5f, 1.2f);
+    }
+
+    // A screen with broadcast arcs rising from its lower-left corner — the generic "send to a screen" mark.
+    static void DrawCast(ICanvas canvas)
+    {
+        canvas.StrokeSize = 1.8f;
+
+        // the screen, open at the lower left where the arcs sit
+        var screen = new PathF();
+        screen.MoveTo(3, 9);
+        screen.LineTo(3, 6.5f);
+        screen.QuadTo(3, 5, 4.5f, 5);
+        screen.LineTo(19.5f, 5);
+        screen.QuadTo(21, 5, 21, 6.5f);
+        screen.LineTo(21, 17.5f);
+        screen.QuadTo(21, 19, 19.5f, 19);
+        screen.LineTo(13, 19);
+        canvas.DrawPath(screen);
+
+        // arcs centred on the bottom-left corner, plus the dot at their centre
+        canvas.DrawArc(3 - 7, 19 - 7, 14, 14, 0, 90, false, false);
+        canvas.DrawArc(3 - 3.5f, 19 - 3.5f, 7, 7, 0, 90, false, false);
+        canvas.FillCircle(3.6f, 18.4f, 1.3f);
     }
 }

@@ -24,6 +24,9 @@
                   ShowFullScreenButton="@showFullScreen"
                   ShowTimeLabels="@showTimes"
                   ShowPictureInPictureButton="true"
+                  ShowCastButton="true"
+                  AllowsExternalPlayback="@allowCast"
+                  OnExternalPlaybackChanged="OnExternalPlaybackChanged"
                   AutoHideTransportBar="@autoHide"
                   IsLooping="@looping"
                   PlaybackRate="@rate"
@@ -34,6 +37,7 @@
     <div class="demo-readout">
         <div><strong>State:</strong> @state</div>
         <div><strong>Position:</strong> @MediaTimeFormatter.Format(position) / @MediaTimeFormatter.Format(player?.Duration ?? TimeSpan.Zero)</div>
+        <div><strong>Playing elsewhere:</strong> @(casting ? "yes" : "no")</div>
         @if (failure is not null)
         {
             <div class="demo-error"><strong>Error:</strong> @failure</div>
@@ -53,7 +57,27 @@
         <button class="btn" @onclick="() => player!.ToggleMuteAsync()">Mute</button>
         <button class="btn" @onclick="() => player!.ToggleFullScreenAsync()">Full screen</button>
         <button class="btn" @onclick="() => player!.TryEnterPictureInPictureAsync()">Picture in picture</button>
+        <button class="btn" @onclick="() => player!.TryShowExternalPlaybackPickerAsync()">Cast / AirPlay</button>
     </div>
+</div>
+
+<div class="demo-section">
+    <h2>Cast and AirPlay</h2>
+    <p>
+        <code>ShowCastButton</code> adds a cast button to the bar: Safari opens its AirPlay picker, Chrome and Edge
+        their cast dialog. It appears once the browser has found a device, and never in Firefox, which has neither.
+        <code>CastButton</code> is the same button on its own, for anywhere on the page:
+    </p>
+
+    <div class="demo-buttons">
+        <CastButton Player="player" />
+        @if (player is { CanCast: false })
+        {
+            <span class="demo-note">No device found yet, or this browser can't cast.</span>
+        }
+    </div>
+
+    <label class="demo-check"><input type="checkbox" @bind="allowCast" /> Allow external playback</label>
 </div>
 
 <div class="demo-section">
@@ -83,7 +107,8 @@
         <p class="demo-note">
             This browser reports: volume @(player.Capabilities.Volume ? "settable" : "read-only"),
             picture-in-picture @(player.Capabilities.PictureInPicture ? "available" : "unavailable"),
-            fullscreen @(player.Capabilities.Fullscreen ? "available" : "unavailable").
+            fullscreen @(player.Capabilities.Fullscreen ? "available" : "unavailable"),
+            cast / AirPlay @(player.Capabilities.RemotePlayback ? "available" : "unavailable").
             Controls the browser can't honour are hidden rather than left dead — iOS Safari, for one,
             refuses programmatic volume.
         </p>
@@ -124,6 +149,8 @@
     bool autoHide = true;
     bool looping;
     double rate = 1d;
+    bool allowCast = true;
+    bool casting;
 
     readonly MediaMetadata audioMetadata = new()
     {
@@ -143,4 +170,6 @@
     void OnPositionChanged(TimeSpan value) => this.position = value;
 
     void OnFailed(string message) => this.failure = message;
+
+    void OnExternalPlaybackChanged(bool active) => this.casting = active;
 }

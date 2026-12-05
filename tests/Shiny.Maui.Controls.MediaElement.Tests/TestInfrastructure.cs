@@ -237,6 +237,42 @@ sealed class FakeMediaPlayerBackend : IMediaPlayerBackend
         => this.Decoder?.Invoke(source, format);
 
 
+    // ── external playback ────────────────────────────────────────────────────────────────────────
+
+    public bool IsExternalPlaybackActive { get; private set; }
+    public string? ExternalPlaybackDeviceName { get; private set; }
+    public bool? AllowsExternalPlayback { get; private set; }
+    public bool PickerSucceeds { get; set; }
+
+    public event EventHandler? ExternalPlaybackChanged;
+
+    public void SetAllowsExternalPlayback(bool allowed)
+    {
+        this.AllowsExternalPlayback = allowed;
+        this.Calls.Add($"SetAllowsExternalPlayback({allowed})");
+    }
+
+    public Task<bool> TryShowExternalPlaybackPickerAsync(Rect anchor)
+    {
+        this.Calls.Add("ShowPicker");
+        return Task.FromResult(this.PickerSucceeds);
+    }
+
+    public Task StopExternalPlaybackAsync()
+    {
+        this.Calls.Add("StopExternal");
+        this.RaiseExternalPlayback(false, null);
+        return Task.CompletedTask;
+    }
+
+    public void RaiseExternalPlayback(bool active, string? deviceName)
+    {
+        this.IsExternalPlaybackActive = active;
+        this.ExternalPlaybackDeviceName = deviceName;
+        this.ExternalPlaybackChanged?.Invoke(this, EventArgs.Empty);
+    }
+
+
     // ── test drivers ─────────────────────────────────────────────────────────────────────────────
 
     public void RaiseState(MediaElementState state)

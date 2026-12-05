@@ -3,7 +3,7 @@
 A global, injectable controller for the on-screen keyboard — observe it, dismiss it, move between
 fields, and dock a custom accessory bar to it.
 
-**Status:** spec only. Nothing implemented.
+**Status:** partly built. The accessory bar exists (`src/Shiny.Maui.Controls/Keyboard/`: `KeyboardAccessoryView` and its items, presets and binder, on iOS and Android through `IKeyboardAccessoryHost` on TextEntry, EntryCell, MarkdownEditor and DocumentEditor). Still to do: the `ISoftKeyboard` service and shared `KeyboardStateTracker`, `ConfigureKeyboard` / auto-attach, the attached `KeyboardAccessory.*` properties on plain `Entry`/`Editor` (Tier 1), the page-level bar (Tier 2), the `DismissOnScroll` / `FocusOnAppearing` / `ReturnKeyMovesNext` behaviours, Windows `InputPane`, the Blazor `--shiny-keyboard-inset` fix, and a dedicated sample page and skill file.
 **Supersedes:** the earlier accessory-only draft. The accessory bar is now one surface of a service,
 not the whole feature.
 

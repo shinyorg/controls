@@ -2,7 +2,7 @@
 
 Playing the media a `.pptx` already contains, and putting new media into one.
 
-**Status:** spec only. Nothing implemented.
+**Status:** partly built, in a simpler shape than below. Reading clips (`SlideMedia`), the badge overlay and inserting media from both editors are done; playback happens off the slide (MAUI hands off through `Launcher`, Blazor uses a full-window overlay). Still to do: inline playback over the shape (Part B: `ISlideMediaPresenter`, `SlideMediaLayer`, the `*.Office.Media` packages), a `p:timing` entry on insert (C3), the size cap (C5), and linked/web sources.
 **Applies to:** `Shiny.Maui.Controls.Office` + `Shiny.Blazor.Controls.Office`, over
 `Shiny.Controls.Office.Shared` and `Shiny.Controls.Office.Skia`. Both hosts, at parity, plus one new
 add-on package per host for the playback backend.
