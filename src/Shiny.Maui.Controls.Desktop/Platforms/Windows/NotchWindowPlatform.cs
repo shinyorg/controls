@@ -266,7 +266,7 @@ static unsafe class NotchWindowPlatform
     /// Cuts the window to the notch outline. A notch-shaped one (square top corners) is cut from a round
     /// rectangle that starts a radius above the window, so only its bottom corners land inside it.
     /// </summary>
-    static void Clip(IntPtr hwnd, int width, int height, CornerRadius corners, double scale)
+    internal static void Clip(IntPtr hwnd, int width, int height, CornerRadius corners, double scale)
     {
         var r = (int)Math.Round(Math.Max(corners.BottomLeft, corners.BottomRight) * scale);
         var squareTop = corners.TopLeft <= 0 && corners.TopRight <= 0;
@@ -289,7 +289,7 @@ static unsafe class NotchWindowPlatform
     /// height of a real title bar, more than the empty notch is tall — and only exposes the switch that
     /// clears it internally. Missing on a MAUI that renamed it, the content just sits lower.
     /// </summary>
-    static void CollapseTitleBar(WinUIWindow window)
+    internal static void CollapseTitleBar(WinUIWindow window)
     {
         if (FindRootView(window.Content) is not { } root)
             return;
@@ -375,7 +375,7 @@ static unsafe class NotchWindowPlatform
         return string.IsNullOrWhiteSpace(name) ? $"Display {index + 1}" : name;
     }
 
-    static AppWindow? GetAppWindow(WinUIWindow window, IntPtr hwnd)
+    internal static AppWindow? GetAppWindow(WinUIWindow window, IntPtr hwnd)
     {
         try
         {

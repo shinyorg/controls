@@ -411,6 +411,7 @@ colour, and why appearance properties default to `-1` rather than a real value.
 | Control | |
 |---|---|
 | **[Walkthrough](docs/controls/walkthrough.md)** | Dim the page and cut an animated spotlight around one control at a time |
+| **[Desktop Walkthrough](docs/controls/desktop-walkthrough.md)** | A guided tour across every window of a desktop app (notch, settings, tray), drawn above everything with the card over the desktop: macOS, Windows, Linux |
 | **[Tooltip](docs/controls/tooltip.md)** | Themed bubble that wraps or points at a target and auto-flips to whichever side has room |
 
 ### Desktop

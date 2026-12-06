@@ -1,12 +1,11 @@
 using Microsoft.Maui.Layouts;
 using Shiny.Maui.Controls.Infrastructure;
-using Shiny.Maui.Controls.Themes;
 
 namespace Shiny.Maui.Controls;
 
 /// <summary>
-/// The parts a running walkthrough puts on screen: the scrim, the tap shields around its cut-out, and
-/// the callout.
+/// The page surface: what a running walkthrough puts in the page's overlay layer — the scrim, the tap
+/// shields around its cut-out, and the callout (see <see cref="WalkthroughCallout"/>).
 /// </summary>
 public partial class Walkthrough
 {
@@ -51,24 +50,7 @@ public partial class Walkthrough
     }
 
 
-    void NameChrome()
-    {
-        if (this.callout is not null)
-        {
-            AutomationIds.Set(this.callout, AutomationIds.For(this, CalloutAutomationIdSuffix));
-            AutomationIds.Set(this.callout.TitleLabel, AutomationIds.For(this, TitleAutomationIdSuffix));
-            AutomationIds.Set(this.callout.TextLabel, AutomationIds.For(this, TextAutomationIdSuffix));
-        }
-
-        if (this.counterLabel is not null)
-            AutomationIds.Set(this.counterLabel, AutomationIds.For(this, CounterAutomationIdSuffix));
-        if (this.skipLabel is not null)
-            AutomationIds.Set(this.skipLabel, AutomationIds.For(this, SkipAutomationIdSuffix));
-        if (this.backLabel is not null)
-            AutomationIds.Set(this.backLabel, AutomationIds.For(this, BackAutomationIdSuffix));
-        if (this.nextLabel is not null)
-            AutomationIds.Set(this.nextLabel, AutomationIds.For(this, NextAutomationIdSuffix));
-    }
+    void NameChrome() => this.callout?.Name(this);
 
 
     void BuildCallout()
@@ -76,65 +58,29 @@ public partial class Walkthrough
         if (this.layer is null)
             return;
 
-        this.customHost = new ContentView { IsVisible = false };
-
-        this.counterLabel = new Label { VerticalOptions = LayoutOptions.Center };
-        this.counterLabel.SetDynamicResource(Label.FontSizeProperty, ShinyThemeKeys.Type.LabelSmallSize);
-
-        this.skipLabel = BuildNavLabel(this.OnSkipTapped);
-        this.backLabel = BuildNavLabel(this.OnBackTapped);
-        this.nextLabel = BuildNavLabel(this.OnNextTapped);
-        this.nextLabel.FontAttributes = FontAttributes.Bold;
-
-        this.navRow = new HorizontalStackLayout
-        {
-            Spacing = 18,
-            HorizontalOptions = LayoutOptions.End,
-            VerticalOptions = LayoutOptions.Center,
-            Children = { this.skipLabel, this.backLabel, this.nextLabel }
-        };
-
-        var navGrid = new Grid
-        {
-            ColumnDefinitions =
-            {
-                new ColumnDefinition(GridLength.Auto),
-                new ColumnDefinition(GridLength.Star)
-            },
-            ColumnSpacing = 12,
-            Margin = new Thickness(0, 12, 0, 0)
-        };
-        navGrid.Add(this.counterLabel, 0);
-        navGrid.Add(this.navRow, 1);
-
-        this.body = new VerticalStackLayout
-        {
-            Spacing = 0,
-            Children = { this.customHost, navGrid }
-        };
-
-        this.callout = new TooltipBubble
-        {
-            Opacity = 0,
-            BubbleContent = this.body
-        };
-
-        AbsoluteLayout.SetLayoutFlags(this.callout, AbsoluteLayoutFlags.None);
-        AbsoluteLayout.SetLayoutBounds(this.callout, new Rect(0, 0, AbsoluteLayout.AutoSize, AbsoluteLayout.AutoSize));
-        this.layer.Children.Add(this.callout);
+        this.callout = new WalkthroughCallout(this.Next, this.Back, this.Skip);
+        AbsoluteLayout.SetLayoutFlags(this.callout.View, AbsoluteLayoutFlags.None);
+        AbsoluteLayout.SetLayoutBounds(this.callout.View, new Rect(0, 0, AbsoluteLayout.AutoSize, AbsoluteLayout.AutoSize));
+        this.layer.Children.Add(this.callout.View);
     }
 
 
-    static Label BuildNavLabel(EventHandler<TappedEventArgs> onTapped)
-    {
-        var label = new Label { VerticalOptions = LayoutOptions.Center };
-        label.SetDynamicResource(Label.FontSizeProperty, ShinyThemeKeys.Type.LabelLargeSize);
-
-        var tap = new TapGestureRecognizer();
-        tap.Tapped += onTapped;
-        label.GestureRecognizers.Add(tap);
-        return label;
-    }
+    /// <summary>The walkthrough-level settings the callout is drawn with, as they are now.</summary>
+    WalkthroughCalloutStyle CalloutStyle() => new(
+        this.UseOverlay,
+        this.CalloutColor,
+        this.CalloutTextColor,
+        this.CalloutCornerRadius,
+        this.MaxCalloutWidth,
+        this.ShowNavigation,
+        this.ShowStepCounter,
+        this.ShowSkip,
+        this.ShowBack,
+        this.NextText,
+        this.BackText,
+        this.SkipText,
+        this.FinishText
+    );
 
 
     void TeardownChrome()
@@ -154,19 +100,12 @@ public partial class Walkthrough
             }
 
             if (this.callout is not null)
-                this.layer.Children.Remove(this.callout);
+                this.layer.Children.Remove(this.callout.View);
         }
 
         this.scrim = null;
         this.shields = null;
         this.callout = null;
-        this.body = null;
-        this.customHost = null;
-        this.counterLabel = null;
-        this.skipLabel = null;
-        this.backLabel = null;
-        this.nextLabel = null;
-        this.navRow = null;
         this.currentHole = Rect.Zero;
     }
 
@@ -184,23 +123,7 @@ public partial class Walkthrough
             this.scrim.RingThickness = this.RingThickness;
         }
 
-        if (this.callout is not null)
-        {
-            // A walkthrough callout is a card in the app's own palette rather than a tooltip bubble, so
-            // it takes the medium corner rather than the small one.
-            this.callout.CornerToken = ShinyThemeKeys.Shape.CornerMediumRadius;
-            this.callout.CornerRadius = this.CalloutCornerRadius;
-            this.callout.MaxBubbleWidth = this.MaxCalloutWidth;
-        }
-
-        if (this.nextLabel is not null)
-            this.nextLabel.Text = this.CurrentStepIndex >= this.StepCount - 1 ? this.FinishText : this.NextText;
-
-        if (this.backLabel is not null)
-            this.backLabel.Text = this.BackText;
-
-        if (this.skipLabel is not null)
-            this.skipLabel.Text = this.SkipText;
+        this.callout?.Apply(this.CalloutStyle(), this.CurrentStepIndex >= this.StepCount - 1);
     }
 
 
@@ -208,130 +131,84 @@ public partial class Walkthrough
     // Per-step configuration
     // ---------------------------------------------------------------------------------------------
 
-    void ConfigureCallout(WalkthroughStep step, int index, int count)
+    bool IWalkthroughSurface.Begin()
     {
-        var view = this.callout;
-        if (view is null)
-            return;
-
-        // Bare text on live content is unreadable, so a spotlight step without a backdrop falls back to
-        // the card rather than rendering something nobody can see.
-        var display = step.Display == WalkthroughDisplay.Spotlight && !this.UseOverlay
-            ? WalkthroughDisplay.Popover
-            : step.Display;
-
-        var carded = display != WalkthroughDisplay.Spotlight;
-        var compact = display == WalkthroughDisplay.Tooltip;
-        var tailed = display is WalkthroughDisplay.Tooltip or WalkthroughDisplay.Popover;
-
-        view.HasShadow = carded;
-        view.BubblePadding = carded
-            ? (compact ? new Thickness(12, 8) : new Thickness(16, 14))
-            : new Thickness(4, 2);
-
-        if (carded)
-        {
-            // Unset means "follow the theme", so the token is what changes between the two presets
-            // rather than a resolved colour — otherwise a live theme swap would leave the card behind.
-            view.FillToken = ShinyThemeKeys.Color.SurfaceContainerHigh;
-            view.TextToken = ShinyThemeKeys.Color.OnSurface;
-            view.BubbleColor = this.CalloutColor;
-            view.TextColor = this.CalloutTextColor;
-        }
-        else
-        {
-            view.BubbleColor = Colors.Transparent;
-            view.TextToken = ShinyThemeKeys.Color.InverseOnSurface;
-            view.TextColor = this.CalloutTextColor;
-        }
-
-        view.ShowTail = tailed;
-        view.Title = compact ? null : step.Title;
-        view.Text = step.Text;
-
-        var custom = step.ResolveContent();
-        if (custom is not null && !ReferenceEquals(this.customHost!.Content, custom))
-            this.customHost.Content = custom;
-
-        this.customHost!.IsVisible = custom is not null;
-
-        var showNav = this.ShowNavigation && !compact;
-        if (this.body is not null && this.body.Children.Count > 1 && this.body.Children[1] is View navGrid)
-            navGrid.IsVisible = showNav;
-
-        if (showNav)
-            this.ConfigureNav(index, count, carded);
+        this.root = PageOverlay.GetOrCreateRoot(this);
+        return this.root is not null;
     }
 
 
-    void ConfigureNav(int index, int count, bool carded)
+    void IWalkthroughSurface.Prepare()
     {
-        // A spotlight's text sits on the scrim, which is dark in both light and dark themes, so the nav
-        // takes the inverse pair. Inside a card it takes the ordinary surface pair.
-        var muted = carded ? ShinyThemeKeys.Color.OnSurfaceVariant : ShinyThemeKeys.Color.InverseOnSurface;
-        var accent = carded ? ShinyThemeKeys.Color.Primary : ShinyThemeKeys.Color.InversePrimary;
+        if (this.root is null)
+            return;
 
-        if (this.counterLabel is not null)
-        {
-            this.counterLabel.Text = $"{index + 1} of {count}";
-            this.counterLabel.IsVisible = this.ShowStepCounter && count > 1;
-            this.counterLabel.SetDynamicResource(Label.TextColorProperty, muted);
-            this.counterLabel.Opacity = carded ? 1 : 0.75;
-        }
-
-        if (this.skipLabel is not null)
-        {
-            this.skipLabel.Text = this.SkipText;
-            this.skipLabel.IsVisible = this.ShowSkip && index < count - 1;
-            this.skipLabel.SetDynamicResource(Label.TextColorProperty, muted);
-            this.skipLabel.Opacity = carded ? 1 : 0.75;
-        }
-
-        if (this.backLabel is not null)
-        {
-            this.backLabel.Text = this.BackText;
-            this.backLabel.IsVisible = this.ShowBack && index > 0;
-            this.backLabel.SetDynamicResource(Label.TextColorProperty, muted);
-            this.backLabel.Opacity = carded ? 1 : 0.75;
-        }
-
-        if (this.nextLabel is not null)
-        {
-            this.nextLabel.Text = index >= count - 1 ? this.FinishText : this.NextText;
-            this.nextLabel.SetDynamicResource(Label.TextColorProperty, accent);
-        }
+        this.layer = PageOverlay.GetOrCreateLayer<PageOverlay.WalkthroughLayer>(this.root, PageOverlay.Layers.Walkthrough);
+        this.BuildChrome();
     }
 
 
-    /// <summary>
-    /// Lets the callout size itself to the step's content before anything asks where it goes.
-    /// </summary>
-    /// <remarks>
-    /// Placement is solved from the callout's size, and the size is only right once the layout pass has
-    /// seen the new content: a Label reports nothing until its platform view exists, which on the first
-    /// step it does not. Auto-sizing and giving the dispatcher a turn is what turns a first callout
-    /// stuck in the corner into one that lands on its target. The callout is at zero opacity
-    /// throughout, so the intermediate position is never seen.
-    /// </remarks>
-    async Task SettleCalloutAsync()
+    Task IWalkthroughSurface.WaitReadyAsync()
+        => this.root is null ? Task.CompletedTask : WalkthroughCallout.WaitForLayoutAsync(this.root);
+
+
+    Task IWalkthroughSurface.ShowBackdropAsync(bool visible) => this.FadeScrimAsync(visible);
+
+
+    async Task<bool> IWalkthroughSurface.ShowStepAsync(WalkthroughStep step, int index, int count, CancellationToken token)
     {
-        var view = this.callout;
-        if (view is null)
-            return;
+        var target = this.ResolveTarget(step);
 
-        AbsoluteLayout.SetLayoutBounds(view, new Rect(0, 0, AbsoluteLayout.AutoSize, AbsoluteLayout.AutoSize));
+        if (target is not null && (step.ScrollToTarget ?? this.ScrollToTarget))
+            await this.ScrollIntoViewAsync(target, token);
 
-        await WaitForLayoutAsync(view);
+        if (token.IsCancellationRequested)
+            return false;
 
-        var tcs = new TaskCompletionSource();
-        this.Dispatcher.Dispatch(() => tcs.TrySetResult());
-        await tcs.Task;
+        var root = this.layer?.Parent as Layout;
+        var container = root is null ? Size.Zero : new Size(root.Width, root.Height);
+        var targetRect = target is not null && root is not null ? ViewGeometry.BoundsIn(target, root) : null;
+
+        var hole = this.HoleFor(step, targetRect);
+        await this.MoveHoleAsync(hole, step);
+
+        if (this.callout is { } callout)
+        {
+            callout.Configure(step, index, count, this.CalloutStyle());
+            await callout.SettleAsync(this.Dispatcher);
+        }
+
+        this.WireTargetTap(step, target);
+        this.UpdateShields(step, hole, container);
+
+        var placement = this.PlaceCallout(step, hole, targetRect, container);
+        if (this.callout is { } shown)
+            await shown.AnimateInAsync(step, placement);
+
+        return true;
+    }
+
+
+    void IWalkthroughSurface.ReleaseStep() => this.UnwireTargetTap();
+
+
+    Task IWalkthroughSurface.HideStepAsync(WalkthroughStep step)
+        => this.callout?.AnimateOutAsync(step) ?? Task.CompletedTask;
+
+
+    async Task IWalkthroughSurface.EndAsync()
+    {
+        // The spotlight shrinking away as the dim lifts is what makes the end read as "you are back in
+        // the app" rather than a layer blinking out.
+        await this.ShrinkHoleAsync();
+        await this.FadeScrimAsync(false);
+        this.TeardownChrome();
     }
 
 
     TooltipPlacement PlaceCallout(WalkthroughStep step, Rect hole, Rect? targetRect, Size container)
     {
-        var view = this.callout;
+        var view = this.callout?.View;
         if (view is null || container.Width <= 0 || container.Height <= 0)
             return TooltipPlacement.Center;
 
@@ -339,9 +216,7 @@ public partial class Walkthrough
         // lit area rather than from the control inside it.
         Rect? anchor = hole.Width > 0 && hole.Height > 0 ? hole : targetRect;
 
-        var display = step.Display == WalkthroughDisplay.Spotlight && !this.UseOverlay
-            ? WalkthroughDisplay.Popover
-            : step.Display;
+        var display = this.CalloutStyle().DisplayFor(step);
         var tailed = display is WalkthroughDisplay.Tooltip or WalkthroughDisplay.Popover;
 
         // On a foldable the callout is placed inside the segment its target is in (a centred one in the
@@ -436,13 +311,6 @@ public partial class Walkthrough
         if (this.AdvanceOnBackdropTap)
             this.Next();
     }
-
-
-    void OnNextTapped(object? sender, TappedEventArgs e) => this.Next();
-
-    void OnBackTapped(object? sender, TappedEventArgs e) => this.Back();
-
-    void OnSkipTapped(object? sender, TappedEventArgs e) => this.Skip();
 
 
     // ---------------------------------------------------------------------------------------------
@@ -543,142 +411,4 @@ public partial class Walkthrough
 
         return tcs.Task;
     }
-
-
-    async Task AnimateCalloutInAsync(WalkthroughStep step, TooltipPlacement placement)
-    {
-        var view = this.callout;
-        if (view is null)
-            return;
-
-        var duration = step.DurationIn;
-        view.Opacity = 0;
-        view.Scale = 1;
-        view.TranslationX = 0;
-        view.TranslationY = 0;
-
-        try
-        {
-            switch (step.AnimationIn)
-            {
-                case WalkthroughAnimation.None:
-                    break;
-
-                case WalkthroughAnimation.Slide:
-                    var (dx, dy) = SlideFrom(placement);
-                    view.TranslationX = dx;
-                    view.TranslationY = dy;
-                    await Task.WhenAll(
-                        view.FadeToAsync(1, duration, Easing.CubicOut),
-                        view.TranslateToAsync(0, 0, duration, Easing.CubicOut)
-                    );
-                    break;
-
-                case WalkthroughAnimation.Zoom:
-                    SetGrowthAnchor(view, placement);
-                    view.Scale = ZoomFrom;
-                    await Task.WhenAll(
-                        view.FadeToAsync(1, duration, Easing.CubicOut),
-                        view.ScaleToAsync(1, duration, Easing.CubicOut)
-                    );
-                    break;
-
-                case WalkthroughAnimation.Pop:
-                    SetGrowthAnchor(view, placement);
-                    view.Scale = ZoomFrom;
-                    await Task.WhenAll(
-                        view.FadeToAsync(1, Math.Max(1u, duration / 2), Easing.CubicOut),
-                        view.ScaleToAsync(PopOvershoot, Math.Max(1u, (uint)(duration * 0.7)), Easing.CubicOut)
-                    );
-                    await view.ScaleToAsync(1, Math.Max(1u, (uint)(duration * 0.3)), Easing.CubicIn);
-                    break;
-
-                default:
-                    await view.FadeToAsync(1, duration, Easing.CubicOut);
-                    break;
-            }
-        }
-        catch
-        {
-            // See FadeScrimAsync.
-        }
-
-        view.Opacity = 1;
-        view.Scale = 1;
-        view.TranslationX = 0;
-        view.TranslationY = 0;
-    }
-
-
-    async Task AnimateCalloutOutAsync(WalkthroughStep step)
-    {
-        var view = this.callout;
-        if (view is null)
-            return;
-
-        var duration = step.DurationOut;
-
-        try
-        {
-            switch (step.AnimationOut)
-            {
-                case WalkthroughAnimation.None:
-                    break;
-
-                case WalkthroughAnimation.Slide:
-                    await Task.WhenAll(
-                        view.FadeToAsync(0, duration, Easing.CubicIn),
-                        view.TranslateToAsync(0, SlideDistance, duration, Easing.CubicIn)
-                    );
-                    break;
-
-                case WalkthroughAnimation.Zoom:
-                case WalkthroughAnimation.Pop:
-                    await Task.WhenAll(
-                        view.FadeToAsync(0, duration, Easing.CubicIn),
-                        view.ScaleToAsync(ZoomFrom, duration, Easing.CubicIn)
-                    );
-                    break;
-
-                default:
-                    await view.FadeToAsync(0, duration, Easing.CubicIn);
-                    break;
-            }
-        }
-        catch
-        {
-            // See FadeScrimAsync.
-        }
-
-        view.Opacity = 0;
-        view.Scale = 1;
-        view.TranslationX = 0;
-        view.TranslationY = 0;
-    }
-
-
-    static void SetGrowthAnchor(TooltipBubble view, TooltipPlacement placement)
-    {
-        var alongX = view.Width > 0 ? Math.Clamp(view.TailOffset / view.Width, 0, 1) : 0.5;
-        var alongY = view.Height > 0 ? Math.Clamp(view.TailOffset / view.Height, 0, 1) : 0.5;
-
-        (view.AnchorX, view.AnchorY) = placement switch
-        {
-            TooltipPlacement.Top => (alongX, 1d),
-            TooltipPlacement.Bottom => (alongX, 0d),
-            TooltipPlacement.Left => (1d, alongY),
-            TooltipPlacement.Right => (0d, alongY),
-            _ => (0.5, 0.5)
-        };
-    }
-
-
-    static (double X, double Y) SlideFrom(TooltipPlacement placement) => placement switch
-    {
-        TooltipPlacement.Top => (0, SlideDistance),
-        TooltipPlacement.Bottom => (0, -SlideDistance),
-        TooltipPlacement.Left => (SlideDistance, 0),
-        TooltipPlacement.Right => (-SlideDistance, 0),
-        _ => (0, SlideDistance)
-    };
 }

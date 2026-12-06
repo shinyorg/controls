@@ -2,7 +2,6 @@ using System.Collections.ObjectModel;
 using System.Collections.Specialized;
 using System.Windows.Input;
 using Shiny.Maui.Controls.Infrastructure;
-using Shiny.Maui.Controls.Themes;
 
 namespace Shiny.Maui.Controls;
 
@@ -40,12 +39,8 @@ namespace Shiny.Maui.Controls;
 /// </para>
 /// </remarks>
 [ContentProperty(nameof(Steps))]
-public partial class Walkthrough : ContentView
+public partial class Walkthrough : ContentView, IWalkthroughRunHost, IWalkthroughSurface
 {
-    const double ZoomFrom = 0.85;
-    const double PopOvershoot = 1.06;
-    const double SlideDistance = 20;
-
     /// <summary>
     /// Appended to the walkthrough's <see cref="Element.AutomationId"/> to name the callout card. The
     /// callout lives in the page's overlay layer rather than under the walkthrough, so this is how a test
@@ -82,35 +77,21 @@ public partial class Walkthrough : ContentView
 
 
     readonly ObservableCollection<WalkthroughStep> steps = new();
+    readonly WalkthroughRunner runner;
 
+    PageOverlay.ShinyOverlayRoot? root;
     PageOverlay.WalkthroughLayer? layer;
     WalkthroughScrim? scrim;
-    TooltipBubble? callout;
+    WalkthroughCallout? callout;
     BoxView[]? shields;
     ContentPage? watchedPage;
 
-    // Callout body pieces, rebuilt per step but constructed once.
-    VerticalStackLayout? body;
-    Label? counterLabel;
-    Label? skipLabel;
-    Label? backLabel;
-    Label? nextLabel;
-    HorizontalStackLayout? navRow;
-    ContentView? customHost;
-
-    TaskCompletionSource<int>? move;
-    int? pendingSignal;
-    IDispatcherTimer? dwellTimer;
     IDispatcherTimer? startTimer;
-    CancellationTokenSource? runCancel;
 
     View? tapTarget;
     TapGestureRecognizer? tapTargetGesture;
     Rect currentHole = Rect.Zero;
-    bool running;
-    bool ending;
     bool suppressIsRunning;
-    int? queuedStart;
     bool startScheduled;
 
 
@@ -122,6 +103,7 @@ public partial class Walkthrough : ContentView
         this.InputTransparent = true;
 
         this.steps.CollectionChanged += this.OnStepsChanged;
+        this.runner = new WalkthroughRunner(this, this, this.VisibleSteps, () => this.Dispatcher);
 
         this.StartCommand = new Command(() => this.Start());
         this.StopCommand = new Command(() => this.Stop());
@@ -175,33 +157,19 @@ public partial class Walkthrough : ContentView
     // ---------------------------------------------------------------------------------------------
 
     /// <summary>Starts the tour from the first visible step. No-op if it is already running.</summary>
-    public void Start(int fromIndex = 0)
-    {
-        if (this.running)
-        {
-            // A run that has been told to end is still unwinding (shrinking the spotlight, fading the
-            // scrim). A Start in that window runs once the old run is gone. It used to start straight
-            // away, and the old run's teardown then dismantled the new one - leaving it "running" with
-            // no chrome and IsRunning false, so every later Start was ignored.
-            if (this.ending || this.runCancel?.IsCancellationRequested == true)
-                this.queuedStart = fromIndex;
-            return;
-        }
-
-        _ = this.RunAsync(fromIndex);
-    }
+    public void Start(int fromIndex = 0) => this.runner.Start(fromIndex);
 
     /// <summary>Ends the run. Nothing is recorded, so an auto-start will show it again next time.</summary>
-    public void Stop() => this.Signal(SignalStop);
+    public void Stop() => this.runner.Stop();
 
     /// <summary>Moves to the next step, ending the run if this was the last.</summary>
-    public void Next() => this.Signal(1);
+    public void Next() => this.runner.Next();
 
     /// <summary>Moves back a step. No-op on the first.</summary>
-    public void Back() => this.Signal(-1);
+    public void Back() => this.runner.Back();
 
     /// <summary>Ends the run as skipped.</summary>
-    public void Skip() => this.Signal(SignalSkip);
+    public void Skip() => this.runner.Skip();
 
     /// <summary>Forgets the run flag and starts again.</summary>
     public void Restart()
@@ -231,56 +199,7 @@ public partial class Walkthrough : ContentView
     }
 
     /// <summary>Jumps to a step by position among the visible steps.</summary>
-    public void GoTo(int index)
-    {
-        if (!this.running || this.ending)
-        {
-            this.Start(index);
-            return;
-        }
-        this.Signal(index - this.CurrentStepIndex);
-    }
-
-
-    const int SignalStop = int.MinValue;
-    const int SignalSkip = int.MinValue + 1;
-
-
-    /// <summary>
-    /// Moves the run on, or ends it.
-    /// </summary>
-    /// <remarks>
-    /// A signal can arrive while the run is between steps — mid-scroll, mid-spotlight-travel — when
-    /// there is no waiter to hand it to. Holding it until the next wait is what stops a Stop() during
-    /// an animation from being swallowed and the tour carrying on regardless.
-    /// </remarks>
-    void Signal(int delta)
-    {
-        if (!this.running)
-            return;
-
-        // Already ending: nothing left to move, but a Stop still cancels a Start queued behind it.
-        if (this.ending)
-        {
-            if (delta is SignalStop or SignalSkip)
-                this.queuedStart = null;
-            return;
-        }
-
-        this.dwellTimer?.Stop();
-        this.dwellTimer = null;
-
-        if (delta is SignalStop or SignalSkip)
-        {
-            this.queuedStart = null;
-            this.runCancel?.Cancel();
-        }
-
-        if (this.move?.TrySetResult(delta) == true)
-            return;
-
-        this.pendingSignal = delta;
-    }
+    public void GoTo(int index) => this.runner.GoTo(index);
 
 
     void OnIsRunningChanged(bool value)
@@ -358,7 +277,7 @@ public partial class Walkthrough : ContentView
 
     void ScheduleAutoStart()
     {
-        if (!this.AutoStart || this.startScheduled || this.running)
+        if (!this.AutoStart || this.startScheduled || this.runner.IsRunning)
             return;
 
         if (this.HasRun)
@@ -372,7 +291,7 @@ public partial class Walkthrough : ContentView
         this.startTimer.IsRepeating = false;
         this.startTimer.Tick += (_, _) =>
         {
-            if (!this.running && !this.HasRun)
+            if (!this.runner.IsRunning && !this.HasRun)
                 this.Start();
         };
         this.startTimer.Start();
@@ -404,7 +323,7 @@ public partial class Walkthrough : ContentView
     {
         this.StepCount = this.VisibleSteps().Count;
 
-        if (this.running && !this.ending)
+        if (this.runner.IsActive)
             this.ApplyChrome();
     }
 
@@ -413,138 +332,21 @@ public partial class Walkthrough : ContentView
 
 
     // ---------------------------------------------------------------------------------------------
-    // The run
+    // The run, as the runner reports it
     // ---------------------------------------------------------------------------------------------
 
-    async Task RunAsync(int fromIndex)
+    void IWalkthroughRunHost.OnRunStarting() => this.SetIsRunning(true);
+
+
+    void IWalkthroughRunHost.OnStarted()
     {
-        var visible = this.VisibleSteps();
-        if (visible.Count == 0)
-            return;
-
-        var root = PageOverlay.GetOrCreateRoot(this);
-        if (root is null)
-            return;
-
-        this.running = true;
-        this.SetIsRunning(true);
-        this.runCancel = new CancellationTokenSource();
-        var token = this.runCancel.Token;
-
-        this.layer = PageOverlay.GetOrCreateLayer<PageOverlay.WalkthroughLayer>(root, PageOverlay.Layers.Walkthrough);
-        this.BuildChrome();
-
-        // Everything the tour draws is placed against the root's size. Starting before it has one puts
-        // the first callout in the corner and the first spotlight over nothing.
-        await WaitForLayoutAsync(root);
-
         this.Started?.Invoke(this, EventArgs.Empty);
         if (this.StartedCommand?.CanExecute(null) == true)
             this.StartedCommand.Execute(null);
-
-        if (!token.IsCancellationRequested)
-            await this.FadeScrimAsync(true);
-
-        var reason = WalkthroughEndReason.Completed;
-        var index = Math.Clamp(fromIndex, 0, visible.Count - 1);
-
-        try
-        {
-            while (true)
-            {
-                // Ended before (or between) steps - e.g. a Stop while the run was still starting up. The
-                // signal says how; falling out of the loop as Completed recorded a Stop as a finished
-                // tour, which then never auto-started again.
-                if (token.IsCancellationRequested)
-                {
-                    reason = this.pendingSignal == SignalSkip ? WalkthroughEndReason.Skipped : WalkthroughEndReason.Stopped;
-                    break;
-                }
-
-                // Re-read every iteration: a step's IsVisible can be bound, and an EnteredCommand on
-                // the previous step is exactly where an app flips one.
-                visible = this.VisibleSteps();
-                if (visible.Count == 0)
-                    break;
-
-                index = Math.Clamp(index, 0, visible.Count - 1);
-                var step = visible[index];
-
-                await this.EnterStepAsync(step, index, visible.Count, token);
-                if (token.IsCancellationRequested && this.pendingSignal is null)
-                {
-                    reason = WalkthroughEndReason.Stopped;
-                    break;
-                }
-
-                var delta = await this.WaitForMoveAsync();
-                this.move = null;
-                await this.LeaveStepAsync(step, token);
-
-                if (delta == SignalStop)
-                {
-                    reason = WalkthroughEndReason.Stopped;
-                    break;
-                }
-
-                if (delta == SignalSkip)
-                {
-                    reason = WalkthroughEndReason.Skipped;
-                    break;
-                }
-
-                var next = index + delta;
-                if (next < 0)
-                {
-                    // Back from the first step stays put rather than ending the run — dropping a user
-                    // out of a tour because they pressed Back once is never what they meant.
-                    index = 0;
-                    continue;
-                }
-
-                if (next >= this.VisibleSteps().Count)
-                {
-                    reason = WalkthroughEndReason.Completed;
-                    break;
-                }
-
-                index = next;
-            }
-        }
-        finally
-        {
-            await this.EndRunAsync(reason);
-        }
     }
 
 
-    /// <summary>Waits until a view has been measured, with a ceiling so a head that never lays it out cannot hang the run.</summary>
-    static async Task WaitForLayoutAsync(VisualElement view)
-    {
-        if (view.Width > 0 && view.Height > 0)
-            return;
-
-        var tcs = new TaskCompletionSource();
-
-        void OnSized(object? sender, EventArgs e)
-        {
-            if (view.Width > 0 && view.Height > 0)
-                tcs.TrySetResult();
-        }
-
-        view.SizeChanged += OnSized;
-        try
-        {
-            await Task.WhenAny(tcs.Task, Task.Delay(1_000));
-        }
-        finally
-        {
-            view.SizeChanged -= OnSized;
-        }
-    }
-
-
-    async Task EnterStepAsync(WalkthroughStep step, int index, int count, CancellationToken token)
+    void IWalkthroughRunHost.OnStepEntering(WalkthroughStep step, int index, int count)
     {
         this.CurrentStepIndex = index;
         this.CurrentStep = step.Name;
@@ -553,97 +355,26 @@ public partial class Walkthrough : ContentView
 
         if (step.EnteredCommand?.CanExecute(step.CommandParameter) == true)
             step.EnteredCommand.Execute(step.CommandParameter);
+    }
 
-        var target = this.ResolveTarget(step);
 
-        if (target is not null && (step.ScrollToTarget ?? this.ScrollToTarget))
-            await this.ScrollIntoViewAsync(target, token);
-
-        if (token.IsCancellationRequested)
-            return;
-
-        var root = this.layer?.Parent as Layout;
-        var container = root is null ? Size.Zero : new Size(root.Width, root.Height);
-        var targetRect = target is not null && root is not null ? ViewGeometry.BoundsIn(target, root) : null;
-
-        var hole = this.HoleFor(step, targetRect);
-        await this.MoveHoleAsync(hole, step);
-
-        this.ConfigureCallout(step, index, count);
-        await this.SettleCalloutAsync();
-
-        this.WireTargetTap(step, target);
-        this.UpdateShields(step, hole, container);
-
-        var placement = this.PlaceCallout(step, hole, targetRect, container);
-        await this.AnimateCalloutInAsync(step, placement);
-
+    void IWalkthroughRunHost.OnStepShown(WalkthroughStep step, int index, int count)
+    {
         this.StepChanged?.Invoke(this, new WalkthroughStepEventArgs(step, index, count));
         if (this.StepChangedCommand?.CanExecute(step.Name) == true)
             this.StepChangedCommand.Execute(step.Name);
-
-        this.StartDwell(step);
     }
 
 
-    async Task LeaveStepAsync(WalkthroughStep step, CancellationToken token)
+    void IWalkthroughRunHost.OnStepLeaving(WalkthroughStep step)
     {
-        this.dwellTimer?.Stop();
-        this.dwellTimer = null;
-        this.UnwireTargetTap();
-
         if (step.LeftCommand?.CanExecute(step.CommandParameter) == true)
             step.LeftCommand.Execute(step.CommandParameter);
-
-        if (!token.IsCancellationRequested)
-            await this.AnimateCalloutOutAsync(step);
     }
 
 
-    Task<int> WaitForMoveAsync()
+    void IWalkthroughRunHost.OnEnded(WalkthroughEndReason reason)
     {
-        // A signal that arrived while the step was arriving is taken here rather than dropped.
-        if (this.pendingSignal is { } pending)
-        {
-            this.pendingSignal = null;
-            return Task.FromResult(pending);
-        }
-
-        this.move = new TaskCompletionSource<int>(TaskCreationOptions.RunContinuationsAsynchronously);
-        return this.move.Task;
-    }
-
-
-    void StartDwell(WalkthroughStep step)
-    {
-        if (step.Duration <= 0)
-            return;
-
-        this.dwellTimer = this.Dispatcher.CreateTimer();
-        this.dwellTimer.Interval = TimeSpan.FromMilliseconds(step.Duration);
-        this.dwellTimer.IsRepeating = false;
-        this.dwellTimer.Tick += (_, _) => this.Next();
-        this.dwellTimer.Start();
-    }
-
-
-    async Task EndRunAsync(WalkthroughEndReason reason)
-    {
-        // Still "running" until the teardown below has finished, so a Start in the meantime is queued
-        // rather than racing it.
-        this.ending = true;
-        this.dwellTimer?.Stop();
-        this.dwellTimer = null;
-        this.UnwireTargetTap();
-        this.move = null;
-        this.pendingSignal = null;
-
-        // The spotlight shrinking away as the dim lifts is what makes the end read as "you are back in
-        // the app" rather than a layer blinking out.
-        await this.ShrinkHoleAsync();
-        await this.FadeScrimAsync(false);
-        this.TeardownChrome();
-
         this.CurrentStepIndex = -1;
         this.CurrentStep = null;
         this.StepNumber = 0;
@@ -669,17 +400,6 @@ public partial class Walkthrough : ContentView
             case WalkthroughEndReason.Skipped when this.SkippedCommand?.CanExecute(null) == true:
                 this.SkippedCommand.Execute(null);
                 break;
-        }
-
-        this.runCancel?.Dispose();
-        this.runCancel = null;
-        this.running = false;
-        this.ending = false;
-
-        if (this.queuedStart is { } from)
-        {
-            this.queuedStart = null;
-            this.Start(from);
         }
     }
 

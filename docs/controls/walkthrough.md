@@ -93,6 +93,10 @@ an edge-to-edge Android page put every spotlight a status bar's height below its
 cut-out rather than one full-screen catcher — hit testing has no notion of a hole, so the hole has to be a
 gap between panels.
 
+## Desktop apps
+
+For a tour that spans several windows (a notch, a settings window, a tray popup) on macOS, Windows or Linux, use [Desktop Walkthrough](desktop-walkthrough.md): the same steps and card, drawn in a window above everything.
+
 ## Foldables
 
 With a fold posture source registered (MAUI), each callout is placed inside the segment its target is in, so it never opens across the hinge from what it points at. A centred callout goes to the larger segment. See [Foldables](foldables.md).
