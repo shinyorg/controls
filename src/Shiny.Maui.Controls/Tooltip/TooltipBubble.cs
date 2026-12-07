@@ -18,7 +18,7 @@ namespace Shiny.Maui.Controls;
 /// </remarks>
 public class TooltipBubble : Grid
 {
-    readonly Border card;
+    readonly BubbleCard card;
     readonly GraphicsView tail;
     readonly TooltipTailDrawable tailDrawable;
     readonly VerticalStackLayout body;
@@ -57,7 +57,7 @@ public class TooltipBubble : Grid
         };
         ThemeBrush.Apply(this.shadow, Shadow.BrushProperty, ShinyThemeKeys.Brush.Shadow);
 
-        this.card = new Border
+        this.card = new BubbleCard
         {
             StrokeThickness = 0,
             Padding = new Thickness(12, 8),
@@ -555,6 +555,37 @@ public class TooltipBubble : Grid
         }
 
         this.tail.Invalidate();
+    }
+
+
+    /// <summary>
+    /// The card: a <see cref="Border"/> whose content is measured at the width it will be drawn at.
+    /// </summary>
+    /// <remarks>
+    /// <see cref="VisualElement.MaximumWidthRequest"/> only caps the size a view reports; the handlers
+    /// (AppKit's among them) still measure its content against the full constraint first. A Grid also
+    /// measures an Auto column (the card beside a Left/Right tail) with no width limit at all. Either way
+    /// the title and text were measured as one long line, the card was then arranged at its maximum width
+    /// where they wrap to several, and the height kept from that measure left the last rows (the
+    /// walkthrough's Skip / Back / Next) below the card's bottom edge: clipped, and outside the rect a
+    /// desktop overlay takes clicks in. Re-measuring didn't help because every measure asked the same
+    /// question. Narrowing the constraint before the content is measured is what makes the text wrap
+    /// where it will be drawn, so the height is right the first time.
+    /// </remarks>
+    internal sealed class BubbleCard : Border
+    {
+        protected override Size MeasureOverride(double widthConstraint, double heightConstraint)
+            => base.MeasureOverride(ConstrainWidth(widthConstraint, this.MaximumWidthRequest, this.Margin), heightConstraint);
+
+        /// <summary>The width a card's content is measured against: the offered width, but no more than its maximum.</summary>
+        internal static double ConstrainWidth(double widthConstraint, double maximumWidth, Thickness margin)
+        {
+            if (double.IsNaN(maximumWidth) || maximumWidth < 0 || double.IsPositiveInfinity(maximumWidth))
+                return widthConstraint;
+
+            var max = maximumWidth + margin.HorizontalThickness;
+            return double.IsNaN(widthConstraint) || widthConstraint > max ? max : widthConstraint;
+        }
     }
 
 
