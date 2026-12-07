@@ -33,17 +33,15 @@
                         }
                         @if (!string.IsNullOrEmpty(item.Icon))
                         {
-                            <span class="shiny-fab-menu-chip" style="@ChipStyle(item)">
-                                <span class="shiny-fab-menu-icon" style="@IconStyle(item)">
-                                    @if (IsImageUrl(item.Icon!))
-                                    {
-                                        <img src="@item.Icon" alt="" />
-                                    }
-                                    else
-                                    {
-                                        @((MarkupString)item.Icon!)
-                                    }
-                                </span>
+                            <span class="shiny-fab-menu-icon" style="@IconStyle(item)">
+                                @if (IsImageUrl(item.Icon!))
+                                {
+                                    <img src="@item.Icon" alt="" />
+                                }
+                                else
+                                {
+                                    @((MarkupString)item.Icon!)
+                                }
                             </span>
                         }
                     </button>
@@ -152,7 +150,7 @@
         ? "shiny-fab-menu-item shiny-fab-menu-item-open"
         : "shiny-fab-menu-item";
 
-    /// <summary>Insets the pill so its icon chip lands on the main FAB's vertical axis.</summary>
+    /// <summary>Insets the pill so its icon lands on the main FAB's vertical axis.</summary>
     string ItemStyle(FabMenuItem item, double staggerDelay)
     {
         var inset = Math.Max(0, (FabSize - item.Size) / 2);
@@ -165,9 +163,6 @@
         var c = "shiny-fab-menu-btn";
         if (string.IsNullOrEmpty(item.Text))
             c += " shiny-fab-menu-btn-circle";
-        else if (string.IsNullOrEmpty(item.Icon))
-            // No chip to hug - centre the label instead of leaving the chip's tight inset behind.
-            c += " shiny-fab-menu-btn-textonly";
         if (item.HasShadow)
             c += " shiny-fab-menu-shadow";
         return c;
@@ -177,16 +172,25 @@
     {
         var sb = new System.Text.StringBuilder();
         var hasText = !string.IsNullOrEmpty(item.Text);
+        var hasIcon = !string.IsNullOrEmpty(item.Icon);
 
-        // With no label the pill *is* the button, so it takes the chip fill.
-        sb.Append("background:").Append(hasText ? item.LabelBackgroundColor : item.FabBackgroundColor).Append(';');
-        sb.Append("color:").Append(item.TextColor).Append(';');
+        sb.Append("background:").Append(item.FabBackgroundColor).Append(';');
+        sb.Append("color:").Append(ItemTextColor(item)).Append(';');
         sb.Append("height:").Append(Num(item.Size)).Append("px;");
         sb.Append("min-width:").Append(Num(item.Size)).Append("px;");
         sb.Append("border-radius:").Append(Num(item.Size / 2)).Append("px;");
 
         if (!hasText)
             sb.Append("width:").Append(Num(item.Size)).Append("px;");
+        else
+        {
+            // The icon side is inset so the icon's centre sits Size/2 from the pill edge - where a
+            // text-less circle's centre sits - which keeps every icon on the main FAB's axis.
+            var iconInset = hasIcon ? Math.Max(0, (item.Size - item.IconSize) / 2) : LabelPadding;
+            var start = IsLeading ? iconInset : LabelPadding;
+            var end = IsLeading ? LabelPadding : iconInset;
+            sb.Append("padding:0 ").Append(Num(end)).Append("px 0 ").Append(Num(start)).Append("px;");
+        }
 
         if (item.BorderThickness > 0)
             sb.Append("border:").Append(Num(item.BorderThickness)).Append("px solid ")
@@ -197,21 +201,24 @@
         return sb.ToString();
     }
 
+    const double LabelPadding = 18;
+
+    /// <summary>
+    /// The theme's on-primary only contrasts with the theme's primary. A caller who picks their own
+    /// fill and no text colour gets white, which is what a saturated action colour wants.
+    /// </summary>
+    static string ItemTextColor(FabMenuItem item)
+        => item.TextColor
+           ?? (item.FabBackgroundColor == FabMenuItem.DefaultFabBackgroundColor
+               ? "var(--shiny-color-on-primary, #FFFFFF)"
+               : "#FFFFFF");
+
     string LabelStyle(FabMenuItem item)
         => $"font-size:{Num(item.FontSize)}px;";
 
-    string ChipStyle(FabMenuItem item)
-    {
-        var hasText = !string.IsNullOrEmpty(item.Text);
-        // Inset by 6 on every side so the chip centre sits Size/2 from the pill edge - the same
-        // place a text-less circular item's centre sits, which is what keeps the column aligned.
-        var chip = hasText ? Math.Max(0, item.Size - 12) : item.Size;
-        var bg = hasText ? item.FabBackgroundColor : "transparent";
-        return $"width:{Num(chip)}px;height:{Num(chip)}px;background:{bg};";
-    }
-
+    // A glyph or emoji icon is text, so it takes the icon box's size rather than the label's.
     string IconStyle(FabMenuItem item)
-        => $"width:{Num(item.IconSize)}px;height:{Num(item.IconSize)}px;";
+        => $"width:{Num(item.IconSize)}px;height:{Num(item.IconSize)}px;font-size:{Num(item.IconSize * 0.85)}px;";
 
     void OnMainClicked(MouseEventArgs e) => Toggle();
 

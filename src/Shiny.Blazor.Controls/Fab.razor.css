@@ -39,6 +39,7 @@
 
 .shiny-fab-icon {
     display: inline-flex;
+    line-height: 1;
     align-items: center;
     justify-content: center;
 }

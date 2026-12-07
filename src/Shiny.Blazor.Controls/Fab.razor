@@ -84,7 +84,8 @@
         }
     }
 
-    string IconStyle => $"width:{IconSize}px;height:{IconSize}px;";
+    // A glyph or emoji icon ("+", "📝") is text, so it takes the icon box's size rather than the label's.
+    string IconStyle => $"width:{IconSize}px;height:{IconSize}px;font-size:{IconSize}px;";
 
     async Task HandleClick(MouseEventArgs e)
     {

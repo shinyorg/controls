@@ -5,8 +5,8 @@ using Xunit;
 namespace Shiny.Maui.Controls.Tests;
 
 /// <summary>
-/// The pill layout: items take their icon-chip side and their scale anchor from the owning menu's
-/// <see cref="FabMenu.MenuAlignment"/>, so that every chip centre lands on the main FAB's axis.
+/// The pill layout: items take their icon side and their scale anchor from the owning menu's
+/// <see cref="FabMenu.MenuAlignment"/>, so that every icon centre lands on the main FAB's axis.
 /// </summary>
 [Collection(ApplicationResourcesCollection.Name)]
 public class FabMenuItemTests
@@ -20,8 +20,8 @@ public class FabMenuItemTests
 
         item.Size.ShouldBe(44d);
         item.IconSize.ShouldBe(20d);
-        // A hairline outline is part of the look - 0 is the opt-out, not the default.
-        item.BorderThickness.ShouldBe(1d);
+        // One filled pill: the fill and the shadow carry the edge, an outline is opt-in.
+        item.BorderThickness.ShouldBe(0d);
         item.HasShadow.ShouldBeTrue();
     }
 

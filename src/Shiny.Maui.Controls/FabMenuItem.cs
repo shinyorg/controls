@@ -8,9 +8,9 @@ namespace Shiny.Maui.Controls;
 /// <summary>
 /// A single action inside a <see cref="FabMenu"/>.
 /// <para>
-/// Renders as one capsule ("pill"): the label lives inside the capsule with a tinted circular icon
-/// chip on the edge nearest the main FAB, so the whole row is a single tap target. An item with no
-/// <see cref="Text"/> collapses to a plain circle of <see cref="Size"/>.
+/// Renders as one filled capsule ("pill") holding the label and the icon, with the icon on the edge
+/// nearest the main FAB so every icon sits on the FAB's axis; the whole row is a single tap target.
+/// An item with no <see cref="Text"/> collapses to a plain circle of <see cref="Size"/>.
 /// </para>
 /// </summary>
 public class FabMenuItem : ContentView, ITapTarget
@@ -19,21 +19,16 @@ public class FabMenuItem : ContentView, ITapTarget
     const double DefaultIconSize = 20;
     const double DefaultFabSize = 56;
 
-    // Gap between the pill edge and the icon chip. The chip is inset by this on every side, which
-    // puts its centre exactly Size/2 from the pill edge - the same place the centre of a text-less
-    // circular item sits. That is what lets ApplyAxis line every chip up on the main FAB's axis.
-    const double ChipInset = 6;
     const double LabelPadding = 18;
-    const double LabelSpacing = 10;
+    const double LabelSpacing = 12;
 
     readonly Border pill;
     readonly HorizontalStackLayout pillContent;
     readonly Label label;
-    readonly Border iconChip;
     readonly Image iconImage;
     readonly TapGestureRecognizer tap;
 
-    // Set by the owning FabMenu - the icon chip sits on the edge closest to the main FAB.
+    // Set by the owning FabMenu - the icon sits on the edge closest to the main FAB.
     bool isLeading;
     double axisSize = DefaultFabSize;
 
@@ -47,7 +42,8 @@ public class FabMenuItem : ContentView, ITapTarget
             LineBreakMode = LineBreakMode.NoWrap,
             VerticalOptions = LayoutOptions.Center,
             IsVisible = false
-        }.WithFontSize(ShinyThemeKeys.Type.BodySmallSize);
+        }.WithFontSize(ShinyThemeKeys.Type.LabelLargeSize);
+        label.FontAttributes = Microsoft.Maui.Controls.FontAttributes.Bold;
 
         iconImage = new Image
         {
@@ -59,16 +55,6 @@ public class FabMenuItem : ContentView, ITapTarget
             IsVisible = false
         };
 
-        iconChip = new Border
-        {
-            Padding = 0,
-            StrokeThickness = 0,
-            Stroke = Brush.Transparent,
-            Content = iconImage,
-            HorizontalOptions = LayoutOptions.Center,
-            VerticalOptions = LayoutOptions.Center
-        };
-
         pillContent = new HorizontalStackLayout
         {
             Spacing = LabelSpacing,
@@ -76,7 +62,7 @@ public class FabMenuItem : ContentView, ITapTarget
             VerticalOptions = LayoutOptions.Center
         };
         pillContent.Add(label);
-        pillContent.Add(iconChip);
+        pillContent.Add(iconImage);
 
         pill = new Border
         {
@@ -87,12 +73,14 @@ public class FabMenuItem : ContentView, ITapTarget
             },
             Content = pillContent,
             HorizontalOptions = LayoutOptions.End,
-            VerticalOptions = LayoutOptions.Center
-        }.WithStrokeThickness(ShinyThemeKeys.Border.Thin);
+            VerticalOptions = LayoutOptions.Center,
+            // No outline by default - the fill and the shadow carry the edge. BorderThickness opts in.
+            StrokeThickness = 0
+        };
 
         // Theme defaults - overridden if the consumer sets the explicit color properties.
         pill.SetDynamicResource(Border.StrokeProperty, ShinyThemeKeys.Brush.OutlineVariant);
-        label.SetDynamicResource(Label.TextColorProperty, ShinyThemeKeys.Color.OnSurface);
+        ApplyTextColor();
 
         tap = new TapGestureRecognizer();
         tap.Tapped += OnTapped;
@@ -169,7 +157,7 @@ public class FabMenuItem : ContentView, ITapTarget
         set => SetValue(CommandParameterProperty, value);
     }
 
-    /// <summary>Fill of the circular icon chip - and of the whole pill when the item has no <see cref="Text"/>.</summary>
+    /// <summary>Fill of the pill. Unset, it is the theme primary.</summary>
     public static readonly BindableProperty FabBackgroundColorProperty = BindableProperty.Create(
         nameof(FabBackgroundColor),
         typeof(Color),
@@ -178,8 +166,8 @@ public class FabMenuItem : ContentView, ITapTarget
         propertyChanged: (b, _, _) => StyleGuard.WhenReady(b, typeof(FabMenuItem), () =>
         {
             var item = (FabMenuItem)b;
-            item.ApplyChipBackground();
             item.ApplyPillBackground();
+            item.ApplyTextColor();
         }));
     public Color? FabBackgroundColor
     {
@@ -204,12 +192,12 @@ public class FabMenuItem : ContentView, ITapTarget
         set => SetValue(BorderColorProperty, value);
     }
 
-    /// <summary>Outline thickness of the pill. Set to 0 for a borderless pill.</summary>
+    /// <summary>Outline thickness of the pill. 0 (the default) draws none.</summary>
     public static readonly BindableProperty BorderThicknessProperty = BindableProperty.Create(
         nameof(BorderThickness),
         typeof(double),
         typeof(FabMenuItem),
-        1.0,
+        0.0,
         propertyChanged: (b, _, n) => StyleGuard.WhenReady(b, typeof(FabMenuItem), () =>
         {
             ((FabMenuItem)b).pill.StrokeThickness = (double)n;
@@ -225,27 +213,31 @@ public class FabMenuItem : ContentView, ITapTarget
         typeof(Color),
         typeof(FabMenuItem),
         null,
-        propertyChanged: (b, _, n) => StyleGuard.WhenReady(b, typeof(FabMenuItem), () =>
+        propertyChanged: (b, _, _) => StyleGuard.WhenReady(b, typeof(FabMenuItem), () =>
         {
-            var item = (FabMenuItem)b;
-            ThemeProbe.Tint(item.label, Label.TextColorProperty, n as Color, ShinyThemeKeys.Color.OnSurface);
+            ((FabMenuItem)b).ApplyTextColor();
         }));
+
+    /// <summary>
+    /// Colour of the label. Unset, it is the theme on-primary over the theme primary fill, and white
+    /// over a <see cref="FabBackgroundColor"/> of your own.
+    /// </summary>
     public Color? TextColor
     {
         get => (Color?)GetValue(TextColorProperty);
         set => SetValue(TextColorProperty, value);
     }
 
-    /// <summary>Fill of the pill body behind the label. Defaults to the theme surface-container-high.</summary>
+    /// <summary>No longer used: the pill is a single fill, <see cref="FabBackgroundColor"/>.</summary>
+    [Obsolete("The FabMenuItem pill is one fill now - set FabBackgroundColor (and TextColor) instead.")]
     public static readonly BindableProperty LabelBackgroundColorProperty = BindableProperty.Create(
         nameof(LabelBackgroundColor),
         typeof(Color),
         typeof(FabMenuItem),
-        null,
-        propertyChanged: (b, _, _) => StyleGuard.WhenReady(b, typeof(FabMenuItem), () =>
-        {
-            ((FabMenuItem)b).ApplyPillBackground();
-        }));
+        null);
+
+    /// <summary>No longer used: the pill is a single fill, <see cref="FabBackgroundColor"/>.</summary>
+    [Obsolete("The FabMenuItem pill is one fill now - set FabBackgroundColor (and TextColor) instead.")]
     public Color? LabelBackgroundColor
     {
         get => (Color?)GetValue(LabelBackgroundColorProperty);
@@ -259,7 +251,7 @@ public class FabMenuItem : ContentView, ITapTarget
         ThemeTokens.Unset,
         propertyChanged: (b, _, n) => StyleGuard.WhenReady(b, typeof(FabMenuItem), () =>
         {
-            ((FabMenuItem)b).label.SetTokenOrValue(Label.FontSizeProperty, (double)n, ShinyThemeKeys.Type.BodySmallSize);
+            ((FabMenuItem)b).label.SetTokenOrValue(Label.FontSizeProperty, (double)n, ShinyThemeKeys.Type.LabelLargeSize);
         }));
     public double FontSize
     {
@@ -271,7 +263,7 @@ public class FabMenuItem : ContentView, ITapTarget
         nameof(FontAttributes),
         typeof(FontAttributes),
         typeof(FabMenuItem),
-        Microsoft.Maui.Controls.FontAttributes.None,
+        Microsoft.Maui.Controls.FontAttributes.Bold,
         propertyChanged: (b, _, n) => StyleGuard.WhenReady(b, typeof(FabMenuItem), () =>
         {
             ((FabMenuItem)b).label.FontAttributes = (FontAttributes)n;
@@ -309,6 +301,7 @@ public class FabMenuItem : ContentView, ITapTarget
             var s = (double)n;
             item.iconImage.WidthRequest = s;
             item.iconImage.HeightRequest = s;
+            item.UpdateLayout();
         }));
     public double IconSize
     {
@@ -360,8 +353,8 @@ public class FabMenuItem : ContentView, ITapTarget
     }
 
     /// <summary>
-    /// Called by the owning <see cref="FabMenu"/>. Puts the icon chip on the side nearest the main
-    /// FAB and insets the pill so every chip centre lands on the main FAB's vertical axis.
+    /// Called by the owning <see cref="FabMenu"/>. Puts the icon on the side nearest the main FAB
+    /// and insets the pill so every icon centre lands on the main FAB's vertical axis.
     /// </summary>
     internal void ApplyAxis(double fabSize, bool leading)
     {
@@ -379,13 +372,13 @@ public class FabMenuItem : ContentView, ITapTarget
             pillContent.Clear();
             if (leading)
             {
-                pillContent.Add(iconChip);
+                pillContent.Add(iconImage);
                 pillContent.Add(label);
             }
             else
             {
                 pillContent.Add(label);
-                pillContent.Add(iconChip);
+                pillContent.Add(iconImage);
             }
         }
         UpdateLayout();
@@ -398,16 +391,6 @@ public class FabMenuItem : ContentView, ITapTarget
         var hasText = label.IsVisible;
         var hasIcon = iconImage.IsVisible;
         var size = Size;
-        var chip = hasText ? Math.Max(0, size - ChipInset * 2) : size;
-
-        // An empty chip is just a coloured dot the caller never asked for.
-        iconChip.IsVisible = hasIcon;
-        iconChip.WidthRequest = chip;
-        iconChip.HeightRequest = chip;
-        iconChip.StrokeShape = new RoundRectangle
-        {
-            CornerRadius = new CornerRadius(chip / 2)
-        };
 
         pill.HeightRequest = size;
         pill.MinimumWidthRequest = size;
@@ -419,12 +402,12 @@ public class FabMenuItem : ContentView, ITapTarget
         if (hasText)
         {
             pill.WidthRequest = -1;
-            // The chip side gets the tight inset; with no chip the label is centred instead.
-            pill.Padding = hasIcon
-                ? (isLeading
-                    ? new Thickness(ChipInset, 0, LabelPadding, 0)
-                    : new Thickness(LabelPadding, 0, ChipInset, 0))
-                : new Thickness(LabelPadding, 0);
+            // The icon side is inset so the icon's centre sits Size/2 from the pill edge - where a
+            // text-less circle's centre sits - which keeps every icon on the main FAB's axis.
+            var iconInset = hasIcon ? Math.Max(0, (size - IconSize) / 2) : LabelPadding;
+            pill.Padding = isLeading
+                ? new Thickness(iconInset, 0, LabelPadding, 0)
+                : new Thickness(LabelPadding, 0, iconInset, 0);
             pillContent.Spacing = hasIcon ? LabelSpacing : 0;
         }
         else
@@ -434,31 +417,27 @@ public class FabMenuItem : ContentView, ITapTarget
             pillContent.Spacing = 0;
         }
 
-        // Line the chip centre up with the main FAB's axis.
+        // Line the icon centre up with the main FAB's axis.
         var inset = Math.Max(0, (axisSize - size) / 2);
         pill.Margin = isLeading
             ? new Thickness(inset, 0, 0, 0)
             : new Thickness(0, 0, inset, 0);
 
         ApplyPillBackground();
-        ApplyChipBackground();
         ApplyShadow();
     }
 
-    /// <summary>The pill carries the label fill; with no label it *is* the button, so it takes the chip fill.</summary>
     void ApplyPillBackground()
-    {
-        if (label.IsVisible)
-            ThemeProbe.Tint(pill, VisualElement.BackgroundColorProperty, LabelBackgroundColor, ShinyThemeKeys.Color.SurfaceContainerHigh);
-        else
-            ThemeProbe.Tint(pill, VisualElement.BackgroundColorProperty, FabBackgroundColor, ShinyThemeKeys.Color.Primary);
-    }
+        => ThemeProbe.Tint(pill, VisualElement.BackgroundColorProperty, FabBackgroundColor, ShinyThemeKeys.Color.Primary);
 
-    void ApplyChipBackground()
+    /// <summary>
+    /// The theme's on-primary only contrasts with the theme's primary. A caller who picks their own
+    /// fill and no text colour gets white, which is what a saturated action colour wants.
+    /// </summary>
+    void ApplyTextColor()
     {
-        // With no label the pill is already the coloured circle - a second fill would just double-draw it.
-        var explicitColor = label.IsVisible ? FabBackgroundColor : Colors.Transparent;
-        ThemeProbe.Tint(iconChip, VisualElement.BackgroundColorProperty, explicitColor, ShinyThemeKeys.Color.Primary);
+        var explicitColor = TextColor ?? (FabBackgroundColor is null ? null : Colors.White);
+        ThemeProbe.Tint(label, Label.TextColorProperty, explicitColor, ShinyThemeKeys.Color.OnPrimary);
     }
 
     void ApplyShadow()

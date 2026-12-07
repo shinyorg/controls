@@ -2,7 +2,7 @@
 
 Material-style floating action button (`Fab`) and an expanding multi-action menu (`FabMenu`) that animates `FabMenuItem` children up from the main FAB with a staggered reveal.
 
-`FabMenuItem` renders as a **pill**: the label lives inside one capsule with a tinted circular icon chip on the edge nearest the main FAB, so the whole row is a single tap target. Every chip is inset so its centre lands on the main FAB's vertical axis. An item with no `Text` collapses to a plain circle of `Size`.
+`FabMenuItem` renders as a **pill**: one filled capsule (`FabBackgroundColor`) holding the label and the icon, with the icon on the edge nearest the main FAB, so the whole row is a single tap target. Every icon is inset so its centre lands on the main FAB's vertical axis. An item with no `Text` collapses to a plain circle of `Size`.
 
 ## Basic Usage
 
@@ -105,17 +105,16 @@ Methods: `Open()`, `Close()`, `Toggle()`.
 
 | Property | Type | Default | Description |
 |---|---|---|---|
-| `Icon` | `ImageSource?` | `null` | Icon rendered in the circular chip |
+| `Icon` | `ImageSource?` | `null` | Icon inside the pill, on the edge nearest the main FAB |
 | `Text` | `string?` | `null` | Label inside the pill; when null the item collapses to a plain circle |
 | `Command` | `ICommand?` | `null` | Invoked on tap |
 | `CommandParameter` | `object?` | `null` | Parameter forwarded to the Command |
-| `FabBackgroundColor` | `Color` | theme `Primary` | Icon chip fill — and the whole pill's fill when the item has no `Text` |
+| `FabBackgroundColor` | `Color` | theme `Primary` | Pill fill |
 | `BorderColor` | `Color?` | theme `OutlineVariant` | Pill outline stroke |
-| `BorderThickness` | `double` | `1` | Pill outline thickness (`0` for a borderless pill) |
-| `TextColor` | `Color` | theme `OnSurface` | Label text color |
-| `LabelBackgroundColor` | `Color` | theme `SurfaceContainerHigh` | Pill body fill behind the label |
-| `FontSize` | `double` | `13` | Label font size |
-| `FontAttributes` | `FontAttributes` | `None` | Label font attributes |
+| `BorderThickness` | `double` | `0` | Pill outline thickness (no outline by default) |
+| `TextColor` | `Color?` | theme `OnPrimary` / White | Label color. Unset: theme on-primary over the theme fill, white over a `FabBackgroundColor` of your own |
+| `FontSize` | `double` | theme `LabelLarge` (14) | Label font size |
+| `FontAttributes` | `FontAttributes` | `Bold` | Label font attributes |
 | `Size` | `double` | `44` | Pill height (diameter when the item has no `Text`) |
 | `IconSize` | `double` | `20` | Icon image size |
 | `HasShadow` | `bool` | `true` | Drop shadow on the pill |
@@ -128,7 +127,7 @@ Events: `Clicked`.
 - Tapping the main Fab of a `FabMenu` toggles `IsOpen`
 - Opening the menu fades in the backdrop and animates each `FabMenuItem` up (fade + translate + scale) with a small stagger, anchored on the main FAB's axis; closing reverses it
 - The main FAB rotates `IconRotation` degrees (45 by default) while open — the classic "+" → "×". It is skipped when the main FAB has `Text`, since a rotated label reads as broken
-- The whole pill is one tap target — label and icon chip both fire the item's `Command`
+- The whole pill is one tap target — label and icon both fire the item's `Command`
 - `IsOpen` is fully two-way bindable — setting it from a ViewModel animates in/out
 - Child items' own animations never conflict with the main Fab — it stays fixed
 - Tapping a menu item executes its `Command`, raises `ItemTapped` on the menu, and closes the menu when `CloseOnItemTap` is true (default)
@@ -139,9 +138,9 @@ Events: `Clicked`.
 - Always place `Fab` / `FabMenu` inside a Grid that fills the page so the FabMenu backdrop overlays everything (or use `ShinyContentPage` with `OverlayHost`)
 - Default to `HorizontalOptions="End"` + `VerticalOptions="End"` + `Margin="24"` for the canonical Material bottom-right placement
 - Bind `IsOpen` TwoWay when the ViewModel needs to drive the menu state; otherwise omit it and let taps control it
-- Keep `FabMenuItem` icons monochrome/filled for best visual contrast against the colored chips
-- Leave `LabelBackgroundColor` / `TextColor` / `BorderColor` unset so the pill picks up the theme (surface-container-high body, on-surface label, outline-variant hairline); set only `FabBackgroundColor` per item to tint its chip
-- On an item that has `Text` but no `Icon` there is no chip to tint, so `FabBackgroundColor` silently does nothing — give the item an `Icon` or drop the colour rather than leaving a setting that never renders
+- Keep `FabMenuItem` icons monochrome/filled (white or light) for contrast against the coloured pill
+- Set `FabBackgroundColor` per item to colour its pill and leave `TextColor` unset: it picks white over a colour of your own and the theme on-primary over the theme primary. Pick a fill dark enough for white text, or set `TextColor` with it
+- `LabelBackgroundColor` is obsolete and ignored — the pill is a single fill; never generate it
 - Keep every item's `Size` the same so the pills read as one column
 - Use `Icon` on every item when possible; `Text` is optional but strongly recommended for accessibility
 
@@ -197,7 +196,7 @@ URL (anything starting with `http`/`/` or ending in `.png`/`.jpg`/`.svg`/`.webp`
 | `BorderColor` / `BorderThickness` | `string?` / `double` | `null` / `0` | Main FAB outline |
 | `FabSize` | `double` | `56` | Main FAB size |
 | `HasShadow` | `bool` | `true` | Drop shadow on the main FAB |
-| `MenuAlignment` | `string` | `"end"` | `"start"` grows the menu from the left and flips the chip to the leading edge |
+| `MenuAlignment` | `string` | `"end"` | `"start"` grows the menu from the left and flips the icon to the leading edge |
 | `IconRotation` | `double` | `45` | Degrees the main FAB rotates while open (0 disables; ignored when `Text` is set) |
 | `HasBackdrop` | `bool` | `true` | Dim + 2px-blur backdrop while open |
 | `BackdropColor` | `string` | `var(--shiny-color-scrim, #000000)` | Backdrop color |
@@ -210,9 +209,10 @@ Methods: `Open()`, `Close()`, `Toggle()` (via `@ref`).
 ### FabMenuItem (Blazor, plain class)
 
 `Icon`, `Text`, `Tag` (`object?`, for identifying the item in `ItemTapped`), plus `FabBackgroundColor`,
-`TextColor`, `LabelBackgroundColor`, `BorderColor`, `BorderThickness` (default `1`), `Size` (`44`),
-`IconSize` (`20`), `FontSize` (`13`), `HasShadow` (`true`). Colors are CSS strings and default to the
-theme variables, so leaving them alone is the right call unless an item needs its own tint.
+`TextColor` (`null`: theme on-primary over the default fill, white over a fill of your own), `BorderColor`,
+`BorderThickness` (default `0`), `Size` (`44`), `IconSize` (`20`), `FontSize` (`14`), `HasShadow` (`true`).
+`FabBackgroundColor` is the pill's one fill; colors are CSS strings. A glyph or emoji `Icon` is sized to
+`IconSize`. `LabelBackgroundColor` is obsolete and ignored.
 
 - The host element is `display:inline-flex` and positions itself — wrap it in a `position:relative`
   container and place it with `position:absolute; right:24px; bottom:24px` (or `position:fixed` for a

@@ -57,12 +57,13 @@
     pointer-events: auto;
 }
 
-/* The whole pill is one tap target - label and icon chip live inside it. */
+/* The whole pill is one tap target - one fill, label and icon inside it. Padding is set inline. */
 .shiny-fab-menu-btn {
     display: inline-flex;
     align-items: center;
-    gap: calc(10px * var(--shiny-density-scale, 1));
-    padding: 0 calc(6px * var(--shiny-density-scale, 1)) 0 calc(18px * var(--shiny-density-scale, 1));
+    justify-content: flex-end;
+    gap: calc(12px * var(--shiny-density-scale, 1));
+    padding: 0;
     cursor: pointer;
     user-select: none;
     font-family: var(--shiny-type-font-family, inherit);
@@ -74,23 +75,16 @@
 
 .shiny-fab-menu-start .shiny-fab-menu-btn {
     flex-direction: row-reverse;
-    padding: 0 calc(18px * var(--shiny-density-scale, 1)) 0 calc(6px * var(--shiny-density-scale, 1));
 }
 
 .shiny-fab-menu-btn-circle,
 .shiny-fab-menu-start .shiny-fab-menu-btn-circle {
-    padding: 0;
     justify-content: center;
-}
-
-.shiny-fab-menu-btn-textonly,
-.shiny-fab-menu-start .shiny-fab-menu-btn-textonly {
-    padding: 0 calc(18px * var(--shiny-density-scale, 1));
 }
 
 .shiny-fab-menu-btn:hover {
     transform: translateY(-1px);
-    filter: brightness(1.03);
+    filter: brightness(1.06);
 }
 
 .shiny-fab-menu-btn:active {
@@ -111,19 +105,11 @@
     letter-spacing: 0.01em;
 }
 
-.shiny-fab-menu-chip {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    border-radius: 50%;
-    flex: 0 0 auto;
-    color: var(--shiny-color-on-primary, #FFFFFF);
-}
-
 .shiny-fab-menu-icon {
     display: inline-flex;
     align-items: center;
     justify-content: center;
+    flex: 0 0 auto;
     line-height: 1;
 }
 

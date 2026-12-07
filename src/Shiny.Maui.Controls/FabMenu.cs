@@ -378,6 +378,19 @@ public class FabMenu : ContentView
 
     // ------- Internals -------
 
+    protected override void OnPropertyChanged([CallerMemberName] string? propertyName = null)
+    {
+        base.OnPropertyChanged(propertyName);
+
+        // The menu is placed with Margin (24 off the corner), but the scrim lives inside the menu and has
+        // to cover the whole host - pull it back out by the same amount, or a 24pt strip stays undimmed.
+        if (propertyName == MarginProperty.PropertyName && backdrop is not null)
+        {
+            var m = Margin;
+            backdrop.Margin = new Thickness(-m.Left, -m.Top, -m.Right, -m.Bottom);
+        }
+    }
+
     void ApplyMenuAlignment()
     {
         stack.HorizontalOptions = MenuAlignment;

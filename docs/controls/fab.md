@@ -4,10 +4,9 @@
 
 A Material Design-style floating action button, plus an expanding multi-action menu that animates up from the main FAB.
 
-Menu items render as **pills**: the label lives *inside* one capsule with a tinted circular icon chip on
-the edge nearest the main FAB, so the whole row is a single tap target instead of a detached label chip
-plus a circle. Every chip is inset so its centre lands on the main FAB's vertical axis — the items read as
-one column. An item with no `Text` collapses to a plain circle of `Size`. Items fade, rise and scale in
+Menu items render as **pills**: one filled capsule (`FabBackgroundColor`) holding the label and the icon,
+with the icon on the edge nearest the main FAB, so the whole row is a single tap target. Every icon is
+inset so its centre lands on the main FAB's vertical axis — the items read as one column. An item with no `Text` collapses to a plain circle of `Size`. Items fade, rise and scale in
 from that axis with a staggered spring, and the main FAB spins 45° (`IconRotation`) while the menu is open
 — the classic "+" turning into an "×" — unless it carries a `Text` label, where a rotated word would just
 read as broken.
@@ -53,7 +52,7 @@ read as broken.
 | BorderThickness | double | 0 | Outline stroke thickness |
 | TextColor | Color | White | Label color |
 | FontSize | double | 14 | Label font size |
-| FontAttributes | FontAttributes | None | Label font attributes |
+| FontAttributes | FontAttributes | Bold | Label font attributes |
 | Size | double | 56 | Height of the Fab (diameter when circular) |
 | IconSize | double | 24 | Icon image size |
 | HasShadow | bool | true | Show drop shadow |
@@ -87,17 +86,16 @@ Methods: `Open()`, `Close()`, `Toggle()`.
 
 | Property | Type | Default | Description |
 |---|---|---|---|
-| Icon | ImageSource? | null | Icon rendered in the circular chip |
+| Icon | ImageSource? | null | Icon inside the pill, on the edge nearest the main FAB |
 | Text | string? | null | Label inside the pill; when null the item collapses to a plain circle |
 | Command | ICommand? | null | Invoked when tapped |
 | CommandParameter | object? | null | Parameter for the Command |
-| FabBackgroundColor | Color | theme Primary | Icon chip fill — and the whole pill's fill when the item has no `Text` |
+| FabBackgroundColor | Color | theme Primary | Pill fill |
 | BorderColor | Color? | theme OutlineVariant | Pill outline stroke |
-| BorderThickness | double | 1 | Pill outline thickness (0 for a borderless pill) |
-| TextColor | Color | theme OnSurface | Label text color |
-| LabelBackgroundColor | Color | theme SurfaceContainerHigh | Pill body fill behind the label |
-| FontSize | double | 13 | Label font size |
-| FontAttributes | FontAttributes | None | Label font attributes |
+| BorderThickness | double | 0 | Pill outline thickness (no outline by default) |
+| TextColor | Color? | theme OnPrimary / White | Label color. Unset: theme on-primary over the theme fill, white over a `FabBackgroundColor` of your own |
+| FontSize | double | theme LabelLarge (14) | Label font size |
+| FontAttributes | FontAttributes | Bold | Label font attributes |
 | Size | double | 44 | Pill height (diameter when the item has no `Text`) |
 | IconSize | double | 20 | Icon image size |
 | HasShadow | bool | true | Drop shadow on the pill |
