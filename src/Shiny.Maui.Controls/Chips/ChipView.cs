@@ -30,6 +30,8 @@ class ChipView : ContentView, ITapTarget
     const double RemoveTouchSize = 24;
 
     readonly Border border;
+
+    internal Border Chrome => this.border;
     readonly Grid rootGrid;
     readonly HorizontalStackLayout row;
     readonly MotionIconView check;

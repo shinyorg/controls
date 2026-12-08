@@ -192,6 +192,11 @@ public static class ShinyMaterial
         }
         else
         {
+            // The control has usually painted its explicit colour already, so handing the surface back
+            // must not repaint the theme fill over it: only the material's own brush comes off.
+            if (states.TryGetValue(host, out var state))
+                state.KeepHostFillOnRelease = true;
+
             SetRole(host, null);
             paintExplicit?.Invoke();
         }
@@ -242,7 +247,11 @@ public static class ShinyMaterial
             return recipe;
         }
 
-        return (MaterialRecipe?)view.GetValue(ThemeRecipeProperty);
+        // No role, no theme recipe. Clearing a role drops the dynamic resource, but the value it last
+        // delivered survives (ClearValue does not reach a value set at dynamic-resource precedence), so
+        // without this a chip that was glass and then got selected kept rendering as glass: a stale
+        // light wash over its selection fill, which hid the text after a dark flip.
+        return GetRole(view) is null ? null : (MaterialRecipe?)view.GetValue(ThemeRecipeProperty);
     }
 
     /// <summary>
@@ -332,9 +341,12 @@ public static class ShinyMaterial
             state.RestoreStroke();
             var keepsOwnFill = recipe.Kind == MaterialKind.Solid || (bool)host.GetValue(GlassOnlyProperty);
             if (keepsOwnFill && GetFallbackToken(host) is { } fallback)
+            {
                 RestoreFill(host, fallback);
+                state.Fill = null;
+            }
             else
-                SetFill(host, new SolidColorBrush(recipe.Background));
+                state.Fill = SetFill(host, new SolidColorBrush(recipe.Background));
             ApplyShadow(host, recipe.ShadowLevel);
             state.SetInteractive(false);
             state.Remember(recipe, flat, null);
@@ -357,17 +369,17 @@ public static class ShinyMaterial
         // on it is what pays.
         if (rendering.HasFlag(MaterialRendering.Wash))
         {
-            SetFill(host, new SolidColorBrush(Colors.Transparent));
+            state.Fill = SetFill(host, new SolidColorBrush(Colors.Transparent));
         }
         else if (rendering.HasFlag(MaterialRendering.Backdrop))
         {
-            SetFill(host, new SolidColorBrush(recipe.Background));
+            state.Fill = SetFill(host, new SolidColorBrush(recipe.Background));
         }
         else
         {
             var wash = recipe.Background;
             var alpha = wash.Alpha <= 0f ? 0f : Math.Max(wash.Alpha, 0.82f);
-            SetFill(host, new SolidColorBrush(wash.WithAlpha(alpha)));
+            state.Fill = SetFill(host, new SolidColorBrush(wash.WithAlpha(alpha)));
         }
 
         if (rendering.HasFlag(MaterialRendering.Rim) || recipe.Rim <= 0)
@@ -386,10 +398,11 @@ public static class ShinyMaterial
     }
 
     /// <summary>A local brush, replacing any token binding on <c>Background</c> (a local value would otherwise be outranked on the next theme pass).</summary>
-    static void SetFill(VisualElement host, Brush brush)
+    static Brush SetFill(VisualElement host, Brush brush)
     {
         host.RemoveDynamicResource(VisualElement.BackgroundProperty);
         host.Background = brush;
+        return brush;
     }
 
     /// <summary>Puts the host's own fill back: its token, or nothing so its <c>BackgroundColor</c> shows.</summary>
@@ -533,17 +546,40 @@ public static class ShinyMaterial
                 Render(view);
         }
 
+        /// <summary>The brush the material last put on the host's <c>Background</c>, if it is still the material's.</summary>
+        public Brush? Fill { get; set; }
+
+        /// <summary>Set by an explicit-colour adoption: the next release leaves the host's own fill alone.</summary>
+        public bool KeepHostFillOnRelease { get; set; }
+
         public void Release()
         {
             var painted = this.painted;
+            var keepHostFill = this.KeepHostFillOnRelease;
+            var fill = this.Fill;
             this.painted = false;
+            this.KeepHostFillOnRelease = false;
+            this.Fill = null;
             this.Forget();
             this.RemoveNative();
 
-            // Only a host the material actually painted gets its fill handed back; one that never had a
-            // recipe (the role set and cleared before a theme arrived) is left as its control left it.
-            if (painted && this.Host is { } owner && GetFallbackToken(owner) is { } fallback)
-                RestoreFill(owner, fallback);
+            if (this.Host is { } owner)
+            {
+                if (keepHostFill)
+                {
+                    // Explicit colour: take off only a brush the material painted, so the control's own
+                    // BackgroundColor or Background shows.
+                    if (fill is not null && ReferenceEquals(owner.Background, fill))
+                        owner.ClearValue(VisualElement.BackgroundProperty);
+                }
+                else if (painted && GetFallbackToken(owner) is { } fallback)
+                {
+                    // Only a host the material actually painted gets its fill handed back; one that never
+                    // had a recipe (the role set and cleared before a theme arrived) is left as its
+                    // control left it.
+                    RestoreFill(owner, fallback);
+                }
+            }
             this.RestoreStroke();
             this.SetInteractive(false);
 

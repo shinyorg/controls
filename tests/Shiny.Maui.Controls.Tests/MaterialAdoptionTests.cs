@@ -105,6 +105,33 @@ public class MaterialAdoptionTests
     }
 
     [Fact]
+    public void AChipSelectedAfterBeingGlassPaintsItsSelectionFillInBothSchemes()
+    {
+        var glassTheme = new GlassTheme();
+        var chip = Host(new ChipView(), glassTheme.GetDictionary(false, default));
+        chip.Refresh();
+        ShinyMaterial.GetIsGlass(chip.Chrome).ShouldBeTrue();
+
+        chip.IsSelected = true;
+        chip.Refresh();
+        ShinyMaterial.GetIsGlass(chip.Chrome).ShouldBeFalse();
+        Brush.IsNullOrEmpty(chip.Chrome.Background).ShouldBeTrue();
+
+        // The scheme flips while the chip stays selected: the fill has to follow it.
+        var dark = glassTheme.GetDictionary(true, default);
+        this.app.Resources.MergedDictionaries.Clear();
+        this.app.Resources.MergedDictionaries.Add(dark);
+
+        Brush.IsNullOrEmpty(chip.Chrome.Background).ShouldBeTrue();
+        chip.Chrome.BackgroundColor.ShouldBe(Token(dark, ShinyThemeKeys.Color.SecondaryContainer));
+
+        // And back to unselected: glass again.
+        chip.IsSelected = false;
+        chip.Refresh();
+        ShinyMaterial.GetIsGlass(chip.Chrome).ShouldBeTrue();
+    }
+
+    [Fact]
     public void AStatusToastKeepsItsStatusColoursOnGlass()
     {
         var toast = Host(new ToastView(new ToastConfig { Text = "Oops", Type = ToastType.Danger }), this.glass);

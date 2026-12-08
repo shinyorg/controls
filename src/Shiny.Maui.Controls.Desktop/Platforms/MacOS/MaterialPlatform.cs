@@ -49,6 +49,12 @@ sealed class AppKitGlassRenderer : IMaterialRenderer
 {
     readonly ConditionalWeakTable<NSView, NSView> panes = new();
 
+    // Hosts whose size the pane follows. A dialog or toast gets its glass before its first layout, when
+    // the platform view is still 0x0, and MAUI's AppKit views lay their children out themselves rather
+    // than through the autoresizing mask - so a pane sized once at attach stayed 0x0 and the surface
+    // showed no glass at all. The pane is re-framed on every size change instead.
+    readonly ConditionalWeakTable<VisualElement, StrongBox<bool>> tracked = new();
+
     static bool HasSystemGlass => OperatingSystem.IsMacOSVersionAtLeast(26);
 
     public MaterialRendering Supports(VisualElement host, MaterialRecipe recipe)
@@ -56,8 +62,11 @@ sealed class AppKitGlassRenderer : IMaterialRenderer
         if (!recipe.IsGlass)
             return MaterialRendering.None;
 
+        // System glass does not claim the wash. macOS 26 glass is nearly clear on its own, so a dialog
+        // or toast over busy content read straight through it; leaving the wash to the material layer
+        // paints the theme's tint on the host, under the pane, where the glass refracts it.
         return HasSystemGlass
-            ? MaterialRendering.Backdrop | MaterialRendering.Wash | MaterialRendering.Rim
+            ? MaterialRendering.Backdrop | MaterialRendering.Rim
             : MaterialRendering.Backdrop | MaterialRendering.Wash;
     }
 
@@ -74,6 +83,38 @@ sealed class AppKitGlassRenderer : IMaterialRenderer
         pane.AutoresizingMask = NSViewResizingMask.WidthSizable | NSViewResizingMask.HeightSizable;
         if (pane.Superview != native)
             native.AddSubview(pane, NSWindowOrderingMode.Below, null);
+
+        if (this.tracked.TryGetValue(host, out var capsule))
+        {
+            capsule.Value = shape.Capsule;
+        }
+        else
+        {
+            this.tracked.Add(host, new StrongBox<bool>(shape.Capsule));
+            host.SizeChanged += this.OnHostSizeChanged;
+        }
+    }
+
+    void OnHostSizeChanged(object? sender, EventArgs e)
+    {
+        if (sender is not VisualElement host || host.Handler?.PlatformView is not NSView native)
+            return;
+
+        if (!this.panes.TryGetValue(native, out var pane))
+            return;
+
+        pane.Frame = native.Bounds;
+
+        // A capsule's radius is half its height, which is only known now.
+        var isCapsule = this.tracked.TryGetValue(host, out var capsule) && capsule.Value;
+        if (!isCapsule)
+            return;
+
+        var radius = native.Bounds.Height / 2;
+        if (OperatingSystem.IsMacOSVersionAtLeast(26) && pane is NSGlassEffectView glass)
+            glass.CornerRadius = radius;
+        else if (pane.Layer is { } layer)
+            layer.CornerRadius = radius;
     }
 
     NSView SystemGlass(NSView native, MaterialRecipe recipe, nfloat radius)
@@ -134,6 +175,8 @@ sealed class AppKitGlassRenderer : IMaterialRenderer
 
     void Remove(NSView native)
     {
+        // The size tracking stays attached to the host: harmless once its pane is gone, and the host
+        // may take glass again (a chip that is deselected) without re-registering.
         if (!this.panes.TryGetValue(native, out var pane))
             return;
 
