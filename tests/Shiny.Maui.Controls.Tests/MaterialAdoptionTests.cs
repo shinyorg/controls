@@ -16,6 +16,9 @@ public class MaterialAdoptionTests
     readonly ResourceDictionary glass = new GlassTheme().GetDictionary(false, default);
     readonly ResourceDictionary basic = new BasicTheme().GetDictionary(false, default);
 
+    // Material's popover is tonal: the case where a light container met light inverse ink.
+    readonly ResourceDictionary tonal = ShinyTheme.FromSeed(Color.FromArgb("#6750A4"), configure: t => t.Material.Popover = MaterialSpec.Tonal("SurfaceContainer")).GetDictionary(false, default);
+
     public MaterialAdoptionTests()
     {
         TestDispatcherProvider.Install();
@@ -80,6 +83,25 @@ public class MaterialAdoptionTests
         ShinyMaterial.GetIsGlass(toast.Chrome).ShouldBeFalse();
         toast.TextLabel.TextColor.ShouldBe(Token(this.basic, ShinyThemeKeys.Color.InverseOnSurface));
         toast.Chrome.BackgroundColor.ShouldBe(Token(this.basic, ShinyThemeKeys.Color.InverseSurface));
+    }
+
+    [Fact]
+    public void ANeutralToastOnATonalPopoverKeepsItsInversePair()
+    {
+        var toast = Host(new ToastView(new ToastConfig { Text = "Saved" }), this.tonal);
+
+        ShinyMaterial.GetIsGlass(toast.Chrome).ShouldBeFalse();
+        toast.TextLabel.TextColor.ShouldBe(Token(this.tonal, ShinyThemeKeys.Color.InverseOnSurface));
+        toast.Chrome.BackgroundColor.ShouldBe(Token(this.tonal, ShinyThemeKeys.Color.InverseSurface));
+    }
+
+    [Fact]
+    public void ATooltipOnATonalPopoverKeepsItsInverseSurface()
+    {
+        var bubble = Host(new TooltipBubble { Text = "Hi" }, this.tonal);
+
+        bubble.TextLabel.TextColor.ShouldBe(Token(this.tonal, ShinyThemeKeys.Color.InverseOnSurface));
+        ((SolidColorBrush)bubble.Card.Background).Color.ShouldBe(Token(this.tonal, ShinyThemeKeys.Color.InverseSurface));
     }
 
     [Fact]

@@ -342,7 +342,7 @@ sealed class ToastView : ContentView
                 if (e.PropertyName == ShinyMaterial.IsGlassProperty.PropertyName)
                     this.ApplyGlassInk();
             };
-            ShinyMaterial.Adopt(border, MaterialRole.Popover, config.BackgroundColor, ShinyMaterial.HostFill);
+            ShinyMaterial.Adopt(border, MaterialRole.Popover, config.BackgroundColor, ShinyMaterial.HostFill, glassOnly: true);
         }
 
         if (config.BorderColor is null && config.BorderThickness > 0 && fallbackBorder is not null)

@@ -126,6 +126,19 @@ public static class ShinyMaterial
         return wash.WithAlpha(Math.Max(wash.Alpha, 0.82f));
     }
 
+    /// <summary>
+    /// Internal: the host takes its role's material only when the recipe is glass, and keeps its own
+    /// fill under solid and tonal recipes. For surfaces whose design colour is not their role's, such as
+    /// the inverse-surface snackbar and tooltip: under Material's tonal popover they would otherwise
+    /// switch to a light container while keeping their light inverse ink, and the text vanished.
+    /// </summary>
+    static readonly BindableProperty GlassOnlyProperty = BindableProperty.CreateAttached(
+        "GlassOnly",
+        typeof(bool),
+        typeof(ShinyMaterial),
+        false,
+        propertyChanged: (b, _, _) => Invalidate(b));
+
     /// <summary><see cref="FallbackTokenProperty"/> value meaning "a solid surface keeps the host's own fill".</summary>
     public const string HostFill = "";
 
@@ -163,10 +176,12 @@ public static class ShinyMaterial
     /// <param name="explicitColor">The consumer's colour property, or null.</param>
     /// <param name="fallbackToken">A Brush token, or <see cref="HostFill"/> when the control paints with <c>BackgroundColor</c>.</param>
     /// <param name="paintExplicit">Paints the explicit colour; called after the material is off.</param>
-    internal static void Adopt(VisualElement host, MaterialRole role, Color? explicitColor, string fallbackToken, Action? paintExplicit = null)
+    /// <param name="glassOnly">Keep <paramref name="fallbackToken"/> under tonal recipes too, not just solid ones.</param>
+    internal static void Adopt(VisualElement host, MaterialRole role, Color? explicitColor, string fallbackToken, Action? paintExplicit = null, bool glassOnly = false)
     {
         SetManageShadow(host, false);
         SetFallbackToken(host, fallbackToken);
+        host.SetValue(GlassOnlyProperty, glassOnly);
 
         if (explicitColor is null)
         {
@@ -315,7 +330,8 @@ public static class ShinyMaterial
 
             state.RemoveNative();
             state.RestoreStroke();
-            if (recipe.Kind == MaterialKind.Solid && GetFallbackToken(host) is { } fallback)
+            var keepsOwnFill = recipe.Kind == MaterialKind.Solid || (bool)host.GetValue(GlassOnlyProperty);
+            if (keepsOwnFill && GetFallbackToken(host) is { } fallback)
                 RestoreFill(host, fallback);
             else
                 SetFill(host, new SolidColorBrush(recipe.Background));

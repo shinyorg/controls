@@ -452,7 +452,7 @@ public class TooltipBubble : Grid
 
         // On the popover material: glass under a glass theme, this same token brush under a solid one,
         // and an explicit BubbleColor always wins (painted just above).
-        ShinyMaterial.Adopt(this.card, MaterialRole.Popover, this.BubbleColor, this.fillToken.AsBrush());
+        ShinyMaterial.Adopt(this.card, MaterialRole.Popover, this.BubbleColor, this.fillToken.AsBrush(), glassOnly: true);
         this.tail.Invalidate();
     }
 
