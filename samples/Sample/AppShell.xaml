@@ -89,12 +89,12 @@
                   xmlns:resizable="clr-namespace:Sample.Features.Resizable"
                   xmlns:ribbon="clr-namespace:Sample.Features.Ribbon"
                   Title="Shiny Controls"
-                  FlyoutBackgroundColor="{AppThemeBinding Light=#F5F3FF, Dark=#0F0D1A}"
+                  FlyoutBackgroundColor="{DynamicResource Shiny.Color.SurfaceContainerLow}"
                   FlyoutWidth="310"
-                  Shell.BackgroundColor="{AppThemeBinding Light=#7C3AED, Dark=#2D1B69}"
-                  Shell.ForegroundColor="White"
-                  Shell.TitleColor="White"
-                  Shell.UnselectedColor="#C4B5FD"
+                  Shell.BackgroundColor="{DynamicResource Shiny.Color.SurfaceContainer}"
+                  Shell.ForegroundColor="{DynamicResource Shiny.Color.OnSurface}"
+                  Shell.TitleColor="{DynamicResource Shiny.Color.OnSurface}"
+                  Shell.UnselectedColor="{DynamicResource Shiny.Color.OnSurfaceVariant}"
                   FlyoutHeaderBehavior="CollapseOnScroll">
 
     <!-- ============================================================ -->

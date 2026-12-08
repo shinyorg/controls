@@ -131,13 +131,13 @@ sealed class BackdropBlurLayer : Java.Lang.Object, ViewTreeObserver.IOnPreDrawLi
 
     public bool OnPreDraw()
     {
-        if (this.capturing || this.target.Width <= 0 || this.target.Height <= 0 || this.target.Parent is not ViewGroup parent)
+        if (this.capturing || this.target.Width <= 0 || this.target.Height <= 0 || this.target.RootView is not { } root)
             return true;
 
         try
         {
             this.capturing = true;
-            this.Capture(parent);
+            this.Capture(root);
         }
         catch
         {
@@ -151,7 +151,14 @@ sealed class BackdropBlurLayer : Java.Lang.Object, ViewTreeObserver.IOnPreDrawLi
         return true;
     }
 
-    void Capture(ViewGroup parent)
+    /// <remarks>
+    /// The capture is drawn from the window's root, not from the pane's parent. A dialog, a toast or a
+    /// sheet lives in an overlay layer whose own parent holds nothing but the scrim, so a parent-only
+    /// capture had nothing to blur and the glass showed the page through it, sharp. Drawing the root at
+    /// the pane's window position captures exactly what the user sees behind it, wherever the pane is
+    /// hosted.
+    /// </remarks>
+    void Capture(AView root)
     {
         var w = (int)(this.target.Width * Scale);
         var h = (int)(this.target.Height * Scale);
@@ -169,8 +176,12 @@ sealed class BackdropBlurLayer : Java.Lang.Object, ViewTreeObserver.IOnPreDrawLi
         this.bitmap.EraseColor(Android.Graphics.Color.Transparent);
         this.canvas.Save();
         this.canvas.Scale(Scale, Scale);
-        this.canvas.Translate(-this.target.Left, -this.target.Top);
-        parent.Draw(this.canvas);
+        var targetAt = new int[2];
+        var rootAt = new int[2];
+        this.target.GetLocationInWindow(targetAt);
+        root.GetLocationInWindow(rootAt);
+        this.canvas.Translate(rootAt[0] - targetAt[0], rootAt[1] - targetAt[1]);
+        root.Draw(this.canvas);
         this.canvas.Restore();
 
         this.target.Visibility = wasVisible;

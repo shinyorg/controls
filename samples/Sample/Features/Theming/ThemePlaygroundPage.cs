@@ -40,7 +40,8 @@ public class ThemePlaygroundPage : ContentPage
 
     static readonly MaterialRole[] EditableRoles = [MaterialRole.Bar, MaterialRole.Sheet, MaterialRole.Popover, MaterialRole.Card, MaterialRole.Control];
 
-    readonly ButtonGroup packGroup = new() { SelectionMode = ButtonGroupSelectionMode.Single, AutomationId = "pack-group" };
+    readonly FlexLayout packRow = new() { Wrap = Microsoft.Maui.Layouts.FlexWrap.Wrap, AutomationId = "pack-row" };
+    readonly List<ShinyButton> packButtons = new();
     readonly Picker variantPicker = new() { Title = "Variant" };
     readonly Picker motionPicker = new() { Title = "Motion" };
     readonly Microsoft.Maui.Controls.Slider contrastSlider = new() { Minimum = -1, Maximum = 1, Value = 0 };
@@ -83,21 +84,27 @@ public class ThemePlaygroundPage : ContentPage
 
     View BuildPackPicker()
     {
+        // Wrapping buttons rather than a segmented group: six packs never fit across a phone, and a
+        // horizontal scroller hid half of them.
         var current = ShinyThemeManager.CurrentTheme?.Name ?? "Basic";
-        for (var i = 0; i < Packs.Length; i++)
+        foreach (var (name, create) in Packs)
         {
-            var (name, create) = Packs[i];
-            var button = new ShinyButton { Text = name, AutomationId = $"pack-{name.ToLowerInvariant()}" };
+            var button = new ShinyButton
+            {
+                Text = name,
+                Margin = new Thickness(0, 0, 8, 8),
+                AutomationId = $"pack-{name.ToLowerInvariant()}"
+            };
             button.Clicked += (_, _) =>
             {
                 ShinyThemeManager.SetTheme(create());
+                this.MarkPack(name);
                 this.status.Text = $"Applied the {name} pack.";
             };
-            this.packGroup.Children.Add(button);
+            this.packButtons.Add(button);
+            this.packRow.Children.Add(button);
         }
-
-        var selected = Array.FindIndex(Packs, p => p.Name == current);
-        this.packGroup.SelectedIndex = selected;
+        this.MarkPack(current);
 
         this.darkSwitch.IsToggled = Application.Current?.RequestedTheme == AppTheme.Dark;
         this.darkSwitch.Toggled += (_, e) =>
@@ -113,12 +120,7 @@ public class ThemePlaygroundPage : ContentPage
             {
                 Heading("Theme pack"),
                 Body("Pick a pack. Everything on this page, including the page itself, is drawn from it.", muted: true),
-                new ScrollView
-                {
-                    Orientation = ScrollOrientation.Horizontal,
-                    HorizontalScrollBarVisibility = ScrollBarVisibility.Never,
-                    Content = this.packGroup
-                },
+                this.packRow,
                 new HorizontalStackLayout
                 {
                     Spacing = 10,
@@ -126,6 +128,14 @@ public class ThemePlaygroundPage : ContentPage
                 }
             }
         };
+    }
+
+
+    /// <summary>The selected pack is a filled button, the rest are outlined.</summary>
+    void MarkPack(string name)
+    {
+        foreach (var button in this.packButtons)
+            button.Appearance = button.Text == name ? ButtonAppearance.Filled : ButtonAppearance.Outlined;
     }
 
 
@@ -511,7 +521,7 @@ public class ThemePlaygroundPage : ContentPage
         }, name: "Playground");
 
         ShinyThemeManager.SetTheme(theme);
-        this.packGroup.SelectedIndex = -1;
+        this.MarkPack("");
         this.status.Text = $"Applied {variant} at contrast {contrast:0.00} (effective {theme.EffectiveContrast(ShinyThemeManager.Environment):0.00}).";
     }
 
