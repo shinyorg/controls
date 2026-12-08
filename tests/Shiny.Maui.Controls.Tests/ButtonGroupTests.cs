@@ -21,7 +21,7 @@ public class ButtonGroupTests
         // A fresh Application per test, not `Application.Current ?? new` - Application.Current is
         // process-wide and an implicit style installed by one test would leak into the rest.
         _ = new Application();
-        Application.Current!.Resources.MergedDictionaries.Add(new Themes.BasicLightTheme());
+        Application.Current!.Resources.MergedDictionaries.Add(new Themes.BasicTheme().Light);
     }
 
 

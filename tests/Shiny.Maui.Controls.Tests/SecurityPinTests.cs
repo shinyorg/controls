@@ -14,7 +14,7 @@ namespace Shiny.Maui.Controls.Tests;
 [Collection(ApplicationResourcesCollection.Name)]
 public class SecurityPinTests
 {
-    readonly ResourceDictionary theme = new BasicLightTheme();
+    readonly ResourceDictionary theme = new BasicTheme().Light;
 
     public SecurityPinTests()
     {

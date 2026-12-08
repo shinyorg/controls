@@ -2,7 +2,7 @@
    appears only where the caller chose something else. */
 .shiny-tabbar {
     display: block;
-    background-color: var(--shiny-color-surface-container-low, #EFF4FB);
+    background: var(--shiny-material-bar-fill);
     width: 100%;
     box-sizing: border-box;
     font-family: var(--shiny-type-font-family, inherit);
@@ -58,15 +58,12 @@
 }
 
 .shiny-tabbar--frosted {
-    background-color: color-mix(in srgb, var(--shiny-color-surface-container-low, #EFF4FB) 70%, transparent);
+    background-color: color-mix(in srgb, var(--shiny-color-surface-container-low) 70%, transparent);
 }
 
-.shiny-tabbar--shadow.shiny-tabbar--bottom {
-    box-shadow: var(--shiny-elevation-3, 0 -2px 10px rgba(0, 0, 0, 0.12));
-}
-
-.shiny-tabbar--shadow.shiny-tabbar--top {
-    box-shadow: var(--shiny-elevation-3, 0 2px 10px rgba(0, 0, 0, 0.12));
+/* The bar material's shadow: a level in solid themes, only the inset edge light on glass. */
+.shiny-tabbar--shadow {
+    box-shadow: var(--shiny-material-bar-shadow);
 }
 
 .shiny-tabbar-inner {
@@ -77,7 +74,7 @@
 }
 
 .shiny-tabbar-item {
-    color: var(--shiny-color-on-surface-variant, #3B475B);
+    color: var(--shiny-color-on-surface-variant);
     position: relative;
     flex: 1 1 0;
     display: inline-flex;
@@ -98,7 +95,7 @@
 
 /* Equal specificity with .shiny-tabbar-item, so this has to follow it. */
 .shiny-tabbar-item--active {
-    color: var(--shiny-color-primary, #0055D9);
+    color: var(--shiny-color-primary);
 }
 
 .shiny-tabbar-item:active {
@@ -148,8 +145,8 @@
     align-items: center;
     justify-content: center;
     border-radius: var(--shiny-shape-corner-small, 8px);
-    background: var(--shiny-color-error, #C20014);
-    color: var(--shiny-color-on-error, #FFFFFF);
+    background: var(--shiny-color-error);
+    color: var(--shiny-color-on-error);
     font-size: calc(10px * var(--shiny-type-scale, 1));
     font-weight: 600;
     line-height: 1;

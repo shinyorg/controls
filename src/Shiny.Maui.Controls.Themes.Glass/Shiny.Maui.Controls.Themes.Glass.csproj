@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+    <PropertyGroup>
+        <TargetFramework>$(BaseTargetFramework)</TargetFramework>
+        <UseMaui>true</UseMaui>
+        <IsAotCompatible>true</IsAotCompatible>
+        <RootNamespace>Shiny.Maui.Controls.Themes.Glass</RootNamespace>
+        <Description>Glass theme pack for Shiny.Maui.Controls — an Apple-style glass look on every surface role: translucent bars, sheets, popovers and controls that blur what is behind them, capsule controls, concentric corners and glass springs. Native glass on iOS 26+, drawn glass elsewhere.</Description>
+        <PackageTags>maui shiny controls theme glass blur translucent</PackageTags>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <ProjectReference Include="..\Shiny.Maui.Controls\Shiny.Maui.Controls.csproj" />
+    </ItemGroup>
+
+</Project>

@@ -25,6 +25,8 @@
                     <button type="button"
                             class="@ItemButtonClass(item)"
                             style="@ItemButtonStyle(item)"
+                            data-shiny-material="control"
+                            data-shiny-glass-interactive
                             @onclick="@(_ => OnItemClicked(item))"
                             @onclick:stopPropagation="true">
                         @if (hasText)
@@ -65,7 +67,7 @@
 </div>
 
 @code {
-    const string DefaultOutline = "var(--shiny-color-outline-variant, #BBC7DF)";
+    const string DefaultOutline = "var(--shiny-color-outline-variant)";
 
     bool isOpen;
 
@@ -87,8 +89,8 @@
     // main fab passthroughs
     [Parameter] public string? Icon { get; set; }
     [Parameter] public string? Text { get; set; }
-    [Parameter] public string FabBackgroundColor { get; set; } = "var(--shiny-color-primary, #0055D9)";
-    [Parameter] public string TextColor { get; set; } = "var(--shiny-color-on-primary, #FFFFFF)";
+    [Parameter] public string FabBackgroundColor { get; set; } = "var(--shiny-color-primary)";
+    [Parameter] public string TextColor { get; set; } = "var(--shiny-color-on-primary)";
     [Parameter] public string? BorderColor { get; set; }
     [Parameter] public double BorderThickness { get; set; }
     [Parameter] public double FabSize { get; set; } = 56;
@@ -98,7 +100,7 @@
     [Parameter] public bool CloseOnBackdropTap { get; set; } = true;
     [Parameter] public bool CloseOnItemTap { get; set; } = true;
     // Mirrored in FabMenu.razor.css; only a caller-chosen value inlines. See StyleDefaults.
-    internal const string DefaultBackdropColor = "var(--shiny-color-scrim, #000000)";
+    internal const string DefaultBackdropColor = "var(--shiny-color-scrim)";
 
     [Parameter] public string BackdropColor { get; set; } = DefaultBackdropColor;
     [Parameter] public double BackdropOpacity { get; set; } = 0.4;
@@ -174,8 +176,11 @@
         var hasText = !string.IsNullOrEmpty(item.Text);
         var hasIcon = !string.IsNullOrEmpty(item.Icon);
 
-        sb.Append("background:").Append(item.FabBackgroundColor).Append(';');
-        sb.Append("color:").Append(ItemTextColor(item)).Append(';');
+        // The theme default lives in FabMenu.razor.css (a component token over primary, which a glass
+        // pack turns into tinted glass); only a caller-chosen fill or ink inlines. See StyleDefaults.
+        sb.Append(StyleDefaults.Override("background", item.FabBackgroundColor, FabMenuItem.DefaultFabBackgroundColor));
+        if (item.TextColor is not null || item.FabBackgroundColor != FabMenuItem.DefaultFabBackgroundColor)
+            sb.Append("color:").Append(ItemTextColor(item)).Append(';');
         sb.Append("height:").Append(Num(item.Size)).Append("px;");
         sb.Append("min-width:").Append(Num(item.Size)).Append("px;");
         sb.Append("border-radius:").Append(Num(item.Size / 2)).Append("px;");
@@ -195,8 +200,6 @@
         if (item.BorderThickness > 0)
             sb.Append("border:").Append(Num(item.BorderThickness)).Append("px solid ")
               .Append(item.BorderColor ?? DefaultOutline).Append(';');
-        else
-            sb.Append("border:none;");
 
         return sb.ToString();
     }
@@ -210,7 +213,7 @@
     static string ItemTextColor(FabMenuItem item)
         => item.TextColor
            ?? (item.FabBackgroundColor == FabMenuItem.DefaultFabBackgroundColor
-               ? "var(--shiny-color-on-primary, #FFFFFF)"
+               ? "var(--shiny-color-on-primary)"
                : "#FFFFFF");
 
     string LabelStyle(FabMenuItem item)

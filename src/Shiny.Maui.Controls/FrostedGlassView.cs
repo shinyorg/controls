@@ -238,203 +238,28 @@ public class FrostedGlassView : ContentView
 #endif
 
 #if ANDROID
-    Android.Widget.ImageView? blurredBackgroundView;
-    BlurPreDrawListener? preDrawListener;
+    BackdropBlurLayer? backdrop;
 
+    /// <remarks>
+    /// The capture-and-blur machinery lives in <see cref="BackdropBlurLayer"/>, shared with the theme's
+    /// glass material. This view uses it without the shader optics - frosted, not glass - and keeps its
+    /// own tint overlay above the content host as it always has.
+    /// </remarks>
     void ApplyAndroidBlur()
     {
         if (Handler?.PlatformView is not Android.Views.View nativeView)
             return;
 
-        // Clear any previous RenderEffect from the view itself (old broken approach)
-        if (Android.OS.Build.VERSION.SdkInt >= Android.OS.BuildVersionCodes.S)
-            nativeView.SetRenderEffect(null);
-
         nativeView.SetBackgroundColor(Android.Graphics.Color.Transparent);
 
-        if (Android.OS.Build.VERSION.SdkInt >= Android.OS.BuildVersionCodes.S)
-            AttachBlurCapture(nativeView);
-    }
-
-    void AttachBlurCapture(Android.Views.View nativeView)
-    {
-        if (Android.OS.Build.VERSION.SdkInt < Android.OS.BuildVersionCodes.S)
+        if (!OperatingSystem.IsAndroidVersionAtLeast(31))
             return;
 
-        // Clean up previous listener
-        DetachBlurCapture(nativeView);
-
-        preDrawListener = new BlurPreDrawListener(nativeView, (float)BlurRadius, (float)CornerRadius);
-        nativeView.ViewTreeObserver?.AddOnPreDrawListener(preDrawListener);
-    }
-
-    void DetachBlurCapture(Android.Views.View nativeView)
-    {
-        if (preDrawListener != null)
-        {
-            nativeView.ViewTreeObserver?.RemoveOnPreDrawListener(preDrawListener);
-            preDrawListener.Dispose();
-            preDrawListener = null;
-        }
-    }
-
-    class BlurPreDrawListener : Java.Lang.Object, Android.Views.ViewTreeObserver.IOnPreDrawListener
-    {
-        const float Scale = 0.25f; // Downsample for performance
-
-        readonly Android.Views.View targetView;
-        readonly float blurRadius;
-        readonly float cornerRadius;
-        Android.Widget.ImageView? blurLayer;
-        bool isCapturing;
-
-        // OnPreDraw runs every frame, so everything it draws with is kept and reused. Allocating these per
-        // frame (a Bitmap, a Canvas, a RenderEffect and an outline provider, each a Java peer holding a JNI
-        // global reference) churned ~57 GREFs/s while the view was on screen, pushing the app to Android's
-        // GREF limit and a full GC on every new reference within minutes - and never recycled the bitmaps.
-        Android.Graphics.Bitmap? bitmap;
-        Android.Graphics.Canvas? canvas;
-        Android.Graphics.RenderEffect? effect;
-
-        public BlurPreDrawListener(Android.Views.View target, float blur, float corner)
-        {
-            targetView = target;
-            blurRadius = Math.Clamp(blur, 1f, 150f);
-            cornerRadius = corner;
-        }
-
-        public bool OnPreDraw()
-        {
-            if (isCapturing) return true;
-            if (targetView.Width <= 0 || targetView.Height <= 0) return true;
-            if (targetView.Parent is not Android.Views.ViewGroup parent) return true;
-
-            try
-            {
-                isCapturing = true;
-
-                // Capture the parent at our view's location
-                var w = (int)(targetView.Width * Scale);
-                var h = (int)(targetView.Height * Scale);
-                if (w <= 0 || h <= 0) return true;
-
-                var resized = this.EnsureBitmap(w, h);
-                if (bitmap == null || canvas == null) return true;
-
-                // Hide our view temporarily to capture what's behind it
-                var wasVisible = targetView.Visibility;
-                targetView.Visibility = Android.Views.ViewStates.Invisible;
-
-                bitmap.EraseColor(Android.Graphics.Color.Transparent);
-                canvas.Save();
-                canvas.Scale(Scale, Scale);
-                canvas.Translate(-targetView.Left, -targetView.Top);
-                parent.Draw(canvas);
-                canvas.Restore();
-
-                targetView.Visibility = wasVisible;
-
-                // Apply blur via RenderEffect on a background ImageView
-                if (blurLayer == null)
-                {
-                    blurLayer = new Android.Widget.ImageView(targetView.Context);
-                    blurLayer.SetScaleType(Android.Widget.ImageView.ScaleType.FitXy);
-
-                    // Insert behind the MAUI content
-                    if (targetView is Android.Views.ViewGroup vg)
-                    {
-                        blurLayer.LayoutParameters = new Android.Views.ViewGroup.LayoutParams(
-                            Android.Views.ViewGroup.LayoutParams.MatchParent,
-                            Android.Views.ViewGroup.LayoutParams.MatchParent);
-                        vg.AddView(blurLayer, 0);
-                    }
-
-                    if (Android.OS.Build.VERSION.SdkInt >= Android.OS.BuildVersionCodes.S)
-                    {
-                        effect = Android.Graphics.RenderEffect.CreateBlurEffect(
-                            blurRadius / Scale, blurRadius / Scale,
-                            Android.Graphics.Shader.TileMode.Clamp!);
-                        blurLayer.SetRenderEffect(effect);
-                    }
-
-                    if (cornerRadius > 0)
-                    {
-                        blurLayer.ClipToOutline = true;
-                        blurLayer.OutlineProvider = new RoundedOutlineProvider(cornerRadius);
-                    }
-                    resized = true;
-                }
-
-                // A new bitmap has to be handed over; the same one redrawn only needs a repaint.
-                if (resized)
-                    blurLayer.SetImageBitmap(bitmap);
-                else
-                    blurLayer.Invalidate();
-            }
-            catch
-            {
-                // Blur is best-effort; don't crash the app
-            }
-            finally
-            {
-                isCapturing = false;
-            }
-
-            return true;
-        }
-
-        /// <summary>Keeps one capture bitmap (and its canvas), replacing it only when the view's size changes.</summary>
-        bool EnsureBitmap(int w, int h)
-        {
-            if (bitmap != null && bitmap.Width == w && bitmap.Height == h)
-                return false;
-
-            ReleaseBitmap();
-            bitmap = Android.Graphics.Bitmap.CreateBitmap(w, h, Android.Graphics.Bitmap.Config.Argb8888!);
-            canvas = bitmap == null ? null : new Android.Graphics.Canvas(bitmap);
-            return true;
-        }
-
-        void ReleaseBitmap()
-        {
-            canvas?.Dispose();
-            canvas = null;
-            if (bitmap != null)
-            {
-                // The old bitmap may still be on screen until the new one is set; Recycle() is safe only after.
-                blurLayer?.SetImageBitmap(null);
-                bitmap.Recycle();
-                bitmap.Dispose();
-                bitmap = null;
-            }
-        }
-
-        protected override void Dispose(bool disposing)
-        {
-            if (disposing)
-            {
-                if (blurLayer?.Parent is Android.Views.ViewGroup vg)
-                    vg.RemoveView(blurLayer);
-                ReleaseBitmap();
-                effect?.Dispose();
-                effect = null;
-                blurLayer?.Dispose();
-                blurLayer = null;
-            }
-            base.Dispose(disposing);
-        }
-    }
-
-    class RoundedOutlineProvider : Android.Views.ViewOutlineProvider
-    {
-        readonly float radius;
-        public RoundedOutlineProvider(float radius) => this.radius = radius;
-
-        public override void GetOutline(Android.Views.View? view, Android.Graphics.Outline? outline)
-        {
-            if (view == null || outline == null) return;
-            outline.SetRoundRect(0, 0, view.Width, view.Height, radius);
-        }
+        // A new native view (re-parenting rebuilds handlers) needs a new capture listener.
+        backdrop?.Detach();
+        backdrop = new BackdropBlurLayer(nativeView);
+        backdrop.Configure((float)BlurRadius, (float)CornerRadius, 0f, null, null);
+        backdrop.Attach();
     }
 #endif
 }

@@ -37,3 +37,5 @@
 [assembly: Microsoft.Maui.Controls.XmlnsDefinition("http://shiny.net/maui/controls", "Shiny.Controls.Keyboard", AssemblyName = "Shiny.Controls.Keyboard.Shared")]
 // DateRange, TimeRange, DateRangePreset and friends live in the shared range picker engine.
 [assembly: Microsoft.Maui.Controls.XmlnsDefinition("http://shiny.net/maui/controls", "Shiny.Controls.RangePickers", AssemblyName = "Shiny.Controls.RangePickers.Shared")]
+// The theme engine: ShinyTheme, ShinyMaterial (attached Role), MaterialRole, SchemeVariant and friends.
+[assembly: Microsoft.Maui.Controls.XmlnsDefinition("http://shiny.net/maui/controls", "Shiny.Maui.Controls.Themes")]

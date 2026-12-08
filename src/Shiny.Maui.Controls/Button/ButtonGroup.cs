@@ -72,7 +72,7 @@ public partial class ButtonGroup : StackLayout, IView
     public ButtonGroup()
     {
         this.probeShape = new RoundRectangle();
-        this.probeShape.SetDynamicResource(RoundRectangle.CornerRadiusProperty, ShinyThemeKeys.Shape.CornerMediumRadius);
+        this.probeShape.SetDynamicResource(RoundRectangle.CornerRadiusProperty, ShinyThemeKeys.Component.ButtonContainerShapeRadius);
 
         this.probe = new Border
         {

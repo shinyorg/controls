@@ -37,7 +37,7 @@
 .slide-rail-pane {
     flex: 0 0 180px;
     min-height: 0;
-    border-right: 1px solid var(--shiny-color-outline-variant, #BBC7DF);
+    border-right: 1px solid var(--shiny-color-outline-variant);
 }
 
 /* A phone has room for the slide or the rail, and the slide is the point. */
@@ -62,7 +62,7 @@
 
 .slide-notes {
     flex: 0 0 auto;
-    border-top: 1px solid var(--shiny-color-outline-variant, #BBC7DF);
+    border-top: 1px solid var(--shiny-color-outline-variant);
 }
 
 .slide-notes textarea {
@@ -74,8 +74,8 @@
     padding: 8px 12px;
     border: 0;
     outline: none;
-    background: var(--shiny-color-surface, #F6FAFE);
-    color: var(--shiny-color-on-surface, #161C23);
+    background: var(--shiny-color-surface);
+    color: var(--shiny-color-on-surface);
     font: inherit;
     font-size: 13px;
     line-height: 1.45;
@@ -88,8 +88,8 @@
     gap: 12px;
     flex: 0 0 auto;
     padding: 4px 10px;
-    border-top: 1px solid var(--shiny-color-outline-variant, #BBC7DF);
-    color: var(--shiny-color-on-surface-variant, #3B475B);
+    border-top: 1px solid var(--shiny-color-outline-variant);
+    color: var(--shiny-color-on-surface-variant);
     font-size: 12px;
 }
 
@@ -166,8 +166,8 @@
 
 /* The active state has to survive the hover background, hence the border as well as the fill. */
 .slide-toolbar ::deep .shiny-office-btn.on {
-    background: color-mix(in srgb, var(--shiny-color-primary, #0055D9) 22%, transparent);
-    border-color: color-mix(in srgb, var(--shiny-color-primary, #0055D9) 55%, transparent);
+    background: color-mix(in srgb, var(--shiny-color-primary) 22%, transparent);
+    border-color: color-mix(in srgb, var(--shiny-color-primary) 55%, transparent);
 }
 
 /*
@@ -208,7 +208,7 @@
     width: 1px;
     height: 22px;
     margin: 0 3px;
-    background: var(--shiny-color-outline-variant, #BBC7DF);
+    background: var(--shiny-color-outline-variant);
 }
 
 /*
@@ -219,8 +219,8 @@
     on the scoped dark surface.
 */
 .shiny-slide-editor-view.shiny-office-scoped {
-    color: var(--shiny-color-on-surface, #161C23);
-    background: var(--shiny-color-surface, #F6FAFE);
+    color: var(--shiny-color-on-surface);
+    background: var(--shiny-color-surface);
 }
 
 /*
@@ -235,15 +235,15 @@
     align-items: center;
     justify-content: center;
     padding: 16px;
-    background: color-mix(in srgb, var(--shiny-color-scrim, #000000) 32%, transparent);
+    background: color-mix(in srgb, var(--shiny-color-scrim) 32%, transparent);
 }
 
 .slide-confirm {
     width: min(360px, 100%);
     padding: 18px 20px 14px;
     border-radius: 12px;
-    background: var(--shiny-color-surface-container-high, #E2E6EA);
-    color: var(--shiny-color-on-surface, #161C23);
+    background: var(--shiny-color-surface-container-high);
+    color: var(--shiny-color-on-surface);
     box-shadow: 0 12px 32px rgba(0, 0, 0, 0.28);
 }
 
@@ -256,7 +256,7 @@
 .slide-confirm-body {
     font-size: 13px;
     line-height: 1.45;
-    color: var(--shiny-color-on-surface-variant, #3B475B);
+    color: var(--shiny-color-on-surface-variant);
     overflow-wrap: anywhere;
 }
 
@@ -271,7 +271,7 @@
     min-width: 76px;
     padding: 7px 14px;
     border-radius: 8px;
-    border: 1px solid var(--shiny-color-outline-variant, #BBC7DF);
+    border: 1px solid var(--shiny-color-outline-variant);
     background: transparent;
     color: inherit;
     font: inherit;
@@ -280,14 +280,14 @@
 }
 
 .slide-confirm-actions button:focus-visible {
-    outline: 2px solid var(--shiny-color-primary, #0055D9);
+    outline: 2px solid var(--shiny-color-primary);
     outline-offset: 2px;
 }
 
 .slide-confirm-actions .slide-confirm-danger {
     border-color: transparent;
-    background: var(--shiny-color-error, #C20014);
-    color: var(--shiny-color-on-error, #FFFFFF);
+    background: var(--shiny-color-error);
+    color: var(--shiny-color-on-error);
 }
 
 .slide-status > span {
@@ -372,12 +372,12 @@
     cursor: pointer;
 }
 
-.slide-gallery-item:hover:not(:disabled) { border-color: var(--shiny-color-outline-variant, #BBC7DF); }
+.slide-gallery-item:hover:not(:disabled) { border-color: var(--shiny-color-outline-variant); }
 .slide-gallery-item:disabled { opacity: 0.4; cursor: default; }
 
 .slide-gallery-item.on {
-    border-color: var(--shiny-color-primary, #0055D9);
-    background: color-mix(in srgb, var(--shiny-color-primary, #0055D9) 14%, transparent);
+    border-color: var(--shiny-color-primary);
+    background: color-mix(in srgb, var(--shiny-color-primary) 14%, transparent);
 }
 
 .slide-gallery-word {
@@ -412,7 +412,7 @@
     height: 36px;
     padding: 3px 5px;
     box-sizing: border-box;
-    border: 1px solid var(--shiny-color-outline-variant, #BBC7DF);
+    border: 1px solid var(--shiny-color-outline-variant);
     border-radius: 3px;
     font-size: 13px;
 }
@@ -435,7 +435,7 @@
     display: block;
     width: 40px;
     height: 28px;
-    border: 1px solid var(--shiny-color-outline-variant, #BBC7DF);
+    border: 1px solid var(--shiny-color-outline-variant);
     background:
         linear-gradient(var(--band) 0 30%, transparent 30%),
         repeating-linear-gradient(transparent 0 7px, color-mix(in srgb, var(--band) 25%, transparent) 7px 14px);
@@ -463,10 +463,10 @@
     box-sizing: border-box;
     height: 24px;
     padding: 0 6px;
-    border: 1px solid var(--shiny-color-outline-variant, #BBC7DF);
+    border: 1px solid var(--shiny-color-outline-variant);
     border-radius: 4px;
-    background: var(--shiny-color-surface, #F6FAFE);
-    color: var(--shiny-color-on-surface, #161C23);
+    background: var(--shiny-color-surface);
+    color: var(--shiny-color-on-surface);
     font: inherit;
     font-size: 12px;
 }
@@ -505,8 +505,8 @@
     min-height: 0;
     overflow-y: auto;
     padding: 8px;
-    border-right: 1px solid var(--shiny-color-outline-variant, #BBC7DF);
-    background: var(--shiny-color-surface, #F6FAFE);
+    border-right: 1px solid var(--shiny-color-outline-variant);
+    background: var(--shiny-color-surface);
 }
 
 .slide-outline-entry {
@@ -516,7 +516,7 @@
     border-radius: 6px;
 }
 
-.slide-outline-entry.on { background: color-mix(in srgb, var(--shiny-color-primary, #0055D9) 10%, transparent); }
+.slide-outline-entry.on { background: color-mix(in srgb, var(--shiny-color-primary) 10%, transparent); }
 
 .slide-outline-number {
     flex: 0 0 22px;
@@ -541,7 +541,7 @@
     border: 1px solid transparent;
     border-radius: 4px;
     background: transparent;
-    color: var(--shiny-color-on-surface, #161C23);
+    color: var(--shiny-color-on-surface);
     font: inherit;
 }
 
@@ -551,7 +551,7 @@
 .slide-outline-title:focus,
 .slide-outline-body:focus {
     outline: none;
-    border-color: var(--shiny-color-primary, #0055D9);
+    border-color: var(--shiny-color-primary);
 }
 
 /* ── animation pane ── */
@@ -562,8 +562,8 @@
     flex-direction: column;
     gap: 6px;
     padding: 8px;
-    border-left: 1px solid var(--shiny-color-outline-variant, #BBC7DF);
-    background: var(--shiny-color-surface-container-low, #EFF4FB);
+    border-left: 1px solid var(--shiny-color-outline-variant);
+    background: var(--shiny-color-surface-container-low);
     overflow-y: auto;
     font-size: 12px;
 }
@@ -611,7 +611,7 @@
     cursor: pointer;
 }
 
-.slide-animation-list li.on { background: color-mix(in srgb, var(--shiny-color-primary, #0055D9) 16%, transparent); }
+.slide-animation-list li.on { background: color-mix(in srgb, var(--shiny-color-primary) 16%, transparent); }
 
 .slide-anim-click { flex: 0 0 14px; text-align: right; opacity: 0.7; }
 .slide-anim-mark { flex: 0 0 8px; height: 8px; border-radius: 2px; background: var(--anim-mark, #888888); }
@@ -658,7 +658,7 @@
 .slide-chart-grid input { width: 90px; }
 
 .slide-chart-grid button {
-    border: 1px solid var(--shiny-color-outline-variant, #BBC7DF);
+    border: 1px solid var(--shiny-color-outline-variant);
     border-radius: 4px;
     background: transparent;
     color: inherit;
@@ -669,8 +669,8 @@
 
 .slide-confirm-actions .slide-confirm-primary {
     border-color: transparent;
-    background: var(--shiny-color-primary, #0055D9);
-    color: var(--shiny-color-on-primary, #FFFFFF);
+    background: var(--shiny-color-primary);
+    color: var(--shiny-color-on-primary);
 }
 
 .slide-status-notes:hover:not(:disabled) { background: color-mix(in srgb, currentColor 10%, transparent); }
@@ -703,6 +703,6 @@
     display: block;
     max-width: 100%;
     height: auto;
-    border: 1px solid var(--shiny-color-outline-variant, #BBC7DF);
-    background: var(--shiny-color-surface, #F6FAFE);
+    border: 1px solid var(--shiny-color-outline-variant);
+    background: var(--shiny-color-surface);
 }

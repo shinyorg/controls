@@ -7,7 +7,7 @@
 .shiny-mediapicker-empty {
     text-align: center;
     padding: var(--shiny-spacing-5, 24px) 0;
-    color: var(--shiny-color-on-surface-variant, #3B475B);
+    color: var(--shiny-color-on-surface-variant);
 }
 
 .shiny-mediapicker-strip {
@@ -27,7 +27,7 @@
     overflow: hidden;
     cursor: pointer;
     scroll-snap-align: start;
-    background: var(--shiny-color-surface-variant, #E8EEF6);
+    background: var(--shiny-color-surface-variant);
 }
 
 .shiny-mediapicker-thumb img {
@@ -59,7 +59,7 @@
     border-radius: var(--shiny-shape-corner-medium, 12px);
     overflow: hidden;
     cursor: pointer;
-    background: var(--shiny-color-surface-variant, #E8EEF6);
+    background: var(--shiny-color-surface-variant);
 }
 
 .shiny-mediapicker-compact img {
@@ -82,10 +82,10 @@
 
 .shiny-mediapicker-add {
     padding: var(--shiny-spacing-3, 12px) var(--shiny-spacing-4, 16px);
-    border: var(--shiny-border-thin, 1px) dashed var(--shiny-color-outline-variant, #BBC7DF);
+    border: var(--shiny-border-thin, 1px) dashed var(--shiny-color-outline-variant);
     border-radius: var(--shiny-shape-corner-medium, 12px);
     background: transparent;
-    color: var(--shiny-color-on-surface-variant, #3B475B);
+    color: var(--shiny-color-on-surface-variant);
     cursor: pointer;
     font-size: calc(15px * var(--shiny-type-scale, 1));
 }
@@ -105,7 +105,7 @@
 
 .shiny-mediapicker-denied {
     text-align: center;
-    color: var(--shiny-color-error, #C20014);
+    color: var(--shiny-color-error);
     font-size: var(--shiny-type-body-medium-size, 14px);
 }
 
@@ -146,8 +146,8 @@
     padding: var(--shiny-spacing-4, 16px);
     border: none;
     border-radius: var(--shiny-shape-corner-medium, 12px);
-    background: var(--shiny-color-surface, #F6FAFE);
-    color: var(--shiny-color-on-surface, #161C23);
+    background: var(--shiny-color-surface);
+    color: var(--shiny-color-on-surface);
     font-size: var(--shiny-type-body-large-size, 16px);
     cursor: pointer;
 }
@@ -182,8 +182,8 @@
     height: 44px;
     border: none;
     border-radius: var(--shiny-shape-corner-extra-large, 22px);
-    background: var(--shiny-color-primary, #0055D9);
-    color: var(--shiny-color-on-primary, #FFFFFF);
+    background: var(--shiny-color-primary);
+    color: var(--shiny-color-on-primary);
     font-size: calc(15px * var(--shiny-type-scale, 1));
     cursor: pointer;
 }
@@ -192,7 +192,7 @@
     position: fixed;
     inset: 0;
     z-index: 1200;
-    background: var(--shiny-color-scrim, #000000);
+    background: var(--shiny-color-scrim);
     display: flex;
     flex-direction: column;
     /* A popover, raised to the top layer once rendered (see top-layer.js); these undo the UA
@@ -228,8 +228,8 @@
 }
 
 .shiny-mediapicker-editor-save {
-    background: var(--shiny-color-primary, #0055D9);
-    color: var(--shiny-color-on-primary, #FFFFFF);
+    background: var(--shiny-color-primary);
+    color: var(--shiny-color-on-primary);
 }
 
 .shiny-mediapicker-editor-cancel {

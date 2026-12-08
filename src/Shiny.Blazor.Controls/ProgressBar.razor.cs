@@ -20,10 +20,10 @@ public partial class ProgressBar : IDisposable
     // Each default below is also declared in ProgressBar.razor.css. The style properties emit a
     // declaration only where the parameter differs from it, so an app stylesheet targeting
     // .shiny-pb-track or .shiny-pb-fill actually wins - an inline style never loses to a selector.
-    internal const string DefaultTrackColor = "var(--shiny-color-surface-container-highest, #D7DCE1)";
-    internal const string DefaultBarColor = "var(--shiny-color-primary, #0055D9)";
+    internal const string DefaultTrackColor = "var(--shiny-color-surface-container-highest)";
+    internal const string DefaultBarColor = "var(--shiny-color-primary)";
     internal const string DefaultCornerRadius = "var(--shiny-shape-corner-extra-small, 4px)";
-    internal const string DefaultTextColor = "var(--shiny-color-on-primary, #FFFFFF)";
+    internal const string DefaultTextColor = "var(--shiny-color-on-primary)";
     internal const double DefaultTrackHeight = 8;
 
     [Parameter] public string TrackColor { get; set; } = DefaultTrackColor;
@@ -33,8 +33,8 @@ public partial class ProgressBar : IDisposable
 
     // Gradient
     [Parameter] public bool UseGradient { get; set; }
-    [Parameter] public string GradientStartColor { get; set; } = "var(--shiny-color-primary, #0055D9)";
-    [Parameter] public string GradientEndColor { get; set; } = "var(--shiny-color-tertiary, #6A4CAD)";
+    [Parameter] public string GradientStartColor { get; set; } = "var(--shiny-color-primary)";
+    [Parameter] public string GradientEndColor { get; set; } = "var(--shiny-color-tertiary)";
 
     // Pulse (Vista-style shimmer sweep)
     [Parameter] public bool PulseEnabled { get; set; }

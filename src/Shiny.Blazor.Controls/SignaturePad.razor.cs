@@ -29,9 +29,9 @@ public partial class SignaturePad
     [Parameter] public string SignButtonText { get; set; } = "Sign";
     [Parameter] public string CancelButtonText { get; set; } = "Cancel";
     // Mirrored in SignaturePad.razor.css; only a caller-chosen value inlines. See StyleDefaults.
-    internal const string DefaultSignButtonColor = "var(--shiny-color-primary, #0055D9)";
-    internal const string DefaultCancelButtonColor = "var(--shiny-color-on-surface-variant, #3B475B)";
-    internal const string DefaultPanelBackgroundColor = "var(--shiny-color-surface, #F6FAFE)";
+    internal const string DefaultSignButtonColor = "var(--shiny-color-primary)";
+    internal const string DefaultCancelButtonColor = "var(--shiny-color-on-surface-variant)";
+    internal const string DefaultPanelBackgroundColor = "var(--shiny-color-surface)";
 
     [Parameter] public string SignButtonColor { get; set; } = DefaultSignButtonColor;
     [Parameter] public string CancelButtonColor { get; set; } = DefaultCancelButtonColor;

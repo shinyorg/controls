@@ -85,12 +85,12 @@ public partial class TextEntry : IDisposable
     public IDictionary<string, object>? AdditionalAttributes { get; set; }
 
     // ---- theme-token fallbacks -------------------------------------------------------------
-    const string OutlineToken = "var(--shiny-color-outline, #6C788D)";
-    const string PrimaryToken = "var(--shiny-color-primary, #0055D9)";
-    const string ErrorToken = "var(--shiny-color-error, #C20014)";
-    const string OnSurfaceToken = "var(--shiny-color-on-surface, #161C23)";
-    const string OnSurfaceVariantToken = "var(--shiny-color-on-surface-variant, #3B475B)";
-    const string SurfaceToken = "var(--shiny-color-surface, #F6FAFE)";
+    const string OutlineToken = "var(--shiny-color-outline)";
+    const string PrimaryToken = "var(--shiny-color-primary)";
+    const string ErrorToken = "var(--shiny-color-error)";
+    const string OnSurfaceToken = "var(--shiny-color-on-surface)";
+    const string OnSurfaceVariantToken = "var(--shiny-color-on-surface-variant)";
+    const string SurfaceToken = "var(--shiny-color-surface)";
 
     string PlaceholderColorValue => PlaceholderColor ?? OnSurfaceVariantToken;
     string FocusedPlaceholderColorValue => FocusedPlaceholderColor ?? PrimaryToken;

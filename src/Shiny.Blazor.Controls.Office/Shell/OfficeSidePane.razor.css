@@ -3,8 +3,8 @@
     flex: 1 1 auto;
     flex-direction: column;
     min-height: 0;
-    background: var(--shiny-color-surface-container-low, #EFF4FB);
-    color: var(--shiny-color-on-surface, #161C23);
+    background: var(--shiny-color-surface-container-low);
+    color: var(--shiny-color-on-surface);
     font-size: 13px;
 }
 
@@ -31,6 +31,6 @@
     cursor: pointer;
 }
 
-.office-pane__close:hover { background: var(--shiny-color-surface-container-highest, #D7DCE1); }
+.office-pane__close:hover { background: var(--shiny-color-surface-container-highest); }
 
 .office-pane__body { flex: 1 1 auto; min-height: 0; overflow: auto; padding: 0 14px 14px; }

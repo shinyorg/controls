@@ -47,6 +47,7 @@
         <ProjectReference Include="..\..\src\Shiny.Blazor.Controls.Themes.Material\Shiny.Blazor.Controls.Themes.Material.csproj"/>
         <ProjectReference Include="..\..\src\Shiny.Blazor.Controls.Themes.Terminal\Shiny.Blazor.Controls.Themes.Terminal.csproj"/>
         <ProjectReference Include="..\..\src\Shiny.Blazor.Controls.Themes.Aurora\Shiny.Blazor.Controls.Themes.Aurora.csproj"/>
+        <ProjectReference Include="..\..\src\Shiny.Blazor.Controls.Themes.Glass\Shiny.Blazor.Controls.Themes.Glass.csproj"/>
     </ItemGroup>
     <!--
         Ships the gallery's own page sources inside the app so each demo can show the code that makes

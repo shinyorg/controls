@@ -168,7 +168,7 @@ public class ButtonGroupText : ContentView, IView
         if (this.segmentCorners is CornerRadius corners)
             shape.CornerRadius = corners;
         else
-            shape.SetCornerTokenOrValue(this.CornerRadius, ShinyThemeKeys.Shape.CornerMediumRadius);
+            shape.SetCornerTokenOrValue(this.CornerRadius, ShinyThemeKeys.Component.ButtonContainerShapeRadius);
 
         this.border.StrokeShape = shape;
     }
@@ -181,7 +181,12 @@ public class ButtonGroupText : ContentView, IView
         => ThemeProbe.Tint(this.label, Label.TextColorProperty, this.TextColor, ShinyThemeKeys.Color.OnSurfaceVariant);
 
     void ApplyBackground()
-        => ThemeProbe.Tint(this.border, VisualElement.BackgroundColorProperty, this.SegmentBackgroundColor, ShinyThemeKeys.Color.SurfaceContainerLow);
+    {
+        // A segment is a control surface: glass under a glass theme, unless the consumer coloured it.
+        ShinyMaterial.Adopt(this.border, MaterialRole.Control, this.SegmentBackgroundColor ?? this.BorderColor, ShinyMaterial.HostFill);
+        ShinyMaterial.SetStrokeToken(this.border, ShinyThemeKeys.Brush.Outline);
+        ThemeProbe.Tint(this.border, VisualElement.BackgroundColorProperty, this.SegmentBackgroundColor, ShinyThemeKeys.Color.SurfaceContainerLow);
+    }
 
     void ApplyStroke()
         => ThemeBrush.Apply(this.border, Border.StrokeProperty, this.BorderColor, ShinyThemeKeys.Brush.Outline);

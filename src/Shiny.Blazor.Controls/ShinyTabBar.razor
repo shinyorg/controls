@@ -3,8 +3,8 @@
 @inject IJSRuntime JS
 @implements IAsyncDisposable
 
-<div @ref="rootEl" class="@RootClass" style="@RootStyle" inert="@(!IsVisible)" aria-hidden="@(IsVisible ? null : "true")">
-    <div class="shiny-tabbar-inner">
+<div @ref="rootEl" class="@RootClass" style="@RootStyle" data-shiny-material="bar" inert="@(!IsVisible)" aria-hidden="@(IsVisible ? null : "true")">
+    <div class="shiny-tabbar-inner" @ref="innerEl">
         @if (Items != null)
         {
             foreach (var item in Items)
@@ -67,10 +67,11 @@
     // Tokens, not literals: a tab bar is app chrome and a white default painted straight through
     // dark mode (inline styles beat the stylesheet, so no theme could correct it).
     // Mirrored in ShinyTabBar.razor.css; only a caller-chosen value inlines. See StyleDefaults.
-    internal const string DefaultBackgroundColor = "var(--shiny-color-surface-container-low, #EFF4FB)";
-    internal const string DefaultActiveColor = "var(--shiny-color-primary, #0055D9)";
-    internal const string DefaultInactiveColor = "var(--shiny-color-on-surface-variant, #3B475B)";
-    internal const string DefaultTintColor = "color-mix(in srgb, var(--shiny-color-surface-container-low, #EFF4FB) 70%, transparent)";
+    // The bar is the theme's "bar" material: solid in Basic, tonal in Material, glass in Themes.Glass.
+    internal const string DefaultBackgroundColor = "var(--shiny-material-bar-background)";
+    internal const string DefaultActiveColor = "var(--shiny-color-primary)";
+    internal const string DefaultInactiveColor = "var(--shiny-color-on-surface-variant)";
+    internal const string DefaultTintColor = "color-mix(in srgb, var(--shiny-color-surface-container-low) 70%, transparent)";
 
     [Parameter] public string BackgroundColor { get; set; } = DefaultBackgroundColor;
     [Parameter] public string ActiveColor { get; set; } = DefaultActiveColor;
@@ -124,6 +125,8 @@
     const int DefaultHideDuration = 250;
 
     ElementReference rootEl;
+    ElementReference innerEl;
+    readonly GlassLens lens = new();
     IJSObjectReference? module;
     bool loadingModule;
     bool disposed;
@@ -252,6 +255,12 @@
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
         if (disposed) return;
+
+        // In a glass theme the active tab gets a lens that springs between tabs; elsewhere this is inert.
+        if (firstRender)
+            await lens.AttachAsync(JS, innerEl, ".shiny-tabbar-item--active", 4);
+
+        if (disposed) return;
         try
         {
             var wanted = ScrollBehavior == TabBarScrollBehavior.None
@@ -296,6 +305,7 @@
     public async ValueTask DisposeAsync()
     {
         disposed = true;
+        await lens.DisposeAsync();
         try
         {
             if (module != null)

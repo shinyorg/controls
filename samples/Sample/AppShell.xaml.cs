@@ -19,6 +19,7 @@ public partial class AppShell : ShinyShell
     void OnMaterialTheme(object? sender, EventArgs e) => this.SelectTheme("material");
     void OnTerminalTheme(object? sender, EventArgs e) => this.SelectTheme("terminal");
     void OnAuroraTheme(object? sender, EventArgs e) => this.SelectTheme("aurora");
+    void OnGlassTheme(object? sender, EventArgs e) => this.SelectTheme("glass");
 
     void OnDarkToggled(object? sender, ToggledEventArgs e)
     {
@@ -45,6 +46,7 @@ public partial class AppShell : ShinyShell
         "material" => new MaterialTheme(),
         "terminal" => new TerminalTheme(),
         "aurora" => new AuroraTheme(),
+        "glass" => new GlassTheme(),
         _ => new BasicTheme()
     };
 
@@ -68,6 +70,7 @@ public partial class AppShell : ShinyShell
         Mark(this.materialThemeButton, key == "material");
         Mark(this.terminalThemeButton, key == "terminal");
         Mark(this.auroraThemeButton, key == "aurora");
+        Mark(this.glassThemeButton, key == "glass");
 
         static void Mark(Button button, bool selected)
         {

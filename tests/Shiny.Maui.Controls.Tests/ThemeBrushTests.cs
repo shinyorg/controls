@@ -32,7 +32,7 @@ public class ThemeBrushTests
         TestDispatcherProvider.Install();
         TestDispatcherProvider.Instance.Timers.Clear();
         _ = new Application();
-        Application.Current!.Resources.MergedDictionaries.Add(new BasicLightTheme());
+        Application.Current!.Resources.MergedDictionaries.Add(new BasicTheme().Light);
     }
 
 
@@ -53,7 +53,7 @@ public class ThemeBrushTests
     [Fact]
     public void EveryColourHasABrushTwin()
     {
-        var theme = new BasicLightTheme();
+        var theme = new BasicTheme().Light;
 
         foreach (var key in theme.Keys.Where(k => k.StartsWith("Shiny.Color.", StringComparison.Ordinal)))
         {
@@ -108,7 +108,7 @@ public class ThemeBrushTests
         var app = Application.Current!;
         var current = app.Resources.MergedDictionaries.First();
         app.Resources.MergedDictionaries.Remove(current);
-        app.Resources.MergedDictionaries.Add(new BasicDarkTheme());
+        app.Resources.MergedDictionaries.Add(new BasicTheme().Dark);
 
         ((SolidColorBrush)border.Stroke).Color.ShouldNotBe(light);
         ((SolidColorBrush)border.Stroke).Color.ShouldBe((Color)app.Resources["Shiny.Color.Outline"]);

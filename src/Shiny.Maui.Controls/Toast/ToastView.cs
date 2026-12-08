@@ -331,6 +331,20 @@ sealed class ToastView : ContentView
         if (config.TextColor is null)
             this.SetDynamicResource(ThemeTextColorProperty, tokens.Text);
 
+        // A neutral toast or snackbar is a popover surface: glass under a glass theme, its inverse
+        // surface under a solid one. Typed (status) toasts keep their status colours - the colour is
+        // the message - and an explicit BackgroundColor opts out like everywhere else.
+        if (config.Type is null)
+        {
+            this.inkTokens = (tokens.Text, ShinyThemeKeys.Color.OnSurface);
+            border.PropertyChanged += (_, e) =>
+            {
+                if (e.PropertyName == ShinyMaterial.IsGlassProperty.PropertyName)
+                    this.ApplyGlassInk();
+            };
+            ShinyMaterial.Adopt(border, MaterialRole.Popover, config.BackgroundColor, ShinyMaterial.HostFill);
+        }
+
         if (config.BorderColor is null && config.BorderThickness > 0 && fallbackBorder is not null)
             this.SetDynamicResource(ThemeBorderColorProperty, tokens.Border);
 
@@ -366,6 +380,27 @@ sealed class ToastView : ContentView
             if (actionButton is not null)
                 AutomationIds.Set(actionButton, config.AutomationId + SnackbarConfig.ActionAutomationIdSuffix);
         }
+    }
+
+    (string Solid, string Glass)? inkTokens;
+
+    /// <summary>
+    /// Swaps the token-following inks between the inverse pair (solid) and the on-surface pair (glass).
+    /// Explicit colours from the config are left alone.
+    /// </summary>
+    void ApplyGlassInk()
+    {
+        if (this.inkTokens is not { } ink)
+            return;
+
+        var glass = ShinyMaterial.GetIsGlass(border);
+        if (config.TextColor is null)
+            this.SetDynamicResource(ThemeTextColorProperty, glass ? ink.Glass : ink.Solid);
+
+        if (actionButton is not null && (config as SnackbarConfig)?.ActionTextColor is null)
+            actionButton.SetDynamicResource(Button.TextColorProperty, glass ? ShinyThemeKeys.Color.Primary : ShinyThemeKeys.Color.InversePrimary);
+
+        loadingBar?.SetDynamicResource(ProgressBar.BarColorProperty, glass ? ShinyThemeKeys.Color.Primary : ShinyThemeKeys.Color.InversePrimary);
     }
 
     void OnThemeBackground(Color? color)

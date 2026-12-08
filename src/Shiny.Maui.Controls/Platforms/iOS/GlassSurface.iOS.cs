@@ -63,6 +63,7 @@ static partial class GlassSurface
         var effect = UIGlassEffect.Create(options.Clear ? UIGlassEffectStyle.Clear : UIGlassEffectStyle.Regular);
         if (options.Tint is { } tint)
             effect.TintColor = tint.ToPlatform();
+        effect.Interactive = options.Interactive;
 
         pane.Effect = effect;
 
@@ -72,6 +73,41 @@ static partial class GlassSurface
         pane.CornerConfiguration = options.Capsule
             ? UICornerConfiguration.CreateCapsule()
             : UICornerConfiguration.CreateUniformCorners(UICornerRadius.CreateFixed((nfloat)Math.Max(0, options.CornerRadius)));
+    }
+
+
+    /// <summary>
+    /// The pre-iOS 26 stand-in: a system blur <em>material</em> (<c>UIBlurEffect</c>), which is the
+    /// frosted pane iOS itself used for bars and sheets before glass. It has no refraction or edge
+    /// light, so the material layer adds the rim from shared code, and a wash colour is laid over the
+    /// blur in the pane's content view so the theme can tint it.
+    /// </summary>
+    public static void ApplyBlur(VisualElement host, UIBlurEffectStyle style, Color? wash, double cornerRadius, bool capsule)
+    {
+        if (host.Handler?.PlatformView is not UIView native)
+            return;
+
+        if (!panes.TryGetValue(native, out var pane))
+        {
+            pane = new UIVisualEffectView
+            {
+                AutoresizingMask = UIViewAutoresizing.FlexibleWidth | UIViewAutoresizing.FlexibleHeight,
+                UserInteractionEnabled = false
+            };
+            panes.Add(native, pane);
+        }
+
+        pane.Frame = native.Bounds;
+        native.InsertSubview(pane, 0);
+        pane.Effect = UIBlurEffect.FromStyle(style);
+        pane.ContentView.BackgroundColor = wash?.ToPlatform() ?? UIColor.Clear;
+
+        // A capsule's radius tracks the height, so it is recomputed from the bounds on every apply -
+        // the material layer re-applies on each size change.
+        var radius = capsule ? native.Bounds.Height / 2 : (nfloat)Math.Max(0, cornerRadius);
+        pane.Layer.CornerRadius = radius;
+        pane.Layer.CornerCurve = CoreAnimation.CACornerCurve.Continuous;
+        pane.ClipsToBounds = radius > 0;
     }
 
 

@@ -1,31 +1,43 @@
 @namespace Shiny.Blazor.Controls
-@using Shiny.Blazor.Controls.Theming
+@using System.Globalization
 
-<div class="shiny-frosted-glass @CssClass" style="@ComputedStyle">
+@*
+    Always-glass panel: blur + tint over whatever is behind it, whatever the theme's recipes say.
+    Since v2 it is a GlassSurface with Glass="true", so it also gets the specular rim, refraction where
+    the browser supports it, and the reduce-transparency / increase-contrast fallbacks. The parameters
+    are unchanged.
+*@
+
+<GlassSurface Role="this.Role"
+              Glass="true"
+              Blur="this.BlurRadius"
+              Tint="@this.TintColor"
+              CornerRadius="this.CornerRadius"
+              Class="@($"shiny-frosted-glass {this.CssClass}".Trim())"
+              Style="@this.ComputedStyle">
     @ChildContent
-</div>
+</GlassSurface>
 
 @code {
     [Parameter] public RenderFragment? ChildContent { get; set; }
+
+    /// <summary>Backdrop blur in px.</summary>
     [Parameter] public double BlurRadius { get; set; } = 20;
+
     // The veil over the blur has to be the scheme's own surface - a white tint in dark mode reads
     // as fog rather than glass.
-    // Mirrored in FrostedGlass.razor.css; only a caller-chosen value inlines. See StyleDefaults.
-    internal const string DefaultTintColor = "color-mix(in srgb, var(--shiny-color-surface, #F6FAFE) 60%, transparent)";
+    internal const string DefaultTintColor = GlassSurface.ForcedTint;
 
+    /// <summary>The tint over the blur.</summary>
     [Parameter] public string TintColor { get; set; } = DefaultTintColor;
+
     [Parameter] public double CornerRadius { get; set; }
+
+    /// <summary>The material role whose rim/specular/shadow it borrows. Card by default.</summary>
+    [Parameter] public MaterialRole Role { get; set; } = MaterialRole.Card;
+
     [Parameter] public string? CssClass { get; set; }
     [Parameter] public string? Style { get; set; }
 
-    string ComputedStyle => string.Join(";",
-        new[]
-        {
-            $"backdrop-filter: blur({BlurRadius}px)",
-            $"-webkit-backdrop-filter: blur({BlurRadius}px)",
-            TintColor == DefaultTintColor ? null : $"background-color: {TintColor}",
-            CornerRadius > 0 ? $"border-radius: {CornerRadius}px" : null,
-            "overflow: hidden",
-            Style
-        }.Where(s => !string.IsNullOrEmpty(s)));
+    string ComputedStyle => String.IsNullOrWhiteSpace(this.Style) ? "overflow: hidden" : $"overflow: hidden; {this.Style}";
 }

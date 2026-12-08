@@ -454,7 +454,7 @@ public class ShinyTabbedPageTests
     [Fact]
     public void ContentRunsUnderAGlassBar()
     {
-        Shiny.Maui.Controls.Infrastructure.GlassSurface.SupportOverride = true;
+        var glass = FakeGlassRenderer.Install(out _);
         try
         {
             var page = Build(out _);
@@ -473,7 +473,7 @@ public class ShinyTabbedPageTests
         }
         finally
         {
-            Shiny.Maui.Controls.Infrastructure.GlassSurface.SupportOverride = null;
+            glass.Dispose();
         }
     }
 

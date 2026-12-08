@@ -163,7 +163,7 @@
 }
 
 .shiny-media-btn:focus-visible {
-    outline: var(--shiny-border-medium, 2px) solid var(--shiny-color-primary, #0055D9);
+    outline: var(--shiny-border-medium, 2px) solid var(--shiny-color-primary);
     outline-offset: 1px;
 }
 
@@ -175,7 +175,7 @@
 
 /* casting: the button takes the theme's primary colour while playback is on another device */
 .shiny-media-btn-active {
-    color: var(--shiny-media-cast-active, var(--shiny-color-primary, #4C9AFF));
+    color: var(--shiny-media-cast-active, var(--shiny-color-primary));
 }
 
 .shiny-media-time {
@@ -242,7 +242,7 @@
     border-radius: var(--shiny-shape-corner-extra-small, 2px);
     background: linear-gradient(
         to right,
-        var(--shiny-color-primary, #0055D9) 0 var(--shiny-media-played, 0%),
+        var(--shiny-color-primary) 0 var(--shiny-media-played, 0%),
         rgba(255, 255, 255, 0.5) var(--shiny-media-played, 0%) var(--shiny-media-buffered, 0%),
         rgba(255, 255, 255, 0.26) var(--shiny-media-buffered, 0%) 100%);
 }
@@ -252,7 +252,7 @@
     border-radius: var(--shiny-shape-corner-extra-small, 2px);
     background: linear-gradient(
         to right,
-        var(--shiny-color-primary, #0055D9) 0 var(--shiny-media-played, 0%),
+        var(--shiny-color-primary) 0 var(--shiny-media-played, 0%),
         rgba(255, 255, 255, 0.5) var(--shiny-media-played, 0%) var(--shiny-media-buffered, 0%),
         rgba(255, 255, 255, 0.26) var(--shiny-media-buffered, 0%) 100%);
 }
@@ -292,6 +292,6 @@
 
 .shiny-media-seek:focus-visible::-webkit-slider-thumb,
 .shiny-media-volume:focus-visible::-webkit-slider-thumb {
-    outline: var(--shiny-border-medium, 2px) solid var(--shiny-color-primary, #0055D9);
+    outline: var(--shiny-border-medium, 2px) solid var(--shiny-color-primary);
     outline-offset: 2px;
 }

@@ -17,8 +17,8 @@
     width: 100%;
     height: 100%;
     min-height: 0;
-    background: var(--shiny-color-surface, #F6FAFE);
-    color: var(--shiny-color-on-surface, #161C23);
+    background: var(--shiny-color-surface);
+    color: var(--shiny-color-on-surface);
 }
 
 /*
@@ -34,8 +34,8 @@
     overflow-x: auto;
     overflow-y: hidden;
     scrollbar-width: thin;
-    border-bottom: 1px solid var(--shiny-color-outline-variant, #BBC7DF);
-    background: var(--shiny-color-surface-container-low, #EFF4FB);
+    border-bottom: 1px solid var(--shiny-color-outline-variant);
+    background: var(--shiny-color-surface-container-low);
 }
 
 .notebook-section {
@@ -56,12 +56,12 @@
 }
 
 .notebook-section:hover {
-    background: var(--shiny-color-surface-container, #E8EEF6);
+    background: var(--shiny-color-surface-container);
 }
 
 .notebook-section.is-current {
     font-weight: 600;
-    background: var(--shiny-color-surface, #F6FAFE);
+    background: var(--shiny-color-surface);
 }
 
 .notebook-body {
@@ -86,8 +86,8 @@
     gap: 2px;
     padding: 6px;
     overflow-y: auto;
-    border-left: 1px solid var(--shiny-color-outline-variant, #BBC7DF);
-    background: var(--shiny-color-surface-container-low, #EFF4FB);
+    border-left: 1px solid var(--shiny-color-outline-variant);
+    background: var(--shiny-color-surface-container-low);
 }
 
 .notebook-page {
@@ -106,11 +106,11 @@
 }
 
 .notebook-page:hover {
-    background: var(--shiny-color-surface-container, #E8EEF6);
+    background: var(--shiny-color-surface-container);
 }
 
 .notebook-page.is-current {
-    background: color-mix(in srgb, var(--shiny-color-primary, #0055D9) 15%, transparent);
+    background: color-mix(in srgb, var(--shiny-color-primary) 15%, transparent);
     font-weight: 600;
 }
 
@@ -129,8 +129,8 @@
 .notebook-status {
     flex: 0 0 auto;
     padding: 4px 10px;
-    border-top: 1px solid var(--shiny-color-outline-variant, #BBC7DF);
-    color: var(--shiny-color-on-surface-variant, #3B475B);
+    border-top: 1px solid var(--shiny-color-outline-variant);
+    color: var(--shiny-color-on-surface-variant);
     font-size: 12px;
 }
 
@@ -144,9 +144,9 @@
     font-size: 13px;
     padding: 0 6px;
     border-radius: 6px;
-    border: 1px solid var(--shiny-color-outline-variant, #BBC7DF);
-    background: var(--shiny-color-surface, #F6FAFE);
-    color: var(--shiny-color-on-surface, #161C23);
+    border: 1px solid var(--shiny-color-outline-variant);
+    background: var(--shiny-color-surface);
+    color: var(--shiny-color-on-surface);
 }
 
 
@@ -194,8 +194,8 @@
 
 /* The active state has to survive the hover background, hence the border as well as the fill. */
 .notebook-toolbar ::deep .shiny-office-btn.on {
-    background: color-mix(in srgb, var(--shiny-color-primary, #0055D9) 22%, transparent);
-    border-color: color-mix(in srgb, var(--shiny-color-primary, #0055D9) 55%, transparent);
+    background: color-mix(in srgb, var(--shiny-color-primary) 22%, transparent);
+    border-color: color-mix(in srgb, var(--shiny-color-primary) 55%, transparent);
 }
 
 /*
@@ -224,6 +224,6 @@
     on the scoped dark surface.
 */
 .shiny-notebook-editor-view.shiny-office-scoped {
-    color: var(--shiny-color-on-surface, #161C23);
-    background: var(--shiny-color-surface, #F6FAFE);
+    color: var(--shiny-color-on-surface);
+    background: var(--shiny-color-surface);
 }

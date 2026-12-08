@@ -40,7 +40,8 @@ public static class ThemeComposer
         new("ocean", "Ocean"),
         new("material", "Material"),
         new("terminal", "Terminal"),
-        new("aurora", "Aurora")
+        new("aurora", "Aurora"),
+        new("glass", "Glass")
     ];
 
     /// <summary>

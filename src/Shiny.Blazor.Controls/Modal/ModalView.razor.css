@@ -59,7 +59,7 @@
 .shiny-modal-backdrop {
     position: absolute;
     inset: 0;
-    background: var(--shiny-color-scrim, #000000);
+    background: var(--shiny-color-scrim);
     opacity: 0;
     transition: opacity var(--shiny-modal-duration, 200ms) ease;
 }
@@ -85,10 +85,11 @@
     width: 100%;
     min-height: 0;
     max-height: calc(100dvh - 48px);
-    background: var(--shiny-color-surface-container-low, #EFF4FB);
-    color: var(--shiny-color-on-surface, #161C23);
+    /* the theme's "sheet" material: solid in Basic, glass in Themes.Glass */
+    background: var(--shiny-material-sheet-fill);
+    color: var(--shiny-color-on-surface);
     border-radius: var(--shiny-shape-corner-large, 16px);
-    box-shadow: var(--shiny-elevation-5, 0 24px 48px rgba(0, 0, 0, 0.28));
+    box-shadow: var(--shiny-material-sheet-shadow);
     /* Keeps a full-bleed header and footer inside the rounded corners. */
     overflow: hidden;
     transition: opacity var(--shiny-modal-duration, 200ms) ease,
@@ -179,8 +180,9 @@
     align-items: flex-start;
     gap: 12px;
     padding: 16px 16px 12px 20px;
-    border-bottom: 1px solid var(--shiny-color-outline-variant, #BBC7DF);
-    background: var(--shiny-color-surface-container, #E8EEF6);
+    border-bottom: 1px solid var(--shiny-color-outline-variant);
+    /* component token: a glass pack sets it transparent so the header is part of the glass */
+    background: var(--shiny-modal-header-color, var(--shiny-color-surface-container));
 }
 
 .is-draggable > .shiny-modal-header {
@@ -205,7 +207,7 @@
     display: inline-flex;
     width: 22px;
     height: 22px;
-    color: var(--shiny-color-primary, #0055D9);
+    color: var(--shiny-color-primary);
 }
 
 .shiny-modal-titles {
@@ -224,7 +226,7 @@
 .shiny-modal-subtitle {
     margin-top: 2px;
     font-size: 0.8125rem;
-    color: var(--shiny-color-on-surface-variant, #3B475B);
+    color: var(--shiny-color-on-surface-variant);
 }
 
 .shiny-modal-header-actions {
@@ -245,18 +247,18 @@
     border: 0;
     border-radius: var(--shiny-shape-corner-full, 9999px);
     background: transparent;
-    color: var(--shiny-color-on-surface-variant, #3B475B);
+    color: var(--shiny-color-on-surface-variant);
     cursor: pointer;
     transition: background-color 120ms ease, color 120ms ease;
 }
 
 .shiny-modal-header-button:hover {
-    background: var(--shiny-color-surface-container-highest, #D7DCE1);
-    color: var(--shiny-color-on-surface, #161C23);
+    background: var(--shiny-color-surface-container-highest);
+    color: var(--shiny-color-on-surface);
 }
 
 .shiny-modal-header-button:focus-visible {
-    outline: 2px solid var(--shiny-color-primary, #0055D9);
+    outline: 2px solid var(--shiny-color-primary);
     outline-offset: 2px;
 }
 
@@ -306,8 +308,8 @@
     justify-content: flex-end;
     gap: 8px;
     padding: 12px 20px 16px;
-    border-top: 1px solid var(--shiny-color-outline-variant, #BBC7DF);
-    background: var(--shiny-color-surface-container-low, #EFF4FB);
+    border-top: 1px solid var(--shiny-color-outline-variant);
+    background: var(--shiny-modal-footer-color, transparent);
 }
 
 .shiny-modal-resize-grip {
@@ -319,8 +321,8 @@
     cursor: nwse-resize;
     /* Two hairlines in the corner - the desktop grip, without an image to ship. */
     background:
-        linear-gradient(135deg, transparent 45%, var(--shiny-color-outline, #6C788D) 45%, var(--shiny-color-outline, #6C788D) 55%, transparent 55%),
-        linear-gradient(135deg, transparent 70%, var(--shiny-color-outline, #6C788D) 70%, var(--shiny-color-outline, #6C788D) 80%, transparent 80%);
+        linear-gradient(135deg, transparent 45%, var(--shiny-color-outline) 45%, var(--shiny-color-outline) 55%, transparent 55%),
+        linear-gradient(135deg, transparent 70%, var(--shiny-color-outline) 70%, var(--shiny-color-outline) 80%, transparent 80%);
     touch-action: none;
 }
 

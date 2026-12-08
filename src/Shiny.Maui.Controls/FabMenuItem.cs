@@ -82,6 +82,18 @@ public class FabMenuItem : ContentView, ITapTarget
         pill.SetDynamicResource(Border.StrokeProperty, ShinyThemeKeys.Brush.OutlineVariant);
         ApplyTextColor();
 
+        // The pill is a control surface. Under a glass theme it becomes glass tinted with its own
+        // primary fill; ApplyPillMaterial explains the rest.
+        ShinyMaterial.SetManageShadow(pill, false);
+        ShinyMaterial.SetFallbackToken(pill, ShinyMaterial.HostFill);
+        ShinyMaterial.SetStrokeToken(pill, ShinyThemeKeys.Brush.OutlineVariant);
+        this.SetDynamicResource(ThemeControlRecipeProperty, ShinyThemeKeys.Material.Control);
+        pill.PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName == VisualElement.BackgroundColorProperty.PropertyName)
+                this.ApplyPillMaterial();
+        };
+
         tap = new TapGestureRecognizer();
         tap.Tapped += OnTapped;
         pill.GestureRecognizers.Add(tap);
@@ -428,7 +440,45 @@ public class FabMenuItem : ContentView, ITapTarget
     }
 
     void ApplyPillBackground()
-        => ThemeProbe.Tint(pill, VisualElement.BackgroundColorProperty, FabBackgroundColor, ShinyThemeKeys.Color.Primary);
+    {
+        ThemeProbe.Tint(pill, VisualElement.BackgroundColorProperty, FabBackgroundColor, ShinyThemeKeys.Color.Primary);
+        this.ApplyPillMaterial();
+    }
+
+    static readonly BindableProperty ThemeControlRecipeProperty = BindableProperty.Create(
+        "ThemeControlRecipe", typeof(MaterialRecipe), typeof(FabMenuItem), null,
+        propertyChanged: (b, _, _) => ((FabMenuItem)b).ApplyPillMaterial());
+
+    /// <summary>
+    /// Puts the pill on glass when the theme's control material is glass.
+    /// </summary>
+    /// <remarks>
+    /// <para>Not the theme's control recipe as it stands: that is a neutral wash, and a FAB action is a
+    /// prominent one - Apple's own "tinted" glass. So the recipe is taken over with the pill's resolved
+    /// primary as both the tint and the wash, which keeps the on-primary label readable and keeps the
+    /// pill reading as an action rather than as chrome.</para>
+    /// <para>An explicit <see cref="FabBackgroundColor"/> wins: the consumer chose a fill, so the pill
+    /// stays a solid pill of that colour in every theme. Under a solid theme the material steps aside
+    /// and the pill keeps its primary fill exactly as before.</para>
+    /// </remarks>
+    void ApplyPillMaterial()
+    {
+        var themed = this.GetValue(ThemeControlRecipeProperty) as MaterialRecipe;
+        if (FabBackgroundColor is not null || themed is not { IsGlass: true } || pill.BackgroundColor is not { } primary)
+        {
+            ShinyMaterial.SetRecipe(pill, null);
+            return;
+        }
+
+        ShinyMaterial.SetRecipe(pill, themed with
+        {
+            Style = GlassStyle.Tinted,
+            Tint = primary.WithAlpha(0.55f),
+            Background = primary.WithAlpha(0.45f),
+            Reduced = primary.WithAlpha(1f),
+            Interactive = true
+        });
+    }
 
     /// <summary>
     /// The theme's on-primary only contrasts with the theme's primary. A caller who picks their own

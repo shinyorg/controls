@@ -79,8 +79,8 @@ public partial class TimelineView<TItem>
 
     /// <summary>The filled part of the rail, and any marker at or behind the active position.</summary>
     // Mirrored in the component stylesheet; only a caller-chosen value inlines. See StyleDefaults.
-    internal const string DefaultActiveColor = "var(--shiny-color-primary, #0055D9)";
-    internal const string DefaultPendingColor = "var(--shiny-color-surface-container-highest, #D7DCE1)";
+    internal const string DefaultActiveColor = "var(--shiny-color-primary)";
+    internal const string DefaultPendingColor = "var(--shiny-color-surface-container-highest)";
 
     [Parameter] public string ActiveColor { get; set; } = DefaultActiveColor;
 

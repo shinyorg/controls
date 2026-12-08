@@ -1,4 +1,6 @@
 @namespace Shiny.Blazor.Controls
+@inject IJSRuntime JS
+@implements IAsyncDisposable
 
 @*
     The whole group is one element plus a cascade. The joining itself is CSS over :first-child /
@@ -9,7 +11,7 @@
     re-render only when its own parameters changed and the selection would never reach it.
 *@
 
-<div class="@this.CssClasses" style="@this.InlineStyle" role="group" @attributes="this.AdditionalAttributes">
+<div class="@this.CssClasses" style="@this.InlineStyle" role="group" @ref="this.rootEl" @attributes="this.AdditionalAttributes">
     <CascadingValue Value="this">
         @this.ChildContent
     </CascadingValue>

@@ -154,14 +154,14 @@ public enum TabBarStyle
 
 
 /// <summary>
-/// What <see cref="ShinyTabBar"/>'s background is made of — a painted fill, or real Apple glass.
+/// What <see cref="ShinyTabBar"/>'s background is made of — a painted fill, or glass.
 /// </summary>
 /// <remarks>
-/// <para>The glass values need <b>iOS 26</b>. Everywhere else — an older iOS, Android, Windows, GTK4,
-/// Mac Catalyst and macOS AppKit, neither of which the core package has a native build for yet — the
-/// bar keeps painting the fill <see cref="ShinyTabBar.BarBackgroundColor"/> and
-/// <see cref="ShinyTabBar.BarBackgroundOpacity"/> describe, so a bar declared as glass is never a
-/// bar that failed to draw.</para>
+/// <para>Glass is drawn by the theme's material layer wherever the platform can sample what is behind
+/// the bar: iOS (system glass on 26+, a blur material below), Android 12+, Windows, and macOS AppKit
+/// with the Desktop add-on. On GTK4 and Android below 12 the bar keeps painting the fill
+/// <see cref="ShinyTabBar.BarBackgroundColor"/> and <see cref="ShinyTabBar.BarBackgroundOpacity"/>
+/// describe, so a bar declared as glass is never a bar that failed to draw.</para>
 /// <para>Glass needs something behind it: <c>ShinyTabbedPage</c> lets the content run under a glass
 /// bar the way it already does under a floating one, because glass over a blank strip of background
 /// is an expensive way to draw a grey rectangle.</para>
@@ -171,11 +171,11 @@ public enum TabBarMaterial
     /// <summary>A painted background. The default, and the only thing most heads can do.</summary>
     Solid,
 
-    /// <summary>Apple's Liquid Glass, regular — the weight the system uses for its own bars.</summary>
+    /// <summary>Regular glass — the weight the system uses for its own bars.</summary>
     Glass,
 
     /// <summary>
-    /// Apple's Liquid Glass, clear. Far more of the content behind it comes through, which needs
+    /// Clear glass. Far more of the content behind it comes through, which needs
     /// content with contrast underneath to read as glass rather than as nothing at all.
     /// </summary>
     GlassClear

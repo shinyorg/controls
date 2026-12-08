@@ -496,13 +496,13 @@ public partial class GanttView : ComponentBase, IAsyncDisposable
             return task.Color!;
 
         if (critical)
-            return this.CriticalColor ?? "var(--shiny-color-error, #C20014)";
+            return this.CriticalColor ?? "var(--shiny-color-error)";
 
         return task.Kind switch
         {
-            GanttTaskKind.Milestone => this.MilestoneColor ?? "var(--shiny-color-tertiary, #6A4CAD)",
-            GanttTaskKind.Summary or GanttTaskKind.Project => this.SummaryColor ?? "var(--shiny-color-on-surface-variant, #3B475B)",
-            _ => this.BarColor ?? "var(--shiny-color-primary, #0055D9)"
+            GanttTaskKind.Milestone => this.MilestoneColor ?? "var(--shiny-color-tertiary)",
+            GanttTaskKind.Summary or GanttTaskKind.Project => this.SummaryColor ?? "var(--shiny-color-on-surface-variant)",
+            _ => this.BarColor ?? "var(--shiny-color-primary)"
         };
     }
 

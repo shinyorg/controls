@@ -208,8 +208,17 @@ public partial class ShinyTabBar : Grid
         this.surfaceProbe.PropertyChanged += (_, e) =>
         {
             if (e.PropertyName == nameof(BoxView.Color))
+            {
                 this.ApplyBarFill();
+
+                // The glass wash is mixed from the same colour, so a theme swap re-tints the glass too.
+                this.ApplyGlass();
+            }
         };
+
+        // The theme's bar material. A theme whose bar is glass (Themes.Glass) puts a Solid bar on
+        // glass without the app asking, unless the app picked a bar colour of its own.
+        this.SetDynamicResource(ThemeBarRecipeProperty, ShinyThemeKeys.Material.Bar);
 
         // The glass is a native view behind the surface, so it has to be re-attached every time MAUI
         // builds the surface a new platform view - which is what a re-parented page does to every
@@ -934,49 +943,90 @@ public partial class ShinyTabBar : Grid
     }
 
 
+    static readonly BindableProperty ThemeBarRecipeProperty = BindableProperty.Create(
+        "ThemeBarRecipe", typeof(MaterialRecipe), typeof(ShinyTabBar), null,
+        propertyChanged: (b, _, _) => StyleGuard.WhenReady<ShinyTabBar>(b, bar => bar.ApplySurface()));
+
+
     /// <summary>
-    /// Whether this bar is actually sitting on glass — asked for <em>and</em> available.
+    /// The glass this bar should be made of, or null for a painted fill.
+    /// </summary>
+    /// <remarks>
+    /// <para>An explicit <see cref="BarMaterial"/> builds its own recipe: the glass weight it names,
+    /// <see cref="BarGlassTint"/> as the tint, and a wash mixed from the bar's resolved surface colour
+    /// for the platforms where Shiny paints the wash itself (Android, Windows, iOS before 26). On iOS 26
+    /// the system glass draws its own wash and ignores it.</para>
+    /// <para>A <see cref="TabBarMaterial.Solid"/> bar follows the theme's <c>Bar</c> material when that is
+    /// glass — but only while <see cref="BarBackgroundColor"/> is unset, because an explicit colour is
+    /// the consumer saying what the bar is painted with.</para>
+    /// </remarks>
+    MaterialRecipe? DesiredGlass()
+    {
+        if (this.BarMaterial != TabBarMaterial.Solid)
+        {
+            var surface = this.surfaceProbe.Color ?? Colors.Transparent;
+            var clear = this.BarMaterial == TabBarMaterial.GlassClear;
+            var tint = this.BarGlassTint;
+
+            return new MaterialRecipe
+            {
+                Kind = MaterialKind.Glass,
+                Style = clear ? GlassStyle.Clear : tint is null ? GlassStyle.Regular : GlassStyle.Tinted,
+                Tint = tint,
+                Background = tint ?? surface.WithAlpha(clear ? 0.2f : 0.55f),
+                Reduced = surface.WithAlpha(1f),
+                Blur = clear ? 10 : 24,
+                Saturation = clear ? 1.5 : 1.8,
+                Specular = 0.5,
+                Rim = clear ? 0.45 : 0.35,
+                Refraction = 0.15
+            };
+        }
+
+        if (this.BarBackgroundColor is null && this.GetValue(ThemeBarRecipeProperty) is MaterialRecipe { IsGlass: true } themed)
+            return themed;
+
+        return null;
+    }
+
+
+    /// <summary>
+    /// Whether this bar is actually sitting on glass — asked for <em>and</em> able to sample what is
+    /// behind it.
     /// </summary>
     /// <remarks>
     /// Every consequence of glass hangs off this rather than off <see cref="BarMaterial"/> alone: the
     /// fill goes transparent, the shadow comes off, and the page lets its content run underneath.
-    /// Doing any of that on a head with no glass to show would leave a bar that is simply not there.
+    /// Doing any of that on a head that cannot blur the backdrop (GTK, Android below 12) would leave a
+    /// bar that is simply not there, so there the bar keeps its painted fill.
     /// </remarks>
-    internal bool GlassActive => this.BarMaterial != TabBarMaterial.Solid && GlassSurface.IsSupported;
+    internal bool GlassActive => this.DesiredGlass() is { } recipe && ShinyMaterial.CanSampleBackdrop(this.barSurface, recipe);
 
 
     /// <summary>
-    /// Attaches, updates or removes the pane of glass behind the bar's surface.
+    /// Puts the bar's surface on the theme's material layer, or takes it off.
     /// </summary>
     /// <remarks>
     /// Called from <see cref="ApplySurface"/> (which owns the shape and the margins the glass has to
-    /// match), when the surface gets a new handler, and when a token-driven corner radius finally
-    /// resolves. All three are cheap and idempotent - the pane is reused, never stacked.
+    /// match), when the surface gets a new handler, when a token-driven corner radius resolves, and when
+    /// the surface colour the wash is mixed from changes. All cheap and idempotent - the material layer
+    /// reuses its native pane rather than stacking another. The bar keeps its own shadow logic, so the
+    /// material is told not to manage one.
     /// </remarks>
     void ApplyGlass()
     {
         var wasActive = this.glassActive;
-        this.glassActive = this.GlassActive;
+        var recipe = this.DesiredGlass();
+        this.glassActive = recipe is not null && ShinyMaterial.CanSampleBackdrop(this.barSurface, recipe);
 
-        if (!this.glassActive)
+        if (this.glassActive)
         {
-            GlassSurface.Remove(this.barSurface);
+            ShinyMaterial.SetManageShadow(this.barSurface, false);
+            ShinyMaterial.SetRecipe(this.barSurface, recipe);
         }
         else
         {
-            // A floating bar with no radius of its own is a capsule, and a capsule tracks the bar's
-            // height natively - which matters here, because the radius ApplySurface wrote onto the
-            // shape is only correct for the height the bar had when it ran.
-            var floating = this.BarStyle == TabBarStyle.Floating;
-            var capsule = floating && !ThemeTokens.IsSet(this.BarCornerRadius);
-            var radius = this.barSurface.StrokeShape is RoundRectangle shape ? shape.CornerRadius.TopLeft : 0;
-
-            GlassSurface.Apply(this.barSurface, new GlassSurfaceOptions(
-                Clear: this.BarMaterial == TabBarMaterial.GlassClear,
-                Tint: this.BarGlassTint,
-                CornerRadius: radius,
-                Capsule: capsule
-            ));
+            ShinyMaterial.SetRecipe(this.barSurface, null);
         }
 
         // Whether the content runs under the bar is the page's business, and glass changes the answer
@@ -999,14 +1049,11 @@ public partial class ShinyTabBar : Grid
     /// </remarks>
     void ApplyBarFill()
     {
-        // Under glass the surface paints nothing at all: any fill it painted would sit between the
-        // glass and the page and there would be nothing left to refract. The tint that does colour a
-        // glass bar is BarGlassTint, which goes to the effect rather than to a brush.
+        // Under glass the material layer owns the background: the system glass wants it transparent,
+        // and where Shiny draws the glass it carries the wash. Painting a fill here would sit between
+        // the glass and the page and leave nothing to refract.
         if (this.GlassActive)
-        {
-            this.barSurface.Background = new SolidColorBrush(Colors.Transparent);
             return;
-        }
 
         var color = this.surfaceProbe.Color;
         if (color is null)

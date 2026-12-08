@@ -38,10 +38,10 @@ public partial class RangeSlider : IAsyncDisposable
     [Parameter] public double TrackHeight { get; set; } = 8;
     [Parameter] public double ThumbSize { get; set; } = 24;
     // Mirrored in RangeSlider.razor.css; only a caller-chosen value inlines. See StyleDefaults.
-    internal const string DefaultThumbColor = "var(--shiny-color-surface, #F6FAFE)";
+    internal const string DefaultThumbColor = "var(--shiny-color-surface)";
     internal const string DefaultCornerRadius = "var(--shiny-shape-corner-extra-small, 4px)";
-    internal const string DefaultTooltipBackgroundColor = "var(--shiny-color-inverse-surface, #161C23)";
-    internal const string DefaultTooltipTextColor = "var(--shiny-color-inverse-on-surface, #F6FAFE)";
+    internal const string DefaultTooltipBackgroundColor = "var(--shiny-color-inverse-surface)";
+    internal const string DefaultTooltipTextColor = "var(--shiny-color-inverse-on-surface)";
 
     [Parameter] public string ThumbColor { get; set; } = DefaultThumbColor;
     /// <summary>

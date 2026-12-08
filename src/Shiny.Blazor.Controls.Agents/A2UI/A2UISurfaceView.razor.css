@@ -8,7 +8,7 @@
     gap: var(--shiny-spacing-3, 12px);
     box-sizing: border-box;
     min-width: 0;
-    color: var(--shiny-color-on-surface, #161C23);
+    color: var(--shiny-color-on-surface);
     font-family: var(--shiny-type-font-family, inherit);
     font-size: var(--shiny-type-body-medium-size, 14px);
     line-height: 1.45;
@@ -48,9 +48,9 @@
     min-height: 20px;
     border-radius: var(--shiny-shape-corner-small, 6px);
     background: linear-gradient(90deg,
-        var(--shiny-color-surface-container, #E8EEF6) 25%,
-        var(--shiny-color-surface-container-high, #E2E6EA) 50%,
-        var(--shiny-color-surface-container, #E8EEF6) 75%);
+        var(--shiny-color-surface-container) 25%,
+        var(--shiny-color-surface-container-high) 50%,
+        var(--shiny-color-surface-container) 75%);
     background-size: 200% 100%;
     animation: a2ui-shimmer 1.2s linear infinite;
 }
@@ -66,9 +66,9 @@
 
 ::deep .a2ui-unsupported {
     padding: var(--shiny-spacing-2, 8px);
-    border: var(--shiny-border-thin, 1px) dashed var(--shiny-color-outline, #6C788D);
+    border: var(--shiny-border-thin, 1px) dashed var(--shiny-color-outline);
     border-radius: var(--shiny-shape-corner-small, 6px);
-    color: var(--shiny-color-on-surface-variant, #3B475B);
+    color: var(--shiny-color-on-surface-variant);
     font-size: var(--shiny-type-body-small-size, 12px);
 }
 
@@ -84,7 +84,7 @@
     font-size: 0.9em;
     padding: 0 4px;
     border-radius: 4px;
-    background: var(--shiny-color-surface-container-high, #E2E6EA);
+    background: var(--shiny-color-surface-container-high);
 }
 
 ::deep .a2ui-text--h1 { font-size: calc(30px * var(--shiny-type-scale, 1)); font-weight: 600; line-height: 1.2; }
@@ -95,7 +95,7 @@
 ::deep .a2ui-text--body { font-size: var(--shiny-type-body-medium-size, 14px); }
 ::deep .a2ui-text--caption {
     font-size: var(--shiny-type-body-small-size, 12px);
-    color: var(--shiny-color-on-surface-variant, #3B475B);
+    color: var(--shiny-color-on-surface-variant);
 }
 
 ::deep .a2ui-image {
@@ -119,7 +119,7 @@
     height: 1.5em;
     font-size: 18px;
     line-height: 1;
-    color: var(--shiny-color-on-surface-variant, #3B475B);
+    color: var(--shiny-color-on-surface-variant);
 }
 
 ::deep .a2ui-video {
@@ -189,9 +189,9 @@
     display: flex;
     flex-direction: column;
     padding: var(--shiny-spacing-4, 16px);
-    border: var(--shiny-border-thin, 1px) solid var(--shiny-color-outline-variant, #BBC7DF);
+    border: var(--shiny-border-thin, 1px) solid var(--shiny-color-outline-variant);
     border-radius: var(--shiny-shape-corner-medium, 12px);
-    background: var(--shiny-color-surface-container-lowest, #FFFFFF);
+    background: var(--shiny-color-surface-container-lowest);
     min-width: 0;
 }
 
@@ -204,7 +204,7 @@
 }
 
 ::deep .a2ui-divider {
-    background: var(--shiny-color-outline-variant, #BBC7DF);
+    background: var(--shiny-color-outline-variant);
     flex: 0 0 auto;
 }
 
@@ -216,7 +216,7 @@
 ::deep .a2ui-tabs-strip {
     display: flex;
     gap: var(--shiny-spacing-1, 4px);
-    border-bottom: var(--shiny-border-thin, 1px) solid var(--shiny-color-outline-variant, #BBC7DF);
+    border-bottom: var(--shiny-border-thin, 1px) solid var(--shiny-color-outline-variant);
     overflow-x: auto;
     overflow-y: hidden;
     scrollbar-width: none;
@@ -228,14 +228,14 @@
     border: none;
     border-bottom: 2px solid transparent;
     background: transparent;
-    color: var(--shiny-color-on-surface-variant, #3B475B);
+    color: var(--shiny-color-on-surface-variant);
     font: inherit;
     cursor: pointer;
 }
 
 ::deep .a2ui-tab--selected {
-    color: var(--shiny-color-primary, #0055D9);
-    border-bottom-color: var(--shiny-color-primary, #0055D9);
+    color: var(--shiny-color-primary);
+    border-bottom-color: var(--shiny-color-primary);
     font-weight: 600;
 }
 
@@ -257,7 +257,7 @@
     padding: 0;
     font-size: var(--shiny-type-label-large-size, 13px);
     font-weight: 500;
-    color: var(--shiny-color-on-surface-variant, #3B475B);
+    color: var(--shiny-color-on-surface-variant);
 }
 
 ::deep .a2ui-input {
@@ -265,30 +265,30 @@
     width: 100%;
     min-height: 38px;
     padding: var(--shiny-spacing-2, 8px) var(--shiny-spacing-3, 12px);
-    border: var(--shiny-border-thin, 1px) solid var(--shiny-color-outline, #6C788D);
+    border: var(--shiny-border-thin, 1px) solid var(--shiny-color-outline);
     border-radius: var(--shiny-shape-corner-small, 6px);
-    background: var(--shiny-color-surface-container-lowest, #FFFFFF);
-    color: var(--shiny-color-on-surface, #161C23);
+    background: var(--shiny-color-surface-container-lowest);
+    color: var(--shiny-color-on-surface);
     font: inherit;
 }
 
 ::deep .a2ui-input:focus {
-    outline: 2px solid var(--shiny-color-primary, #0055D9);
+    outline: 2px solid var(--shiny-color-primary);
     outline-offset: -1px;
     border-color: transparent;
 }
 
-::deep .a2ui-input[aria-invalid="true"] { border-color: var(--shiny-color-error, #C20014); }
+::deep .a2ui-input[aria-invalid="true"] { border-color: var(--shiny-color-error); }
 ::deep .a2ui-input--multiline { resize: vertical; }
 
 ::deep .a2ui-error {
     font-size: var(--shiny-type-body-small-size, 12px);
-    color: var(--shiny-color-error, #C20014);
+    color: var(--shiny-color-error);
 }
 
 ::deep .a2ui-hint {
     font-size: var(--shiny-type-body-small-size, 12px);
-    color: var(--shiny-color-on-surface-variant, #3B475B);
+    color: var(--shiny-color-on-surface-variant);
 }
 
 ::deep .a2ui-checkbox {
@@ -298,13 +298,13 @@
     cursor: pointer;
 }
 
-::deep .a2ui-checkbox input { accent-color: var(--shiny-color-primary, #0055D9); width: 18px; height: 18px; margin: 0; }
+::deep .a2ui-checkbox input { accent-color: var(--shiny-color-primary); width: 18px; height: 18px; margin: 0; }
 ::deep .a2ui-choice-list { display: flex; flex-direction: column; gap: var(--shiny-spacing-2, 8px); }
 ::deep .a2ui-choice-filter { margin-bottom: var(--shiny-spacing-1, 4px); }
 
 ::deep .a2ui-slider-head { display: flex; justify-content: space-between; align-items: baseline; gap: var(--shiny-spacing-2, 8px); }
-::deep .a2ui-slider-value { font-variant-numeric: tabular-nums; color: var(--shiny-color-on-surface-variant, #3B475B); }
-::deep .a2ui-slider { width: 100%; accent-color: var(--shiny-color-primary, #0055D9); }
+::deep .a2ui-slider-value { font-variant-numeric: tabular-nums; color: var(--shiny-color-on-surface-variant); }
+::deep .a2ui-slider { width: 100%; accent-color: var(--shiny-color-primary); }
 
 ::deep .a2ui-button {
     display: inline-flex;
@@ -315,9 +315,9 @@
     min-height: 38px;
     padding: 0 var(--shiny-spacing-4, 16px);
     border-radius: var(--shiny-shape-corner-large, 18px);
-    border: var(--shiny-border-thin, 1px) solid var(--shiny-color-outline, #6C788D);
+    border: var(--shiny-border-thin, 1px) solid var(--shiny-color-outline);
     background: transparent;
-    color: var(--shiny-color-primary, #0055D9);
+    color: var(--shiny-color-primary);
     font: inherit;
     font-weight: 500;
     cursor: pointer;
@@ -328,13 +328,13 @@
 
 ::deep .a2ui-button--primary {
     border-color: transparent;
-    background: var(--shiny-color-primary, #0055D9);
-    color: var(--shiny-color-on-primary, #FFFFFF);
+    background: var(--shiny-color-primary);
+    color: var(--shiny-color-on-primary);
 }
 
 ::deep .a2ui-button--borderless { border-color: transparent; padding: 0 var(--shiny-spacing-2, 8px); }
 ::deep .a2ui-button:hover:not(:disabled) { filter: brightness(0.94); }
-::deep .a2ui-button:focus-visible { outline: 2px solid var(--shiny-color-primary, #0055D9); outline-offset: 2px; }
+::deep .a2ui-button:focus-visible { outline: 2px solid var(--shiny-color-primary); outline-offset: 2px; }
 ::deep .a2ui-button:disabled { opacity: 0.45; cursor: not-allowed; }
 
 /* ── Shiny components ─────────────────────────────────────────── */
@@ -359,5 +359,5 @@
 ::deep .a2ui-timeline-time,
 ::deep .a2ui-timeline-description {
     font-size: var(--shiny-type-body-small-size, 12px);
-    color: var(--shiny-color-on-surface-variant, #3B475B);
+    color: var(--shiny-color-on-surface-variant);
 }

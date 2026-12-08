@@ -15,9 +15,9 @@
     min-width: 132px;
     height: var(--shiny-picker-height, 30px);
     padding: 0 8px;
-    border: 1px solid var(--shiny-color-outline, #6C788D);
+    border: 1px solid var(--shiny-color-outline);
     border-radius: var(--shiny-shape-corner-small, 5px);
-    background: var(--shiny-color-surface, #F6FAFE);
+    background: var(--shiny-color-surface);
     color: inherit;
     font-size: 13px;
     line-height: 1;
@@ -69,9 +69,9 @@
     z-index: 41;
     min-width: 280px;
     --shiny-fontpicker-max-height: 320px;
-    border: 1px solid var(--shiny-color-outline-variant, #BBC7DF);
+    border: 1px solid var(--shiny-color-outline-variant);
     border-radius: var(--shiny-shape-corner-medium, 8px);
-    background: var(--shiny-color-surface, #F6FAFE);
+    background: var(--shiny-color-surface);
     box-shadow: var(--shiny-elevation-3, 0 8px 24px rgba(0, 0, 0, 0.18));
     overflow: hidden;
 }

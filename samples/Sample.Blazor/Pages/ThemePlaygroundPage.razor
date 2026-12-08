@@ -1,0 +1,376 @@
+@page "/theme-playground"
+@using System.Globalization
+@using Shiny.Blazor.Controls.Theming
+@inject IShinyThemeService Theme
+@inject IToastService Toasts
+@inject IJSRuntime JS
+@implements IAsyncDisposable
+
+<PageTitle>Theme Playground</PageTitle>
+
+<h1>Theme Playground</h1>
+
+@*
+    Sizes to its content on purpose (CLAUDE.md, Jon rule 1): no region here scrolls, so embedded in a
+    docs page the frame simply grows to fit. The preview has no border of its own - its glass surfaces
+    carry their own rims, and a border around them would double up against the first one (rule 2).
+*@
+<div class="tp">
+    <section class="tp-controls demo-section" aria-label="Theme settings">
+        <h2>Theme</h2>
+
+        <label class="tp-field">
+            <span>Pack</span>
+            <select value="@(Theme.Pack ?? "")" @onchange="OnPackChanged">
+                @foreach (var pack in Packs)
+                {
+                    <option value="@pack.Slug">@pack.Name</option>
+                }
+            </select>
+        </label>
+
+        <label class="tp-field">
+            <span>Scheme</span>
+            <select value="@Theme.Mode" @onchange="OnModeChanged">
+                <option value="@ShinyThemeMode.System">Follow system</option>
+                <option value="@ShinyThemeMode.Light">Light</option>
+                <option value="@ShinyThemeMode.Dark">Dark</option>
+            </select>
+        </label>
+
+        <h3>Colour from a seed</h3>
+        <label class="tp-check">
+            <input type="checkbox" checked="@seeded" @onchange="OnSeededChanged" />
+            Compute a Material 3 scheme from a seed (<code>SetSchemeAsync</code>)
+        </label>
+
+        <fieldset class="tp-group" disabled="@(!seeded)">
+            <label class="tp-field">
+                <span>Seed</span>
+                <span class="tp-seed">
+                    <input type="color" value="@seed" @onchange="OnSeedChanged" aria-label="Seed colour" />
+                    <code>@seed</code>
+                </span>
+            </label>
+
+            <label class="tp-field">
+                <span>Variant</span>
+                <select value="@variant" @onchange="OnVariantChanged">
+                    @foreach (var v in Enum.GetValues<SchemeVariant>())
+                    {
+                        <option value="@v">@v</option>
+                    }
+                </select>
+            </label>
+
+            <label class="tp-field">
+                <span>Contrast <strong>@contrast.ToString("0.0", CultureInfo.InvariantCulture)</strong></span>
+                <input type="range" min="-1" max="1" step="0.1" value="@contrast.ToString(CultureInfo.InvariantCulture)" @onchange="OnContrastChanged" />
+            </label>
+
+            <label class="tp-check">
+                <input type="checkbox" checked="@pinContrast" @onchange="OnPinChanged" />
+                Pin contrast (ignore the system's increase-contrast setting)
+            </label>
+
+            <p class="state">
+                System asks for more contrast: <strong>@(Theme.SystemPrefersMoreContrast ? "yes" : "no")</strong>
+                · computed at <strong>@Theme.EffectiveContrast.ToString("0.0#", CultureInfo.InvariantCulture)</strong>
+            </p>
+        </fieldset>
+
+        <h3>Motion</h3>
+        <label class="tp-field">
+            <span>Motion scheme</span>
+            <select value="@motion" @onchange="OnMotionChanged">
+                <option value="standard">Standard</option>
+                <option value="expressive">Expressive (springs overshoot)</option>
+            </select>
+        </label>
+        <button type="button" class="btn" @onclick="() => travelled = !travelled">Play the spatial spring</button>
+
+        <h3>Materials</h3>
+        <p class="state">Override what each surface role is made of, in the preview only.</p>
+        @foreach (var role in Enum.GetValues<MaterialRole>().Where(r => r != MaterialRole.Scrim))
+        {
+            var captured = role;
+            <label class="tp-field">
+                <span>@role</span>
+                <select value="@materials[role]" @onchange="e => OnMaterialChanged(captured, e)">
+                    <option value="theme">From the theme</option>
+                    <option value="solid">Solid</option>
+                    <option value="glass">Glass</option>
+                </select>
+            </label>
+        }
+    </section>
+
+    <section class="tp-preview @MotionClass" style="@PreviewStyle" aria-label="Preview">
+        <div class="tp-backdrop" aria-hidden="true">
+            <span class="tp-blob tp-blob--a"></span>
+            <span class="tp-blob tp-blob--b"></span>
+            <span class="tp-blob tp-blob--c"></span>
+            <span class="tp-type">Shiny&nbsp;Glass Shiny&nbsp;Glass Shiny&nbsp;Glass</span>
+        </div>
+
+        <div class="tp-stage">
+            <GlassSurface Role="MaterialRole.Card" Class="tp-card">
+                <h3>Colour roles</h3>
+                <div class="tp-swatches">
+                    @foreach (var (bg, fg) in Swatches)
+                    {
+                        <span class="tp-swatch" style="background:var(--shiny-color-@bg);color:var(--shiny-color-@fg);">@bg</span>
+                    }
+                </div>
+            </GlassSurface>
+
+            <GlassSurface Role="MaterialRole.Sheet" Class="tp-sheet shiny-concentric">
+                <div class="tp-sheet-head">
+                    <strong>A sheet</strong>
+                    <span class="state">concentric corners, sheet material</span>
+                </div>
+
+                <div class="tp-row">
+                    <ButtonGroup SelectionMode="ButtonGroupSelectionMode.Single" @bind-SelectedIndex="range">
+                        <ShinyButton Text="Day" />
+                        <ShinyButton Text="Week" />
+                        <ShinyButton Text="Month" />
+                    </ButtonGroup>
+                </div>
+
+                <div class="tp-row">
+                    <ChipGroup ItemsSource="@chips" @bind-SelectedItem="chip" />
+                </div>
+
+                <div class="tp-row">
+                    <Tooltip Text="A popover-material tooltip" Placement="TooltipPlacement.Top">
+                        <ShinyButton Text="Hover me" Appearance="ButtonAppearance.Tonal" />
+                    </Tooltip>
+                    <ShinyButton Text="Show a toast" Clicked="ShowToast" />
+                    <GlassSurface Role="MaterialRole.Control" Interactive="true" Class="tp-pill">Press</GlassSurface>
+                </div>
+
+                <div class="tp-track" aria-hidden="true">
+                    <span class="tp-dot @(travelled ? "is-travelled" : null)"></span>
+                </div>
+            </GlassSurface>
+
+            <ShinyTabBar Items="@tabs" @bind-SelectedKey="tab" Fixed="false" HasShadow="true" />
+        </div>
+    </section>
+</div>
+
+@code {
+    record PackOption(string Slug, string Name);
+
+    static readonly PackOption[] Packs =
+    [
+        new("", "Basic"),
+        new("ocean", "Ocean"),
+        new("material", "Material 3"),
+        new("terminal", "Terminal"),
+        new("aurora", "Aurora"),
+        new("glass", "Glass")
+    ];
+
+    static readonly (string Bg, string Fg)[] Swatches =
+    [
+        ("primary", "on-primary"),
+        ("primary-container", "on-primary-container"),
+        ("secondary", "on-secondary"),
+        ("secondary-container", "on-secondary-container"),
+        ("tertiary", "on-tertiary"),
+        ("tertiary-container", "on-tertiary-container"),
+        ("error", "on-error"),
+        ("primary-fixed", "on-primary-fixed"),
+        ("surface-dim", "on-surface"),
+        ("surface-container", "on-surface"),
+        ("surface-container-highest", "on-surface-variant"),
+        ("surface-bright", "on-surface"),
+        ("inverse-surface", "inverse-on-surface"),
+        ("success-container", "on-success-container")
+    ];
+
+    readonly List<string> chips = ["All", "Photos", "Videos", "Files"];
+    readonly List<TabBarItem> tabs =
+    [
+        new() { Key = "home", Label = "Home", Icon = "⌂" },
+        new() { Key = "search", Label = "Search", Icon = "⌕" },
+        new() { Key = "inbox", Label = "Inbox", Icon = "✉", Badge = "3" },
+        new() { Key = "me", Label = "Me", Icon = "☺" }
+    ];
+
+    readonly Dictionary<MaterialRole, string> materials = Enum.GetValues<MaterialRole>().ToDictionary(r => r, _ => "theme");
+
+    bool seeded;
+    string seed = "#6750A4";
+    SchemeVariant variant = SchemeVariant.TonalSpot;
+    double contrast;
+    bool pinContrast;
+    string motion = "standard";
+    bool travelled;
+    int range;
+    string? chip = "All";
+    string? tab = "home";
+
+    IJSObjectReference? glass;
+    bool disposed;
+
+    string MotionClass => motion == "expressive" ? "shiny-motion-expressive" : "shiny-motion-standard";
+
+
+    protected override void OnInitialized()
+    {
+        Theme.Changed += OnThemeChanged;
+
+        if (Theme.Scheme is { } scheme)
+        {
+            seeded = true;
+            seed = scheme.Seed;
+            variant = scheme.Variant;
+            contrast = scheme.Contrast;
+            pinContrast = scheme.PinContrast;
+        }
+    }
+
+    void OnThemeChanged(object? sender, EventArgs e) => InvokeAsync(StateHasChanged);
+
+    Task OnPackChanged(ChangeEventArgs e) => Theme.SetPackAsync(e.Value?.ToString());
+
+    Task OnModeChanged(ChangeEventArgs e)
+        => Theme.SetModeAsync(Enum.TryParse<ShinyThemeMode>(e.Value?.ToString(), out var mode) ? mode : ShinyThemeMode.System);
+
+    Task OnSeededChanged(ChangeEventArgs e)
+    {
+        seeded = e.Value is true;
+        return ApplySchemeAsync();
+    }
+
+    Task OnSeedChanged(ChangeEventArgs e)
+    {
+        seed = e.Value?.ToString() ?? seed;
+        return ApplySchemeAsync();
+    }
+
+    Task OnVariantChanged(ChangeEventArgs e)
+    {
+        variant = Enum.TryParse<SchemeVariant>(e.Value?.ToString(), out var v) ? v : SchemeVariant.TonalSpot;
+        return ApplySchemeAsync();
+    }
+
+    Task OnContrastChanged(ChangeEventArgs e)
+    {
+        contrast = Double.TryParse(e.Value?.ToString(), NumberStyles.Float, CultureInfo.InvariantCulture, out var c) ? c : 0;
+        return ApplySchemeAsync();
+    }
+
+    Task OnPinChanged(ChangeEventArgs e)
+    {
+        pinContrast = e.Value is true;
+        return ApplySchemeAsync();
+    }
+
+    void OnMotionChanged(ChangeEventArgs e) => motion = e.Value?.ToString() ?? "standard";
+
+    Task ApplySchemeAsync()
+        => seeded
+            ? Theme.SetSchemeAsync(seed, variant, contrast, pinContrast)
+            : Theme.ClearSchemeAsync();
+
+    void OnMaterialChanged(MaterialRole role, ChangeEventArgs e)
+    {
+        materials[role] = e.Value?.ToString() ?? "theme";
+        refreshGlass = true;
+    }
+
+    Task ShowToast() => Toasts.InfoAsync("Toasts are popover material too");
+
+
+    /// <summary>
+    /// The per-role overrides, restated on the preview so every control inside it inherits them. Each
+    /// override restates -backdrop and -fill as well: those are composed where the theme declares them,
+    /// so changing -blur or -background alone would not reach them.
+    /// </summary>
+    string PreviewStyle => String.Join(" ", materials
+        .Where(m => m.Value != "theme")
+        .Select(m => m.Value == "glass" ? GlassRecipe(m.Key.Name()) : SolidRecipe(m.Key.Name(), SolidColour(m.Key))));
+
+    static string SolidColour(MaterialRole role) => role switch
+    {
+        MaterialRole.Bar => "var(--shiny-color-surface-container)",
+        MaterialRole.Sheet => "var(--shiny-color-surface-container-low)",
+        MaterialRole.Popover => "var(--shiny-color-surface-container)",
+        MaterialRole.Card => "var(--shiny-color-surface-container-lowest)",
+        _ => "var(--shiny-color-secondary-container)"
+    };
+
+    static string GlassRecipe(string r) =>
+        $"--shiny-material-{r}-blur: 18px; --shiny-material-{r}-saturation: 1.8; --shiny-material-{r}-specular: 0.5; " +
+        $"--shiny-material-{r}-rim: 0.55; --shiny-material-{r}-refraction: 0.6; " +
+        $"--shiny-material-{r}-background: color-mix(in srgb, var(--shiny-color-surface) 50%, transparent); " +
+        $"--shiny-material-{r}-reduced: var(--shiny-color-surface-container); " +
+        $"--shiny-material-{r}-backdrop: blur(18px) saturate(1.8); " +
+        $"--shiny-material-{r}-fill: radial-gradient(140% 100% at 30% 0%, rgb(255 255 255 / 0.15), transparent 60%) border-box, color-mix(in srgb, var(--shiny-color-surface) 50%, transparent); " +
+        $"--shiny-material-{r}-shadow: inset 0 1px 0 rgb(255 255 255 / 0.5);";
+
+    static string SolidRecipe(string r, string colour) =>
+        $"--shiny-material-{r}-blur: 0px; --shiny-material-{r}-saturation: 1; --shiny-material-{r}-specular: 0; " +
+        $"--shiny-material-{r}-rim: 0; --shiny-material-{r}-refraction: 0; " +
+        $"--shiny-material-{r}-background: {colour}; --shiny-material-{r}-reduced: {colour}; " +
+        $"--shiny-material-{r}-backdrop: none; --shiny-material-{r}-fill: {colour}; " +
+        $"--shiny-material-{r}-shadow: var(--shiny-elevation-2);";
+
+
+    bool refreshGlass;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        try
+        {
+            if (firstRender)
+            {
+                var imported = await JS.InvokeAsync<IJSObjectReference>("import", "./_content/Shiny.Blazor.Controls/glass.js");
+                if (disposed)
+                {
+                    await imported.DisposeAsync();
+                    return;
+                }
+
+                glass = imported;
+                await glass.InvokeVoidAsync("start");
+            }
+
+            // the preview's inline recipe changed: glass.js re-reads refraction and the lenses
+            if (refreshGlass && glass is not null)
+            {
+                refreshGlass = false;
+                await glass.InvokeVoidAsync("refresh");
+            }
+        }
+        catch (JSDisconnectedException)
+        {
+        }
+        catch (JSException)
+        {
+        }
+    }
+
+
+    public async ValueTask DisposeAsync()
+    {
+        disposed = true;
+        Theme.Changed -= OnThemeChanged;
+
+        try
+        {
+            // the seeded scheme belongs to this page; the pack and light/dark are the gallery's
+            await Theme.ClearSchemeAsync();
+
+            if (glass is not null)
+                await glass.DisposeAsync();
+        }
+        catch (JSDisconnectedException)
+        {
+        }
+    }
+}

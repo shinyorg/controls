@@ -28,22 +28,35 @@
     border-radius: 0;
 }
 
-.shiny-btn-group--horizontal:not(.shiny-btn-group--cluster) ::deep > *:first-child {
+/* The glass lens (glass.js, glass themes only) travels under the selected segment, so the segment
+   itself goes clear and takes the accent as its ink. The :nth-child(… of :not(.shiny-glass-lens))
+   selectors in this file keep the joined ends right while the lens is the group's first child. */
+.shiny-btn-group ::deep > .shiny-glass-lens {
+    border-radius: var(--shiny-btn-group-radius);
+}
+
+.shiny-btn-group.shiny-glass-lens-host ::deep > .shiny-btn[aria-pressed="true"] {
+    background: transparent;
+    color: var(--shiny-color-primary);
+    border-color: transparent;
+}
+
+.shiny-btn-group--horizontal:not(.shiny-btn-group--cluster) ::deep > :nth-child(1 of :not(.shiny-glass-lens)) {
     border-start-start-radius: var(--shiny-btn-group-radius);
     border-end-start-radius: var(--shiny-btn-group-radius);
 }
 
-.shiny-btn-group--horizontal:not(.shiny-btn-group--cluster) ::deep > *:last-child {
+.shiny-btn-group--horizontal:not(.shiny-btn-group--cluster) ::deep > :nth-last-child(1 of :not(.shiny-glass-lens)) {
     border-start-end-radius: var(--shiny-btn-group-radius);
     border-end-end-radius: var(--shiny-btn-group-radius);
 }
 
-.shiny-btn-group--vertical:not(.shiny-btn-group--cluster) ::deep > *:first-child {
+.shiny-btn-group--vertical:not(.shiny-btn-group--cluster) ::deep > :nth-child(1 of :not(.shiny-glass-lens)) {
     border-start-start-radius: var(--shiny-btn-group-radius);
     border-start-end-radius: var(--shiny-btn-group-radius);
 }
 
-.shiny-btn-group--vertical:not(.shiny-btn-group--cluster) ::deep > *:last-child {
+.shiny-btn-group--vertical:not(.shiny-btn-group--cluster) ::deep > :nth-last-child(1 of :not(.shiny-glass-lens)) {
     border-end-start-radius: var(--shiny-btn-group-radius);
     border-end-end-radius: var(--shiny-btn-group-radius);
 }
@@ -55,13 +68,13 @@
    its fill over that neighbour's outline - in a selection group, where the selected segment is filled
    and the rest are not, that is exactly how an unselected segment between two selected ones loses its
    borders and reads as a gap. */
-.shiny-btn-group--collapse.shiny-btn-group--horizontal ::deep > .shiny-btn--outlined:not(:first-child),
-.shiny-btn-group--collapse.shiny-btn-group--horizontal ::deep > .shiny-btn-group__text:not(:first-child) {
+.shiny-btn-group--collapse.shiny-btn-group--horizontal ::deep > .shiny-btn--outlined:not(:nth-child(1 of :not(.shiny-glass-lens))),
+.shiny-btn-group--collapse.shiny-btn-group--horizontal ::deep > .shiny-btn-group__text:not(:nth-child(1 of :not(.shiny-glass-lens))) {
     margin-inline-start: calc(-1 * var(--shiny-border-thin, 1px));
 }
 
-.shiny-btn-group--collapse.shiny-btn-group--vertical ::deep > .shiny-btn--outlined:not(:first-child),
-.shiny-btn-group--collapse.shiny-btn-group--vertical ::deep > .shiny-btn-group__text:not(:first-child) {
+.shiny-btn-group--collapse.shiny-btn-group--vertical ::deep > .shiny-btn--outlined:not(:nth-child(1 of :not(.shiny-glass-lens))),
+.shiny-btn-group--collapse.shiny-btn-group--vertical ::deep > .shiny-btn-group__text:not(:nth-child(1 of :not(.shiny-glass-lens))) {
     margin-block-start: calc(-1 * var(--shiny-border-thin, 1px));
 }
 
@@ -97,9 +110,9 @@
     gap: var(--shiny-spacing-1, 4px);
     min-height: var(--shiny-density-control-height, 44px);
     padding: calc(10px * var(--shiny-density-scale, 1)) var(--shiny-spacing-3, 12px);
-    border: var(--shiny-border-thin, 1px) solid var(--shiny-color-outline, #6C788D);
-    background: var(--shiny-color-surface-container-low, #EFF4FB);
-    color: var(--shiny-color-on-surface-variant, #3B475B);
+    border: var(--shiny-border-thin, 1px) solid var(--shiny-color-outline);
+    background: var(--shiny-color-surface-container-low);
+    color: var(--shiny-color-on-surface-variant);
     font-family: var(--shiny-type-font-family, inherit);
     font-size: calc(15px * var(--shiny-type-scale, 1));
     font-weight: var(--shiny-type-label-large-weight, 500);
@@ -112,7 +125,7 @@
     flex: 0 0 auto;
     align-self: stretch;
     width: var(--shiny-border-thin, 1px);
-    background: var(--shiny-color-outline-variant, #BBC7DF);
+    background: var(--shiny-color-outline-variant);
 }
 
 .shiny-btn-group--vertical ::deep .shiny-btn-group__sep {

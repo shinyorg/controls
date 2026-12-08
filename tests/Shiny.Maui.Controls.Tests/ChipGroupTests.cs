@@ -21,7 +21,7 @@ public class ChipGroupTests
         TestDispatcherProvider.Instance.Timers.Clear();
 
         _ = new Application();
-        Application.Current!.Resources.MergedDictionaries.Add(new Themes.BasicLightTheme());
+        Application.Current!.Resources.MergedDictionaries.Add(new Themes.BasicTheme().Light);
     }
 
 

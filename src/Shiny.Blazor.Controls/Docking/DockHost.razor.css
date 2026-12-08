@@ -7,7 +7,7 @@
     width: 100%;
     height: 100%;
     min-height: 240px;
-    background: var(--shiny-dock-host-bg, var(--shiny-color-surface-container, #E8EEF6));
+    background: var(--shiny-dock-host-bg, var(--shiny-color-surface-container));
     color: var(--shiny-dock-host-fg, inherit);
     font-family: var(--shiny-type-font-family, inherit);
     padding: var(--shiny-spacing-1, 4px);
@@ -22,10 +22,10 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    color: var(--shiny-dock-placeholder-fg, var(--shiny-color-on-surface-variant, #3B475B));
+    color: var(--shiny-dock-placeholder-fg, var(--shiny-color-on-surface-variant));
     font-size: var(--shiny-type-body-medium-size, 14px);
     font-style: italic;
-    border: var(--shiny-border-thin, 1px) dashed var(--shiny-dock-placeholder-border, var(--shiny-color-outline-variant, #BBC7DF));
+    border: var(--shiny-border-thin, 1px) dashed var(--shiny-dock-placeholder-border, var(--shiny-color-outline-variant));
     border-radius: var(--shiny-shape-corner-extra-small, 4px);
     margin: 8px;
 }
@@ -61,7 +61,7 @@
 
 .shiny-dock-rail-rsz--live:hover,
 .shiny-dock-rail-rsz.is-dragging {
-    background: var(--shiny-dock-splitter-hover, color-mix(in srgb, var(--shiny-dock-accent, var(--shiny-color-primary, #0055D9)) 55%, transparent));
+    background: var(--shiny-dock-splitter-hover, color-mix(in srgb, var(--shiny-dock-accent, var(--shiny-color-primary)) 55%, transparent));
     border-radius: var(--shiny-shape-corner-extra-small, 2px);
 }
 
@@ -92,7 +92,7 @@
 
 .shiny-dock-split__separator--live:hover,
 .shiny-dock-split__separator.is-dragging {
-    background: var(--shiny-dock-splitter-hover, color-mix(in srgb, var(--shiny-dock-accent, var(--shiny-color-primary, #0055D9)) 55%, transparent));
+    background: var(--shiny-dock-splitter-hover, color-mix(in srgb, var(--shiny-dock-accent, var(--shiny-color-primary)) 55%, transparent));
     border-radius: var(--shiny-shape-corner-extra-small, 2px);
 }
 
@@ -103,8 +103,8 @@
     flex: 1;
     min-width: 0;
     min-height: 0;
-    background: var(--shiny-dock-group-bg, var(--shiny-color-surface, #F6FAFE));
-    border: var(--shiny-border-thin, 1px) solid var(--shiny-dock-border, var(--shiny-color-outline-variant, #BBC7DF));
+    background: var(--shiny-dock-group-bg, var(--shiny-color-surface));
+    border: var(--shiny-border-thin, 1px) solid var(--shiny-dock-border, var(--shiny-color-outline-variant));
     border-radius: var(--shiny-shape-corner-small, 6px);
     overflow: hidden;
     transition: border-color 120ms ease, box-shadow 120ms ease;
@@ -112,8 +112,8 @@
 
 /* the group holding the active panel — the one keyboard and commands act on */
 .shiny-dock-group--focused {
-    border-color: var(--shiny-dock-focus-border, color-mix(in srgb, var(--shiny-dock-accent, var(--shiny-color-primary, #0055D9)) 55%, var(--shiny-color-outline-variant, #BBC7DF)));
-    box-shadow: 0 0 0 1px color-mix(in srgb, var(--shiny-dock-accent, var(--shiny-color-primary, #0055D9)) 18%, transparent);
+    border-color: var(--shiny-dock-focus-border, color-mix(in srgb, var(--shiny-dock-accent, var(--shiny-color-primary)) 55%, var(--shiny-color-outline-variant)));
+    box-shadow: 0 0 0 1px color-mix(in srgb, var(--shiny-dock-accent, var(--shiny-color-primary)) 18%, transparent);
 }
 
 .shiny-dock-tabs {
@@ -123,8 +123,8 @@
     gap: 1px;
     min-height: calc(30px * var(--shiny-density-scale, 1));
     padding: 0 calc(4px * var(--shiny-density-scale, 1)) 0 0;
-    background: var(--shiny-dock-tabs-bg, var(--shiny-color-surface-container-low, var(--shiny-color-surface-container, #E8EEF6)));
-    border-bottom: var(--shiny-border-thin, 1px) solid var(--shiny-dock-border, var(--shiny-color-outline-variant, #BBC7DF));
+    background: var(--shiny-dock-tabs-bg, var(--shiny-color-surface-container-low, var(--shiny-color-surface-container)));
+    border-bottom: var(--shiny-border-thin, 1px) solid var(--shiny-dock-border, var(--shiny-color-outline-variant));
     overflow-x: auto;
     scrollbar-width: none;
     -webkit-user-select: none;
@@ -144,7 +144,7 @@
     max-width: 220px;
     padding: 0 calc(6px * var(--shiny-density-scale, 1)) 0 calc(12px * var(--shiny-density-scale, 1));
     font-size: var(--shiny-type-body-small-size, 12px);
-    color: var(--shiny-dock-tab-fg, var(--shiny-color-on-surface-variant, #3B475B));
+    color: var(--shiny-dock-tab-fg, var(--shiny-color-on-surface-variant));
     background: var(--shiny-dock-tab-bg, transparent);
     cursor: pointer;
     white-space: nowrap;
@@ -153,20 +153,20 @@
 
 .shiny-dock-tab:hover {
     background: var(--shiny-dock-tab-hover-bg, color-mix(in srgb, currentColor 8%, transparent));
-    color: var(--shiny-dock-tab-active-fg, var(--shiny-color-on-surface, #161C23));
+    color: var(--shiny-dock-tab-active-fg, var(--shiny-color-on-surface));
 }
 
 .shiny-dock-tab--active {
-    background: var(--shiny-dock-tab-active-bg, var(--shiny-color-surface, #F6FAFE));
-    color: var(--shiny-dock-tab-active-fg, var(--shiny-color-on-surface, #161C23));
+    background: var(--shiny-dock-tab-active-bg, var(--shiny-color-surface));
+    color: var(--shiny-dock-tab-active-fg, var(--shiny-color-on-surface));
     font-weight: 600;
     /* sits on the strip's bottom border so the tab reads as part of its page */
     margin-bottom: -1px;
-    box-shadow: inset 1px 0 0 var(--shiny-dock-border, var(--shiny-color-outline-variant, #BBC7DF)),
-                inset -1px 0 0 var(--shiny-dock-border, var(--shiny-color-outline-variant, #BBC7DF));
+    box-shadow: inset 1px 0 0 var(--shiny-dock-border, var(--shiny-color-outline-variant)),
+                inset -1px 0 0 var(--shiny-dock-border, var(--shiny-color-outline-variant));
 }
 
-.shiny-dock-tab--active:hover { background: var(--shiny-dock-tab-active-bg, var(--shiny-color-surface, #F6FAFE)); }
+.shiny-dock-tab--active:hover { background: var(--shiny-dock-tab-active-bg, var(--shiny-color-surface)); }
 
 /* the accent bar: quiet on an idle group, full colour on the focused one */
 .shiny-dock-tab--active::before {
@@ -176,11 +176,11 @@
     right: 0;
     top: 0;
     height: 2px;
-    background: var(--shiny-dock-border, var(--shiny-color-outline, #6C788D));
+    background: var(--shiny-dock-border, var(--shiny-color-outline));
 }
 
 .shiny-dock-group--focused .shiny-dock-tab--active::before {
-    background: var(--shiny-dock-accent, var(--shiny-color-primary, #0055D9));
+    background: var(--shiny-dock-accent, var(--shiny-color-primary));
 }
 
 .shiny-dock-tab__icon {
@@ -201,7 +201,7 @@
     width: 18px;
     height: 18px;
     border-radius: var(--shiny-shape-corner-extra-small, 4px);
-    color: var(--shiny-dock-tab-close-fg, var(--shiny-color-on-surface-variant, #3B475B));
+    color: var(--shiny-dock-tab-close-fg, var(--shiny-color-on-surface-variant));
     /* revealed on the active tab and on hover, the way VS keeps idle strips calm */
     opacity: 0;
     transition: opacity 100ms ease, background 100ms ease;
@@ -215,7 +215,7 @@
 
 .shiny-dock-tab__close:hover {
     opacity: 1 !important;
-    color: var(--shiny-dock-tab-close-hover-fg, var(--shiny-color-on-surface, #161C23));
+    color: var(--shiny-dock-tab-close-hover-fg, var(--shiny-color-on-surface));
     background: var(--shiny-dock-tab-close-hover-bg, color-mix(in srgb, currentColor 14%, transparent));
 }
 
@@ -253,7 +253,7 @@
     transition: opacity 100ms ease, background 100ms ease;
 }
 
-.shiny-dock-tabs__tools .shiny-dock-btn { color: var(--shiny-dock-tab-fg, var(--shiny-color-on-surface-variant, #3B475B)); }
+.shiny-dock-tabs__tools .shiny-dock-btn { color: var(--shiny-dock-tab-fg, var(--shiny-color-on-surface-variant)); }
 
 .shiny-dock-btn:hover {
     opacity: 1;
@@ -262,21 +262,21 @@
 
 .shiny-dock-btn:focus-visible {
     opacity: 1;
-    outline: 2px solid var(--shiny-dock-accent, var(--shiny-color-primary, #0055D9));
+    outline: 2px solid var(--shiny-dock-accent, var(--shiny-color-primary));
     outline-offset: -2px;
 }
 
 .shiny-dock-btn--close:hover {
-    background: var(--shiny-color-error, #C20014);
-    color: var(--shiny-color-on-error, #FFFFFF);
+    background: var(--shiny-color-error);
+    color: var(--shiny-color-on-error);
 }
 
 /* ---- collapsed rail bars ---- */
 .shiny-dock-railbar {
     display: flex;
     gap: var(--shiny-spacing-1, 4px);
-    background: var(--shiny-dock-tabs-bg, var(--shiny-color-surface-container, #E8EEF6));
-    border: var(--shiny-border-thin, 1px) solid var(--shiny-dock-border, var(--shiny-color-outline-variant, #BBC7DF));
+    background: var(--shiny-dock-tabs-bg, var(--shiny-color-surface-container));
+    border: var(--shiny-border-thin, 1px) solid var(--shiny-dock-border, var(--shiny-color-outline-variant));
     border-radius: var(--shiny-shape-corner-small, 6px);
     padding: calc(6px * var(--shiny-density-scale, 1)) calc(3px * var(--shiny-density-scale, 1));
     overflow: hidden;
@@ -290,7 +290,7 @@
 .shiny-dock-railbar__item {
     border: none;
     background: transparent;
-    color: var(--shiny-dock-tab-fg, var(--shiny-color-on-surface-variant, #3B475B));
+    color: var(--shiny-dock-tab-fg, var(--shiny-color-on-surface-variant));
     font-size: var(--shiny-type-label-small-size, 11px);
     font-weight: 600;
     padding: var(--shiny-spacing-2, 8px) var(--shiny-spacing-1, 4px);
@@ -318,7 +318,7 @@
 
 .shiny-dock-railbar__item:hover {
     background: color-mix(in srgb, currentColor 10%, transparent);
-    color: var(--shiny-dock-tab-active-fg, var(--shiny-color-on-surface, #161C23));
+    color: var(--shiny-dock-tab-active-fg, var(--shiny-color-on-surface));
 }
 
 .shiny-dock-group__content {
@@ -356,7 +356,7 @@
     align-items: center;
     justify-content: center;
     height: 100%;
-    color: var(--shiny-color-error, #C20014);
+    color: var(--shiny-color-error);
     font-size: var(--shiny-type-body-small-size, 12px);
     font-style: italic;
 }
@@ -366,14 +366,14 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    border: var(--shiny-border-thin, 1px) dashed var(--shiny-dock-placeholder-border, var(--shiny-color-outline-variant, #BBC7DF));
+    border: var(--shiny-border-thin, 1px) dashed var(--shiny-dock-placeholder-border, var(--shiny-color-outline-variant));
     border-radius: var(--shiny-shape-corner-small, 6px);
 }
 
 .shiny-dock-empty__hint {
     font-size: var(--shiny-type-body-small-size, 12px);
     font-style: italic;
-    color: var(--shiny-dock-placeholder-fg, var(--shiny-color-on-surface-variant, #3B475B));
+    color: var(--shiny-dock-placeholder-fg, var(--shiny-color-on-surface-variant));
     -webkit-user-select: none;
     user-select: none;
 }
@@ -388,16 +388,16 @@
     flex-direction: column;
     min-width: 200px;
     min-height: 140px;
-    background: var(--shiny-dock-group-bg, var(--shiny-color-surface, #F6FAFE));
-    color: var(--shiny-color-on-surface, #161C23);
-    border: var(--shiny-border-thin, 1px) solid var(--shiny-dock-border, var(--shiny-color-outline-variant, #BBC7DF));
+    background: var(--shiny-dock-group-bg, var(--shiny-color-surface));
+    color: var(--shiny-color-on-surface);
+    border: var(--shiny-border-thin, 1px) solid var(--shiny-dock-border, var(--shiny-color-outline-variant));
     border-radius: var(--shiny-shape-corner-medium, 8px);
     box-shadow: var(--shiny-dock-float-shadow, 0 14px 40px rgba(0, 0, 0, 0.22), 0 3px 10px rgba(0, 0, 0, 0.12));
     transition: box-shadow 140ms ease, border-color 140ms ease;
 }
 
 .shiny-dock-float--active {
-    border-color: color-mix(in srgb, var(--shiny-dock-accent, var(--shiny-color-primary, #0055D9)) 60%, transparent);
+    border-color: color-mix(in srgb, var(--shiny-dock-accent, var(--shiny-color-primary)) 60%, transparent);
 }
 
 /* lifted while it travels with the pointer */
@@ -414,9 +414,9 @@
     padding: 0 calc(4px * var(--shiny-density-scale, 1)) 0 calc(10px * var(--shiny-density-scale, 1));
     font-size: var(--shiny-type-body-small-size, 12px);
     font-weight: 600;
-    color: var(--shiny-dock-float-header-fg, var(--shiny-color-on-surface-variant, #3B475B));
-    background: var(--shiny-dock-float-header-bg, var(--shiny-color-surface-container-high, var(--shiny-color-surface-container, #E8EEF6)));
-    border-bottom: var(--shiny-border-thin, 1px) solid var(--shiny-dock-border, var(--shiny-color-outline-variant, #BBC7DF));
+    color: var(--shiny-dock-float-header-fg, var(--shiny-color-on-surface-variant));
+    background: var(--shiny-dock-float-header-bg, var(--shiny-color-surface-container-high, var(--shiny-color-surface-container)));
+    border-bottom: var(--shiny-border-thin, 1px) solid var(--shiny-dock-border, var(--shiny-color-outline-variant));
     border-radius: var(--shiny-shape-corner-medium, 8px) var(--shiny-shape-corner-medium, 8px) 0 0;
     cursor: move;
     -webkit-user-select: none;
@@ -426,8 +426,8 @@
 
 /* the active window's title bar takes the accent, like a focused tool window in VS */
 .shiny-dock-float--active > .shiny-dock-float__header {
-    color: var(--shiny-dock-float-active-header-fg, var(--shiny-color-on-primary, #FFFFFF));
-    background: var(--shiny-dock-float-active-header-bg, var(--shiny-dock-accent, var(--shiny-color-primary, #0055D9)));
+    color: var(--shiny-dock-float-active-header-fg, var(--shiny-color-on-primary));
+    background: var(--shiny-dock-float-active-header-bg, var(--shiny-dock-accent, var(--shiny-color-primary)));
     border-bottom-color: transparent;
 }
 

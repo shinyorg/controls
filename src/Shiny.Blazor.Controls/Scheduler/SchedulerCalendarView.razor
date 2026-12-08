@@ -89,9 +89,9 @@
     // These land as inline styles, which beat any stylesheet - so a literal default is not a
     // starting point a theme can override, it is a permanent white grid. Tokens instead.
     // Mirrored in the component stylesheet; only a caller-chosen value inlines. See StyleDefaults.
-    internal const string DefaultCalendarCellColor = "var(--shiny-color-surface, #F6FAFE)";
-    internal const string DefaultCalendarCellSelectedColor = "var(--shiny-color-primary-container, #C2D8FA)";
-    internal const string DefaultCurrentDayColor = "var(--shiny-color-primary, #0055D9)";
+    internal const string DefaultCalendarCellColor = "var(--shiny-color-surface)";
+    internal const string DefaultCalendarCellSelectedColor = "var(--shiny-color-primary-container)";
+    internal const string DefaultCurrentDayColor = "var(--shiny-color-primary)";
 
     [Parameter] public string CalendarCellColor { get; set; } = DefaultCalendarCellColor;
     [Parameter] public string CalendarCellSelectedColor { get; set; } = DefaultCalendarCellSelectedColor;

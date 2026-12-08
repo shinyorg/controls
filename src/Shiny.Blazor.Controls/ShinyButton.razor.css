@@ -38,7 +38,7 @@
 }
 
 .shiny-btn:focus-visible {
-    outline: var(--shiny-border-medium, 2px) solid var(--shiny-btn-focus, var(--shiny-color-primary, #0055D9));
+    outline: var(--shiny-border-medium, 2px) solid var(--shiny-btn-focus, var(--shiny-color-primary));
     outline-offset: 2px;
 }
 
@@ -69,45 +69,45 @@
 /* ===== Types: the four colour roles ===== */
 
 .shiny-btn--primary {
-    --shiny-btn-base: var(--shiny-color-primary, #0055D9);
-    --shiny-btn-on-base: var(--shiny-color-on-primary, #FFFFFF);
-    --shiny-btn-container: var(--shiny-color-primary-container, #C2D8FA);
-    --shiny-btn-on-container: var(--shiny-color-on-primary-container, #124294);
+    --shiny-btn-base: var(--shiny-color-primary);
+    --shiny-btn-on-base: var(--shiny-color-on-primary);
+    --shiny-btn-container: var(--shiny-color-primary-container);
+    --shiny-btn-on-container: var(--shiny-color-on-primary-container);
 }
 
 .shiny-btn--secondary {
-    --shiny-btn-base: var(--shiny-color-secondary, #565F6D);
-    --shiny-btn-on-base: var(--shiny-color-on-secondary, #FFFFFF);
-    --shiny-btn-container: var(--shiny-color-secondary-container, #D0D6DC);
-    --shiny-btn-on-container: var(--shiny-color-on-secondary-container, #3E4652);
+    --shiny-btn-base: var(--shiny-color-secondary);
+    --shiny-btn-on-base: var(--shiny-color-on-secondary);
+    --shiny-btn-container: var(--shiny-color-secondary-container);
+    --shiny-btn-on-container: var(--shiny-color-on-secondary-container);
 }
 
 .shiny-btn--success {
-    --shiny-btn-base: var(--shiny-color-success, #00711C);
-    --shiny-btn-on-base: var(--shiny-color-on-success, #FFFFFF);
-    --shiny-btn-container: var(--shiny-color-success-container, #C5DBCC);
-    --shiny-btn-on-container: var(--shiny-color-on-success-container, #165225);
+    --shiny-btn-base: var(--shiny-color-success);
+    --shiny-btn-on-base: var(--shiny-color-on-success);
+    --shiny-btn-container: var(--shiny-color-success-container);
+    --shiny-btn-on-container: var(--shiny-color-on-success-container);
 }
 
 .shiny-btn--warning {
-    --shiny-btn-base: var(--shiny-color-warning, #9C4500);
-    --shiny-btn-on-base: var(--shiny-color-on-warning, #FFFFFF);
-    --shiny-btn-container: var(--shiny-color-warning-container, #E5D2C9);
-    --shiny-btn-on-container: var(--shiny-color-on-warning-container, #6B381E);
+    --shiny-btn-base: var(--shiny-color-warning);
+    --shiny-btn-on-base: var(--shiny-color-on-warning);
+    --shiny-btn-container: var(--shiny-color-warning-container);
+    --shiny-btn-on-container: var(--shiny-color-on-warning-container);
 }
 
 .shiny-btn--critical {
-    --shiny-btn-base: var(--shiny-color-critical, #C20014);
-    --shiny-btn-on-base: var(--shiny-color-on-critical, #FFFFFF);
-    --shiny-btn-container: var(--shiny-color-critical-container, #F2CDCB);
-    --shiny-btn-on-container: var(--shiny-color-on-critical-container, #832323);
+    --shiny-btn-base: var(--shiny-color-critical);
+    --shiny-btn-on-base: var(--shiny-color-on-critical);
+    --shiny-btn-container: var(--shiny-color-critical-container);
+    --shiny-btn-on-container: var(--shiny-color-on-critical-container);
 }
 
 .shiny-btn--info {
-    --shiny-btn-base: var(--shiny-color-info, #0055D9);
-    --shiny-btn-on-base: var(--shiny-color-on-info, #FFFFFF);
-    --shiny-btn-container: var(--shiny-color-info-container, #C2D8FA);
-    --shiny-btn-on-container: var(--shiny-color-on-info-container, #124294);
+    --shiny-btn-base: var(--shiny-color-info);
+    --shiny-btn-on-base: var(--shiny-color-on-info);
+    --shiny-btn-container: var(--shiny-color-info-container);
+    --shiny-btn-on-container: var(--shiny-color-on-info-container);
 }
 
 
@@ -126,7 +126,7 @@
 .shiny-btn--outlined {
     --shiny-btn-bg: transparent;
     --shiny-btn-fg: var(--shiny-btn-base);
-    --shiny-btn-stroke: var(--shiny-color-outline, #6C788D);
+    --shiny-btn-stroke: var(--shiny-color-outline);
     --shiny-btn-stroke-width: var(--shiny-border-thin, 1px);
 }
 
@@ -136,7 +136,7 @@
 }
 
 .shiny-btn--elevated {
-    --shiny-btn-bg: var(--shiny-color-surface-container-low, #EFF4FB);
+    --shiny-btn-bg: var(--shiny-color-surface-container-low);
     --shiny-btn-fg: var(--shiny-btn-base);
 }
 

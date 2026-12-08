@@ -10,8 +10,8 @@
     width: 100%;
     min-height: 0;
     overflow: hidden;
-    background: var(--shiny-color-background, #F6FAFE);
-    color: var(--shiny-color-on-surface, #161C23);
+    background: var(--shiny-color-background);
+    color: var(--shiny-color-on-surface);
     font-family: var(--shiny-type-font-family, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif);
     font-size: calc(15px * var(--shiny-type-scale, 1));
 }
@@ -23,8 +23,8 @@
     gap: var(--shiny-spacing-2, 8px);
     padding: var(--shiny-spacing-1, 4px) var(--shiny-spacing-3, 12px);
     font-size: var(--shiny-type-body-small-size, 12px);
-    color: var(--shiny-color-on-surface-variant, #3B475B);
-    border-bottom: var(--shiny-border-thin, 1px) solid var(--shiny-color-outline-variant, #BBC7DF);
+    color: var(--shiny-color-on-surface-variant);
+    border-bottom: var(--shiny-border-thin, 1px) solid var(--shiny-color-outline-variant);
     overflow: hidden;
     white-space: nowrap;
 }
@@ -55,7 +55,7 @@
 }
 
 .agent-empty {
-    color: var(--shiny-color-on-surface-variant, #3B475B);
+    color: var(--shiny-color-on-surface-variant);
     text-align: center;
     padding: var(--shiny-spacing-5, 24px);
 }
@@ -72,17 +72,17 @@
 
 .agent-suggestion {
     padding: var(--shiny-spacing-2, 8px) var(--shiny-spacing-3, 12px);
-    border: var(--shiny-border-thin, 1px) solid var(--shiny-color-outline-variant, #BBC7DF);
+    border: var(--shiny-border-thin, 1px) solid var(--shiny-color-outline-variant);
     border-radius: var(--shiny-shape-corner-full, 999px);
-    background: var(--shiny-color-surface-container-lowest, #FFFFFF);
-    color: var(--shiny-color-on-surface, #161C23);
+    background: var(--shiny-color-surface-container-lowest);
+    color: var(--shiny-color-on-surface);
     font: inherit;
     font-size: var(--shiny-type-body-medium-size, 14px);
     cursor: pointer;
 }
 
 .agent-suggestion:hover:not(:disabled) {
-    background: var(--shiny-color-surface-container-high, #E2E6EA);
+    background: var(--shiny-color-surface-container-high);
 }
 
 /* ── rows ─────────────────────────────────────────────────────── */
@@ -101,8 +101,8 @@
     padding: var(--shiny-spacing-2, 8px) var(--shiny-spacing-3, 12px);
     border-radius: var(--shiny-shape-corner-large, 18px);
     border-bottom-right-radius: 4px;
-    background: var(--shiny-color-primary-container, #C2D8FA);
-    color: var(--shiny-color-on-primary-container, #124294);
+    background: var(--shiny-color-primary-container);
+    color: var(--shiny-color-on-primary-container);
     white-space: pre-wrap;
     overflow-wrap: anywhere;
     line-height: 1.4;
@@ -116,7 +116,7 @@
 .agent-author {
     font-size: var(--shiny-type-label-small-size, 11px);
     font-weight: 600;
-    color: var(--shiny-color-on-surface-variant, #3B475B);
+    color: var(--shiny-color-on-surface-variant);
     margin-bottom: 2px;
 }
 
@@ -128,7 +128,7 @@
     height: 1em;
     margin-left: 2px;
     vertical-align: -0.15em;
-    background: var(--shiny-color-primary, #0055D9);
+    background: var(--shiny-color-primary);
     animation: agent-caret 1s steps(1) infinite;
 }
 
@@ -145,7 +145,7 @@
     padding: 2px 0;
     border: none;
     background: none;
-    color: var(--shiny-color-on-surface-variant, #3B475B);
+    color: var(--shiny-color-on-surface-variant);
     font: inherit;
     font-size: var(--shiny-type-body-small-size, 13px);
     cursor: pointer;
@@ -154,8 +154,8 @@
 .agent-reasoning-text {
     margin-top: var(--shiny-spacing-1, 4px);
     padding-left: var(--shiny-spacing-3, 12px);
-    border-left: 2px solid var(--shiny-color-outline-variant, #BBC7DF);
-    color: var(--shiny-color-on-surface-variant, #3B475B);
+    border-left: 2px solid var(--shiny-color-outline-variant);
+    color: var(--shiny-color-on-surface-variant);
     font-size: var(--shiny-type-body-small-size, 13px);
     white-space: pre-wrap;
     opacity: 0.85;
@@ -170,9 +170,9 @@
 /* ── tool cards ───────────────────────────────────────────────── */
 
 .agent-tool {
-    border: var(--shiny-border-thin, 1px) solid var(--shiny-color-outline-variant, #BBC7DF);
+    border: var(--shiny-border-thin, 1px) solid var(--shiny-color-outline-variant);
     border-radius: var(--shiny-shape-corner-medium, 12px);
-    background: var(--shiny-color-surface-container-low, #EFF4FB);
+    background: var(--shiny-color-surface-container-low);
     overflow: hidden;
 }
 
@@ -195,10 +195,10 @@
     display: inline-flex;
     width: 16px;
     justify-content: center;
-    color: var(--shiny-color-success, #00711C);
+    color: var(--shiny-color-success);
 }
 
-.agent-tool--failed .agent-tool-status { color: var(--shiny-color-error, #C20014); }
+.agent-tool--failed .agent-tool-status { color: var(--shiny-color-error); }
 
 .agent-tool-name {
     font-family: var(--shiny-type-font-family-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
@@ -211,7 +211,7 @@
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
-    color: var(--shiny-color-on-surface-variant, #3B475B);
+    color: var(--shiny-color-on-surface-variant);
 }
 
 .agent-tool-body {
@@ -224,7 +224,7 @@
     font-weight: 600;
     text-transform: uppercase;
     letter-spacing: 0.04em;
-    color: var(--shiny-color-on-surface-variant, #3B475B);
+    color: var(--shiny-color-on-surface-variant);
 }
 
 /* JSON never adds a vertical scroller; long lines scroll sideways */
@@ -232,10 +232,10 @@
     margin: 0;
     padding: var(--shiny-spacing-2, 8px);
     border-radius: var(--shiny-shape-corner-small, 6px);
-    background: var(--shiny-color-surface-container-highest, #D7DCE1);
+    background: var(--shiny-color-surface-container-highest);
     font-family: var(--shiny-type-font-family-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
     font-size: 12px;
-    color: var(--shiny-color-on-surface, #161C23);
+    color: var(--shiny-color-on-surface);
     white-space: pre;
     overflow-x: auto;
     overflow-y: hidden;
@@ -243,7 +243,7 @@
 
 ::deep .agent-tool-error {
     padding: 0 var(--shiny-spacing-3, 12px) var(--shiny-spacing-2, 8px);
-    color: var(--shiny-color-error, #C20014);
+    color: var(--shiny-color-error);
     font-size: var(--shiny-type-body-small-size, 13px);
 }
 
@@ -252,9 +252,9 @@
 /* the row draws the one edge; the surface inside has ShowBorder off */
 .agent-activity {
     padding: var(--shiny-spacing-4, 16px);
-    border: var(--shiny-border-thin, 1px) solid var(--shiny-color-outline-variant, #BBC7DF);
+    border: var(--shiny-border-thin, 1px) solid var(--shiny-color-outline-variant);
     border-radius: var(--shiny-shape-corner-medium, 12px);
-    background: var(--shiny-color-surface-container-lowest, #FFFFFF);
+    background: var(--shiny-color-surface-container-lowest);
 }
 
 /* ── sub-agents ───────────────────────────────────────────────── */
@@ -262,7 +262,7 @@
 ::deep .agent-subagent {
     margin: 0 var(--shiny-spacing-3, 12px) var(--shiny-spacing-3, 12px) var(--shiny-spacing-5, 24px);
     padding-left: var(--shiny-spacing-3, 12px);
-    border-left: 2px solid var(--shiny-color-primary, #0055D9);
+    border-left: 2px solid var(--shiny-color-primary);
 }
 
 ::deep .agent-subagent-head {
@@ -279,10 +279,10 @@
 }
 
 ::deep .agent-subagent-name { font-weight: 600; }
-::deep .agent-subagent-status { color: var(--shiny-color-on-surface-variant, #3B475B); }
+::deep .agent-subagent-status { color: var(--shiny-color-on-surface-variant); }
 ::deep .agent-subagent-body { display: flex; flex-direction: column; gap: var(--shiny-spacing-2, 8px); font-size: 0.95em; }
-::deep .agent-subagent--failed { border-left-color: var(--shiny-color-error, #C20014); }
-::deep .agent-subagent--completed { border-left-color: var(--shiny-color-outline-variant, #BBC7DF); }
+::deep .agent-subagent--failed { border-left-color: var(--shiny-color-error); }
+::deep .agent-subagent--completed { border-left-color: var(--shiny-color-outline-variant); }
 
 /* ── prompts and interrupts ───────────────────────────────────── */
 
@@ -292,22 +292,22 @@
     flex-direction: column;
     gap: var(--shiny-spacing-2, 8px);
     padding: var(--shiny-spacing-3, 12px);
-    border: var(--shiny-border-thin, 1px) solid var(--shiny-color-primary, #0055D9);
+    border: var(--shiny-border-thin, 1px) solid var(--shiny-color-primary);
     border-radius: var(--shiny-shape-corner-medium, 12px);
-    background: var(--shiny-color-surface-container-lowest, #FFFFFF);
+    background: var(--shiny-color-surface-container-lowest);
 }
 
 ::deep .agent-prompt-title,
 ::deep .agent-interrupt-message { font-weight: 600; }
-::deep .agent-prompt-message { color: var(--shiny-color-on-surface-variant, #3B475B); }
+::deep .agent-prompt-message { color: var(--shiny-color-on-surface-variant); }
 
 ::deep .agent-interrupt-item { display: flex; flex-direction: column; gap: var(--shiny-spacing-2, 8px); }
 ::deep .agent-interrupt-item + .agent-interrupt-item {
     padding-top: var(--shiny-spacing-2, 8px);
-    border-top: var(--shiny-border-thin, 1px) solid var(--shiny-color-outline-variant, #BBC7DF);
+    border-top: var(--shiny-border-thin, 1px) solid var(--shiny-color-outline-variant);
 }
 ::deep .agent-interrupt-item.is-answered { opacity: 0.7; }
-::deep .agent-interrupt-answer { font-size: var(--shiny-type-body-small-size, 13px); color: var(--shiny-color-on-surface-variant, #3B475B); }
+::deep .agent-interrupt-answer { font-size: var(--shiny-type-body-small-size, 13px); color: var(--shiny-color-on-surface-variant); }
 
 ::deep .agent-prompt-actions { display: flex; gap: var(--shiny-spacing-2, 8px); align-items: center; }
 ::deep .agent-prompt-actions--wrap { flex-wrap: wrap; }
@@ -315,10 +315,10 @@
 ::deep .agent-btn {
     min-height: 34px;
     padding: 0 var(--shiny-spacing-4, 16px);
-    border: var(--shiny-border-thin, 1px) solid var(--shiny-color-outline, #6C788D);
+    border: var(--shiny-border-thin, 1px) solid var(--shiny-color-outline);
     border-radius: var(--shiny-shape-corner-large, 18px);
     background: transparent;
-    color: var(--shiny-color-primary, #0055D9);
+    color: var(--shiny-color-primary);
     font: inherit;
     font-size: var(--shiny-type-body-medium-size, 14px);
     font-weight: 500;
@@ -327,11 +327,11 @@
 
 ::deep .agent-btn--primary {
     border-color: transparent;
-    background: var(--shiny-color-primary, #0055D9);
-    color: var(--shiny-color-on-primary, #FFFFFF);
+    background: var(--shiny-color-primary);
+    color: var(--shiny-color-on-primary);
 }
 
-::deep .agent-btn--quiet { border-color: transparent; color: var(--shiny-color-on-surface-variant, #3B475B); }
+::deep .agent-btn--quiet { border-color: transparent; color: var(--shiny-color-on-surface-variant); }
 ::deep .agent-btn:disabled { opacity: 0.45; cursor: not-allowed; }
 ::deep .agent-btn:hover:not(:disabled) { filter: brightness(0.94); }
 
@@ -341,10 +341,10 @@
     max-width: 420px;
     min-height: 36px;
     padding: var(--shiny-spacing-2, 8px) var(--shiny-spacing-3, 12px);
-    border: var(--shiny-border-thin, 1px) solid var(--shiny-color-outline, #6C788D);
+    border: var(--shiny-border-thin, 1px) solid var(--shiny-color-outline);
     border-radius: var(--shiny-shape-corner-small, 6px);
-    background: var(--shiny-color-surface-container-lowest, #FFFFFF);
-    color: var(--shiny-color-on-surface, #161C23);
+    background: var(--shiny-color-surface-container-lowest);
+    color: var(--shiny-color-on-surface);
     font: inherit;
 }
 
@@ -356,8 +356,8 @@
     gap: var(--shiny-spacing-2, 8px);
     padding: var(--shiny-spacing-2, 8px) var(--shiny-spacing-3, 12px);
     border-radius: var(--shiny-shape-corner-medium, 12px);
-    background: var(--shiny-color-error-container, #F2CDCB);
-    color: var(--shiny-color-on-error-container, #832323);
+    background: var(--shiny-color-error-container);
+    color: var(--shiny-color-on-error-container);
 }
 
 .agent-error-message { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
@@ -372,7 +372,7 @@
     border-right-color: transparent;
     border-radius: 50%;
     animation: agent-spin 0.8s linear infinite;
-    color: var(--shiny-color-primary, #0055D9);
+    color: var(--shiny-color-primary);
     flex: 0 0 auto;
 }
 
@@ -390,7 +390,7 @@
     width: 6px;
     height: 6px;
     border-radius: 50%;
-    background: var(--shiny-color-on-surface-variant, #3B475B);
+    background: var(--shiny-color-on-surface-variant);
     animation: agent-dot 1.2s infinite ease-in-out;
 }
 
@@ -416,10 +416,10 @@
     transform: translateX(-50%);
     z-index: 2;
     padding: var(--shiny-spacing-1, 4px) var(--shiny-spacing-3, 12px);
-    border: var(--shiny-border-thin, 1px) solid var(--shiny-color-outline-variant, #BBC7DF);
+    border: var(--shiny-border-thin, 1px) solid var(--shiny-color-outline-variant);
     border-radius: var(--shiny-shape-corner-full, 999px);
-    background: var(--shiny-color-surface-container-lowest, #FFFFFF);
-    color: var(--shiny-color-primary, #0055D9);
+    background: var(--shiny-color-surface-container-lowest);
+    color: var(--shiny-color-primary);
     font: inherit;
     font-size: var(--shiny-type-body-small-size, 13px);
     box-shadow: var(--shiny-elevation-2, 0 2px 6px rgba(0,0,0,0.15));
@@ -444,15 +444,15 @@
     max-width: 900px;
     margin: 0 auto;
     padding: calc(6px * var(--shiny-density-scale, 1)) var(--shiny-spacing-2, 8px) calc(6px * var(--shiny-density-scale, 1)) var(--shiny-spacing-3, 12px);
-    border: var(--shiny-border-thin, 1px) solid var(--shiny-color-outline-variant, #BBC7DF);
+    border: var(--shiny-border-thin, 1px) solid var(--shiny-color-outline-variant);
     border-radius: var(--shiny-shape-corner-extra-large, 24px);
-    background: var(--shiny-color-surface-container-lowest, #FFFFFF);
+    background: var(--shiny-color-surface-container-lowest);
     transition: border-color 0.15s;
     box-sizing: border-box;
 }
 
 .agent-composer:focus-within {
-    border-color: var(--shiny-color-primary, #0055D9);
+    border-color: var(--shiny-color-primary);
 }
 
 .agent-input-text {
@@ -467,11 +467,11 @@
     font: inherit;
     line-height: 1.4;
     padding: calc(7px * var(--shiny-density-scale, 1)) 0;
-    color: var(--shiny-color-on-surface, #161C23);
+    color: var(--shiny-color-on-surface);
 }
 
 .agent-input-text::placeholder {
-    color: var(--shiny-color-on-surface-variant, #3B475B);
+    color: var(--shiny-color-on-surface-variant);
 }
 
 .agent-send {
@@ -480,8 +480,8 @@
     padding: 0 var(--shiny-spacing-4, 16px);
     border: none;
     border-radius: var(--shiny-shape-corner-large, 18px);
-    background: var(--shiny-color-primary, #0055D9);
-    color: var(--shiny-color-on-primary, #FFFFFF);
+    background: var(--shiny-color-primary);
+    color: var(--shiny-color-on-primary);
     font: inherit;
     font-size: var(--shiny-type-body-medium-size, 14px);
     font-weight: 500;
@@ -489,8 +489,8 @@
 }
 
 .agent-send--stop {
-    background: var(--shiny-color-surface-container-highest, #D7DCE1);
-    color: var(--shiny-color-on-surface, #161C23);
+    background: var(--shiny-color-surface-container-highest);
+    color: var(--shiny-color-on-surface);
 }
 
 .agent-send:disabled {

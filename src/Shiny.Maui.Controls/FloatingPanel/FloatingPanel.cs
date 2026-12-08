@@ -147,6 +147,9 @@ public partial class FloatingPanel : ContentView
             Content = sheetInnerGrid
         };
         ThemeProbe.Tint(dragHandle, BoxView.ColorProperty, this.HandleColor, ShinyThemeKeys.Color.OutlineVariant);
+        // The sheet role's material: glass under a glass theme, its own SurfaceContainerLow otherwise,
+        // and an explicit PanelBackgroundColor always wins.
+        ShinyMaterial.Adopt(sheetContainer, MaterialRole.Sheet, this.PanelBackgroundColor, ShinyMaterial.HostFill);
         ThemeProbe.Tint(sheetContainer, VisualElement.BackgroundColorProperty, this.PanelBackgroundColor, ShinyThemeKeys.Color.SurfaceContainerLow);
 
         // Outer grid: Border on top, safeAreaFill below

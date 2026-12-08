@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk.Razor">
+
+    <PropertyGroup>
+        <TargetFramework>$(BaseTargetFramework)</TargetFramework>
+        <IsAotCompatible>true</IsAotCompatible>
+        <RootNamespace>Shiny.Blazor.Controls.Themes.Glass</RootNamespace>
+        <Description>Glass theme pack for Shiny.Blazor.Controls — Apple-style glass on every surface: translucent, blurred and lensed bars, sheets, popovers, cards and controls with a specular rim, capsule controls and glass springs. Link _content/Shiny.Blazor.Controls.Themes.Glass/css/shiny-theme-glass.css after the core theme, or select the "glass" pack with ShinyThemeHost.</Description>
+        <PackageTags>blazor shiny controls theme glass blur frosted translucent</PackageTags>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <SupportedPlatform Include="browser" />
+    </ItemGroup>
+
+</Project>

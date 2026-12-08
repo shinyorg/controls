@@ -29,7 +29,7 @@ public class ThemeTokenFallbackTests
     static ResourceDictionary Palette(Color accent)
     {
         var palette = new ResourceDictionary();
-        palette.MergedDictionaries.Add(new BasicLightTheme());
+        palette.MergedDictionaries.Add(new BasicTheme().Light);
         palette[ShinyThemeKeys.Color.Primary] = accent;
         palette[ShinyThemeKeys.Color.SurfaceVariant] = accent;
         palette[ShinyThemeKeys.Color.Error] = accent;

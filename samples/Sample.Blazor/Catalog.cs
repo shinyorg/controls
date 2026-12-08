@@ -21,7 +21,8 @@ public static class Catalog
     [
         new("", "Home", "⌂", "Start here"),
         new("theming", "Theming", "◐", "The design tokens every control reads"),
-            new("themes", "Theme Composer", "🎨", "Design a theme live against real controls, and take the code")
+            new("themes", "Theme Composer", "🎨", "Design a theme live against real controls, and take the code"),
+            new("theme-playground", "Theme Playground", "◈", "Seed, scheme variant, contrast, motion and glass materials, live")
     ];
 
     public static readonly CatalogSection[] Sections =

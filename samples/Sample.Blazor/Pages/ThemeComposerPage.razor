@@ -1,4 +1,5 @@
 @page "/themes"
+@using System.Globalization
 @using Sample.Blazor.Theming
 @using Shiny.Blazor.Controls.Theming
 @using Microsoft.JSInterop
@@ -163,8 +164,8 @@
         <h3>Blazor — your own stylesheet, linked after the Shiny theme</h3>
         <pre class="state">@this.CssSnippet()</pre>
 
-        <h3>MAUI — the same values, in a resource dictionary</h3>
-        <pre class="state">@this.XamlSnippet()</pre>
+        <h3>MAUI — the same design, as a ShinyTheme class</h3>
+        <pre class="state">@this.MauiSnippet()</pre>
     </div>
 }
 
@@ -294,35 +295,53 @@
     }
 
 
-    string XamlSnippet()
+    /// <summary>
+    /// A MAUI theme is a C# class, so the composer writes one. The accent becomes the seed - MAUI solves
+    /// the whole scheme from it with its own HCT engine - and the knobs map onto the builder. The light
+    /// accent is used whichever scheme is showing: a seed is one colour, the dark tones come from it.
+    /// </summary>
+    string MauiSnippet()
     {
-        var tokens = this.selection.Tokens()
-            .Where(x => x.Value.StartsWith('#'))
-            .OrderBy(x => x.Key, StringComparer.Ordinal)
-            .ToList();
+        var light = this.selection with { Dark = false };
+        var tokens = light.Tokens();
+        var seed = tokens.TryGetValue("primary", out var primary) ? primary : "#2563EB";
 
-        if (tokens.Count == 0)
-            return "<!-- Nothing overridden — this is the pack's own theme. -->";
+        var body = new List<string> { "        t.Scheme.PreservePrimaryChroma = true;" };
+        var radius = ParsePx(tokens, "radius");
+        if (radius is not null)
+            body.Add($"        t.Shape.Scale = {Math.Round(radius.Value / 12d, 4).ToString(CultureInfo.InvariantCulture)};");
 
-        var lines = tokens.Select(x => $"    <Color x:Key=\"Shiny.Color.{Pascal(x.Key)}\">{x.Value}</Color>");
+        AddNumber(body, tokens, "density", "t.Density.Scale");
+        AddNumber(body, tokens, "text-scale", "t.Type.Scale");
+        AddNumber(body, tokens, "font-weight-offset", "t.Type.WeightOffset");
 
-        return "<ResourceDictionary xmlns=\"http://schemas.microsoft.com/dotnet/2021/maui\"\n"
-            + "                    xmlns:x=\"http://schemas.microsoft.com/winfx/2009/xaml\">\n"
-            + String.Join("\n", lines)
-            + "\n</ResourceDictionary>";
+        if (tokens.ContainsKey("font-sans"))
+            body.Add("        t.Type.FontFamily = \"MyFont\"; // a font alias registered with ConfigureFonts");
+
+        return "using Shiny.Maui.Controls.Themes;\n\n"
+            + "public sealed class MyTheme : ShinyTheme\n{\n"
+            + $"    public MyTheme() : base(\"MyTheme\", Color.FromArgb(\"{seed}\")) {{ }}\n\n"
+            + "    protected override void Configure(ShinyThemeBuilder t)\n    {\n"
+            + String.Join("\n", body)
+            + "\n    }\n}\n\n// builder.UseShinyControls(cfg => cfg.UseTheme(new MyTheme()));";
     }
 
 
-    /// <summary>
-    /// The authoring token names are the web's; the MAUI keys are the Material roles. <c>primary</c>
-    /// and <c>ring</c> are the same colour in the contract, so both land on <c>Shiny.Color.Primary</c>.
-    /// </summary>
-    static string Pascal(string token) => token switch
+    static double? ParsePx(IReadOnlyDictionary<string, string> tokens, string key)
     {
-        "primary" or "ring" => "Primary",
-        "primary-foreground" => "OnPrimary",
-        _ => String.Concat(token.Split('-').Select(p => char.ToUpperInvariant(p[0]) + p[1..]))
-    };
+        var raw = tokens.TryGetValue(key, out var value) ? value.Replace("px", "", StringComparison.Ordinal) : null;
+        return raw is not null && Double.TryParse(raw, NumberStyles.Float, CultureInfo.InvariantCulture, out var number)
+            ? number
+            : null;
+    }
+
+
+    static void AddNumber(List<string> body, IReadOnlyDictionary<string, string> tokens, string key, string target)
+    {
+        var number = ParsePx(tokens, key);
+        if (number is not null)
+            body.Add($"        {target} = {number.Value.ToString(CultureInfo.InvariantCulture)};");
+    }
 
 
     protected override void OnInitialized() => this.Theme.Changed += this.OnThemeChanged;

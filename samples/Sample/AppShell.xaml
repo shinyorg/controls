@@ -37,6 +37,7 @@
                   xmlns:gamepad="clr-namespace:Sample.Features.Gamepad"
                   xmlns:pickers="clr-namespace:Sample.Features.Pickers"
                   xmlns:glass="clr-namespace:Sample.Features.FrostedGlass"
+                  xmlns:theming="clr-namespace:Sample.Features.Theming"
                   xmlns:toast="clr-namespace:Sample.Features.Toast"
                   xmlns:dialogs="clr-namespace:Sample.Features.Dialogs"
                   xmlns:datagrid="clr-namespace:Sample.Features.DataGrid"
@@ -255,6 +256,7 @@
                 <HorizontalStackLayout Spacing="6" HorizontalOptions="Center">
                     <Button x:Name="terminalThemeButton" Text="Terminal" FontSize="11" Padding="10,4" HeightRequest="32" Clicked="OnTerminalTheme" AutomationId="theme-terminal" />
                     <Button x:Name="auroraThemeButton" Text="Aurora" FontSize="11" Padding="10,4" HeightRequest="32" Clicked="OnAuroraTheme" AutomationId="theme-aurora" />
+                    <Button x:Name="glassThemeButton" Text="Glass" FontSize="11" Padding="10,4" HeightRequest="32" Clicked="OnGlassTheme" AutomationId="theme-glass" />
                 </HorizontalStackLayout>
                 <HorizontalStackLayout Spacing="8" HorizontalOptions="Center">
                     <Label Text="Dark mode"
@@ -718,6 +720,14 @@
                              Color="{AppThemeBinding Light=#0891B2, Dark=#22D3EE}" />
         </FlyoutItem.FlyoutIcon>
         <ShellContent ContentTemplate="{DataTemplate glass:FrostedGlassPage}" Route="frostedglass" />
+    </FlyoutItem>
+
+    <FlyoutItem Title="Theme Playground">
+        <FlyoutItem.FlyoutIcon>
+            <FontImageSource Glyph="&#x25D0;" Size="20"
+                             Color="{AppThemeBinding Light=#7C3AED, Dark=#A78BFA}" />
+        </FlyoutItem.FlyoutIcon>
+        <ShellContent ContentTemplate="{DataTemplate theming:ThemePlaygroundPage}" Route="themeplayground" />
     </FlyoutItem>
 
     <!-- ============================================================ -->

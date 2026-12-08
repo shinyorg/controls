@@ -7,9 +7,9 @@
    them only where the caller chose otherwise. */
 .shiny-badge {
     position: absolute;
-    background: var(--shiny-color-error, #C20014);
-    color: var(--shiny-color-on-error, #FFFFFF);
-    border: var(--shiny-border-thin, 1.5px) solid var(--shiny-color-surface, #F6FAFE);
+    background: var(--shiny-color-error);
+    color: var(--shiny-color-on-error);
+    border: var(--shiny-border-thin, 1.5px) solid var(--shiny-color-surface);
     border-radius: var(--shiny-shape-corner-full, 999px);
     font-weight: var(--shiny-type-label-small-weight, 700);
     padding: calc(2px * var(--shiny-density-scale, 1)) calc(6px * var(--shiny-density-scale, 1));

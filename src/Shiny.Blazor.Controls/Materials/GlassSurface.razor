@@ -1,0 +1,223 @@
+@namespace Shiny.Blazor.Controls
+@using System.Globalization
+@using Microsoft.JSInterop
+@implements IAsyncDisposable
+@inject IJSRuntime JS
+
+@*
+    A surface painted from the theme's material recipe for its Role - solid, tonal or glass, whatever
+    the theme says - with glass.js adding refraction, pointer light and (Interactive) the press spring.
+
+    Glass="true" makes it glass even in a solid theme; the per-instance recipe parameters (Blur, Tint,
+    …) override the theme's values for this element only. They are restated as the role's own custom
+    properties on the element, including -backdrop and -fill: those are composed where the theme
+    declares them, so overriding -blur alone would not reach them.
+*@
+
+<div class="shiny-glass-surface @Class"
+     data-shiny-material="@Role.Name()"
+     data-shiny-glass-interactive="@(Interactive ? "" : null)"
+     style="@ComputedStyle"
+     @ref="element"
+     @attributes="AdditionalAttributes">
+    @ChildContent
+</div>
+
+@code {
+    ElementReference element;
+    IJSObjectReference? module;
+    bool disposed;
+
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+
+    /// <summary>Which recipe paints this surface. Card by default.</summary>
+    [Parameter] public MaterialRole Role { get; set; } = MaterialRole.Card;
+
+    /// <summary>
+    /// Null (default) follows the theme. True forces glass whatever the theme says (a solid theme's
+    /// recipe has no blur, so a forced surface gets 20px blur, 1.8 saturation and a surface tint unless
+    /// those are set here). False forces solid.
+    /// </summary>
+    [Parameter] public bool? Glass { get; set; }
+
+    /// <summary>Backdrop blur in px.</summary>
+    [Parameter] public double? Blur { get; set; }
+
+    /// <summary>Backdrop saturation multiplier (1 = none).</summary>
+    [Parameter] public double? Saturation { get; set; }
+
+    /// <summary>The tint wash (a colour with alpha) - or the fill, for a solid surface.</summary>
+    [Parameter] public string? Tint { get; set; }
+
+    /// <summary>0..1, strength of the specular highlight.</summary>
+    [Parameter] public double? Specular { get; set; }
+
+    /// <summary>0..1, opacity of the light rim.</summary>
+    [Parameter] public double? Rim { get; set; }
+
+    /// <summary>0..1, edge lensing strength (Chromium only; elsewhere ignored).</summary>
+    [Parameter] public double? Refraction { get; set; }
+
+    /// <summary>A box-shadow for this surface.</summary>
+    [Parameter] public string? Shadow { get; set; }
+
+    /// <summary>Swells on a spring when pressed and leans toward a drag.</summary>
+    [Parameter] public bool Interactive { get; set; }
+
+    /// <summary>Corner radius in px; 0 (default) leaves it to the stylesheet.</summary>
+    [Parameter] public double CornerRadius { get; set; }
+
+    [Parameter] public string? Class { get; set; }
+    [Parameter] public string? Style { get; set; }
+
+    [Parameter(CaptureUnmatchedValues = true)]
+    public IDictionary<string, object>? AdditionalAttributes { get; set; }
+
+
+    internal const string ForcedTint = "color-mix(in srgb, var(--shiny-color-surface) 60%, transparent)";
+
+    string ComputedStyle
+    {
+        get
+        {
+            var role = this.Role.Name();
+            var parts = new List<string>();
+            var forced = this.Glass == true;
+
+            var blur = this.Blur ?? (forced ? 20 : (double?)null);
+            var saturation = this.Saturation ?? (forced ? 1.8 : (double?)null);
+            var tint = this.Tint ?? (forced ? ForcedTint : null);
+            var specular = this.Specular ?? (forced ? 0.4 : (double?)null);
+            var rim = this.Rim ?? (forced ? 0.4 : (double?)null);
+
+            if (blur is { } b)
+                parts.Add($"--shiny-material-{role}-blur: {Num(b)}px");
+
+            if (saturation is { } s)
+                parts.Add($"--shiny-material-{role}-saturation: {Num(s)}");
+
+            if (tint is not null)
+                parts.Add($"--shiny-material-{role}-background: {tint}");
+
+            if (specular is { } sp)
+                parts.Add($"--shiny-material-{role}-specular: {Num(sp)}");
+
+            if (rim is { } r)
+                parts.Add($"--shiny-material-{role}-rim: {Num(r)}");
+
+            if (this.Refraction is { } rf)
+                parts.Add($"--shiny-material-{role}-refraction: {Num(rf)}");
+
+            if (this.Shadow is not null)
+                parts.Add($"--shiny-material-{role}-shadow: {this.Shadow}");
+
+            if (this.Glass == false)
+            {
+                parts.Add($"--shiny-material-{role}-backdrop: none");
+                parts.Add($"--shiny-material-{role}-refraction: 0");
+            }
+            else if (forced || blur is not null || saturation is not null)
+            {
+                parts.Add($"--shiny-material-{role}-backdrop: blur(var(--shiny-material-{role}-blur)) saturate(var(--shiny-material-{role}-saturation))");
+            }
+
+            // -fill is composed from -specular and -background where the theme declares it; restate it
+            // here whenever either changed on this element.
+            if (tint is not null || specular is not null)
+            {
+                parts.Add(
+                    $"--shiny-material-{role}-fill: radial-gradient(140% 100% at var(--shiny-glass-light-x, 30%) var(--shiny-glass-light-y, 0%), " +
+                    $"rgb(255 255 255 / calc(var(--shiny-material-{role}-specular) * 0.3)), transparent 60%) border-box, var(--shiny-material-{role}-background)");
+            }
+
+            if (this.CornerRadius > 0)
+                parts.Add($"border-radius: {Num(this.CornerRadius)}px");
+
+            if (!String.IsNullOrWhiteSpace(this.Style))
+                parts.Add(this.Style.TrimEnd(';'));
+
+            return String.Join("; ", parts);
+        }
+    }
+
+    static string Num(double value) => value.ToString("0.###", CultureInfo.InvariantCulture);
+
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender)
+            return;
+
+        try
+        {
+            var imported = await this.JS.InvokeAsync<IJSObjectReference>("import", "./_content/Shiny.Blazor.Controls/glass.js");
+            if (this.disposed)
+            {
+                await imported.ReleaseLateAsync();
+                return;
+            }
+
+            this.module = imported;
+            await this.module.InvokeVoidAsync("start");
+            await this.module.InvokeVoidAsync("attach", this.element);
+        }
+        catch (JSDisconnectedException)
+        {
+        }
+        catch (JSException)
+        {
+            // glass.js is an enhancement: without it the surface is still CSS glass
+        }
+        catch (OperationCanceledException)
+        {
+        }
+    }
+
+
+    protected override async Task OnParametersSetAsync()
+    {
+        // Recipe parameters changed after the first render: let glass.js re-read them.
+        if (this.module is null)
+            return;
+
+        try
+        {
+            await this.module.InvokeVoidAsync("attach", this.element);
+        }
+        catch (JSDisconnectedException)
+        {
+        }
+        catch (JSException)
+        {
+        }
+        catch (OperationCanceledException)
+        {
+        }
+    }
+
+
+    public async ValueTask DisposeAsync()
+    {
+        this.disposed = true;
+        if (this.module is null)
+            return;
+
+        try
+        {
+            await this.module.InvokeVoidAsync("detach", this.element);
+            await this.module.DisposeAsync();
+        }
+        catch (JSDisconnectedException)
+        {
+        }
+        catch (JSException)
+        {
+        }
+        catch (OperationCanceledException)
+        {
+        }
+        catch (ObjectDisposedException)
+        {
+        }
+    }
+}

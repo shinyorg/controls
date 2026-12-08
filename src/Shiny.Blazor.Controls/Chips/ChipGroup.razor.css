@@ -3,11 +3,11 @@
 
 .shiny-chips {
     --shiny-chip-radius: var(--shiny-shape-corner-small, 8px);
-    --shiny-chip-stroke: var(--shiny-color-outline, #6C788D);
+    --shiny-chip-stroke: var(--shiny-color-outline);
     --shiny-chip-bg: transparent;
-    --shiny-chip-fg: var(--shiny-color-on-surface-variant, #3B475B);
-    --shiny-chip-selected-bg: var(--shiny-color-secondary-container, #D0D6DC);
-    --shiny-chip-selected-fg: var(--shiny-color-on-secondary-container, #3E4652);
+    --shiny-chip-fg: var(--shiny-color-on-surface-variant);
+    --shiny-chip-selected-bg: var(--shiny-color-secondary-container);
+    --shiny-chip-selected-fg: var(--shiny-color-on-secondary-container);
 
     display: flex;
     flex-wrap: wrap;
@@ -55,6 +55,16 @@
     color: var(--shiny-chip-selected-fg);
 }
 
+/* Glass themes: the lens (glass.js) travels under the selected chip, which goes clear over it. */
+.shiny-chips ::deep > .shiny-glass-lens {
+    border-radius: var(--shiny-chip-radius);
+}
+
+.shiny-chips.shiny-glass-lens-host .shiny-chips__chip.is-selected {
+    background: transparent;
+    color: var(--shiny-color-primary);
+}
+
 .shiny-chips__body {
     display: inline-flex;
     align-items: center;
@@ -83,7 +93,7 @@
 }
 
 .shiny-chips__body:focus-visible {
-    outline: 2px solid var(--shiny-color-primary, #0055D9);
+    outline: 2px solid var(--shiny-color-primary);
     outline-offset: 2px;
 }
 
@@ -128,7 +138,7 @@
 }
 
 .shiny-chips__remove:focus-visible {
-    outline: 2px solid var(--shiny-color-primary, #0055D9);
+    outline: 2px solid var(--shiny-color-primary);
     outline-offset: 1px;
 }
 

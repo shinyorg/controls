@@ -7,6 +7,14 @@ public sealed class ShinyThemeService(IJSRuntime js) : IShinyThemeService, IAsyn
 {
     readonly Dictionary<string, string> overrides = new(StringComparer.Ordinal);
     IJSObjectReference? module;
+    DotNetObjectReference<ShinyThemeService>? self;
+    bool watchingContrast;
+
+    public ShinySchemeRequest? Scheme { get; private set; }
+
+    public bool SystemPrefersMoreContrast { get; private set; }
+
+    public double EffectiveContrast => this.Scheme is { } scheme ? EffectiveContrastFor(scheme, this.SystemPrefersMoreContrast) : 0;
 
     public string? Pack { get; private set; }
 
@@ -77,10 +85,117 @@ public sealed class ShinyThemeService(IJSRuntime js) : IShinyThemeService, IAsyn
         this.Pack = null;
         this.Mode = ShinyThemeMode.System;
         this.overrides.Clear();
+        this.Scheme = null;
 
         await this.ApplyAsync();
+        await this.ApplySchemeAsync();
         this.Raise();
     }
+
+
+    public async Task SetSchemeAsync(string seedHex, SchemeVariant variant = SchemeVariant.TonalSpot, double contrast = 0, bool pinContrast = false)
+    {
+        // Parse up front so a bad seed throws here, at the caller, not from inside a JS callback later.
+        var seed = Hct.FromHex(seedHex).Hex;
+
+        this.Scheme = new ShinySchemeRequest(seed, variant, Math.Clamp(contrast, -1, 1), pinContrast);
+        await this.EnsureContrastWatchAsync();
+        await this.ApplySchemeAsync();
+        this.Raise();
+    }
+
+
+    public async Task ClearSchemeAsync()
+    {
+        if (this.Scheme is null)
+            return;
+
+        this.Scheme = null;
+        await this.ApplySchemeAsync();
+        this.Raise();
+    }
+
+
+    /// <summary>Called by theme.js when the system's increase-contrast setting flips.</summary>
+    [JSInvokable]
+    public async Task OnSystemContrastChanged(bool prefersMore)
+    {
+        if (prefersMore == this.SystemPrefersMoreContrast)
+            return;
+
+        this.SystemPrefersMoreContrast = prefersMore;
+
+        if (this.Scheme is { PinContrast: false })
+            await this.ApplySchemeAsync();
+
+        this.Raise();
+    }
+
+
+    /// <summary>
+    /// The stylesheet a seeded scheme becomes: light and dark, at the contrast the system asks for
+    /// unless pinned. Public and static so it can be produced (and tested) without a browser.
+    /// </summary>
+    public static string BuildSchemeCss(ShinySchemeRequest request, bool systemPrefersMoreContrast)
+    {
+        var contrast = EffectiveContrastFor(request, systemPrefersMoreContrast);
+        var light = ShinyColorScheme.Create(request.Seed, request.Variant, contrast, isDark: false);
+        var dark = ShinyColorScheme.Create(request.Seed, request.Variant, contrast, isDark: true);
+        return ShinyColorScheme.ToCss(light, dark);
+    }
+
+
+    static double EffectiveContrastFor(ShinySchemeRequest request, bool systemPrefersMoreContrast)
+        => !request.PinContrast && systemPrefersMoreContrast ? Math.Max(request.Contrast, 0.5) : request.Contrast;
+
+
+    async Task EnsureContrastWatchAsync()
+    {
+        if (this.watchingContrast)
+            return;
+
+        try
+        {
+            var module = await this.GetModuleAsync();
+            this.self ??= DotNetObjectReference.Create(this);
+            this.SystemPrefersMoreContrast = await module.InvokeAsync<bool>("watchContrast", this.self, nameof(OnSystemContrastChanged));
+            this.watchingContrast = true;
+        }
+        catch (JSDisconnectedException)
+        {
+        }
+        catch (OperationCanceledException)
+        {
+        }
+        catch (InvalidOperationException)
+        {
+            // Prerendering: no JS yet. The next call after the circuit connects starts the watch.
+        }
+    }
+
+
+    async Task ApplySchemeAsync()
+    {
+        try
+        {
+            var module = await this.GetModuleAsync();
+            var css = this.Scheme is { } scheme ? BuildSchemeCss(scheme, this.SystemPrefersMoreContrast) : null;
+            await module.InvokeVoidAsync("applyScheme", css);
+        }
+        catch (JSDisconnectedException)
+        {
+        }
+        catch (OperationCanceledException)
+        {
+        }
+        catch (InvalidOperationException)
+        {
+        }
+    }
+
+
+    async Task<IJSObjectReference> GetModuleAsync()
+        => this.module ??= await js.InvokeAsync<IJSObjectReference>("import", "./_content/Shiny.Blazor.Controls/theme.js");
 
 
     /// <summary>
@@ -95,12 +210,9 @@ public sealed class ShinyThemeService(IJSRuntime js) : IShinyThemeService, IAsyn
     {
         try
         {
-            this.module ??= await js.InvokeAsync<IJSObjectReference>(
-                "import",
-                "./_content/Shiny.Blazor.Controls/theme.js"
-            );
+            var module = await this.GetModuleAsync();
 
-            await this.module.InvokeVoidAsync(
+            await module.InvokeVoidAsync(
                 "applyTheme",
                 this.Mode switch
                 {
@@ -146,6 +258,9 @@ public sealed class ShinyThemeService(IJSRuntime js) : IShinyThemeService, IAsyn
 
         try
         {
+            if (this.watchingContrast)
+                await this.module.InvokeVoidAsync("unwatchContrast");
+
             await this.module.DisposeAsync();
         }
         catch (JSDisconnectedException)
@@ -153,6 +268,10 @@ public sealed class ShinyThemeService(IJSRuntime js) : IShinyThemeService, IAsyn
         }
         catch (OperationCanceledException)
         {
+        }
+        finally
+        {
+            this.self?.Dispose();
         }
     }
 }

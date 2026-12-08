@@ -77,19 +77,19 @@
 }
 
 .shiny-wizard__chev.is-current .shiny-wizard__chev-btn {
-    background: var(--shiny-color-primary, #0055D9);
-    color: var(--shiny-color-on-primary, #FFFFFF);
+    background: var(--shiny-color-primary);
+    color: var(--shiny-color-on-primary);
     font-weight: 600;
 }
 
 .shiny-wizard__chev.is-complete .shiny-wizard__chev-btn {
-    background: var(--shiny-color-primary-container, #C2D8FA);
-    color: var(--shiny-color-on-primary-container, #124294);
+    background: var(--shiny-color-primary-container);
+    color: var(--shiny-color-on-primary-container);
 }
 
 .shiny-wizard__chev.is-upcoming .shiny-wizard__chev-btn {
-    background: var(--shiny-color-surface-container-highest, #D7DCE1);
-    color: var(--shiny-color-on-surface-variant, #3B475B);
+    background: var(--shiny-color-surface-container-highest);
+    color: var(--shiny-color-on-surface-variant);
 }
 
 .shiny-wizard__chev.is-disabled .shiny-wizard__chev-btn {
@@ -132,11 +132,11 @@
     left: calc(50% + 18px);
     right: calc(-50% + 18px);
     height: 2px;
-    background: var(--shiny-color-surface-container-highest, #D7DCE1);
+    background: var(--shiny-color-surface-container-highest);
 }
 
 .shiny-wizard__dot.is-complete:not(:last-child)::after {
-    background: var(--shiny-color-primary-container, #C2D8FA);
+    background: var(--shiny-color-primary-container);
 }
 
 .shiny-wizard__dot-btn {
@@ -169,11 +169,11 @@
 */
 .shiny-wizard__dot-btn:not(:disabled):hover .shiny-wizard__dot-marker,
 .shiny-wizard__dot-btn:not(:disabled):focus-visible .shiny-wizard__dot-marker {
-    box-shadow: 0 0 0 4px color-mix(in srgb, var(--shiny-color-primary, #0055D9) 18%, transparent);
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--shiny-color-primary) 18%, transparent);
 }
 
 .shiny-wizard__dot-btn:not(:disabled):hover .shiny-wizard__dot-text {
-    color: var(--shiny-color-primary, #0055D9);
+    color: var(--shiny-color-primary);
 }
 
 /* The ring is the affordance; the browser's own outline on top of it is noise. */
@@ -183,8 +183,8 @@
 
 /* A marker not yet reached lifts towards the accent, so hovering says "you can go here". */
 .shiny-wizard__dot:not(.is-current):not(.is-disabled) .shiny-wizard__dot-btn:not(:disabled):hover .shiny-wizard__dot-marker {
-    background: var(--shiny-color-primary-container, #C2D8FA);
-    color: var(--shiny-color-on-primary-container, #124294);
+    background: var(--shiny-color-primary-container);
+    color: var(--shiny-color-on-primary-container);
 }
 
 .shiny-wizard__dot-marker {
@@ -196,19 +196,19 @@
     border-radius: 50%;
     font-size: 0.8125em;
     font-weight: 600;
-    background: var(--shiny-color-surface-container-highest, #D7DCE1);
-    color: var(--shiny-color-on-surface-variant, #3B475B);
+    background: var(--shiny-color-surface-container-highest);
+    color: var(--shiny-color-on-surface-variant);
     transition: background-color 160ms ease, color 160ms ease, box-shadow 160ms ease;
 }
 
 .shiny-wizard__dot.is-current .shiny-wizard__dot-marker {
-    background: var(--shiny-color-primary, #0055D9);
-    color: var(--shiny-color-on-primary, #FFFFFF);
+    background: var(--shiny-color-primary);
+    color: var(--shiny-color-on-primary);
 }
 
 .shiny-wizard__dot.is-complete .shiny-wizard__dot-marker {
-    background: var(--shiny-color-primary-container, #C2D8FA);
-    color: var(--shiny-color-on-primary-container, #124294);
+    background: var(--shiny-color-primary-container);
+    color: var(--shiny-color-on-primary-container);
 }
 
 .shiny-wizard__dot.is-disabled {
@@ -217,7 +217,7 @@
 
 .shiny-wizard__dot-text {
     font-size: 0.8125em;
-    color: var(--shiny-color-on-surface-variant, #3B475B);
+    color: var(--shiny-color-on-surface-variant);
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -225,7 +225,7 @@
 }
 
 .shiny-wizard__dot.is-current .shiny-wizard__dot-text {
-    color: var(--shiny-color-primary, #0055D9);
+    color: var(--shiny-color-primary);
     font-weight: 600;
 }
 
@@ -237,7 +237,7 @@
 .shiny-wizard__bar-caption {
     font-size: 0.8125em;
     margin-bottom: 6px;
-    color: var(--shiny-color-on-surface-variant, #3B475B);
+    color: var(--shiny-color-on-surface-variant);
 }
 
 .shiny-wizard__bar-track {
@@ -245,13 +245,13 @@
     height: 8px;
     border-radius: var(--shiny-shape-corner-extra-small, 4px);
     overflow: hidden;
-    background: var(--shiny-color-surface-container-highest, #D7DCE1);
+    background: var(--shiny-color-surface-container-highest);
 }
 
 .shiny-wizard__bar-fill {
     height: 100%;
     border-radius: var(--shiny-shape-corner-extra-small, 4px);
-    background: var(--shiny-color-primary, #0055D9);
+    background: var(--shiny-color-primary);
     transition: width 240ms cubic-bezier(0.2, 0, 0, 1);
 }
 

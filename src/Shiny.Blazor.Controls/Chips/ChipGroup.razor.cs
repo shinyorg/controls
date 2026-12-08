@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Text;
 using Microsoft.AspNetCore.Components;
+using Microsoft.JSInterop;
 
 namespace Shiny.Blazor.Controls;
 
@@ -30,6 +31,8 @@ public partial class ChipGroup<TItem>
     TItem? lastSelectedItemParameter;
     bool hasSelectedItemShadow;
     bool hasRendered;
+    ElementReference rootEl;
+    readonly GlassLens lens = new();
 
     /// <summary>
     /// What the chips stand for. Anything enumerable will do — strings, enum values, entities — and a
@@ -251,6 +254,20 @@ public partial class ChipGroup<TItem>
         if (firstRender)
             this.hasRendered = true;
     }
+
+
+    /// <summary>
+    /// Single selection gets glass.js's travelling lens under the selected chip - only while the theme's
+    /// control material is glass; in a solid theme the chip keeps its own selected fill.
+    /// </summary>
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender && this.SelectionMode == ChipSelectionMode.Single)
+            await this.lens.AttachAsync(this.JS, this.rootEl, ".shiny-chips__chip.is-selected");
+    }
+
+
+    public ValueTask DisposeAsync() => this.lens.DisposeAsync();
 
 
     /// <summary>

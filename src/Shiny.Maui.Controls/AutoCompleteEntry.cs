@@ -172,7 +172,12 @@ public class AutoCompleteEntry : ContentView
         => ThemeProbe.Tint(spinner, ActivityIndicator.ColorProperty, this.SpinnerColor, ShinyThemeKeys.Color.OnSurfaceVariant);
 
     void ApplyDropDownBackground()
-        => ThemeProbe.Tint(dropDownBorder, VisualElement.BackgroundColorProperty, this.DropDownBackgroundColor, ShinyThemeKeys.Color.Surface);
+    {
+        // The suggestion list is a popover: glass under a glass theme unless a colour was picked.
+        ShinyMaterial.Adopt(dropDownBorder, MaterialRole.Popover, this.DropDownBackgroundColor, ShinyMaterial.HostFill);
+        ShinyMaterial.SetStrokeToken(dropDownBorder, ShinyThemeKeys.Brush.Outline);
+        ThemeProbe.Tint(dropDownBorder, VisualElement.BackgroundColorProperty, this.DropDownBackgroundColor, ShinyThemeKeys.Color.Surface);
+    }
 
     void ApplyDropDownStroke()
         => ThemeBrush.Apply(dropDownBorder, Border.StrokeProperty, this.DropDownBorderColor, ShinyThemeKeys.Brush.Outline);

@@ -17,11 +17,13 @@
     right: 0;
     display: flex;
     flex-direction: column;
-    background-color: var(--shiny-color-inverse-surface, #161C23);
-    color: var(--shiny-color-inverse-on-surface, #F6FAFE);
+    /* A toast is a "popover" surface, but Material's snackbar is inverse-surface, so its colours are
+       component tokens defaulting to that; Themes.Glass points them at the popover glass. */
+    background: var(--shiny-toast-container-color, var(--shiny-color-inverse-surface));
+    color: var(--shiny-toast-on-container-color, var(--shiny-color-inverse-on-surface));
     font-size: var(--shiny-type-body-medium-size, 14px);
     padding: calc(10px * var(--shiny-density-scale, 1)) var(--shiny-spacing-4, 16px);
-    box-shadow: var(--shiny-elevation-2, 0 2px 8px rgba(0, 0, 0, 0.3));
+    box-shadow: var(--shiny-material-popover-shadow);
     cursor: pointer;
     transition: transform 0.25s cubic-bezier(0.33, 1, 0.68, 1),
                 opacity 0.25s cubic-bezier(0.33, 1, 0.68, 1),
@@ -91,7 +93,7 @@
     background: transparent;
     border: 0;
     border-radius: var(--shiny-shape-corner-extra-small, 4px);
-    color: var(--shiny-color-inverse-primary, #6C9BED);
+    color: var(--shiny-color-inverse-primary);
     font: inherit;
     font-size: var(--shiny-type-label-large-size, 14px);
     font-weight: 600;
@@ -124,7 +126,7 @@
 .shiny-toast-loading-fill {
     height: 100%;
     width: 0;
-    background-color: var(--shiny-color-inverse-primary, #6C9BED);
+    background-color: var(--shiny-color-inverse-primary);
     transition: width 0.25s cubic-bezier(0.33, 1, 0.68, 1);
 }
 
@@ -270,7 +272,7 @@
     width: 18px;
     height: 18px;
     border: var(--shiny-border-medium, 2px) solid rgba(255, 255, 255, 0.3);
-    border-top-color: var(--shiny-color-inverse-on-surface, #F6FAFE);
+    border-top-color: var(--shiny-color-inverse-on-surface);
     border-radius: 50%;
     animation: shiny-toast-spin 0.7s linear infinite;
     flex-shrink: 0;

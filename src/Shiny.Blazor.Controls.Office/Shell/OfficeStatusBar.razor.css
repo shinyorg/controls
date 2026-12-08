@@ -5,9 +5,9 @@
     gap: 12px;
     height: 26px;
     padding: 0 8px;
-    border-top: 1px solid var(--shiny-color-outline-variant, #BBC7DF);
-    background: var(--shiny-color-surface-container, #E8EEF6);
-    color: var(--shiny-color-on-surface-variant, #3B475B);
+    border-top: 1px solid var(--shiny-color-outline-variant);
+    background: var(--shiny-color-surface-container);
+    color: var(--shiny-color-on-surface-variant);
     font-size: 12px;
     user-select: none;
 }
@@ -44,7 +44,7 @@
 
 .office-status__item.is-clickable:hover,
 .office-status__btn:hover,
-.office-status__percent:hover { background: var(--shiny-color-surface-container-highest, #D7DCE1); }
+.office-status__percent:hover { background: var(--shiny-color-surface-container-highest); }
 
 .office-status__end { display: flex; align-items: center; gap: 6px; flex: 0 0 auto; }
 
@@ -66,8 +66,8 @@
 }
 
 .office-status__btn.is-on {
-    background: var(--shiny-color-secondary-container, #D0D6DC);
-    color: var(--shiny-color-on-secondary-container, #3E4652);
+    background: var(--shiny-color-secondary-container);
+    color: var(--shiny-color-on-secondary-container);
 }
 
 .office-status__focus { padding: 0 6px; }

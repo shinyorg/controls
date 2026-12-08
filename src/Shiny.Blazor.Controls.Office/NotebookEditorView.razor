@@ -405,7 +405,7 @@
     // is drawing, so it has to follow light/dark with everything else.
     // The Ribbon's own stylesheet carries this; forwarding it unconditionally would beat any rule an
     // app writes against the ribbon, so only a caller-chosen value is passed on.
-    internal const string DefaultToolbarBackground = "var(--shiny-color-surface-container-low, #EFF4FB)";
+    internal const string DefaultToolbarBackground = "var(--shiny-color-surface-container-low)";
 
     [Parameter] public string ToolbarBackground { get; set; } = DefaultToolbarBackground;
 

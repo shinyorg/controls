@@ -98,7 +98,7 @@ public class DarkModeCoverageTests(ITestOutputHelper output)
         offenders.ShouldBeEmpty(
             "A colour [Parameter] is emitted as an inline style, so a literal default beats every " +
             "stylesheet and cannot be themed away - it is a permanent white toolbar, not a starting " +
-            "point. Use \"var(--shiny-color-…, #fallback)\"; a caller passing a value still pins it. " +
+            "point. Use \"var(--shiny-color-…)\"; a caller passing a value still pins it. " +
             "If the colour is genuinely semantic (a barcode, a scrim, a picked value), add the file " +
             "to Exempt with the reason.");
     }
@@ -153,98 +153,60 @@ public class DarkModeCoverageTests(ITestOutputHelper output)
     }
 
     /// <summary>
-    /// Every <c>var(--shiny-color-…, literal)</c> fallback in component CSS must be the Basic light
-    /// theme's own value for that token.
+    /// A theme token is never given a hex fallback: <c>var(--shiny-color-primary, #0055D9)</c> becomes
+    /// <c>var(--shiny-color-primary)</c>.
     /// </summary>
     /// <remarks>
     /// <para>
-    /// The fallback only paints when the theme stylesheet is not linked, so a wrong one is invisible
-    /// in every app that themes properly - and in the ones that do not, it is the whole design. Before
-    /// this scan there were 892 of them carrying up to 28 different values for a single token:
-    /// <c>--shiny-color-on-surface-variant</c> alone was #6b7280, #666, #9CA3AF and #374151 depending
-    /// on which control you happened to be reading.
+    /// The fallback only paints when the theme stylesheet is not linked - and since v2 the theme is
+    /// required (it carries the material layer and the motion tokens too). Before this rule there were
+    /// ~1,400 of them carrying up to 28 different values for a single token, so a mistyped token name did
+    /// not fail loudly: it rendered in whichever 2019-era colour sat beside it.
     /// </para>
     /// <para>
-    /// Asserting against the generated theme rather than merely against each other is deliberate. Two
-    /// controls agreeing on a colour the theme does not use is still wrong; it just fails as a set.
+    /// "Theme token" means a custom property shiny-theme.css declares. A component's own knob
+    /// (<c>--shiny-notch-surface</c>, <c>--shiny-dialog-floor</c>) is not one; its literal fallback IS
+    /// its default and stays.
     /// </para>
     /// </remarks>
     [Fact]
-    public void ColourFallbacksMatchTheTheme()
+    public void NoHexFallbacksOnThemeTokens()
     {
-        var theme = BasicLightTokens();
-        theme.ShouldNotBeEmpty("the generated BasicLightTheme.xaml is the source of truth for this scan");
+        var defined = ThemeTokens();
+        defined.ShouldNotBeEmpty("shiny-theme.css is the source of the token names");
 
-        var reference = new Regex(@"var\(\s*(--shiny-color-[a-z0-9-]+)\s*,\s*([^()]*?)\s*\)", RegexOptions.Compiled);
+        var reference = new Regex(@"var\(\s*(--shiny-[a-z0-9-]+)\s*,\s*(#[0-9A-Fa-f]{3,8})\s*\)", RegexOptions.Compiled);
         var offenders = new List<string>();
 
         foreach (var file in SourceFiles(".css", ".razor", ".cs"))
         {
-            var name = Path.GetFileName(file);
-
-            foreach (Match match in reference.Matches(File.ReadAllText(file)))
+            var lines = File.ReadAllLines(file);
+            for (var i = 0; i < lines.Length; i++)
             {
-                var token = match.Groups[1].Value;
-                var fallback = match.Groups[2].Value;
-
-                // A token the theme does not define has nothing to be checked against - that is what
-                // ThemeTokenCoverageTests is for.
-                if (!theme.TryGetValue(token, out var expected))
-                    continue;
-
-                if (!String.Equals(fallback, expected, StringComparison.OrdinalIgnoreCase))
-                    offenders.Add($"{name}: {token} falls back to {fallback}, theme says {expected}");
+                offenders.AddRange(reference
+                    .Matches(lines[i])
+                    .Where(m => defined.Contains(m.Groups[1].Value))
+                    .Select(m => $"{Path.GetFileName(file)}:{i + 1}  {m.Value}"));
             }
         }
 
-        foreach (var o in offenders.Distinct().Order(StringComparer.Ordinal))
-            output.WriteLine("FALLBACK DRIFT: " + o);
+        foreach (var o in offenders)
+            output.WriteLine("HEX FALLBACK: " + o);
 
         offenders.ShouldBeEmpty(
-            "a var() fallback is what the control paints when the consumer has not linked " +
-            "shiny-theme.css. Every one of them has to be that token's own value in the Basic light " +
-            "theme, or the unthemed rendering is a collage of six different design systems.");
+            "drop the hex fallback on a theme token - write var(--shiny-color-x), not " +
+            "var(--shiny-color-x, #hex). The theme is always linked, and a missing token should be " +
+            "visible rather than painted in a stale literal.");
     }
 
 
-    /// <summary>
-    /// Reads the generated MAUI light dictionary and maps its <c>Shiny.Color.X</c> keys onto the CSS
-    /// token names. The two hosts emit from the same table, so either one can stand for the contract;
-    /// the XAML is simply the easier of the two to parse without a CSS engine.
-    /// </summary>
-    static Dictionary<string, string> BasicLightTokens()
+    /// <summary>Every custom property the core theme declares.</summary>
+    static HashSet<string> ThemeTokens()
     {
-        var path = Path.Combine(
-            FindSrcRoot(), "Shiny.Maui.Controls", "Themes", "Generated", "BasicLightTheme.xaml");
-
-        if (!File.Exists(path))
-            return new Dictionary<string, string>(StringComparer.Ordinal);
-
-        var entries = Regex.Matches(
-            File.ReadAllText(path),
-            @"<Color x:Key=""Shiny\.Color\.(\w+)"">(#[0-9A-Fa-f]{6})</Color>"
-        );
-
-        return entries.ToDictionary(
-            m => "--shiny-color-" + Kebab(m.Groups[1].Value),
-            m => m.Groups[2].Value,
-            StringComparer.Ordinal
-        );
-    }
-
-    static string Kebab(string pascal)
-    {
-        var sb = new System.Text.StringBuilder(pascal.Length + 8);
-
-        for (var i = 0; i < pascal.Length; i++)
-        {
-            if (Char.IsUpper(pascal[i]) && i > 0)
-                sb.Append('-');
-
-            sb.Append(Char.ToLowerInvariant(pascal[i]));
-        }
-
-        return sb.ToString();
+        var path = Path.Combine(FindSrcRoot(), "Shiny.Blazor.Controls", "wwwroot", "css", "shiny-theme.css");
+        return Regex.Matches(File.ReadAllText(path), @"(--shiny-[a-z0-9-]+)\s*:")
+            .Select(m => m.Groups[1].Value)
+            .ToHashSet(StringComparer.Ordinal);
     }
 
 

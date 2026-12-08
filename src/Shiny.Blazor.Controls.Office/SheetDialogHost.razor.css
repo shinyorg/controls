@@ -13,10 +13,10 @@
     display: flex;
     flex-direction: column;
     max-height: calc(100vh - 32px);
-    border: 1px solid var(--shiny-color-outline-variant, #BBC7DF);
+    border: 1px solid var(--shiny-color-outline-variant);
     border-radius: 8px;
-    background: var(--shiny-color-surface-container-high, #E2E6EA);
-    color: var(--shiny-color-on-surface, #161C23);
+    background: var(--shiny-color-surface-container-high);
+    color: var(--shiny-color-on-surface);
     box-shadow: 0 12px 40px rgba(0, 0, 0, 0.28);
     font-size: 13px;
     outline: none;
@@ -32,7 +32,7 @@
     display: flex;
     gap: 2px;
     padding: 0 12px;
-    border-bottom: 1px solid var(--shiny-color-outline-variant, #BBC7DF);
+    border-bottom: 1px solid var(--shiny-color-outline-variant);
     overflow-x: auto;
 }
 
@@ -74,12 +74,12 @@
 }
 
 .sheet-dialog__caption {
-    color: var(--shiny-color-on-surface-variant, #3B475B);
+    color: var(--shiny-color-on-surface-variant);
 }
 
 .sheet-dialog__label {
     white-space: pre-line;
-    color: var(--shiny-color-on-surface-variant, #3B475B);
+    color: var(--shiny-color-on-surface-variant);
 }
 
 .sheet-dialog__input {
@@ -88,9 +88,9 @@
     min-width: 0;
     height: 28px;
     padding: 0 8px;
-    border: 1px solid var(--shiny-color-outline, #6C788D);
+    border: 1px solid var(--shiny-color-outline);
     border-radius: 4px;
-    background: var(--shiny-color-surface, #F6FAFE);
+    background: var(--shiny-color-surface);
     color: inherit;
     font: inherit;
 }
@@ -119,14 +119,14 @@
     gap: 4px;
     max-height: 200px;
     padding: 6px 8px;
-    border: 1px solid var(--shiny-color-outline-variant, #BBC7DF);
+    border: 1px solid var(--shiny-color-outline-variant);
     border-radius: 4px;
     overflow-y: auto;
 }
 
 .sheet-dialog__list {
     max-height: 220px;
-    border: 1px solid var(--shiny-color-outline-variant, #BBC7DF);
+    border: 1px solid var(--shiny-color-outline-variant);
     border-radius: 4px;
     overflow-y: auto;
 }
@@ -137,8 +137,8 @@
 }
 
 .sheet-dialog__row.is-active {
-    background: var(--shiny-color-secondary-container, #D0D6DC);
-    color: var(--shiny-color-on-secondary-container, #3E4652);
+    background: var(--shiny-color-secondary-container);
+    color: var(--shiny-color-on-secondary-container);
 }
 
 .sheet-dialog__row-title {
@@ -163,7 +163,7 @@
     width: 22px;
     height: 22px;
     padding: 0;
-    border: 1px solid var(--shiny-color-outline-variant, #BBC7DF);
+    border: 1px solid var(--shiny-color-outline-variant);
     border-radius: 3px;
     cursor: pointer;
 }
@@ -171,7 +171,7 @@
 .sheet-dialog__none {
     height: 22px;
     padding: 0 8px;
-    border: 1px solid var(--shiny-color-outline-variant, #BBC7DF);
+    border: 1px solid var(--shiny-color-outline-variant);
     border-radius: 3px;
     background: transparent;
     color: inherit;
@@ -190,8 +190,8 @@
     margin: 0 18px;
     padding: 6px 8px;
     border-radius: 4px;
-    background: var(--shiny-color-error-container, #F2CDCB);
-    color: var(--shiny-color-on-error-container, #832323);
+    background: var(--shiny-color-error-container);
+    color: var(--shiny-color-on-error-container);
 }
 
 .sheet-dialog__buttons {
@@ -206,7 +206,7 @@
     min-width: 72px;
     height: 30px;
     padding: 0 12px;
-    border: 1px solid var(--shiny-color-outline, #6C788D);
+    border: 1px solid var(--shiny-color-outline);
     border-radius: 4px;
     background: transparent;
     color: inherit;

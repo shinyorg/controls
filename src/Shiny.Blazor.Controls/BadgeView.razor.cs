@@ -18,9 +18,9 @@ public partial class BadgeView
 
     /// <summary>Badge fill color (any valid CSS color).</summary>
     // Mirrored in BadgeView.razor.css; only a caller-chosen value inlines. See StyleDefaults.
-    internal const string DefaultBadgeColor = "var(--shiny-color-error, #C20014)";
-    internal const string DefaultBadgeTextColor = "var(--shiny-color-on-error, #FFFFFF)";
-    internal const string DefaultBadgeBorderColor = "var(--shiny-color-surface, #F6FAFE)";
+    internal const string DefaultBadgeColor = "var(--shiny-color-error)";
+    internal const string DefaultBadgeTextColor = "var(--shiny-color-on-error)";
+    internal const string DefaultBadgeBorderColor = "var(--shiny-color-surface)";
     internal const string DefaultFontWeight = "var(--shiny-type-label-small-weight, 700)";
     internal const string DefaultBadgePadding = "calc(2px * var(--shiny-density-scale, 1)) calc(6px * var(--shiny-density-scale, 1))";
 

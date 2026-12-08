@@ -9,7 +9,7 @@
 .shiny-sigpad-title {
     text-align: center;
     font-size: var(--shiny-type-body-medium-size, 14px);
-    color: var(--shiny-color-on-surface-variant, #3B475B);
+    color: var(--shiny-color-on-surface-variant);
     padding: var(--shiny-spacing-1, 4px) 0 0;
 }
 
@@ -36,7 +36,7 @@
     border-radius: var(--shiny-shape-corner-small, 8px);
     font-size: var(--shiny-type-body-large-size, 16px);
     font-weight: 600;
-    color: var(--shiny-color-on-primary, #FFFFFF);
+    color: var(--shiny-color-on-primary);
     cursor: pointer;
 }
 
@@ -48,11 +48,11 @@
 /* The button paints live here so an app rule can beat them; SignaturePad.razor inlines a colour only
    where the caller chose one. */
 .shiny-sigpad-btn-cancel {
-    background: var(--shiny-color-on-surface-variant, #3B475B);
+    background: var(--shiny-color-on-surface-variant);
 }
 
 .shiny-sigpad-btn-sign {
-    background: var(--shiny-color-primary, #0055D9);
+    background: var(--shiny-color-primary);
 }
 
 .shiny-sigpad-btn-cancel:hover {

@@ -69,10 +69,10 @@ public partial class ChatView : IAsyncDisposable
     // green and white - both of which stayed exactly as light in dark mode, since these land as
     // inline styles. An app that wants the messenger look still sets them and that still pins.
     // Mirrored in ChatView.razor.css on .is-me/.is-other; only a caller-chosen value inlines.
-    internal const string DefaultMyBubbleColor = "var(--shiny-color-primary-container, #C2D8FA)";
-    internal const string DefaultMyTextColor = "var(--shiny-color-on-primary-container, #124294)";
-    internal const string DefaultOtherBubbleColor = "var(--shiny-color-surface-container-high, #E2E6EA)";
-    internal const string DefaultOtherTextColor = "var(--shiny-color-on-surface, #161C23)";
+    internal const string DefaultMyBubbleColor = "var(--shiny-color-primary-container)";
+    internal const string DefaultMyTextColor = "var(--shiny-color-on-primary-container)";
+    internal const string DefaultOtherBubbleColor = "var(--shiny-color-surface-container-high)";
+    internal const string DefaultOtherTextColor = "var(--shiny-color-on-surface)";
 
     [Parameter] public string MyBubbleColor { get; set; } = DefaultMyBubbleColor;
     [Parameter] public string MyTextColor { get; set; } = DefaultMyTextColor;

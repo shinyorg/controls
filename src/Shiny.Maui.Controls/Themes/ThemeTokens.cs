@@ -24,9 +24,9 @@ static class ThemeTokens
     /// <c>Shiny.Brush.Outline</c>.
     /// </summary>
     /// <remarks>
-    /// Both families are emitted from one list of roles, so there is a brush for every colour and the
-    /// two differ only in the group segment. It is a rewrite rather than a second lookup table because
-    /// a table would be a second thing to keep in step with the generator.
+    /// <c>ShinyTheme</c> writes both families from one list of roles, so there is a brush for every
+    /// colour and the two differ only in the group segment. It is a rewrite rather than a second lookup
+    /// table because a table would be a second thing to keep in step with the role list.
     /// </remarks>
     public static string AsBrush(this string colorKey) => colorKey.Replace(".Color.", ".Brush.");
 

@@ -30,7 +30,9 @@
 
     @if (isDropDownVisible && filteredItems is not null && filteredItems.Count > 0)
     {
-        <div class="shiny-ac-dropdown @DropDownClass">
+        @* the list scrolls, so the rim pseudo-element (which would scroll with it) is off; the inset
+           edge light in the popover shadow still draws the glass edge *@
+        <div class="shiny-ac-dropdown @DropDownClass" data-shiny-material="popover" data-shiny-material-rim="false">
             @foreach (var item in filteredItems)
             {
                 <div class="shiny-ac-item" @onmousedown="() => SelectItemAsync(item)" @onmousedown:preventDefault>

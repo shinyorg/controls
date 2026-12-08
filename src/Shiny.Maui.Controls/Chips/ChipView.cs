@@ -274,7 +274,7 @@ class ChipView : ContentView, ITapTarget
     void ApplyCornerRadius()
     {
         var shape = new RoundRectangle();
-        shape.SetCornerTokenOrValue(this.ChipCornerRadius, ShinyThemeKeys.Shape.CornerSmallRadius);
+        shape.SetCornerTokenOrValue(this.ChipCornerRadius, ShinyThemeKeys.Component.ChipContainerShapeRadius);
         this.border.StrokeShape = shape;
     }
 
@@ -284,6 +284,10 @@ class ChipView : ContentView, ITapTarget
         if (this.IsSelected)
         {
             var fill = this.SelectedChipBackgroundColor;
+
+            // Selection stays a solid, tonal fill in every theme: on glass it is what tells the
+            // selected chip from the rest at a glance.
+            ShinyMaterial.SetRole(this.border, null);
             ThemeProbe.Tint(this.border, VisualElement.BackgroundColorProperty, fill, ShinyThemeKeys.Color.SecondaryContainer);
             this.Ink(this.SelectedChipTextColor, fill, ShinyThemeKeys.Color.OnSecondaryContainer);
 
@@ -294,6 +298,11 @@ class ChipView : ContentView, ITapTarget
         else
         {
             var fill = this.ChipBackgroundColor;
+
+            // An unselected chip is a control surface: glass under a glass theme, transparent (its v1
+            // look) under a solid one, and an explicit fill or border colour opts out.
+            ShinyMaterial.Adopt(this.border, MaterialRole.Control, fill ?? this.ChipBorderColor, ShinyMaterial.HostFill);
+            ShinyMaterial.SetStrokeToken(this.border, ShinyThemeKeys.Brush.Outline);
 
             // No token for the unselected fill: an outlined chip is transparent by design, so the page
             // behind it shows through and a chip group over a card does not paint its own slab.

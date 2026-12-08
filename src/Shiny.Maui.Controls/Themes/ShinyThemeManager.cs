@@ -4,20 +4,34 @@ namespace Shiny.Maui.Controls.Themes;
 
 /// <summary>
 /// Applies the active <see cref="IShinyTheme"/> to the running application and keeps it in
-/// sync with the OS light/dark appearance. Controls consume the merged token resources via
-/// <c>SetDynamicResource</c>, so swapping the dictionary here restyles the whole control set
-/// live — no per-control work required.
+/// sync with the OS light/dark appearance and accessibility settings. Controls consume the merged
+/// token resources via <c>SetDynamicResource</c>, so swapping the dictionary here restyles the whole
+/// control set live — no per-control work required.
 /// </summary>
-public static class ShinyThemeManager
+/// <remarks>
+/// <para>Besides light/dark, the manager tracks the OS settings a theme renders differently under
+/// (<see cref="ShinyThemeEnvironment"/>): increase contrast, reduce transparency and reduce motion.
+/// Where the platform notifies — iOS, Windows, Android 14+ for contrast — a change re-applies the
+/// theme live; a <see cref="ShinyTheme"/> answers with the dictionary for the new environment, built
+/// once and cached. Elsewhere the settings are read when the theme is applied.</para>
+/// </remarks>
+public static partial class ShinyThemeManager
 {
     const string MapperKey = "ShinyThemeApply";
 
     static ResourceDictionary? applied;
     static bool hookedAppearance;
     static bool hookedHandlers;
+    static bool hookedEnvironment;
+    static double? contrastOverride;
+    static ShinyThemeEnvironment? environmentOverride;
+    static IThemeEnvironmentSource? environmentSource;
 
     /// <summary>The currently selected theme (may not yet be applied if the app has not started).</summary>
     public static IShinyTheme? CurrentTheme { get; private set; }
+
+    /// <summary>Raised after a theme, scheme or environment change has been applied to the application.</summary>
+    public static event EventHandler? ThemeApplied;
 
     /// <summary>
     /// Select the active theme. Safe to call during <c>UseShinyControls</c> (before the app
@@ -28,6 +42,95 @@ public static class ShinyThemeManager
         CurrentTheme = theme;
         if (Application.Current is not null)
             EnsureApplied();
+    }
+
+    /// <summary>
+    /// Pins the contrast level of every <see cref="ShinyTheme"/> (-1…1), overriding both the theme's
+    /// own and the OS increase-contrast setting. Null (the default) lets the theme and OS decide.
+    /// </summary>
+    public static double? ContrastOverride
+    {
+        get => contrastOverride;
+        set
+        {
+            contrastOverride = value is { } v ? Math.Clamp(v, -1, 1) : null;
+            Reapply();
+        }
+    }
+
+    /// <summary>The OS accessibility settings the theme is currently rendered for.</summary>
+    public static ShinyThemeEnvironment Environment
+    {
+        get
+        {
+            if (environmentOverride is { } forced)
+                return forced;
+
+            if (environmentSource is not null)
+                return environmentSource.Read();
+
+            return PlatformReadEnvironment();
+        }
+    }
+
+    /// <summary>
+    /// Forces the environment, ignoring the OS — for a settings screen that previews "reduce
+    /// transparency", or a test. Null goes back to reading the OS.
+    /// </summary>
+    public static void SetEnvironmentOverride(ShinyThemeEnvironment? environment)
+    {
+        environmentOverride = environment;
+        Reapply();
+    }
+
+    /// <summary>
+    /// Supplies the environment from somewhere the core package cannot read itself (the Desktop
+    /// add-on registers an AppKit source). Its <see cref="IThemeEnvironmentSource.Changed"/> re-applies
+    /// the theme.
+    /// </summary>
+    public static void SetEnvironmentSource(IThemeEnvironmentSource? source)
+    {
+        if (environmentSource is not null)
+            environmentSource.Changed -= OnEnvironmentChanged;
+
+        environmentSource = source;
+        if (source is not null)
+            source.Changed += OnEnvironmentChanged;
+
+        Reapply();
+    }
+
+    /// <summary>Re-reads the OS settings and re-applies the theme. Call when the app learns a setting changed that the platform does not announce.</summary>
+    public static void NotifyEnvironmentChanged() => Reapply();
+
+    static void OnEnvironmentChanged(object? sender, EventArgs e) => Reapply();
+
+    static void Reapply()
+    {
+        var app = Application.Current;
+        if (app is null || CurrentTheme is null)
+            return;
+
+        // OS notifications arrive on whatever thread the platform likes (Windows raises UISettings
+        // events off the UI thread), and swapping merged dictionaries re-resolves every view.
+        var dispatcher = TryGetDispatcher(app);
+        if (dispatcher is { IsDispatchRequired: true })
+            dispatcher.Dispatch(ApplyScheme);
+        else
+            ApplyScheme();
+    }
+
+    static IDispatcher? TryGetDispatcher(Application app)
+    {
+        try
+        {
+            return app.Dispatcher;
+        }
+        catch (InvalidOperationException)
+        {
+            // An Application built off a dispatcher thread (unit tests) has none to find.
+            return null;
+        }
     }
 
     /// <summary>
@@ -72,6 +175,21 @@ public static class ShinyThemeManager
             hookedAppearance = true;
         }
 
+        if (!hookedEnvironment)
+        {
+            hookedEnvironment = true;
+
+            // Best effort: a platform that cannot observe a setting simply never calls back, and the
+            // setting is still read every time the theme is applied.
+            try
+            {
+                PlatformObserveEnvironment(Reapply);
+            }
+            catch
+            {
+            }
+        }
+
         ApplyScheme();
     }
 
@@ -94,5 +212,12 @@ public static class ShinyThemeManager
 
         merged.Add(next);
         applied = next;
+        ThemeApplied?.Invoke(null, EventArgs.Empty);
     }
+
+    /// <summary>Reads the OS settings. Each platform supplies its own; plain .NET reports none.</summary>
+    private static partial ShinyThemeEnvironment PlatformReadEnvironment();
+
+    /// <summary>Subscribes to the OS notifications for those settings, where there are any.</summary>
+    static partial void PlatformObserveEnvironment(Action changed);
 }

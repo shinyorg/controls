@@ -1,7 +1,9 @@
 @namespace Shiny.Blazor.Controls
 @using Shiny.Blazor.Controls.Theming
-@implements IDisposable
+@using Microsoft.JSInterop
+@implements IAsyncDisposable
 @inject IShinyThemeService Theme
+@inject IJSRuntime JS
 
 @*
     Put one of these in the layout and the theme becomes a service call rather than a DOM trick.
@@ -13,6 +15,11 @@
 
     The scheme class and the token overrides go on <html> from the service, because color-scheme has
     to reach the browser's own widgets. See theme.js.
+
+    It also starts glass.js, which watches the document for [data-shiny-material] surfaces and adds
+    what CSS cannot do alone - refraction, pointer light, the press spring - and re-reads the recipes
+    whenever the pack or scheme changes. Without the host, glass is CSS-only (blur, tint, rim).
+    The "glass" pack slug resolves to Shiny.Blazor.Controls.Themes.Glass by the convention below.
 *@
 
 @if (this.Href is not null)
@@ -33,11 +40,67 @@
 
     string? Href => this.Theme.Pack is { } pack ? this.PackHref(pack) : null;
 
+    /// <summary>Start glass.js (refraction, pointer light, press springs). True by default.</summary>
+    [Parameter]
+    public bool EnableGlass { get; set; } = true;
+
+    IJSObjectReference? glass;
+    bool disposed;
+
     protected override void OnInitialized() => this.Theme.Changed += this.OnThemeChanged;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender || !this.EnableGlass)
+            return;
+
+        try
+        {
+            var imported = await this.JS.InvokeAsync<IJSObjectReference>("import", "./_content/Shiny.Blazor.Controls/glass.js");
+            if (this.disposed)
+            {
+                await imported.ReleaseLateAsync();
+                return;
+            }
+
+            this.glass = imported;
+            await this.glass.InvokeVoidAsync("start");
+        }
+        catch (JSDisconnectedException)
+        {
+        }
+        catch (JSException)
+        {
+        }
+        catch (OperationCanceledException)
+        {
+        }
+    }
 
     void OnThemeChanged(object? sender, EventArgs e) => this.InvokeAsync(this.StateHasChanged);
 
-    public void Dispose() => this.Theme.Changed -= this.OnThemeChanged;
+    public async ValueTask DisposeAsync()
+    {
+        this.disposed = true;
+        this.Theme.Changed -= this.OnThemeChanged;
+
+        if (this.glass is null)
+            return;
+
+        try
+        {
+            await this.glass.DisposeAsync();
+        }
+        catch (JSDisconnectedException)
+        {
+        }
+        catch (JSException)
+        {
+        }
+        catch (OperationCanceledException)
+        {
+        }
+    }
 
     static string Capitalize(string value) =>
         value.Length == 0 ? value : char.ToUpperInvariant(value[0]) + value[1..];

@@ -4,7 +4,7 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    background: var(--shiny-resizable-handle-color, var(--shiny-color-outline-variant, #BBC7DF));
+    background: var(--shiny-resizable-handle-color, var(--shiny-color-outline-variant));
     outline: none;
     touch-action: none;
     z-index: 1;
@@ -41,16 +41,16 @@
 .shiny-resizable-handle:hover,
 .shiny-resizable-handle.is-dragging,
 .shiny-resizable-handle:focus-visible {
-    background: var(--shiny-color-primary, #0055D9);
+    background: var(--shiny-color-primary);
 }
 
 .shiny-resizable-handle:focus-visible {
-    box-shadow: 0 0 0 2px var(--shiny-color-primary, #0055D9);
+    box-shadow: 0 0 0 2px var(--shiny-color-primary);
 }
 
 .shiny-resizable-handle[data-disabled] {
     cursor: default;
-    background: var(--shiny-resizable-handle-color, var(--shiny-color-outline-variant, #BBC7DF));
+    background: var(--shiny-resizable-handle-color, var(--shiny-color-outline-variant));
 }
 
 .shiny-resizable-grip {
@@ -59,9 +59,9 @@
     display: grid;
     gap: 2px;
     padding: 3px 2px;
-    border: var(--shiny-border-thin, 1px) solid var(--shiny-color-outline-variant, #BBC7DF);
+    border: var(--shiny-border-thin, 1px) solid var(--shiny-color-outline-variant);
     border-radius: var(--shiny-shape-corner-extra-small, 4px);
-    background: var(--shiny-color-surface-container-high, #E2E6EA);
+    background: var(--shiny-color-surface-container-high);
     pointer-events: none;
 }
 
@@ -78,5 +78,5 @@
 
 .shiny-resizable-grip span {
     border-radius: 50%;
-    background: var(--shiny-color-on-surface-variant, #3B475B);
+    background: var(--shiny-color-on-surface-variant);
 }

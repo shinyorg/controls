@@ -103,13 +103,13 @@ public partial class ShinyImage : IAsyncDisposable
     [Parameter] public bool ShowProgressText { get; set; } = true;
 
     /// <summary>Colour of the ring's progress arc.</summary>
-    [Parameter] public string RingColor { get; set; } = "var(--shiny-color-primary, #0055D9)";
+    [Parameter] public string RingColor { get; set; } = "var(--shiny-color-primary)";
 
     /// <summary>Colour of the ring's unfilled track.</summary>
-    [Parameter] public string RingTrackColor { get; set; } = "var(--shiny-color-surface-container-highest, #D7DCE1)";
+    [Parameter] public string RingTrackColor { get; set; } = "var(--shiny-color-surface-container-highest)";
 
     /// <summary>Colour of the ring's percentage label.</summary>
-    [Parameter] public string ProgressTextColor { get; set; } = "var(--shiny-color-on-surface, #161C23)";
+    [Parameter] public string ProgressTextColor { get; set; } = "var(--shiny-color-on-surface)";
 
     /// <summary>
     /// Skips the streamed fetch and lets the browser load the URL directly. No percentage, but no

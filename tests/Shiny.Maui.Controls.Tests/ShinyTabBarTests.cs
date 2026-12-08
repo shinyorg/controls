@@ -995,22 +995,15 @@ public class ShinyTabBarTests
     // ---------------------------------------------------------------------------------------------
 
     /// <summary>
-    /// Runs <paramref name="test"/> as though the head had Liquid Glass. The test host is plain
-    /// net11.0, where the real answer is permanently false — and every consequence of glass is gated
-    /// on that answer, so without the seam none of them could be asserted.
+    /// Runs <paramref name="test"/> as though the head had native glass. The test host is plain
+    /// net11.0, which has no material renderer — and every consequence of glass is gated on one being
+    /// able to sample the backdrop, so without the seam none of them could be asserted.
     /// </summary>
     static void WithGlass(Action test)
     {
-        Shiny.Maui.Controls.Infrastructure.GlassSurface.SupportOverride = true;
-        try
-        {
-            test();
-        }
-        finally
-        {
-            // A static that leaked would turn every later test in the collection into a glass one.
-            Shiny.Maui.Controls.Infrastructure.GlassSurface.SupportOverride = null;
-        }
+        // Disposed even on failure: a renderer that leaked would turn every later test into a glass one.
+        using var _ = FakeGlassRenderer.Install(out var __);
+        test();
     }
 
 
@@ -1018,7 +1011,7 @@ public class ShinyTabBarTests
     /// Merges a real theme, so the tokens the bar binds to resolve into values a test can read.
     /// </summary>
     static void MergeTheme()
-        => Application.Current!.Resources.MergedDictionaries.Add(new Themes.BasicLightTheme());
+        => Application.Current!.Resources.MergedDictionaries.Add(new Themes.BasicTheme().Light);
 
 
     [Fact]

@@ -38,18 +38,18 @@ public class MarkdownTheme
     /// </remarks>
     public static MarkdownTheme Themed => new()
     {
-        TextColor = "var(--shiny-color-on-surface, #161C23)",
-        MutedTextColor = "var(--shiny-color-on-surface-variant, #3B475B)",
-        LinkColor = "var(--shiny-color-primary, #0055D9)",
-        CodeBackgroundColor = "var(--shiny-color-surface-container-high, #E2E6EA)",
-        CodeTextColor = "var(--shiny-color-tertiary, #6A4CAD)",
-        CodeBlockBackgroundColor = "var(--shiny-color-inverse-surface, #161C23)",
-        CodeBlockTextColor = "var(--shiny-color-inverse-on-surface, #F6FAFE)",
-        BlockquoteBorderColor = "var(--shiny-color-outline, #6C788D)",
-        BlockquoteBackgroundColor = "var(--shiny-color-surface-container, #E8EEF6)",
-        HorizontalRuleColor = "var(--shiny-color-outline-variant, #BBC7DF)",
-        TableBorderColor = "var(--shiny-color-outline-variant, #BBC7DF)",
-        TableHeaderBackgroundColor = "var(--shiny-color-surface-container-high, #E2E6EA)"
+        TextColor = "var(--shiny-color-on-surface)",
+        MutedTextColor = "var(--shiny-color-on-surface-variant)",
+        LinkColor = "var(--shiny-color-primary)",
+        CodeBackgroundColor = "var(--shiny-color-surface-container-high)",
+        CodeTextColor = "var(--shiny-color-tertiary)",
+        CodeBlockBackgroundColor = "var(--shiny-color-inverse-surface)",
+        CodeBlockTextColor = "var(--shiny-color-inverse-on-surface)",
+        BlockquoteBorderColor = "var(--shiny-color-outline)",
+        BlockquoteBackgroundColor = "var(--shiny-color-surface-container)",
+        HorizontalRuleColor = "var(--shiny-color-outline-variant)",
+        TableBorderColor = "var(--shiny-color-outline-variant)",
+        TableHeaderBackgroundColor = "var(--shiny-color-surface-container-high)"
     };
 
     public static MarkdownTheme Light => new();

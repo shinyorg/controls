@@ -1,0 +1,177 @@
+/* Shiny Controls - the material layer.
+
+   Paints any element that says what it is made of:
+
+       <div data-shiny-material="sheet">…</div>          (or class="shiny-material-sheet")
+
+   from that role's recipe in the theme (--shiny-material-{role}-*): the fill, the backdrop filter
+   (blur + saturation, plus refraction where glass.js can add it), a specular rim and the shadow.
+   Roles: bar, sheet, popover, card, control, scrim.
+
+   Imported by shiny-theme.css, so linking the theme is enough. Every painting rule here sits inside
+   :where() - zero specificity - so a control's own stylesheet, or an app's, always wins. Controls in
+   this library read the same tokens directly in their scoped CSS and add the attribute so they also
+   get the backdrop and the rim.
+
+   What is not here: the per-element refraction map, pointer-tracked light and the press spring.
+   Those need geometry and live in glass.js, started by ShinyThemeHost; without it (or without JS at
+   all, e.g. a prerendered page) a glass surface is still blur + tint + rim + specular. */
+
+/* ---- which recipe applies --------------------------------------------------------------------- */
+
+[data-shiny-material="bar"], .shiny-material-bar {
+    --shiny-m-fill: var(--shiny-material-bar-fill);
+    --shiny-m-backdrop: var(--shiny-material-bar-backdrop);
+    --shiny-m-rim: var(--shiny-material-bar-rim);
+    --shiny-m-specular: var(--shiny-material-bar-specular);
+    --shiny-m-shadow: var(--shiny-material-bar-shadow);
+    --shiny-m-reduced: var(--shiny-material-bar-reduced);
+}
+
+[data-shiny-material="sheet"], .shiny-material-sheet {
+    --shiny-m-fill: var(--shiny-material-sheet-fill);
+    --shiny-m-backdrop: var(--shiny-material-sheet-backdrop);
+    --shiny-m-rim: var(--shiny-material-sheet-rim);
+    --shiny-m-specular: var(--shiny-material-sheet-specular);
+    --shiny-m-shadow: var(--shiny-material-sheet-shadow);
+    --shiny-m-reduced: var(--shiny-material-sheet-reduced);
+}
+
+[data-shiny-material="popover"], .shiny-material-popover {
+    --shiny-m-fill: var(--shiny-material-popover-fill);
+    --shiny-m-backdrop: var(--shiny-material-popover-backdrop);
+    --shiny-m-rim: var(--shiny-material-popover-rim);
+    --shiny-m-specular: var(--shiny-material-popover-specular);
+    --shiny-m-shadow: var(--shiny-material-popover-shadow);
+    --shiny-m-reduced: var(--shiny-material-popover-reduced);
+}
+
+[data-shiny-material="card"], .shiny-material-card {
+    --shiny-m-fill: var(--shiny-material-card-fill);
+    --shiny-m-backdrop: var(--shiny-material-card-backdrop);
+    --shiny-m-rim: var(--shiny-material-card-rim);
+    --shiny-m-specular: var(--shiny-material-card-specular);
+    --shiny-m-shadow: var(--shiny-material-card-shadow);
+    --shiny-m-reduced: var(--shiny-material-card-reduced);
+}
+
+[data-shiny-material="control"], .shiny-material-control {
+    --shiny-m-fill: var(--shiny-material-control-fill);
+    --shiny-m-backdrop: var(--shiny-material-control-backdrop);
+    --shiny-m-rim: var(--shiny-material-control-rim);
+    --shiny-m-specular: var(--shiny-material-control-specular);
+    --shiny-m-shadow: var(--shiny-material-control-shadow);
+    --shiny-m-reduced: var(--shiny-material-control-reduced);
+}
+
+[data-shiny-material="scrim"], .shiny-material-scrim {
+    --shiny-m-fill: var(--shiny-material-scrim-fill);
+    --shiny-m-backdrop: var(--shiny-material-scrim-backdrop);
+    --shiny-m-rim: 0;
+    --shiny-m-specular: 0;
+    --shiny-m-shadow: none;
+    --shiny-m-reduced: var(--shiny-material-scrim-reduced);
+}
+
+/* ---- painting ---------------------------------------------------------------------------------- */
+
+:where([data-shiny-material], .shiny-material-bar, .shiny-material-sheet, .shiny-material-popover, .shiny-material-card, .shiny-material-control, .shiny-material-scrim) {
+    position: relative;
+    background: var(--shiny-m-fill);
+    box-shadow: var(--shiny-m-shadow);
+    -webkit-backdrop-filter: var(--shiny-m-backdrop);
+    backdrop-filter: var(--shiny-m-backdrop);
+}
+
+/* The rim: a 1px ring cut out of a gradient with mask-composite, so it follows any border-radius
+   (a border would add to the box, an outline cannot be a gradient). Brightest where the light is,
+   which is what reads as a curved, polished edge rather than a stroke. Invisible at rim 0 - the
+   solid recipes - and a positioned pseudo-element that only covers the 1px edge, so it never sits
+   over content. */
+:where([data-shiny-material], .shiny-material-bar, .shiny-material-sheet, .shiny-material-popover, .shiny-material-card, .shiny-material-control, .shiny-material-scrim):not([data-shiny-material="scrim"], .shiny-material-scrim, [data-shiny-material-rim="false"])::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    padding: var(--shiny-material-rim-width, 1px);
+    border-radius: inherit;
+    pointer-events: none;
+    opacity: var(--shiny-m-rim);
+    background:
+        radial-gradient(120% 120% at var(--shiny-glass-light-x) var(--shiny-glass-light-y),
+            rgb(255 255 255 / 0.95), rgb(255 255 255 / 0.35) 45%, rgb(255 255 255 / 0.15) 70%),
+        linear-gradient(rgb(255 255 255 / 0.2), rgb(255 255 255 / 0.2));
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+}
+
+/* A glass surface that glass.js has given a refraction map. The filter id is per element (the map
+   depends on its size and radius); glass.js writes it to --shiny-glass-lens. Chromium only - see
+   glass.js for the probe - so this is additionally gated on the browser accepting url() at all. */
+@supports (backdrop-filter: url(#a) blur(1px)) {
+    :where([data-shiny-glass-lens]) {
+        backdrop-filter: var(--shiny-glass-lens) var(--shiny-m-backdrop);
+    }
+}
+
+/* Press response. glass.js drives --shiny-glass-press 0..1 on a spring; without it this is inert. */
+:where([data-shiny-glass-interactive]) {
+    scale: calc(1 + var(--shiny-glass-press) * var(--shiny-glass-press-scale, 0.04));
+}
+
+/* The travelling selection lens glass.js adds to tab bars and segmented controls. It sits behind
+   the items (z-index -1 inside the host's own stacking context), above the host's background. */
+.shiny-glass-lens-host {
+    isolation: isolate;
+}
+
+.shiny-glass-lens {
+    position: absolute;
+    top: 0;
+    left: 0;
+    pointer-events: none;
+    border-radius: var(--shiny-glass-lens-radius, var(--shiny-shape-corner-full));
+    z-index: -1;
+    will-change: transform, width, height;
+}
+
+/* ---- concentric corners ------------------------------------------------------------------------
+   Glass needs nested corners to share a centre: inner radius = outer radius - inset. Put
+   .shiny-concentric on a container; its direct children get the matching inner radius. Override
+   --shiny-concentric-radius / --shiny-concentric-inset on the container to retune both at once. */
+.shiny-concentric {
+    --shiny-concentric-radius: var(--shiny-shape-corner-extra-large);
+    --shiny-concentric-inset: var(--shiny-spacing-2);
+    border-radius: var(--shiny-concentric-radius);
+    padding: var(--shiny-concentric-inset);
+}
+
+.shiny-concentric > * {
+    border-radius: max(var(--shiny-shape-corner-extra-small), calc(var(--shiny-concentric-radius) - var(--shiny-concentric-inset)));
+}
+
+/* ---- accessibility ---------------------------------------------------------------------------
+   The theme tokens already collapse to solid / high contrast (shiny-theme.css). These rules catch a
+   surface that restates its recipe inline (GlassSurface Glass="true", FrostedGlass): an inline custom
+   property beats any selector, so the fallback has to be on the painted properties themselves. */
+@media (prefers-reduced-transparency: reduce) {
+    [data-shiny-material][data-shiny-material] {
+        --shiny-glass-light-x: 30%;
+        --shiny-glass-light-y: 0%;
+        --shiny-m-fill: var(--shiny-m-reduced);
+        -webkit-backdrop-filter: none !important;
+        backdrop-filter: none !important;
+    }
+}
+
+@media (prefers-contrast: more) {
+    [data-shiny-material][data-shiny-material]:not([data-shiny-material="scrim"]) {
+        --shiny-m-rim: 0.6;
+        --shiny-m-fill: var(--shiny-m-reduced);
+    }
+}
+
+.shiny-contrast-high [data-shiny-material][data-shiny-material]:not([data-shiny-material="scrim"]) {
+    --shiny-m-rim: 0.6;
+    --shiny-m-fill: var(--shiny-m-reduced);
+}

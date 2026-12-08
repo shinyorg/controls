@@ -30,8 +30,8 @@
     [Parameter] public string? Icon { get; set; }
     [Parameter] public string? Text { get; set; }
     // Mirrored in Fab.razor.css; only a caller-chosen value inlines. See StyleDefaults.
-    internal const string DefaultFabBackgroundColor = "var(--shiny-color-primary, #0055D9)";
-    internal const string DefaultTextColor = "var(--shiny-color-on-primary, #FFFFFF)";
+    internal const string DefaultFabBackgroundColor = "var(--shiny-color-primary)";
+    internal const string DefaultTextColor = "var(--shiny-color-on-primary)";
 
     [Parameter] public string FabBackgroundColor { get; set; } = DefaultFabBackgroundColor;
     [Parameter] public string TextColor { get; set; } = DefaultTextColor;

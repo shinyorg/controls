@@ -198,6 +198,7 @@ sealed class DialogView : ContentView
             StrokeShape = new RoundRectangle { CornerRadius = this.config.CornerRadius }
         }
         .WithElevation(ShinyThemeKeys.Elevation.Level5);
+        ShinyMaterial.Adopt(border, MaterialRole.Sheet, this.config.BackgroundColor, ShinyMaterial.HostFill);
         ApplyColor(border, VisualElement.BackgroundColorProperty, this.config.BackgroundColor, ShinyThemeKeys.Color.Surface, FallbackSurface);
         return border;
     }

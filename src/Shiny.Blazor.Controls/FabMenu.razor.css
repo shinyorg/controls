@@ -14,7 +14,7 @@
 
 /* The scrim colour default, mirrored so an app rule can beat it. */
 .shiny-fab-backdrop {
-    background: var(--shiny-color-scrim, #000000);
+    background: var(--shiny-color-scrim);
     position: fixed;
     inset: 0;
     transition: opacity 200ms ease;
@@ -70,6 +70,11 @@
     line-height: 1;
     white-space: nowrap;
     box-sizing: border-box;
+    border: none;
+    /* the item defaults - a component token over primary, so a pack can restyle every pill (Themes.Glass
+       makes them tinted glass); FabMenuItem.FabBackgroundColor / TextColor still pin one inline */
+    background: var(--shiny-fabmenu-item-container-color, var(--shiny-color-primary));
+    color: var(--shiny-fabmenu-item-on-container-color, var(--shiny-color-on-primary));
     transition: transform 140ms cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 140ms ease, filter 140ms ease;
 }
 

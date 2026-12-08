@@ -56,6 +56,10 @@ public static class DesktopMauiAppBuilderExtensions
         AddTrayIcon(builder.Services);
         AddGlobalHotKeys(builder.Services);
         AttachKeyboardShortcuts();
+#if MACOS
+        // The theme's glass and accessibility environment on AppKit, which core has no build for.
+        Shiny.Maui.Controls.Desktop.Theming.MaterialPlatform.Install();
+#endif
         builder.Services.TryAddSingleton<DockableContentRegistry>();
 #if !ANDROID && !IOS && !MACCATALYST
         builder.Services.TryAddSingleton(cfg.NotchOptions);

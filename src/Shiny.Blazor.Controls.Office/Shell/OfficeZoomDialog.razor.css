@@ -20,11 +20,11 @@
 .office-zoom-dialog__custom input {
     width: 80px;
     padding: 4px 8px;
-    border: 1px solid var(--shiny-color-outline, #6C788D);
+    border: 1px solid var(--shiny-color-outline);
     border-radius: 4px;
-    background: var(--shiny-color-surface, #F6FAFE);
-    color: var(--shiny-color-on-surface, #161C23);
+    background: var(--shiny-color-surface);
+    color: var(--shiny-color-on-surface);
     font: inherit;
 }
 
-.office-zoom-dialog__preview { color: var(--shiny-color-on-surface-variant, #3B475B); font-size: 13px; }
+.office-zoom-dialog__preview { color: var(--shiny-color-on-surface-variant); font-size: 13px; }

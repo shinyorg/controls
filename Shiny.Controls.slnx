@@ -42,6 +42,7 @@
     <Project Path="src/Shiny.Maui.Controls.Themes.Material/Shiny.Maui.Controls.Themes.Material.csproj" />
     <Project Path="src/Shiny.Maui.Controls.Themes.Terminal/Shiny.Maui.Controls.Themes.Terminal.csproj" />
     <Project Path="src/Shiny.Maui.Controls.Themes.Aurora/Shiny.Maui.Controls.Themes.Aurora.csproj" />
+    <Project Path="src/Shiny.Maui.Controls.Themes.Glass/Shiny.Maui.Controls.Themes.Glass.csproj" />
     <Project Path="src/Shiny.Maui.Controls.Desktop/Shiny.Maui.Controls.Desktop.csproj" />
     <Project Path="src/Shiny.Maui.Controls.Foldables/Shiny.Maui.Controls.Foldables.csproj" />
     <Project Path="src/Shiny.Maui.Controls.Markdown/Shiny.Maui.Controls.Markdown.csproj" />
@@ -87,7 +88,7 @@
     <Project Path="src/Shiny.Blazor.Controls.Themes.Material/Shiny.Blazor.Controls.Themes.Material.csproj" />
     <Project Path="src/Shiny.Blazor.Controls.Themes.Terminal/Shiny.Blazor.Controls.Themes.Terminal.csproj" />
     <Project Path="src/Shiny.Blazor.Controls.Themes.Aurora/Shiny.Blazor.Controls.Themes.Aurora.csproj" />
-    <Project Path="tools/ShinyThemeGen/ShinyThemeGen.csproj" />
+    <Project Path="src/Shiny.Blazor.Controls.Themes.Glass/Shiny.Blazor.Controls.Themes.Glass.csproj" />
     <Project Path="tests/Shiny.Maui.Controls.MermaidDiagrams.Tests/Shiny.Maui.Controls.MermaidDiagrams.Tests.csproj" />
     <Project Path="tests/Shiny.Maui.Controls.Camera.Tests/Shiny.Maui.Controls.Camera.Tests.csproj" />
     <Project Path="tests/Shiny.Maui.Controls.Tests/Shiny.Maui.Controls.Tests.csproj" />

@@ -4,7 +4,7 @@
     width: 100%;
     min-height: 60px;
     overflow: hidden;
-    border: var(--shiny-border-thin, 1px) solid var(--shiny-sigview-border-color, var(--shiny-color-outline-variant, #BBC7DF));
+    border: var(--shiny-border-thin, 1px) solid var(--shiny-sigview-border-color, var(--shiny-color-outline-variant));
     border-radius: var(--shiny-sigview-radius, var(--shiny-shape-corner-small, 8px));
 }
 

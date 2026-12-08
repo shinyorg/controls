@@ -17,7 +17,7 @@
 }
 
 .shiny-cast-button:focus-visible {
-    outline: var(--shiny-border-medium, 2px) solid var(--shiny-color-primary, #0055D9);
+    outline: var(--shiny-border-medium, 2px) solid var(--shiny-color-primary);
     outline-offset: 1px;
 }
 
@@ -27,5 +27,5 @@
 }
 
 .shiny-cast-button-active {
-    color: var(--shiny-cast-button-active-color, var(--shiny-color-primary, #0055D9));
+    color: var(--shiny-cast-button-active-color, var(--shiny-color-primary));
 }

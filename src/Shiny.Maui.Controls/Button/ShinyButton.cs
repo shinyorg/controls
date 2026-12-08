@@ -148,7 +148,7 @@ public partial class ShinyButton : ContentView, ITapTarget
         {
             Padding = new Thickness(16, 10),
             StrokeThickness = 0,
-            StrokeShape = new RoundRectangle().WithCornerRadius(ShinyThemeKeys.Shape.CornerMediumRadius),
+            StrokeShape = new RoundRectangle().WithCornerRadius(ShinyThemeKeys.Component.ButtonContainerShapeRadius),
             Content = this.rootGrid,
             HorizontalOptions = LayoutOptions.Fill,
             VerticalOptions = LayoutOptions.Fill
@@ -319,7 +319,7 @@ public partial class ShinyButton : ContentView, ITapTarget
         if (this.segmentCorners is CornerRadius corners)
             shape.CornerRadius = corners;
         else
-            shape.SetCornerTokenOrValue(this.CornerRadius, ShinyThemeKeys.Shape.CornerMediumRadius);
+            shape.SetCornerTokenOrValue(this.CornerRadius, ShinyThemeKeys.Component.ButtonContainerShapeRadius);
 
         this.border.StrokeShape = shape;
     }

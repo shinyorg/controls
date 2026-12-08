@@ -69,7 +69,7 @@ public abstract class AppLayoutBorderedRegionBase : AppLayoutRegionBase
             : LayoutAttributes.Px(this.BorderWidth.Value);
 
         var color = this.BorderColor
-            ?? "var(--shiny-layout-border-color,var(--shiny-color-outline-variant, #BBC7DF))";
+            ?? "var(--shiny-layout-border-color,var(--shiny-color-outline-variant))";
 
         return $"border-{edge}:{width} solid {color};";
     }

@@ -15,6 +15,6 @@
 }
 
 .shiny-avatar-group ::deep .shiny-avatar-overflow {
-    --shiny-avatar-fill: var(--shiny-color-surface-container-highest, #D7DCE1);
-    --shiny-avatar-ink: var(--shiny-color-on-surface-variant, #3B475B);
+    --shiny-avatar-fill: var(--shiny-color-surface-container-highest);
+    --shiny-avatar-ink: var(--shiny-color-on-surface-variant);
 }

@@ -24,7 +24,7 @@
     position: relative;
     cursor: pointer;
     border-radius: var(--shiny-shape-corner-extra-small, 4px);
-    background: var(--shiny-color-surface-variant, #E8EEF6);
+    background: var(--shiny-color-surface-variant);
 }
 
 .shiny-gs-horizontal .shiny-gs-track {
@@ -38,7 +38,7 @@
 .shiny-gs-thumb {
     position: absolute;
     box-sizing: border-box;
-    background: var(--shiny-color-surface, #F6FAFE);
+    background: var(--shiny-color-surface);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -89,8 +89,8 @@
 
 .shiny-gs-tooltip-badge {
     position: relative;
-    background: var(--shiny-color-inverse-surface, #161C23);
-    color: var(--shiny-color-inverse-on-surface, #F6FAFE);
+    background: var(--shiny-color-inverse-surface);
+    color: var(--shiny-color-inverse-on-surface);
     padding: var(--shiny-spacing-1, 4px) calc(10px * var(--shiny-density-scale, 1));
     border-radius: var(--shiny-shape-corner-extra-small, 4px);
     white-space: nowrap;
@@ -109,7 +109,7 @@
 }
 
 .shiny-gs-horizontal .shiny-gs-tooltip-pointer {
-    border-top-color: var(--shiny-color-inverse-surface, #161C23);
+    border-top-color: var(--shiny-color-inverse-surface);
     bottom: -6px;
     left: 50%;
     transform: translateX(-50%);
@@ -119,7 +119,7 @@
 }
 
 .shiny-gs-vertical .shiny-gs-tooltip-pointer {
-    border-left-color: var(--shiny-color-inverse-surface, #161C23);
+    border-left-color: var(--shiny-color-inverse-surface);
     right: -6px;
     top: 50%;
     transform: translateY(-50%);
@@ -147,7 +147,7 @@
 }
 
 .shiny-gs-mark {
-    background: var(--shiny-color-surface, #F6FAFE);
+    background: var(--shiny-color-surface);
 }
 
 .shiny-gs-mark-dot {
@@ -156,7 +156,7 @@
 
 .shiny-gs-mark-label {
     position: absolute;
-    color: var(--shiny-color-on-surface-variant, #3B475B);
+    color: var(--shiny-color-on-surface-variant);
     pointer-events: none;
     white-space: nowrap;
     line-height: 1.2;
@@ -176,7 +176,7 @@
 }
 
 .shiny-gs-mark-bubble {
-    background: var(--shiny-color-surface, #F6FAFE);
+    background: var(--shiny-color-surface);
     padding: 3px 8px;
     border-radius: var(--shiny-shape-corner-full, 999px);
     font-weight: 500;

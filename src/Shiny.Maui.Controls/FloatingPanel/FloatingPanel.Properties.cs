@@ -98,6 +98,7 @@ public partial class FloatingPanel
         propertyChanged: (b, _, n) => StyleGuard.WhenReady(b, typeof(FloatingPanel), () =>
             {
                 var panel = (FloatingPanel)b;
+                ShinyMaterial.Adopt(panel.sheetContainer, MaterialRole.Sheet, (Color?)n, ShinyMaterial.HostFill);
                 ThemeProbe.Tint(panel.sheetContainer, VisualElement.BackgroundColorProperty,
                     (Color?)n, ShinyThemeKeys.Color.SurfaceContainerLow);
             }));

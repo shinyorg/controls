@@ -36,8 +36,8 @@ public partial class SkeletonView
 
     /// <summary>Base fill color of placeholder shapes.</summary>
     // Mirrored in SkeletonView.razor.css; only a caller-chosen value inlines. See StyleDefaults.
-    internal const string DefaultBaseColor = "var(--shiny-color-surface-container-high, #E2E6EA)";
-    internal const string DefaultHighlightColor = "color-mix(in srgb, var(--shiny-color-on-surface, #161C23) 22%, transparent)";
+    internal const string DefaultBaseColor = "var(--shiny-color-surface-container-high)";
+    internal const string DefaultHighlightColor = "color-mix(in srgb, var(--shiny-color-on-surface) 22%, transparent)";
 
     [Parameter] public string BaseColor { get; set; } = DefaultBaseColor;
 

@@ -65,7 +65,7 @@ public partial class TreeView<TItem> : IAsyncDisposable
     [Parameter] public double IndentSize { get; set; } = 20;
     [Parameter] public double ChevronSize { get; set; } = 14;
     // Mirrored in the component stylesheet; only a caller-chosen value inlines. See StyleDefaults.
-    internal const string DefaultChevronColor = "var(--shiny-color-on-surface-variant, #3B475B)";
+    internal const string DefaultChevronColor = "var(--shiny-color-on-surface-variant)";
 
     [Parameter] public string ChevronColor { get; set; } = DefaultChevronColor;
     [Parameter] public bool ShowGuideLines { get; set; } = false;

@@ -275,7 +275,7 @@ public class ShinyNavBarTests
     public void TheShadowCanBeTurnedOffAndBackOn()
     {
         // The shadow is a dynamic resource, so it is only a Shadow once a theme is merged.
-        Application.Current!.Resources.MergedDictionaries.Add(new Themes.BasicLightTheme());
+        Application.Current!.Resources.MergedDictionaries.Add(new Themes.BasicTheme().Light);
 
         var bar = Build();
         bar.Surface.Shadow.ShouldNotBeNull();

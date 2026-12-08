@@ -25,12 +25,12 @@
              where a field read before it is built goes unnoticed until the control is put on a page. -->
         <ProjectReference Include="..\..\src\Shiny.Maui.Controls.Office\Shiny.Maui.Controls.Office.csproj"/>
 
-        <!-- The theme packs, so ThemeContrastTests asserts about every theme that ships rather than
-             only the built-in one. They are content-only (a generated dictionary each), so this costs
-             the test run nothing. -->
+        <!-- The theme packs, so ThemeContrastTests and ShinyThemeRuntimeTests assert about every theme
+             that ships rather than only the built-in one. Each is one small ShinyTheme class. -->
         <ProjectReference Include="..\..\src\Shiny.Maui.Controls.Themes.Aurora\Shiny.Maui.Controls.Themes.Aurora.csproj"/>
         <ProjectReference Include="..\..\src\Shiny.Maui.Controls.Themes.Material\Shiny.Maui.Controls.Themes.Material.csproj"/>
         <ProjectReference Include="..\..\src\Shiny.Maui.Controls.Themes.Ocean\Shiny.Maui.Controls.Themes.Ocean.csproj"/>
         <ProjectReference Include="..\..\src\Shiny.Maui.Controls.Themes.Terminal\Shiny.Maui.Controls.Themes.Terminal.csproj"/>
+        <ProjectReference Include="..\..\src\Shiny.Maui.Controls.Themes.Glass\Shiny.Maui.Controls.Themes.Glass.csproj"/>
     </ItemGroup>
 </Project>

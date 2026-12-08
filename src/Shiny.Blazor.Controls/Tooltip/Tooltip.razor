@@ -34,7 +34,7 @@
      @onclick="OnBubbleClickAsync"
      @attributes="AdditionalAttributes">
 
-    <div class="shiny-tooltip__card">
+    <div class="shiny-tooltip__card" data-shiny-material="popover">
         @if (!string.IsNullOrWhiteSpace(Title))
         {
             <div class="shiny-tooltip__title">@Title</div>

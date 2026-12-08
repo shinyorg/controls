@@ -11,7 +11,7 @@
     height: 8px;
     overflow: hidden;
     border-radius: var(--shiny-shape-corner-extra-small, 4px);
-    background: var(--shiny-color-surface-container-highest, #D7DCE1);
+    background: var(--shiny-color-surface-container-highest);
 }
 
 /* Segmented: the track itself is transparent and each step paints its own track colour. */
@@ -29,13 +29,13 @@
     height: 100%;
     overflow: hidden;
     border-radius: var(--shiny-shape-corner-extra-small, 4px);
-    background: var(--shiny-color-surface-container-highest, #D7DCE1);
+    background: var(--shiny-color-surface-container-highest);
 }
 
 .shiny-pb-fill {
     height: 100%;
     border-radius: var(--shiny-shape-corner-extra-small, 4px);
-    background: var(--shiny-color-primary, #0055D9);
+    background: var(--shiny-color-primary);
     /* Symmetric on purpose: a value that drops drains back rather than snapping. */
     transition: width var(--fill-duration, 250ms) var(--fill-easing, cubic-bezier(0.33, 1, 0.68, 1));
     position: relative;
@@ -84,7 +84,7 @@
 
 .shiny-pb-text {
     position: absolute;
-    color: var(--shiny-color-on-primary, #FFFFFF);
+    color: var(--shiny-color-on-primary);
     font-size: var(--shiny-type-label-small-size, 11px);
     top: 50%;
     left: 50%;

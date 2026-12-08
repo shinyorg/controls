@@ -30,7 +30,7 @@ public class OutlinedBorderStrokeTests(ITestOutputHelper output)
         TestDispatcherProvider.Install();
         TestDispatcherProvider.Instance.Timers.Clear();
         var app = new Application();
-        app.Resources.MergedDictionaries.Add(new BasicLightTheme());
+        app.Resources.MergedDictionaries.Add(new BasicTheme().Light);
 
         var offenders = new List<string>();
         var built = 0;

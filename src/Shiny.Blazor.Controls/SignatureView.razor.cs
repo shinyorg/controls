@@ -33,7 +33,7 @@ public partial class SignatureView : IAsyncDisposable
     string? lastOptions;
 
     // Mirrored in SignatureView.razor.css; only a caller-chosen value inlines. See StyleDefaults.
-    internal const string DefaultBorderColor = "var(--shiny-color-outline-variant, #BBC7DF)";
+    internal const string DefaultBorderColor = "var(--shiny-color-outline-variant)";
     internal const double DefaultCornerRadius = 8;
 
     /// <summary>The ink. Any CSS colour.</summary>

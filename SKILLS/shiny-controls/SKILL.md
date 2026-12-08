@@ -1024,6 +1024,7 @@ references:
   - resizable.md
   - pickers.md
   - frosted-glass.md
+  - theming.md
   - toast.md
   - dialogs.md
   - modal.md
@@ -1750,10 +1751,20 @@ When generating code with Shiny.Maui.Controls:
   Put the accent token on whatever element carries the control's identity, **and** take its radius,
   size, stroke width and shadow from tokens too.
 - **Theme packs.** Basic ships in the core packages and applies automatically. The rest install
-  separately — `Shiny.{Maui,Blazor}.Controls.Themes.{Ocean,Material,Terminal,Aurora}`. On MAUI select
-  one with `cfg.UseOceanTheme()` / `.UseMaterialTheme()` / `.UseTerminalTheme()` / `.UseAuroraTheme()`
-  inside `UseShinyControls`; on Blazor `<link>` the pack stylesheet *after* the core
-  `shiny-theme.css` so it overrides `:root`.
+  separately — `Shiny.{Maui,Blazor}.Controls.Themes.{Material,Glass,Ocean,Terminal,Aurora}`. On MAUI
+  select one with `cfg.UseMaterialTheme()` / `.UseGlassTheme()` / `.UseOceanTheme()` / … inside
+  `UseShinyControls`; on Blazor `<link>` the pack stylesheet *after* the core `shiny-theme.css` (or
+  `Theme.SetPackAsync("glass")` with `<ShinyThemeHost />`). **Themes v2 are host-native**: a MAUI
+  theme is a C# `ShinyTheme` subclass, a Blazor theme is CSS; there is no JSON/generator. Writing a
+  theme, seed/dynamic schemes, contrast, motion and glass materials are in **theming.md** — read it
+  before emitting any theme code.
+- **Surfaces take a material role, not a fill.** When authoring a control that paints a bar, sheet,
+  popover, card or control surface, give it a role (MAUI `ShinyMaterial.SetRole(border,
+  MaterialRole.Sheet)`, Blazor `data-shiny-material="sheet"` reading `--shiny-material-sheet-*`) so
+  glass and tonal themes reach it; an explicit colour property still wins.
+- **Blazor: no hex fallbacks on theme tokens.** Write `var(--shiny-color-primary)`, never
+  `var(--shiny-color-primary, #0055D9)` — `NoHexFallbacksOnThemeTokens` fails the build. The core
+  `shiny-theme.css` is required. Numeric fallbacks (`var(--shiny-shape-corner-medium, 12px)`) are fine.
 - **Geometry and type are tokens, same as colour.** Never write a literal for chrome geometry:
   - Blazor `.razor.css` — `border-radius: var(--shiny-shape-corner-medium, 10px)`,
     `font-size: var(--shiny-type-body-medium-size, 14px)` when the value is exactly on the type

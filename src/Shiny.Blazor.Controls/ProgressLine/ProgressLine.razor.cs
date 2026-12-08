@@ -34,9 +34,9 @@ public partial class ProgressLine
 
     /// <summary>Fill color. Any CSS color; defaults to the theme primary token.</summary>
     // Mirrored in ProgressLine.razor.css; only a caller-chosen value inlines. See StyleDefaults.
-    internal const string DefaultBarColor = "var(--shiny-color-primary, #0055D9)";
-    internal const string DefaultGradientStartColor = "var(--shiny-color-primary, #0055D9)";
-    internal const string DefaultGradientEndColor = "var(--shiny-color-tertiary, #6A4CAD)";
+    internal const string DefaultBarColor = "var(--shiny-color-primary)";
+    internal const string DefaultGradientStartColor = "var(--shiny-color-primary)";
+    internal const string DefaultGradientEndColor = "var(--shiny-color-tertiary)";
 
     [Parameter] public string BarColor { get; set; } = DefaultBarColor;
 

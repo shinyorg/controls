@@ -29,6 +29,7 @@
 
         <div class="shiny-toast @positionClass @modeClass @animClass @marqueeClass @clickClass @actionClass @pausedClass"
              style="@GetStyle(entry, index)"
+             data-shiny-material="popover"
              @onclick="() => OnClick(entry)"
              @onmouseenter="() => ToastService.Pause(entry)"
              @onmouseleave="() => ToastService.Resume(entry)"

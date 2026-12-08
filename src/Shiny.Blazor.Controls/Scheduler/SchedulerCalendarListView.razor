@@ -75,8 +75,8 @@
     [Parameter] public int DaysPerPage { get; set; } = 30;
     [Parameter] public string DefaultEventColor { get; set; } = "#6366F1";
     // Mirrored in the component stylesheet; only a caller-chosen value inlines. See StyleDefaults.
-    internal const string DefaultDayHeaderBackgroundColor = "var(--shiny-color-surface-container, #E8EEF6)";
-    internal const string DefaultDayHeaderTextColor = "var(--shiny-color-on-surface, #161C23)";
+    internal const string DefaultDayHeaderBackgroundColor = "var(--shiny-color-surface-container)";
+    internal const string DefaultDayHeaderTextColor = "var(--shiny-color-on-surface)";
 
     [Parameter] public string DayHeaderBackgroundColor { get; set; } = DefaultDayHeaderBackgroundColor;
     [Parameter] public string DayHeaderTextColor { get; set; } = DefaultDayHeaderTextColor;

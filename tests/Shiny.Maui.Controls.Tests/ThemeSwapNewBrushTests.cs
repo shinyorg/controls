@@ -26,7 +26,7 @@ public class ThemeSwapNewBrushTests
         TestDispatcherProvider.Install();
         TestDispatcherProvider.Instance.Timers.Clear();
         _ = new Application();
-        Application.Current!.Resources.MergedDictionaries.Add(new BasicLightTheme());
+        Application.Current!.Resources.MergedDictionaries.Add(new BasicTheme().Light);
     }
 
 
@@ -43,7 +43,7 @@ public class ThemeSwapNewBrushTests
     {
         var app = Application.Current!;
         app.Resources.MergedDictionaries.Remove(app.Resources.MergedDictionaries.First());
-        app.Resources.MergedDictionaries.Add(new BasicDarkTheme());
+        app.Resources.MergedDictionaries.Add(new BasicTheme().Dark);
     }
 
 

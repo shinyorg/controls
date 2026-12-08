@@ -7,7 +7,7 @@
 .shiny-kanban {
     position: relative;
     overflow: auto;
-    background: var(--shiny-color-background, #F6FAFE);
+    background: var(--shiny-color-background);
     height: 100%;
     min-height: 200px;
     -webkit-overflow-scrolling: touch;
@@ -30,7 +30,7 @@
 .shiny-kanban-empty-board {
     padding: var(--shiny-spacing-5, 24px);
     text-align: center;
-    color: var(--shiny-color-on-surface-variant, #3B475B);
+    color: var(--shiny-color-on-surface-variant);
     font-size: var(--shiny-type-body-small-size, 12px);
 }
 
@@ -46,7 +46,7 @@
     z-index: 3;
     display: flex;
     gap: var(--shiny-kanban-col-gap, 12px);
-    background: var(--shiny-color-background, #F6FAFE);
+    background: var(--shiny-color-background);
     padding-bottom: var(--shiny-spacing-1, 4px);
 }
 
@@ -61,7 +61,7 @@
     gap: 2px;
     padding: var(--shiny-spacing-2, 8px) var(--shiny-spacing-3, 12px);
     border-radius: var(--shiny-shape-corner-small, 8px) var(--shiny-shape-corner-small, 8px) 0 0;
-    background: var(--shiny-color-surface-container, #E8EEF6);
+    background: var(--shiny-color-surface-container);
     overflow: hidden;
 }
 
@@ -88,12 +88,12 @@
 }
 
 .shiny-kanban-head-inner.is-over-limit {
-    background: var(--shiny-color-error-container, #F2CDCB);
+    background: var(--shiny-color-error-container);
 }
 
 .shiny-kanban-head-inner.is-over-limit .shiny-kanban-head-title,
 .shiny-kanban-head-inner.is-over-limit .shiny-kanban-head-count {
-    color: var(--shiny-color-on-error-container, #832323);
+    color: var(--shiny-color-on-error-container);
 }
 
 .shiny-kanban-head-rule {
@@ -113,7 +113,7 @@
     min-width: 0;
     font-size: var(--shiny-type-title-small-size, 14px);
     font-weight: 700;
-    color: var(--shiny-color-on-surface, #161C23);
+    color: var(--shiny-color-on-surface);
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -125,12 +125,12 @@
     font-size: var(--shiny-type-label-medium-size, 12px);
     font-weight: 700;
     font-variant-numeric: tabular-nums;
-    color: var(--shiny-color-on-surface-variant, #3B475B);
+    color: var(--shiny-color-on-surface-variant);
 }
 
 .shiny-kanban-head-sub {
     font-size: var(--shiny-type-label-small-size, 11px);
-    color: var(--shiny-color-on-surface-variant, #3B475B);
+    color: var(--shiny-color-on-surface-variant);
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -144,14 +144,14 @@
     border: 0;
     border-radius: 50%;
     background: transparent;
-    color: var(--shiny-color-on-surface-variant, #3B475B);
+    color: var(--shiny-color-on-surface-variant);
     font-size: 13px;
     line-height: 1;
     cursor: pointer;
 }
 
 .shiny-kanban-chevron:hover {
-    background: var(--shiny-color-surface-container-high, #E2E6EA);
+    background: var(--shiny-color-surface-container-high);
 }
 
 /* ---------------------------------------------------------------- swimlanes */
@@ -166,7 +166,7 @@
     gap: var(--shiny-spacing-2, 8px);
     padding: var(--shiny-spacing-2, 8px) var(--shiny-spacing-1, 4px);
     border-radius: var(--shiny-shape-corner-extra-small, 4px);
-    background: var(--shiny-color-surface-container-low, #EFF4FB);
+    background: var(--shiny-color-surface-container-low);
 }
 
 .shiny-kanban-swimlane-marker {
@@ -178,7 +178,7 @@
 .shiny-kanban-swimlane-title {
     font-size: var(--shiny-type-body-small-size, 12px);
     font-weight: 700;
-    color: var(--shiny-color-on-surface-variant, #3B475B);
+    color: var(--shiny-color-on-surface-variant);
 }
 
 /* ---------------------------------------------------------------- lanes and cells */
@@ -198,7 +198,7 @@
     padding: var(--shiny-spacing-2, 8px);
     min-height: var(--shiny-kanban-cell-min-h, 120px);
     border-radius: 0 0 var(--shiny-shape-corner-small, 8px) var(--shiny-shape-corner-small, 8px);
-    background: var(--shiny-color-surface-container-low, #EFF4FB);
+    background: var(--shiny-color-surface-container-low);
 }
 
 /* A collapsed column draws no well: its cards are off screen, and a painted but empty box under
@@ -212,7 +212,7 @@
     padding: var(--shiny-spacing-4, 16px) 0;
     text-align: center;
     font-size: var(--shiny-type-body-small-size, 12px);
-    color: var(--shiny-color-on-surface-variant, #3B475B);
+    color: var(--shiny-color-on-surface-variant);
     opacity: 0.7;
     pointer-events: none;
 }
@@ -248,8 +248,8 @@
 }
 
 .shiny-kanban-card.is-selected .shiny-kanban-card-inner {
-    border-color: var(--shiny-color-primary, #0055D9);
-    box-shadow: 0 0 0 1px var(--shiny-color-primary, #0055D9);
+    border-color: var(--shiny-color-primary);
+    box-shadow: 0 0 0 1px var(--shiny-color-primary);
 }
 
 .shiny-kanban-card.is-dragging {
@@ -265,9 +265,10 @@
     position: relative;
     display: flex;
     overflow: hidden;
-    border: var(--shiny-border-thin, 1px) solid var(--shiny-color-outline-variant, #BBC7DF);
+    border: var(--shiny-border-thin, 1px) solid var(--shiny-color-outline-variant);
     border-radius: var(--shiny-shape-corner-medium, 12px);
-    background: var(--shiny-color-surface, #F6FAFE);
+    /* the theme's "card" material */
+    background: var(--shiny-material-card-fill);
 }
 
 .shiny-kanban-card-accent {
@@ -286,7 +287,7 @@
 .shiny-kanban-card-title {
     font-size: var(--shiny-type-body-medium-size, 14px);
     font-weight: 700;
-    color: var(--shiny-color-on-surface, #161C23);
+    color: var(--shiny-color-on-surface);
     overflow-wrap: anywhere;
 }
 
@@ -295,7 +296,7 @@
     -webkit-box-orient: vertical;
     overflow: hidden;
     font-size: var(--shiny-type-body-small-size, 12px);
-    color: var(--shiny-color-on-surface-variant, #3B475B);
+    color: var(--shiny-color-on-surface-variant);
     overflow-wrap: anywhere;
 }
 
@@ -305,7 +306,7 @@
     right: var(--shiny-spacing-2, 8px);
     font-size: 11px;
     font-weight: 700;
-    color: var(--shiny-color-on-surface-variant, #3B475B);
+    color: var(--shiny-color-on-surface-variant);
 }
 
 /* ---------------------------------------------------------------- labels */
@@ -322,8 +323,8 @@
     font-size: 10px;
     font-weight: 700;
     line-height: 1.4;
-    background: var(--shiny-color-secondary-container, #D0D6DC);
-    color: var(--shiny-color-on-secondary-container, #3E4652);
+    background: var(--shiny-color-secondary-container);
+    color: var(--shiny-color-on-secondary-container);
 }
 
 .shiny-kanban-label.is-dot {
@@ -363,13 +364,13 @@
 }
 
 .shiny-kanban-avatar.is-initials {
-    background: var(--shiny-color-secondary-container, #D0D6DC);
-    color: var(--shiny-color-on-secondary-container, #3E4652);
+    background: var(--shiny-color-secondary-container);
+    color: var(--shiny-color-on-secondary-container);
 }
 
 .shiny-kanban-assignee-name {
     font-size: 11px;
-    color: var(--shiny-color-on-surface-variant, #3B475B);
+    color: var(--shiny-color-on-surface-variant);
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -379,16 +380,16 @@
     margin-left: auto;
     font-size: 11px;
     font-weight: 700;
-    color: var(--shiny-color-on-surface-variant, #3B475B);
+    color: var(--shiny-color-on-surface-variant);
     white-space: nowrap;
 }
 
 .shiny-kanban-due.is-overdue {
-    color: var(--shiny-color-error, #C20014);
+    color: var(--shiny-color-error);
 }
 
 .shiny-kanban-due.is-soon {
-    color: var(--shiny-color-warning, #9C4500);
+    color: var(--shiny-color-warning);
 }
 
 /* ---------------------------------------------------------------- add card */
@@ -399,24 +400,24 @@
     border: 0;
     border-radius: var(--shiny-shape-corner-small, 8px);
     background: transparent;
-    color: var(--shiny-color-on-surface-variant, #3B475B);
+    color: var(--shiny-color-on-surface-variant);
     font-size: var(--shiny-type-body-small-size, 12px);
     text-align: left;
     cursor: pointer;
 }
 
 .shiny-kanban-add:hover {
-    background: var(--shiny-color-surface-container, #E8EEF6);
+    background: var(--shiny-color-surface-container);
 }
 
 .shiny-kanban-add-input {
     width: 100%;
     box-sizing: border-box;
     padding: var(--shiny-spacing-2, 8px);
-    border: var(--shiny-border-thin, 1px) solid var(--shiny-color-primary, #0055D9);
+    border: var(--shiny-border-thin, 1px) solid var(--shiny-color-primary);
     border-radius: var(--shiny-shape-corner-small, 8px);
-    background: var(--shiny-color-surface, #F6FAFE);
-    color: var(--shiny-color-on-surface, #161C23);
+    background: var(--shiny-color-surface);
+    color: var(--shiny-color-on-surface);
     font-size: var(--shiny-type-body-small-size, 12px);
 }
 
@@ -428,5 +429,5 @@
     border-radius: 2px;
     z-index: 4;
     pointer-events: none;
-    background: var(--shiny-color-primary, #0055D9);
+    background: var(--shiny-color-primary);
 }

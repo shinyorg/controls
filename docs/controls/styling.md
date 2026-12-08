@@ -37,7 +37,7 @@ families with their foregrounds, `border`, `input`, `ring`, and the `radius`/`de
 `border-width`/font knobs) are what a theme states. The 153 `--shiny-color-*`, `--shiny-shape-*`,
 `--shiny-type-*` … names every control consumes are *derived* from them with `var()` and
 `color-mix()`, so an override ripples instead of having to be repeated per role. See
-[`themes/README.md`](../../themes/README.md).
+[`docs/theming/`](../theming/README.md).
 
 **What visibly changes when you swap theme packs.** A theme is not just a palette. Alongside the
 colour seeds it can define its own **shape** (corner geometry), **typography** (family, scale,

@@ -1,7 +1,7 @@
 namespace Shiny.Maui.Controls.Infrastructure;
 
 /// <summary>
-/// Apple's Liquid Glass, put behind a view that MAUI drew.
+/// Apple's system glass, put behind a view that MAUI drew.
 /// </summary>
 /// <remarks>
 /// <para>A real <c>UIGlassEffect</c> in a <c>UIVisualEffectView</c>, inserted as the bottom-most
@@ -72,4 +72,8 @@ static partial class GlassSurface
 /// Ends that are always semicircles. Not the same thing as a large radius: the radius has to track
 /// the height, and a capsule tracks it natively rather than being recomputed on every resize.
 /// </param>
-readonly record struct GlassSurfaceOptions(bool Clear, Color? Tint, double CornerRadius, bool Capsule);
+/// <param name="Interactive">
+/// The system press response (<c>UIGlassEffect.isInteractive</c>): the pane swells and lights under a
+/// finger. For glass that is itself a control; a bar's glass is scenery and leaves it off.
+/// </param>
+readonly record struct GlassSurfaceOptions(bool Clear, Color? Tint, double CornerRadius, bool Capsule, bool Interactive = false);

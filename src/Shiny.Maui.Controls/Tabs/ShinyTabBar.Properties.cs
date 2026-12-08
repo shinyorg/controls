@@ -67,13 +67,16 @@ public partial class ShinyTabBar
         propertyChanged: (b, _, _) => StyleGuard.WhenReady<ShinyTabBar>(b, bar => bar.ApplySurface()));
 
     /// <summary>
-    /// Whether the bar paints a background or sits on Apple's Liquid Glass. <see cref="TabBarMaterial.Solid"/>
-    /// by default.
+    /// Whether the bar paints a background or sits on glass. <see cref="TabBarMaterial.Solid"/> by default,
+    /// which follows the theme's <c>Bar</c> material (glass under <c>Themes.Glass</c>).
     /// </summary>
     /// <remarks>
-    /// <para>Glass is <b>iOS 26 and up</b>. Anywhere else the property is remembered and ignored, and
-    /// the bar paints the fill it always did — a glass bar that silently went transparent on Android
-    /// would just be a missing bar.</para>
+    /// <para>Glass goes through the theme's material layer (<see cref="Themes.ShinyMaterial"/>): the
+    /// system glass on iOS 26+, a system blur material on older iOS, a blurred backdrop on Android 12+,
+    /// acrylic on Windows, and the AppKit glass from the Desktop add-on. Where nothing can sample the
+    /// backdrop (GTK, Android below 12) the property is remembered and ignored, and the bar paints the
+    /// fill it always did — a glass bar that went transparent with nothing to blur would just be a
+    /// missing bar.</para>
     /// <para>Where it does take effect it takes over the background entirely:
     /// <see cref="BarBackgroundColor"/> and <see cref="BarBackgroundOpacity"/> stop being painted
     /// (use <see cref="BarGlassTint"/> to colour the glass), and <see cref="HasShadow"/> is ignored,

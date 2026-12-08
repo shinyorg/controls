@@ -3,10 +3,10 @@
     flex-direction: column;
     width: 100%;
     min-height: 320px;
-    border: var(--shiny-border-thin, 1px) solid var(--shiny-color-outline-variant, #BBC7DF);
+    border: var(--shiny-border-thin, 1px) solid var(--shiny-color-outline-variant);
     border-radius: var(--shiny-shape-corner-small, 8px);
     overflow: hidden;
-    background: var(--shiny-color-surface, #F6FAFE);
+    background: var(--shiny-color-surface);
 }
 
 /* Side by side while each pane gets 260px; below that (a phone) the preview wraps under the source
@@ -29,13 +29,13 @@
 }
 
 .shiny-md-editor.is-split .shiny-md-editor-input {
-    border-right: var(--shiny-border-thin, 1px) solid var(--shiny-color-outline-variant, #BBC7DF);
+    border-right: var(--shiny-border-thin, 1px) solid var(--shiny-color-outline-variant);
 }
 
 @container (max-width: 519.98px) {
     .shiny-md-editor.is-split .shiny-md-editor-input {
         border-right: 0;
-        border-bottom: var(--shiny-border-thin, 1px) solid var(--shiny-color-outline-variant, #BBC7DF);
+        border-bottom: var(--shiny-border-thin, 1px) solid var(--shiny-color-outline-variant);
     }
 }
 
@@ -49,8 +49,8 @@
     font-family: var(--shiny-type-font-family-mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace);
     font-size: calc(13px * var(--shiny-type-scale, 1));
     line-height: 1.5;
-    color: var(--shiny-color-on-surface, #161C23);
-    background: var(--shiny-color-surface, #F6FAFE);
+    color: var(--shiny-color-on-surface);
+    background: var(--shiny-color-surface);
 }
 
 .shiny-md-editor-preview {

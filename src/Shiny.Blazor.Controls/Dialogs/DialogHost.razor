@@ -14,6 +14,7 @@
 
         <div class="shiny-dialog @AnimClass(cfg.Animation) @state @cfg.CssClass @(cfg.Kind == DialogKind.ActionSheet ? "shiny-dialog-actionsheet" : null)"
              style="@CardStyle(cfg)"
+             data-shiny-material="sheet"
              role="@(cfg.Kind == DialogKind.Alert ? "alertdialog" : "dialog")"
              aria-modal="true"
              aria-label="@cfg.Title"

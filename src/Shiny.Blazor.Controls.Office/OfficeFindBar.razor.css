@@ -22,17 +22,17 @@
     height: 30px;
     padding: 0 8px;
     border-radius: 5px;
-    border: 1px solid var(--shiny-color-outline-variant, #BBC7DF);
-    background: var(--shiny-color-surface, #F6FAFE);
+    border: 1px solid var(--shiny-color-outline-variant);
+    background: var(--shiny-color-surface);
 }
 
 .find-box:focus-within {
-    border-color: var(--shiny-color-primary, #0055D9);
+    border-color: var(--shiny-color-primary);
 }
 
 .find-glass {
     display: inline-flex;
-    color: var(--shiny-color-on-surface-variant, #3B475B);
+    color: var(--shiny-color-on-surface-variant);
 }
 
 .find-glass ::deep svg {
@@ -47,7 +47,7 @@
     font: inherit;
     font-size: 13px;
     background: transparent;
-    color: var(--shiny-color-on-surface, #161C23);
+    color: var(--shiny-color-on-surface);
 }
 
 .find-input:disabled {
@@ -61,5 +61,5 @@
     text-align: center;
     font-size: 12px;
     font-variant-numeric: tabular-nums;
-    color: var(--shiny-color-on-surface-variant, #3B475B);
+    color: var(--shiny-color-on-surface-variant);
 }

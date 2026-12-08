@@ -82,13 +82,13 @@
         // The focused cell takes the primary colour unless the consumer coloured the cells themselves
         // and said nothing about focus, in which case it keeps theirs - the same rule as MAUI.
         var border = isCurrent && (CellFocusedBorderColor is not null || CellBorderColor is null)
-            ? CellFocusedBorderColor ?? "var(--shiny-color-primary, #0055D9)"
-            : (CellBorderColor ?? "var(--shiny-color-outline-variant, #BBC7DF)");
+            ? CellFocusedBorderColor ?? "var(--shiny-color-primary)"
+            : (CellBorderColor ?? "var(--shiny-color-outline-variant)");
 
         // "white" here painted a stark white cell in dark mode; the border beside it was already a
         // token, so the cell was half-themed.
         var bg = (isCurrent ? CellFocusedBackgroundColor ?? CellBackgroundColor : CellBackgroundColor)
-            ?? "var(--shiny-color-surface-container-low, #EFF4FB)";
+            ?? "var(--shiny-color-surface-container-low)";
 
         var style = isCurrent ? CellFocusedBorderStyle ?? CellBorderStyle : CellBorderStyle;
         var width = (isCurrent ? CellFocusedBorderThickness ?? CellBorderThickness : CellBorderThickness)

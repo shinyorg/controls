@@ -11,15 +11,15 @@
 .shiny-ribbon {
     --shiny-ribbon-row-h: 24px;
     --shiny-ribbon-rows: 3;
-    --shiny-ribbon-accent: var(--shiny-color-primary, #0055D9);
-    --shiny-ribbon-header-bg: var(--shiny-color-surface-container, #E8EEF6);
+    --shiny-ribbon-accent: var(--shiny-color-primary);
+    --shiny-ribbon-header-bg: var(--shiny-color-surface-container);
 
     display: flex;
     flex-direction: column;
     min-width: 0;
     font-family: var(--shiny-type-font-family, inherit);
-    color: var(--shiny-color-on-surface, #161C23);
-    border-bottom: var(--shiny-border-thin, 1px) solid var(--shiny-color-outline-variant, #BBC7DF);
+    color: var(--shiny-color-on-surface);
+    border-bottom: var(--shiny-border-thin, 1px) solid var(--shiny-color-outline-variant);
     user-select: none;
 }
 
@@ -32,8 +32,8 @@
     align-self: flex-start;
     padding: 2px var(--shiny-spacing-3, 12px);
     border-radius: var(--shiny-shape-corner-small, 8px) var(--shiny-shape-corner-small, 8px) 0 0;
-    background: var(--shiny-ribbon-context, var(--shiny-color-tertiary-container, #D5D3EE));
-    color: var(--shiny-color-on-tertiary-container, #4B3C79);
+    background: var(--shiny-ribbon-context, var(--shiny-color-tertiary-container));
+    color: var(--shiny-color-on-tertiary-container);
     font-size: var(--shiny-type-label-small-size, 11px);
     letter-spacing: 0.04em;
     text-transform: uppercase;
@@ -61,7 +61,7 @@
     border: 0;
     border-radius: var(--shiny-shape-corner-small, 8px);
     background: var(--shiny-ribbon-accent);
-    color: var(--shiny-ribbon-accent-ink, var(--shiny-color-on-primary, #FFFFFF));
+    color: var(--shiny-ribbon-accent-ink, var(--shiny-color-on-primary));
     font: inherit;
     font-size: var(--shiny-type-label-large-size, 14px);
     cursor: pointer;
@@ -123,7 +123,7 @@
     tab in a light theme - present, and unreadable.
 */
 .shiny-ribbon__tab[aria-selected="true"] {
-    color: var(--shiny-color-on-surface, #161C23);
+    color: var(--shiny-color-on-surface);
 }
 
 .shiny-ribbon__tab::after {
@@ -141,12 +141,12 @@
     user is looking straight at it.
 */
 .shiny-ribbon__tab:hover:not(:disabled):not(.is-active) {
-    background: var(--shiny-color-surface-container-high, #E2E6EA);
-    color: var(--shiny-color-on-surface, #161C23);
+    background: var(--shiny-color-surface-container-high);
+    color: var(--shiny-color-on-surface);
 }
 
 .shiny-ribbon__tab.is-active {
-    background: var(--shiny-color-surface-container-low, #EFF4FB);
+    background: var(--shiny-color-surface-container-low);
 }
 
 .shiny-ribbon__tab.is-active::after { background: var(--shiny-ribbon-accent); }
@@ -182,13 +182,13 @@
     border: 0;
     border-radius: var(--shiny-shape-corner-small, 8px);
     background: transparent;
-    color: var(--shiny-color-on-surface-variant, #3B475B);
+    color: var(--shiny-color-on-surface-variant);
     cursor: pointer;
 }
 
 .shiny-ribbon__collapse ::deep svg { width: 16px; height: 16px; }
 
-.shiny-ribbon__collapse:hover { background: var(--shiny-color-surface-container-highest, #D7DCE1); }
+.shiny-ribbon__collapse:hover { background: var(--shiny-color-surface-container-highest); }
 
 
 /* -- body -------------------------------------------------------------------------------------- */
@@ -197,7 +197,7 @@
     display: flex;
     align-items: stretch;
     padding: var(--shiny-spacing-1, 4px) var(--shiny-spacing-2, 8px);
-    background: var(--shiny-color-surface-container-low, #EFF4FB);
+    background: var(--shiny-color-surface-container-low);
     overflow-x: auto;
     overflow-y: hidden;
 }
@@ -207,13 +207,13 @@
 .shiny-ribbon__body.is-hidden { display: none; }
 
 /* See the tab strip above for why this is an inset shadow. */
-.shiny-ribbon__body[data-overflow="start"] { box-shadow: inset 32px 0 16px -16px var(--shiny-color-surface-container-low, #EFF4FB); }
-.shiny-ribbon__body[data-overflow="end"] { box-shadow: inset -32px 0 16px -16px var(--shiny-color-surface-container-low, #EFF4FB); }
+.shiny-ribbon__body[data-overflow="start"] { box-shadow: inset 32px 0 16px -16px var(--shiny-color-surface-container-low); }
+.shiny-ribbon__body[data-overflow="end"] { box-shadow: inset -32px 0 16px -16px var(--shiny-color-surface-container-low); }
 
 .shiny-ribbon__body[data-overflow="both"] {
     box-shadow:
-        inset 32px 0 16px -16px var(--shiny-color-surface-container-low, #EFF4FB),
-        inset -32px 0 16px -16px var(--shiny-color-surface-container-low, #EFF4FB);
+        inset 32px 0 16px -16px var(--shiny-color-surface-container-low),
+        inset -32px 0 16px -16px var(--shiny-color-surface-container-low);
 }
 
 ::deep .shiny-ribbon__panel {
@@ -232,7 +232,7 @@
     flex-direction: column;
     gap: 2px;
     padding: 2px var(--shiny-spacing-2, 8px) 0;
-    border-right: var(--shiny-border-thin, 1px) solid var(--shiny-color-outline-variant, #BBC7DF);
+    border-right: var(--shiny-border-thin, 1px) solid var(--shiny-color-outline-variant);
 }
 
 ::deep .shiny-ribbon__panel > .shiny-ribbon-group:last-of-type { border-right: 0; }
@@ -280,7 +280,7 @@
 }
 
 ::deep .shiny-ribbon-group__title {
-    color: var(--shiny-color-on-surface-variant, #3B475B);
+    color: var(--shiny-color-on-surface-variant);
     font-size: var(--shiny-type-label-small-size, 11px);
     white-space: nowrap;
     overflow: hidden;
@@ -292,7 +292,7 @@
     padding: 1px;
     border: 0;
     background: transparent;
-    color: var(--shiny-color-on-surface-variant, #3B475B);
+    color: var(--shiny-color-on-surface-variant);
     border-radius: 3px;
     cursor: pointer;
 }
@@ -300,7 +300,7 @@
 ::deep .shiny-ribbon-group__launcher svg { width: 9px; height: 9px; }
 
 ::deep .shiny-ribbon-group__launcher:hover {
-    background: var(--shiny-color-surface-container-highest, #D7DCE1);
+    background: var(--shiny-color-surface-container-highest);
 }
 
 ::deep .shiny-ribbon-group__collapsed {
@@ -313,7 +313,7 @@
     min-width: 68px;
     padding: var(--shiny-spacing-1, 4px) var(--shiny-spacing-2, 8px);
     border: 0;
-    border-right: var(--shiny-border-thin, 1px) solid var(--shiny-color-outline-variant, #BBC7DF);
+    border-right: var(--shiny-border-thin, 1px) solid var(--shiny-color-outline-variant);
     background: transparent;
     color: inherit;
     font: inherit;
@@ -321,7 +321,7 @@
 }
 
 ::deep .shiny-ribbon-group__collapsed:hover {
-    background: var(--shiny-color-surface-container-highest, #D7DCE1);
+    background: var(--shiny-color-surface-container-highest);
 }
 
 ::deep .shiny-ribbon-group__collapsed-title {
@@ -375,7 +375,7 @@
 }
 
 ::deep .shiny-ribbon-item:hover:not(.is-disabled):not(:disabled) {
-    background: var(--shiny-color-surface-container-highest, #D7DCE1);
+    background: var(--shiny-color-surface-container-highest);
 }
 
 ::deep .shiny-ribbon-item:focus-visible {
@@ -390,8 +390,8 @@
 }
 
 ::deep .shiny-ribbon-item.is-checked {
-    background: var(--shiny-color-secondary-container, #D0D6DC);
-    color: var(--shiny-color-on-secondary-container, #3E4652);
+    background: var(--shiny-color-secondary-container);
+    color: var(--shiny-color-on-secondary-container);
 }
 
 ::deep .shiny-ribbon-item__icon {
@@ -426,7 +426,7 @@
     grid-row: span var(--shiny-ribbon-rows, 3);
     width: 1px;
     margin: 2px 4px;
-    background: var(--shiny-color-outline-variant, #BBC7DF);
+    background: var(--shiny-color-outline-variant);
 }
 
 /*
@@ -526,7 +526,7 @@
 
 ::deep .shiny-ribbon-split__face:hover:not(:disabled),
 ::deep .shiny-ribbon-split__caret:hover:not(:disabled) {
-    background: var(--shiny-color-surface-container-highest, #D7DCE1);
+    background: var(--shiny-color-surface-container-highest);
 }
 
 
@@ -543,15 +543,15 @@
     gap: 0;
     padding: 0;
     cursor: default;
-    border: var(--shiny-border-thin, 1px) solid var(--shiny-color-outline-variant, #BBC7DF);
+    border: var(--shiny-border-thin, 1px) solid var(--shiny-color-outline-variant);
     border-radius: var(--shiny-shape-corner-small, 6px);
-    background: var(--shiny-color-surface, #F6FAFE);
+    background: var(--shiny-color-surface);
     overflow: hidden;
 }
 
 ::deep .shiny-ribbon-gallery.is-large { grid-row: span var(--shiny-ribbon-rows, 3); max-width: none; padding: 0; }
 
-::deep .shiny-ribbon-gallery:hover:not(.is-disabled) { background: var(--shiny-color-surface, #F6FAFE); }
+::deep .shiny-ribbon-gallery:hover:not(.is-disabled) { background: var(--shiny-color-surface); }
 
 ::deep .shiny-ribbon-gallery__strip {
     display: grid;
@@ -582,14 +582,14 @@
 }
 
 ::deep .shiny-ribbon-gallery__item:hover:not(:disabled) {
-    border-color: var(--shiny-color-outline-variant, #BBC7DF);
-    background: var(--shiny-color-surface-container-highest, #D7DCE1);
+    border-color: var(--shiny-color-outline-variant);
+    background: var(--shiny-color-surface-container-highest);
 }
 
 ::deep .shiny-ribbon-gallery__item.is-selected {
     border-color: var(--shiny-ribbon-accent);
-    background: var(--shiny-color-secondary-container, #D0D6DC);
-    color: var(--shiny-color-on-secondary-container, #3E4652);
+    background: var(--shiny-color-secondary-container);
+    color: var(--shiny-color-on-secondary-container);
 }
 
 ::deep .shiny-ribbon-gallery__text { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
@@ -597,7 +597,7 @@
 ::deep .shiny-ribbon-gallery__arrows {
     display: flex;
     flex-direction: column;
-    border-left: var(--shiny-border-thin, 1px) solid var(--shiny-color-outline-variant, #BBC7DF);
+    border-left: var(--shiny-border-thin, 1px) solid var(--shiny-color-outline-variant);
 }
 
 ::deep .shiny-ribbon-gallery__arrow {
@@ -615,7 +615,7 @@
 
 ::deep .shiny-ribbon-gallery__arrow svg { width: 10px; height: 10px; }
 
-::deep .shiny-ribbon-gallery__arrow:hover:not(:disabled) { background: var(--shiny-color-surface-container-highest, #D7DCE1); }
+::deep .shiny-ribbon-gallery__arrow:hover:not(:disabled) { background: var(--shiny-color-surface-container-highest); }
 
 ::deep .shiny-ribbon-gallery__arrow:disabled { opacity: 0.38; cursor: default; }
 
@@ -632,7 +632,7 @@
     flex-direction: column;
     margin-top: var(--shiny-spacing-1, 4px);
     padding-top: var(--shiny-spacing-1, 4px);
-    border-top: var(--shiny-border-thin, 1px) solid var(--shiny-color-outline-variant, #BBC7DF);
+    border-top: var(--shiny-border-thin, 1px) solid var(--shiny-color-outline-variant);
 }
 
 
@@ -648,9 +648,9 @@
     display: inline-flex;
     align-items: stretch;
     height: calc(var(--shiny-ribbon-row-h, 24px) - 2px);
-    border: var(--shiny-border-thin, 1px) solid var(--shiny-color-outline, #6C788D);
+    border: var(--shiny-border-thin, 1px) solid var(--shiny-color-outline);
     border-radius: 3px;
-    background: var(--shiny-color-surface, #F6FAFE);
+    background: var(--shiny-color-surface);
     overflow: hidden;
 }
 
@@ -671,7 +671,7 @@
 ::deep .shiny-ribbon-numberbox__spin {
     display: flex;
     flex-direction: column;
-    border-left: var(--shiny-border-thin, 1px) solid var(--shiny-color-outline-variant, #BBC7DF);
+    border-left: var(--shiny-border-thin, 1px) solid var(--shiny-color-outline-variant);
 }
 
 ::deep .shiny-ribbon-numberbox__spin button {
@@ -689,7 +689,7 @@
 
 ::deep .shiny-ribbon-numberbox__spin svg { width: 8px; height: 5px; }
 
-::deep .shiny-ribbon-numberbox__spin button:hover:not(:disabled) { background: var(--shiny-color-surface-container-highest, #D7DCE1); }
+::deep .shiny-ribbon-numberbox__spin button:hover:not(:disabled) { background: var(--shiny-color-surface-container-highest); }
 
 
 /* -- menus ------------------------------------------------------------------------------------- */
@@ -713,10 +713,10 @@
     max-height: min(70vh, 520px);
     padding: var(--shiny-spacing-1, 4px);
     margin: 0;
-    border: var(--shiny-border-thin, 1px) solid var(--shiny-color-outline-variant, #BBC7DF);
+    border: var(--shiny-border-thin, 1px) solid var(--shiny-color-outline-variant);
     border-radius: var(--shiny-shape-corner-medium, 10px);
-    background: var(--shiny-color-surface-container-high, #E2E6EA);
-    color: var(--shiny-color-on-surface, #161C23);
+    background: var(--shiny-color-surface-container-high);
+    color: var(--shiny-color-on-surface);
     box-shadow: var(--shiny-elevation-2, 0 6px 20px rgba(0, 0, 0, 0.16));
     overflow: auto;
     inset: auto;
@@ -742,7 +742,7 @@
 
 ::deep .shiny-ribbon-menu__item:hover:not(:disabled),
 ::deep .shiny-ribbon-menu__item.is-open {
-    background: var(--shiny-color-surface-container-highest, #D7DCE1);
+    background: var(--shiny-color-surface-container-highest);
 }
 
 ::deep .shiny-ribbon-menu__item:disabled { opacity: 0.38; cursor: default; }
@@ -751,7 +751,7 @@
    a tick that shifts the text as it appears reads as the menu twitching. */
 ::deep .shiny-ribbon-menu__tick {
     flex: 0 0 14px;
-    color: var(--shiny-color-primary, #0055D9);
+    color: var(--shiny-color-primary);
 }
 
 ::deep .shiny-ribbon-menu__icon {
@@ -771,7 +771,7 @@
 ::deep .shiny-ribbon-menu__sep {
     height: 1px;
     margin: 4px 8px;
-    background: var(--shiny-color-outline-variant, #BBC7DF);
+    background: var(--shiny-color-outline-variant);
 }
 
 

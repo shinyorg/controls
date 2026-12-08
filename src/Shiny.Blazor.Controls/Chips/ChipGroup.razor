@@ -1,5 +1,7 @@
 @namespace Shiny.Blazor.Controls
 @typeparam TItem
+@inject IJSRuntime JS
+@implements IAsyncDisposable
 
 @*
     One chip per item. The chip itself is a <span> carrying the visuals, with the selectable body and
@@ -17,7 +19,7 @@
     is the way to add to one.
 *@
 
-<div @attributes="this.AdditionalAttributes" class="@this.CssClasses" style="@this.InlineStyle">
+<div @attributes="this.AdditionalAttributes" class="@this.CssClasses" style="@this.InlineStyle" @ref="this.rootEl">
 
     @foreach (var item in this.Items)
     {

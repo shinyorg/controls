@@ -87,6 +87,22 @@ public class TooltipBubble : Grid
         this.fillProbe.PropertyChanged += this.OnProbeChanged;
         this.strokeProbe.PropertyChanged += this.OnProbeChanged;
 
+        // The card is a popover surface. When the theme makes that glass, the inverse-surface ink a
+        // solid tooltip uses would sit on a light wash, so the text switches to on-surface; the drawn
+        // tail follows the card's material too, or it shows as a solid wedge under a glass card.
+        this.card.PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName == ShinyMaterial.IsGlassProperty.PropertyName)
+            {
+                this.ApplyTextColors();
+                this.tail.Invalidate();
+            }
+            else if (e.PropertyName == VisualElement.BackgroundProperty.PropertyName)
+            {
+                this.tail.Invalidate();
+            }
+        };
+
         this.ApplyFill();
         this.ApplyStroke();
         this.ApplyTextColors();
@@ -323,9 +339,14 @@ public class TooltipBubble : Grid
     string textToken = ShinyThemeKeys.Color.InverseOnSurface;
     string cornerToken = ShinyThemeKeys.Shape.CornerSmallRadius;
 
-    internal Color ResolvedFill => this.fillProbe.Color ?? Colors.Black;
+    internal Color ResolvedFill => ShinyMaterial.GetIsGlass(this.card)
+        ? ShinyMaterial.GetApproximateFill(this.card) ?? this.fillProbe.Color ?? Colors.Black
+        : this.fillProbe.Color ?? Colors.Black;
 
-    internal Color ResolvedStroke => this.strokeProbe.Color ?? Colors.Transparent;
+    /// <summary>Under glass the card's edge is the material's light rim, not the outline, so the tail drops its stroke.</summary>
+    internal Color ResolvedStroke => ShinyMaterial.GetIsGlass(this.card) && this.BorderColor is null
+        ? Colors.Transparent
+        : this.strokeProbe.Color ?? Colors.Transparent;
 
 
     /// <summary>
@@ -428,6 +449,10 @@ public class TooltipBubble : Grid
         // tooltip's dark inverse surface after it moved to a light surface container, its dark text
         // unreadable on it.
         ThemeBrush.Apply(this.card, VisualElement.BackgroundProperty, this.BubbleColor, this.fillToken.AsBrush());
+
+        // On the popover material: glass under a glass theme, this same token brush under a solid one,
+        // and an explicit BubbleColor always wins (painted just above).
+        ShinyMaterial.Adopt(this.card, MaterialRole.Popover, this.BubbleColor, this.fillToken.AsBrush());
         this.tail.Invalidate();
     }
 
@@ -443,8 +468,12 @@ public class TooltipBubble : Grid
 
     void ApplyTextColors()
     {
-        ThemeProbe.Tint(this.titleLabel, Label.TextColorProperty, this.TextColor, this.textToken);
-        ThemeProbe.Tint(this.textLabel, Label.TextColorProperty, this.TextColor, this.textToken);
+        // Inverse-surface ink belongs to the inverse-surface fill; on a glass wash it is on-surface.
+        var token = ShinyMaterial.GetIsGlass(this.card) && this.textToken == ShinyThemeKeys.Color.InverseOnSurface
+            ? ShinyThemeKeys.Color.OnSurface
+            : this.textToken;
+        ThemeProbe.Tint(this.titleLabel, Label.TextColorProperty, this.TextColor, token);
+        ThemeProbe.Tint(this.textLabel, Label.TextColorProperty, this.TextColor, token);
     }
 
 

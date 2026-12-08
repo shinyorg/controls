@@ -2,8 +2,8 @@
    appears only where the caller chose something else. */
 .shiny-fab {
     display: inline-flex;
-    background-color: var(--shiny-color-primary, #0055D9);
-    color: var(--shiny-color-on-primary, #FFFFFF);
+    background-color: var(--shiny-color-primary);
+    color: var(--shiny-color-on-primary);
     align-items: center;
     justify-content: center;
     gap: var(--shiny-spacing-2, 8px);

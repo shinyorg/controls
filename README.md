@@ -56,6 +56,8 @@ A rich, ready-to-use UI controls library for both **.NET MAUI** and **Blazor**. 
 [![Blazor Terminal Theme NuGet](https://img.shields.io/nuget/v/Shiny.Blazor.Controls.Themes.Terminal.svg?label=Shiny.Blazor.Controls.Themes.Terminal)](https://www.nuget.org/packages/Shiny.Blazor.Controls.Themes.Terminal)
 [![MAUI Aurora Theme NuGet](https://img.shields.io/nuget/v/Shiny.Maui.Controls.Themes.Aurora.svg?label=Shiny.Maui.Controls.Themes.Aurora)](https://www.nuget.org/packages/Shiny.Maui.Controls.Themes.Aurora)
 [![Blazor Aurora Theme NuGet](https://img.shields.io/nuget/v/Shiny.Blazor.Controls.Themes.Aurora.svg?label=Shiny.Blazor.Controls.Themes.Aurora)](https://www.nuget.org/packages/Shiny.Blazor.Controls.Themes.Aurora)
+[![MAUI Glass Theme NuGet](https://img.shields.io/nuget/v/Shiny.Maui.Controls.Themes.Glass.svg?label=Shiny.Maui.Controls.Themes.Glass)](https://www.nuget.org/packages/Shiny.Maui.Controls.Themes.Glass)
+[![Blazor Glass Theme NuGet](https://img.shields.io/nuget/v/Shiny.Blazor.Controls.Themes.Glass.svg?label=Shiny.Blazor.Controls.Themes.Glass)](https://www.nuget.org/packages/Shiny.Blazor.Controls.Themes.Glass)
 [![MAUI Material Theme NuGet](https://img.shields.io/nuget/v/Shiny.Maui.Controls.Themes.Material.svg?label=Shiny.Maui.Controls.Themes.Material)](https://www.nuget.org/packages/Shiny.Maui.Controls.Themes.Material)
 [![Blazor Material Theme NuGet](https://img.shields.io/nuget/v/Shiny.Blazor.Controls.Themes.Material.svg?label=Shiny.Blazor.Controls.Themes.Material)](https://www.nuget.org/packages/Shiny.Blazor.Controls.Themes.Material)
 [![MAUI Ocean Theme NuGet](https://img.shields.io/nuget/v/Shiny.Maui.Controls.Themes.Ocean.svg?label=Shiny.Maui.Controls.Themes.Ocean)](https://www.nuget.org/packages/Shiny.Maui.Controls.Themes.Ocean)

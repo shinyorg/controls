@@ -1,11 +1,11 @@
 .shiny-captcha-local {
     /* one place to swap light for dark, so every rule below reads from the same four values */
-    --shiny-captcha-surface: var(--shiny-color-surface, #F6FAFE);
-    --shiny-captcha-on-surface: var(--shiny-color-on-surface, #161C23);
-    --shiny-captcha-muted: var(--shiny-color-on-surface-variant, #3B475B);
-    --shiny-captcha-well: var(--shiny-color-surface-container-high, #E2E6EA);
-    --shiny-captcha-outline: var(--shiny-color-outline-variant, #BBC7DF);
-    --shiny-captcha-outline-strong: var(--shiny-color-outline, #6C788D);
+    --shiny-captcha-surface: var(--shiny-color-surface);
+    --shiny-captcha-on-surface: var(--shiny-color-on-surface);
+    --shiny-captcha-muted: var(--shiny-color-on-surface-variant);
+    --shiny-captcha-well: var(--shiny-color-surface-container-high);
+    --shiny-captcha-outline: var(--shiny-color-outline-variant);
+    --shiny-captcha-outline-strong: var(--shiny-color-outline);
 
     display: inline-flex;
     flex-direction: column;
@@ -66,7 +66,7 @@
 }
 
 .shiny-captcha-refresh:hover:not(:disabled) {
-    color: var(--shiny-color-primary, #0055D9);
+    color: var(--shiny-color-primary);
     transform: rotate(-90deg);
 }
 
@@ -96,24 +96,24 @@
 
 .shiny-captcha-input:focus {
     outline: none;
-    border-color: var(--shiny-color-primary, #0055D9);
-    box-shadow: 0 0 0 2px color-mix(in srgb, var(--shiny-color-primary, #0055D9) 25%, transparent);
+    border-color: var(--shiny-color-primary);
+    box-shadow: 0 0 0 2px color-mix(in srgb, var(--shiny-color-primary) 25%, transparent);
 }
 
 .shiny-captcha-check {
     position: absolute;
     right: var(--shiny-spacing-2, 8px);
     display: inline-flex;
-    color: var(--shiny-color-success, #00711C);
+    color: var(--shiny-color-success);
 }
 
 .is-solved .shiny-captcha-input {
-    border-color: var(--shiny-color-success, #00711C);
+    border-color: var(--shiny-color-success);
     padding-right: 32px;
 }
 
 .is-wrong .shiny-captcha-input {
-    border-color: var(--shiny-color-error, #C20014);
+    border-color: var(--shiny-color-error);
     animation: shiny-captcha-shake 320ms ease;
 }
 
@@ -124,7 +124,7 @@
 }
 
 .shiny-captcha-error {
-    color: var(--shiny-color-error, #C20014);
+    color: var(--shiny-color-error);
 }
 
 @keyframes shiny-captcha-shake {

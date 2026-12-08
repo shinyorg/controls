@@ -12,20 +12,20 @@
     gap: 6px;
     height: 28px;
     padding: 0 10px;
-    border: 1px solid var(--shiny-color-outline-variant, #BBC7DF);
+    border: 1px solid var(--shiny-color-outline-variant);
     border-radius: 4px;
-    background: var(--shiny-color-surface, #F6FAFE);
-    color: var(--shiny-color-on-surface, #161C23);
+    background: var(--shiny-color-surface);
+    color: var(--shiny-color-on-surface);
     font: inherit;
     cursor: pointer;
     white-space: nowrap;
 }
 
-.office-ribbon-actions__btn:hover { background: var(--shiny-color-surface-container-highest, #D7DCE1); }
+.office-ribbon-actions__btn:hover { background: var(--shiny-color-surface-container-highest); }
 
 .office-ribbon-actions__btn.is-on {
     border-color: var(--office-accent, #185ABD);
-    background: var(--shiny-color-secondary-container, #D0D6DC);
+    background: var(--shiny-color-secondary-container);
 }
 
 .office-ribbon-actions__share {
@@ -49,10 +49,10 @@
     flex-direction: column;
     min-width: 250px;
     padding: 4px;
-    border: 1px solid var(--shiny-color-outline-variant, #BBC7DF);
+    border: 1px solid var(--shiny-color-outline-variant);
     border-radius: 8px;
-    background: var(--shiny-color-surface-container-high, #E2E6EA);
-    color: var(--shiny-color-on-surface, #161C23);
+    background: var(--shiny-color-surface-container-high);
+    color: var(--shiny-color-on-surface);
     box-shadow: var(--shiny-elevation-3, 0 8px 24px rgba(0, 0, 0, 0.2));
 }
 
@@ -70,10 +70,10 @@
     cursor: pointer;
 }
 
-.office-ribbon-actions__mode-item:hover { background: var(--shiny-color-surface-container-highest, #D7DCE1); }
+.office-ribbon-actions__mode-item:hover { background: var(--shiny-color-surface-container-highest); }
 
-.office-ribbon-actions__mode-item.is-on { background: var(--shiny-color-secondary-container, #D0D6DC); }
+.office-ribbon-actions__mode-item.is-on { background: var(--shiny-color-secondary-container); }
 
 .office-ribbon-actions__mode-text { display: flex; flex-direction: column; }
 
-.office-ribbon-actions__mode-text small { color: var(--shiny-color-on-surface-variant, #3B475B); font-size: 11px; }
+.office-ribbon-actions__mode-text small { color: var(--shiny-color-on-surface-variant); font-size: 11px; }

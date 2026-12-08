@@ -122,15 +122,15 @@ public partial class SlideEditorView
 
     [Parameter] public double ToolbarHeight { get; set; } = 44;
 
-    internal const string DefaultToolbarBackground = "var(--shiny-color-surface-container-low, #EFF4FB)";
+    internal const string DefaultToolbarBackground = "var(--shiny-color-surface-container-low)";
 
     [Parameter] public string ToolbarBackground { get; set; } = DefaultToolbarBackground;
 
     string? ChosenToolbarBackground => this.ToolbarBackground == DefaultToolbarBackground ? null : this.ToolbarBackground;
 
-    [Parameter] public string ToolbarForeground { get; set; } = "var(--shiny-color-on-surface, #161C23)";
+    [Parameter] public string ToolbarForeground { get; set; } = "var(--shiny-color-on-surface)";
 
-    [Parameter] public string ToolbarBorder { get; set; } = "var(--shiny-color-outline-variant, #BBC7DF)";
+    [Parameter] public string ToolbarBorder { get; set; } = "var(--shiny-color-outline-variant)";
 
     [Parameter] public string? Class { get; set; }
 

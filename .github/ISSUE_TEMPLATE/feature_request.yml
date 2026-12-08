@@ -54,7 +54,7 @@ body:
         - Office — Spreadsheet / Document / Slide / Notebook (*.Controls.Office / Shiny.Controls.Office.Shared / Shiny.Controls.Office.Skia)
         - Range Pickers — date / time / date-time ranges (core packages / Shiny.Controls.RangePickers.Shared)
         - Speech Addins (*.Controls.SpeechAddins)
-        - Themes (*.Controls.Themes.Aurora / .Material / .Ocean / .Terminal)
+        - Themes (*.Controls.Themes.Aurora / .Glass / .Material / .Ocean / .Terminal)
         - New package / control
         - Not sure
     validations:

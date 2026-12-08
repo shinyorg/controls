@@ -3,7 +3,7 @@
     flex-direction: column;
     height: 100%;
     width: 100%;
-    background: var(--shiny-color-background, #F6FAFE);
+    background: var(--shiny-color-background);
     font-family: var(--shiny-type-font-family, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif);
 }
 
@@ -24,8 +24,8 @@
     border: none;
     border-radius: var(--shiny-shape-corner-large, 16px);
     padding: calc(8px * var(--shiny-density-scale, 1)) var(--shiny-spacing-4, 16px);
-    background: var(--shiny-color-primary, #0055D9);
-    color: var(--shiny-color-on-primary, #FFFFFF);
+    background: var(--shiny-color-primary);
+    color: var(--shiny-color-on-primary);
     font: inherit;
     font-size: calc(13px * var(--shiny-type-scale, 1));
     font-weight: 600;
@@ -35,7 +35,7 @@
 }
 
 .shiny-chat-newmessages:focus-visible {
-    outline: 2px solid var(--shiny-color-on-primary, #FFFFFF);
+    outline: 2px solid var(--shiny-color-on-primary);
     outline-offset: -4px;
 }
 
@@ -53,17 +53,17 @@
 .shiny-chat-loadmore {
     align-self: center;
     background: transparent;
-    border: var(--shiny-border-thin, 1px) solid var(--shiny-color-outline-variant, #BBC7DF);
+    border: var(--shiny-border-thin, 1px) solid var(--shiny-color-outline-variant);
     border-radius: var(--shiny-shape-corner-large, 16px);
     padding: calc(6px * var(--shiny-density-scale, 1)) var(--shiny-spacing-4, 16px);
     font-size: calc(13px * var(--shiny-type-scale, 1));
-    color: var(--shiny-color-on-surface-variant, #3B475B);
+    color: var(--shiny-color-on-surface-variant);
     cursor: pointer;
     margin-bottom: 12px;
 }
 
 .shiny-chat-loadmore:hover {
-    background: var(--shiny-color-surface-container-high, #E2E6EA);
+    background: var(--shiny-color-surface-container-high);
 }
 
 /* Bubble wrap */
@@ -105,7 +105,7 @@
     justify-content: center;
     font-size: var(--shiny-type-label-small-size, 11px);
     font-weight: 600;
-    color: var(--shiny-color-on-primary, #FFFFFF);
+    color: var(--shiny-color-on-primary);
     overflow: hidden;
     flex-shrink: 0;
 }
@@ -118,7 +118,7 @@
 
 .shiny-chat-name {
     font-size: var(--shiny-type-body-small-size, 12px);
-    color: var(--shiny-color-on-surface-variant, #3B475B);
+    color: var(--shiny-color-on-surface-variant);
     font-weight: 500;
 }
 
@@ -126,17 +126,17 @@
 /* The bubble paints live here so an app rule can beat them; ChatView.razor inlines a colour only
    where the caller chose one. */
 .shiny-chat-bubble-wrap.is-me .shiny-chat-bubble {
-    background: var(--shiny-color-primary-container, #C2D8FA);
-    color: var(--shiny-color-on-primary-container, #124294);
+    background: var(--shiny-color-primary-container);
+    color: var(--shiny-color-on-primary-container);
 }
 
 .shiny-chat-bubble-wrap.is-other .shiny-chat-bubble {
-    background: var(--shiny-color-surface-container-high, #E2E6EA);
-    color: var(--shiny-color-on-surface, #161C23);
+    background: var(--shiny-color-surface-container-high);
+    color: var(--shiny-color-on-surface);
 }
 
 .shiny-chat-avatar {
-    background: var(--shiny-color-surface-container-high, #E2E6EA);
+    background: var(--shiny-color-surface-container-high);
 }
 
 .shiny-chat-bubble {
@@ -165,7 +165,7 @@
 }
 
 .shiny-chat-bubble a {
-    color: var(--shiny-color-primary, #0055D9);
+    color: var(--shiny-color-primary);
     text-decoration: underline;
 }
 
@@ -186,7 +186,7 @@
 /* Timestamp */
 .shiny-chat-time {
     font-size: var(--shiny-type-label-small-size, 11px);
-    color: var(--shiny-color-on-surface-variant, #3B475B);
+    color: var(--shiny-color-on-surface-variant);
     margin-top: 2px;
     padding: 0 var(--shiny-spacing-1, 4px);
 }
@@ -194,8 +194,8 @@
 /* New Messages pill */
 .shiny-chat-newmessages {
     align-self: center;
-    background: var(--shiny-color-primary, #0055D9);
-    color: var(--shiny-color-on-primary, #FFFFFF);
+    background: var(--shiny-color-primary);
+    color: var(--shiny-color-on-primary);
     border: none;
     border-radius: var(--shiny-shape-corner-large, 16px);
     padding: var(--shiny-spacing-2, 8px) var(--shiny-spacing-4, 16px);
@@ -218,7 +218,7 @@
     gap: calc(6px * var(--shiny-density-scale, 1));
     padding: calc(6px * var(--shiny-density-scale, 1)) var(--shiny-spacing-4, 16px);
     font-size: calc(13px * var(--shiny-type-scale, 1));
-    color: var(--shiny-color-on-surface-variant, #3B475B);
+    color: var(--shiny-color-on-surface-variant);
 }
 
 .shiny-chat-typing-dots {
@@ -231,7 +231,7 @@
     width: 6px;
     height: 6px;
     border-radius: 50%;
-    background: var(--shiny-color-on-surface-variant, #3B475B);
+    background: var(--shiny-color-on-surface-variant);
     animation: shiny-chat-dot-bounce 1s infinite;
 }
 
@@ -252,8 +252,8 @@
    between the message list and the bar - that hairline read as a stray 1px artefact. */
 
 .shiny-chat-send {
-    background: var(--shiny-color-primary, #0055D9);
-    color: var(--shiny-color-on-primary, #FFFFFF);
+    background: var(--shiny-color-primary);
+    color: var(--shiny-color-on-primary);
     border: none;
     border-radius: var(--shiny-shape-corner-large, 18px);
     padding: var(--shiny-spacing-2, 8px) var(--shiny-spacing-4, 16px);
@@ -278,7 +278,7 @@
     display: inline-flex;
     align-items: center;
     gap: calc(2px * var(--shiny-density-scale, 1));
-    background: var(--shiny-color-surface-container-high, #E2E6EA);
+    background: var(--shiny-color-surface-container-high);
     border-radius: var(--shiny-shape-corner-medium, 10px);
     padding: calc(2px * var(--shiny-density-scale, 1)) calc(6px * var(--shiny-density-scale, 1));
     font-size: var(--shiny-type-body-small-size, 12px);
@@ -290,7 +290,7 @@
 
 .shiny-chat-ack-count {
     font-size: var(--shiny-type-label-small-size, 11px);
-    color: var(--shiny-color-on-surface-variant, #3B475B);
+    color: var(--shiny-color-on-surface-variant);
 }
 
 .shiny-chat-ack-badge {
@@ -299,14 +299,14 @@
 }
 
 .shiny-chat-ack-badge.is-mine {
-    border-color: var(--shiny-color-primary, #0055D9);
-    background: var(--shiny-color-primary-container, #C2D8FA);
+    border-color: var(--shiny-color-primary);
+    background: var(--shiny-color-primary-container);
 }
 
 /* Connection banner */
 .shiny-chat-banner {
-    background: var(--shiny-color-error-container, #F2CDCB);
-    color: var(--shiny-color-on-error-container, #832323);
+    background: var(--shiny-color-error-container);
+    color: var(--shiny-color-on-error-container);
     text-align: center;
     font-size: calc(13px * var(--shiny-type-scale, 1));
     padding: calc(6px * var(--shiny-density-scale, 1)) var(--shiny-spacing-3, 12px);
@@ -323,8 +323,8 @@
 .shiny-chat-spinner {
     width: 28px;
     height: 28px;
-    border: var(--shiny-border-thick, 3px) solid var(--shiny-color-outline-variant, #BBC7DF);
-    border-top-color: var(--shiny-color-primary, #0055D9);
+    border: var(--shiny-border-thick, 3px) solid var(--shiny-color-outline-variant);
+    border-top-color: var(--shiny-color-primary);
     border-radius: 50%;
     animation: shiny-chat-spin 0.8s linear infinite;
 }
@@ -336,7 +336,7 @@
 /* Error state */
 .shiny-chat-error {
     margin: auto;
-    color: var(--shiny-color-error, #C20014);
+    color: var(--shiny-color-error);
     font-size: var(--shiny-type-body-medium-size, 14px);
     text-align: center;
     padding: var(--shiny-spacing-5, 24px);
@@ -349,7 +349,7 @@
 
 .shiny-chat-status {
     font-size: var(--shiny-type-label-small-size, 11px);
-    color: var(--shiny-color-on-surface-variant, #3B475B);
+    color: var(--shiny-color-on-surface-variant);
     margin-top: 2px;
     padding: 0 var(--shiny-spacing-1, 4px);
     display: flex;
@@ -358,13 +358,13 @@
 }
 
 .shiny-chat-status.is-error {
-    color: var(--shiny-color-error, #C20014);
+    color: var(--shiny-color-error);
 }
 
 .shiny-chat-linkbtn {
     background: none;
     border: none;
-    color: var(--shiny-color-primary, #0055D9);
+    color: var(--shiny-color-primary);
     cursor: pointer;
     font-size: var(--shiny-type-body-small-size, 12px);
     padding: 0;
@@ -383,8 +383,8 @@
     height: 22px;
     border-radius: 50%;
     border: none;
-    background: var(--shiny-color-surface-container-high, #E2E6EA);
-    color: var(--shiny-color-on-surface-variant, #3B475B);
+    background: var(--shiny-color-surface-container-high);
+    color: var(--shiny-color-on-surface-variant);
     font-size: calc(13px * var(--shiny-type-scale, 1));
     line-height: 1;
     cursor: pointer;
@@ -400,8 +400,8 @@
     display: flex;
     gap: var(--shiny-spacing-1, 4px);
     margin-top: 4px;
-    background: var(--shiny-color-surface, #F6FAFE);
-    border: var(--shiny-border-thin, 1px) solid var(--shiny-color-outline-variant, #BBC7DF);
+    background: var(--shiny-color-surface);
+    border: var(--shiny-border-thin, 1px) solid var(--shiny-color-outline-variant);
     border-radius: var(--shiny-shape-corner-medium, 12px);
     padding: var(--shiny-spacing-1, 4px);
     box-shadow: var(--shiny-elevation-2, 0 2px 8px rgba(0,0,0,0.12));
@@ -414,15 +414,15 @@
     font-size: calc(13px * var(--shiny-type-scale, 1));
     padding: var(--shiny-spacing-1, 4px) var(--shiny-spacing-2, 8px);
     border-radius: var(--shiny-shape-corner-small, 8px);
-    color: var(--shiny-color-on-surface, #161C23);
+    color: var(--shiny-color-on-surface);
 }
 
 .shiny-chat-actions-menu button:hover {
-    background: var(--shiny-color-surface-container-high, #E2E6EA);
+    background: var(--shiny-color-surface-container-high);
 }
 
 .shiny-chat-actions-menu button.is-destructive {
-    color: var(--shiny-color-error, #C20014);
+    color: var(--shiny-color-error);
 }
 
 /* Reaction picker */
@@ -431,8 +431,8 @@
     flex-wrap: wrap;
     gap: calc(2px * var(--shiny-density-scale, 1));
     margin-top: 4px;
-    background: var(--shiny-color-surface, #F6FAFE);
-    border: var(--shiny-border-thin, 1px) solid var(--shiny-color-outline-variant, #BBC7DF);
+    background: var(--shiny-color-surface);
+    border: var(--shiny-border-thin, 1px) solid var(--shiny-color-outline-variant);
     border-radius: var(--shiny-shape-corner-large, 16px);
     padding: var(--shiny-spacing-1, 4px) var(--shiny-spacing-2, 8px);
     box-shadow: var(--shiny-elevation-2, 0 2px 8px rgba(0,0,0,0.12));
@@ -448,7 +448,7 @@
 }
 
 .shiny-chat-reaction-picker button:hover {
-    background: var(--shiny-color-surface-container-high, #E2E6EA);
+    background: var(--shiny-color-surface-container-high);
 }
 
 /* Inline edit */
@@ -474,15 +474,15 @@
     font-size: calc(15px * var(--shiny-type-scale, 1));
     line-height: 1.4;
     padding: var(--shiny-spacing-2, 8px) var(--shiny-spacing-3, 12px);
-    border: var(--shiny-border-thin, 1px) solid var(--shiny-color-outline-variant, #BBC7DF);
+    border: var(--shiny-border-thin, 1px) solid var(--shiny-color-outline-variant);
     border-radius: var(--shiny-shape-corner-medium, 12px);
     outline: none;
-    background: var(--shiny-color-surface-container-lowest, #FFFFFF);
-    color: var(--shiny-color-on-surface, #161C23);
+    background: var(--shiny-color-surface-container-lowest);
+    color: var(--shiny-color-on-surface);
 }
 
 .shiny-chat-input:focus {
-    border-color: var(--shiny-color-primary, #0055D9);
+    border-color: var(--shiny-color-primary);
 }
 
 .shiny-chat-input:disabled,

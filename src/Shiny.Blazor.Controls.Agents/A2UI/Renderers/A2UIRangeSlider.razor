@@ -18,8 +18,8 @@
     <RangeSlider Minimum="min" Maximum="max" Step="step"
                  LowerValue="@(Context.Number("lower") ?? min)"
                  UpperValue="@(Context.Number("upper") ?? max)"
-                 ColdColor="var(--shiny-color-primary, #0055D9)"
-                 HotColor="var(--shiny-color-primary, #0055D9)"
+                 ColdColor="var(--shiny-color-primary)"
+                 HotColor="var(--shiny-color-primary)"
                  RangeChanged="OnRange" />
     @if (error is not null)
     {

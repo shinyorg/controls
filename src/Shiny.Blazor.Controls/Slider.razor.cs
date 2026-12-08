@@ -41,12 +41,12 @@ public partial class Slider : IAsyncDisposable, ISliderMarkHost
     [Parameter] public double ThumbSize { get; set; } = 24;
     // Also declared in Slider.razor.css. The style builders inline these only where the caller chose
     // something else, so a consumer's own .shiny-gs-* rule is not beaten by an inline declaration.
-    internal const string DefaultThumbColor = "var(--shiny-color-surface, #F6FAFE)";
+    internal const string DefaultThumbColor = "var(--shiny-color-surface)";
     internal const string DefaultCornerRadius = "var(--shiny-shape-corner-extra-small, 4px)";
-    internal const string DefaultTooltipBackgroundColor = "var(--shiny-color-inverse-surface, #161C23)";
-    internal const string DefaultTooltipTextColor = "var(--shiny-color-inverse-on-surface, #F6FAFE)";
-    internal const string DefaultMarkColor = "var(--shiny-color-surface, #F6FAFE)";
-    internal const string DefaultMarkTextColor = "var(--shiny-color-on-surface-variant, #3B475B)";
+    internal const string DefaultTooltipBackgroundColor = "var(--shiny-color-inverse-surface)";
+    internal const string DefaultTooltipTextColor = "var(--shiny-color-inverse-on-surface)";
+    internal const string DefaultMarkColor = "var(--shiny-color-surface)";
+    internal const string DefaultMarkTextColor = "var(--shiny-color-on-surface-variant)";
 
     [Parameter] public string ThumbColor { get; set; } = DefaultThumbColor;
     /// <summary>

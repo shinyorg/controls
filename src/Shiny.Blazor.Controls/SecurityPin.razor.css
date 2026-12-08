@@ -36,5 +36,5 @@
 /* The ring around the cell awaiting input. Override --shiny-pin-focus-ring (any box-shadow value,
    or none) to restyle or drop it. */
 .shiny-pin-cell.is-current {
-    box-shadow: var(--shiny-pin-focus-ring, 0 0 0 3px color-mix(in srgb, var(--shiny-color-primary, #0055D9) 30%, transparent));
+    box-shadow: var(--shiny-pin-focus-ring, 0 0 0 3px color-mix(in srgb, var(--shiny-color-primary) 30%, transparent));
 }

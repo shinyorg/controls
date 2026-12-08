@@ -432,14 +432,14 @@ public partial class PasswordStrength : ComponentBase, IDisposable
 
     string LevelAriaText => this.Level == PasswordStrengthLevel.None ? "Empty" : this.LevelText;
 
-    string TrackColorValue => this.TrackColor ?? "var(--shiny-color-surface-container-highest, #D7DCE1)";
+    string TrackColorValue => this.TrackColor ?? "var(--shiny-color-surface-container-highest)";
 
     string FillColor => this.Level switch
     {
-        PasswordStrengthLevel.Weak => this.WeakColor ?? "var(--shiny-color-critical, #C20014)",
-        PasswordStrengthLevel.Fair => this.FairColor ?? "var(--shiny-color-caution, #B42800)",
-        PasswordStrengthLevel.Good => this.GoodColor ?? "var(--shiny-color-warning, #9C4500)",
-        PasswordStrengthLevel.Strong => this.StrongColor ?? "var(--shiny-color-success, #00711C)",
+        PasswordStrengthLevel.Weak => this.WeakColor ?? "var(--shiny-color-critical)",
+        PasswordStrengthLevel.Fair => this.FairColor ?? "var(--shiny-color-caution)",
+        PasswordStrengthLevel.Good => this.GoodColor ?? "var(--shiny-color-warning)",
+        PasswordStrengthLevel.Strong => this.StrongColor ?? "var(--shiny-color-success)",
         _ => this.TrackColorValue
     };
 
@@ -448,11 +448,11 @@ public partial class PasswordStrength : ComponentBase, IDisposable
            $"border-radius: {this.MeterCornerRadius}; " +
            $"gap: {(this.MeterStyle == PasswordStrengthMeterStyle.Bar ? 0 : this.SegmentSpacing)}px;";
 
-    string RuleTextColorValue => this.RuleTextColor ?? "var(--shiny-color-on-surface-variant, #3B475B)";
+    string RuleTextColorValue => this.RuleTextColor ?? "var(--shiny-color-on-surface-variant)";
 
     string RuleRowStyle(PasswordRuleResult rule)
         => rule.IsSatisfied
-            ? $"color: {this.StrongColor ?? "var(--shiny-color-success, #00711C)"};"
+            ? $"color: {this.StrongColor ?? "var(--shiny-color-success)"};"
             : $"color: {this.RuleTextColorValue};";
 
     string LevelText => this.Level switch

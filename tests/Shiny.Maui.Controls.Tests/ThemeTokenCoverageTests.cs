@@ -126,7 +126,7 @@ public class ThemeTokenCoverageTests(ITestOutputHelper output)
             .Where(f =>
                 !f.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}") &&
                 !f.Contains($"{Path.DirectorySeparatorChar}bin{Path.DirectorySeparatorChar}") &&
-                !f.Contains($"{Path.DirectorySeparatorChar}Generated{Path.DirectorySeparatorChar}"));
+                !f.Contains($"{Path.DirectorySeparatorChar}Themes{Path.DirectorySeparatorChar}"));
 
     [Fact]
     public void EveryControlThatUsesColourAlsoUsesThemeTokens()
@@ -138,7 +138,7 @@ public class ThemeTokenCoverageTests(ITestOutputHelper output)
         {
             if (file.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}") ||
                 file.Contains($"{Path.DirectorySeparatorChar}bin{Path.DirectorySeparatorChar}") ||
-                file.Contains($"{Path.DirectorySeparatorChar}Generated{Path.DirectorySeparatorChar}"))
+                file.Contains($"{Path.DirectorySeparatorChar}Themes{Path.DirectorySeparatorChar}"))
                 continue;
 
             var name = Path.GetFileName(file);

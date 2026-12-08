@@ -113,8 +113,8 @@
 
 /* The active state has to survive the hover background, hence the border as well as the fill. */
 .doc-toolbar ::deep .shiny-office-btn.on {
-    background: color-mix(in srgb, var(--shiny-color-primary, #0055D9) 22%, transparent);
-    border-color: color-mix(in srgb, var(--shiny-color-primary, #0055D9) 55%, transparent);
+    background: color-mix(in srgb, var(--shiny-color-primary) 22%, transparent);
+    border-color: color-mix(in srgb, var(--shiny-color-primary) 55%, transparent);
 }
 
 /*
@@ -140,7 +140,7 @@
     width: 1px;
     height: 22px;
     margin: 0 3px;
-    background: var(--shiny-color-outline, #6C788D);
+    background: var(--shiny-color-outline);
 }
 
 /* The zoom percentage between the two buttons. Tabular figures so the row does not shuffle sideways
@@ -152,7 +152,7 @@
     text-align: center;
     font-size: 13px;
     font-variant-numeric: tabular-nums;
-    color: var(--shiny-color-on-surface-variant, #3B475B);
+    color: var(--shiny-color-on-surface-variant);
 }
 
 /* The body under the ribbon: the navigation pane, when open, beside the page. */
@@ -169,9 +169,9 @@
     min-height: 0;
     overflow-y: auto;
     padding: 6px 0;
-    border-right: 1px solid var(--shiny-color-outline-variant, #BBC7DF);
-    background: var(--shiny-color-surface-container-low, #EFF4FB);
-    color: var(--shiny-color-on-surface, #161C23);
+    border-right: 1px solid var(--shiny-color-outline-variant);
+    background: var(--shiny-color-surface-container-low);
+    color: var(--shiny-color-on-surface);
     font-size: 13px;
 }
 
@@ -195,7 +195,7 @@
 
 .doc-nav-empty {
     padding: 4px 12px;
-    color: var(--shiny-color-on-surface-variant, #3B475B);
+    color: var(--shiny-color-on-surface-variant);
 }
 
 .doc-nav-item {
@@ -219,8 +219,8 @@
 .doc-nav-item:hover { background: color-mix(in srgb, currentColor 8%, transparent); }
 
 .doc-nav-item.on {
-    border-left-color: var(--shiny-color-primary, #0055D9);
-    background: color-mix(in srgb, var(--shiny-color-primary, #0055D9) 12%, transparent);
+    border-left-color: var(--shiny-color-primary);
+    background: color-mix(in srgb, var(--shiny-color-primary) 12%, transparent);
 }
 
 /* The way back out of Read Mode, which hides the ribbon it was entered from. */
@@ -233,10 +233,10 @@
     align-items: center;
     gap: 6px;
     padding: 6px 12px;
-    border: 1px solid var(--shiny-color-outline-variant, #BBC7DF);
+    border: 1px solid var(--shiny-color-outline-variant);
     border-radius: 999px;
-    background: var(--shiny-color-surface, #F6FAFE);
-    color: var(--shiny-color-on-surface, #161C23);
+    background: var(--shiny-color-surface);
+    color: var(--shiny-color-on-surface);
     font: inherit;
     font-size: 13px;
     box-shadow: 0 4px 12px rgb(0 0 0 / 18%);
@@ -265,10 +265,10 @@
     overflow-y: auto;
     box-sizing: border-box;
     padding: 14px;
-    border: 1px solid var(--shiny-color-outline-variant, #BBC7DF);
+    border: 1px solid var(--shiny-color-outline-variant);
     border-radius: var(--shiny-radius-md, 10px);
-    background: var(--shiny-color-surface, #F6FAFE);
-    color: var(--shiny-color-on-surface, #161C23);
+    background: var(--shiny-color-surface);
+    color: var(--shiny-color-on-surface);
     box-shadow: 0 12px 32px rgb(0 0 0 / 28%);
 }
 
@@ -281,14 +281,14 @@
 
 .dialog-label {
     font-size: 13px;
-    color: var(--shiny-color-on-surface-variant, #3B475B);
+    color: var(--shiny-color-on-surface-variant);
 }
 
 .dialog-input {
     padding: 7px 9px;
-    border: 1px solid var(--shiny-color-outline, #6C788D);
+    border: 1px solid var(--shiny-color-outline);
     border-radius: var(--shiny-radius-sm, 6px);
-    background: var(--shiny-color-surface-container-lowest, #FFFFFF);
+    background: var(--shiny-color-surface-container-lowest);
     color: inherit;
     font: inherit;
 }
@@ -308,10 +308,10 @@
 .dialog-status {
     min-height: 1.2em;
     font-size: 12px;
-    color: var(--shiny-color-on-surface-variant, #3B475B);
+    color: var(--shiny-color-on-surface-variant);
 }
 
-.dialog-error { color: var(--shiny-color-error, #C20014); }
+.dialog-error { color: var(--shiny-color-error); }
 
 .dialog-list {
     display: flex;
@@ -323,7 +323,7 @@
 .dialog-actions button,
 .dialog-symbols button {
     padding: 6px 14px;
-    border: 1px solid var(--shiny-color-outline-variant, #BBC7DF);
+    border: 1px solid var(--shiny-color-outline-variant);
     border-radius: var(--shiny-radius-sm, 6px);
     background: transparent;
     color: inherit;
@@ -364,8 +364,8 @@
 
 .dialog-actions .dialog-primary {
     border-color: transparent;
-    background: var(--shiny-color-primary, #0055D9);
-    color: var(--shiny-color-on-primary, #FFFFFF);
+    background: var(--shiny-color-primary);
+    color: var(--shiny-color-on-primary);
 }
 
 /*
@@ -376,8 +376,8 @@
     on the scoped dark surface.
 */
 .shiny-doc-editor-view.shiny-office-scoped {
-    color: var(--shiny-color-on-surface, #161C23);
-    background: var(--shiny-color-surface, #F6FAFE);
+    color: var(--shiny-color-on-surface);
+    background: var(--shiny-color-surface);
 }
 
 /* ---- the Word shell ---- */
@@ -398,9 +398,9 @@
     gap: 4px;
     height: 26px;
     padding: 0 8px;
-    border: 1px solid var(--shiny-color-outline-variant, #BBC7DF);
+    border: 1px solid var(--shiny-color-outline-variant);
     border-radius: 4px;
-    background: var(--shiny-color-surface, #F6FAFE);
+    background: var(--shiny-color-surface);
     color: inherit;
     font: inherit;
     font-size: 12px;
@@ -413,7 +413,7 @@
 
 .doc-comments-empty {
     padding: 12px 2px;
-    color: var(--shiny-color-on-surface-variant, #3B475B);
+    color: var(--shiny-color-on-surface-variant);
     line-height: 1.45;
 }
 
@@ -424,16 +424,16 @@
 }
 
 .doc-comment {
-    border: 1px solid var(--shiny-color-outline-variant, #BBC7DF);
+    border: 1px solid var(--shiny-color-outline-variant);
     border-radius: 6px;
-    background: var(--shiny-color-surface, #F6FAFE);
+    background: var(--shiny-color-surface);
     overflow: hidden;
 }
 
 /* The comment the caret is in, marked the way Word marks the active card: the accent down its edge. */
 .doc-comment.on {
-    border-color: var(--shiny-color-primary, #0055D9);
-    box-shadow: inset 3px 0 0 var(--shiny-color-primary, #0055D9);
+    border-color: var(--shiny-color-primary);
+    box-shadow: inset 3px 0 0 var(--shiny-color-primary);
 }
 
 .doc-comment-head {
@@ -451,8 +451,8 @@
     width: 26px;
     height: 26px;
     border-radius: 50%;
-    background: var(--shiny-color-primary-container, #C2D8FA);
-    color: var(--shiny-color-on-primary-container, #124294);
+    background: var(--shiny-color-primary-container);
+    color: var(--shiny-color-on-primary-container);
     font-size: 11px;
     font-weight: 600;
 }
@@ -472,7 +472,7 @@
 }
 
 .doc-comment-date {
-    color: var(--shiny-color-on-surface-variant, #3B475B);
+    color: var(--shiny-color-on-surface-variant);
     font-size: 11px;
 }
 
@@ -512,8 +512,8 @@
 
 .doc-comment-quote {
     padding-left: 8px;
-    border-left: 2px solid var(--shiny-color-outline-variant, #BBC7DF);
-    color: var(--shiny-color-on-surface-variant, #3B475B);
+    border-left: 2px solid var(--shiny-color-outline-variant);
+    color: var(--shiny-color-on-surface-variant);
     font-size: 12px;
     font-style: italic;
 }

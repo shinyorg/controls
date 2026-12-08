@@ -62,7 +62,7 @@ public abstract class CellBase : ComponentBase
         => ParentTableView?.CellValueTextColor ?? "";
 
     protected string ResolveAccentColor()
-        => ParentTableView?.CellAccentColor ?? "var(--shiny-color-primary, #0055D9)";
+        => ParentTableView?.CellAccentColor ?? "var(--shiny-color-primary)";
 
     protected double ResolveDouble(double cellValue, double globalValue, double fallback)
     {

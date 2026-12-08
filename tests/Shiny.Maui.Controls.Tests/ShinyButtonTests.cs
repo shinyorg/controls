@@ -46,7 +46,7 @@ public class ShinyButtonTests
     /// order - and no theme is selected in a headless host anyway.
     /// </summary>
     static void MergeTheme()
-        => Application.Current!.Resources.MergedDictionaries.Add(new Themes.BasicLightTheme());
+        => Application.Current!.Resources.MergedDictionaries.Add(new Themes.BasicTheme().Light);
 
     static TestDispatcher.ControllableTimer LastTimer()
         => TestDispatcherProvider.Instance.Timers[^1];

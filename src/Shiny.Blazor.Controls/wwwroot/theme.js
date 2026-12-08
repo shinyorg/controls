@@ -143,3 +143,57 @@ export function applyTheme(mode, tokens) {
 
     applied = next;
 }
+
+
+// ---------------------------------------------------------------------------------------------
+// A seeded colour scheme (IShinyThemeService.SetSchemeAsync).
+//
+// Injected as ONE managed <style> rather than as inline custom properties on <html>: the scheme has
+// a light half and a dark half keyed on .shiny-theme-dark / .shiny-theme-light / prefers-color-scheme,
+// and an inline style can only hold one value per property - it would freeze whichever scheme was
+// current and dark mode would stop flipping. The element is appended last in <head> and its selectors
+// carry an ID-level bump, so it beats a pack stylesheet whatever order the two end up in.
+// ---------------------------------------------------------------------------------------------
+
+const SCHEME_STYLE_ID = 'shiny-scheme';
+
+export function applyScheme(css) {
+    let style = document.getElementById(SCHEME_STYLE_ID);
+
+    if (!css) {
+        style?.remove();
+        return;
+    }
+
+    if (!style) {
+        style = document.createElement('style');
+        style.id = SCHEME_STYLE_ID;
+    }
+
+    style.textContent = css;
+
+    // (Re)append so it is last in <head> even if a pack <link> was added after it.
+    document.head.appendChild(style);
+}
+
+let contrastWatch = null;
+
+// Reports the system's increase-contrast preference now, and calls back whenever it flips.
+export function watchContrast(dotNetRef, method) {
+    unwatchContrast();
+
+    const media = window.matchMedia ? window.matchMedia('(prefers-contrast: more)') : null;
+    if (!media)
+        return false;
+
+    const onChange = e => dotNetRef.invokeMethodAsync(method, e.matches).catch(() => { });
+    media.addEventListener('change', onChange);
+    contrastWatch = () => media.removeEventListener('change', onChange);
+
+    return media.matches;
+}
+
+export function unwatchContrast() {
+    contrastWatch?.();
+    contrastWatch = null;
+}

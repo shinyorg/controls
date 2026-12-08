@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Text;
 using Microsoft.AspNetCore.Components;
+using Microsoft.JSInterop;
 
 namespace Shiny.Blazor.Controls;
 
@@ -29,6 +30,8 @@ public partial class ButtonGroup
     int nestedGroups;
     int lastSelectedIndexParameter = -1;
     bool hasRendered;
+    ElementReference rootEl;
+    readonly GlassLens lens = new();
 
     /// <summary>The group this group is nested inside, if any. Public because a private cascaded parameter is silently skipped.</summary>
     [CascadingParameter] public ButtonGroup? ParentGroup { get; set; }
@@ -318,6 +321,20 @@ public partial class ButtonGroup
         if (this.hasRendered)
             this.StateHasChanged();
     }
+
+
+    /// <summary>
+    /// A single-selection group gets glass.js's travelling lens under the selected segment - only while
+    /// the theme's control material is glass; in a solid theme it stays a filled segment.
+    /// </summary>
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender && this.SelectionMode == ButtonGroupSelectionMode.Single && this.ParentGroup is null)
+            await this.lens.AttachAsync(this.JS, this.rootEl, "[aria-pressed=\"true\"]");
+    }
+
+
+    public ValueTask DisposeAsync() => this.lens.DisposeAsync();
 
 
     protected override void OnAfterRender(bool firstRender)

@@ -12,11 +12,9 @@
     position: fixed;
     margin: 0;
     padding: 4px;
-    border: 1px solid var(--shiny-color-outline-variant, #BBC7DF);
+    border: 1px solid var(--shiny-color-outline-variant);
     border-radius: var(--shiny-fbar-radius, 10px);
-    background: var(--shiny-fbar-bg, var(--shiny-color-surface-container-high, #E2E6EA));
-    color: var(--shiny-fbar-fg, var(--shiny-color-on-surface, #161C23));
-    box-shadow: var(--shiny-elevation-3, 0 8px 24px rgba(0, 0, 0, 0.18));
+    color: var(--shiny-fbar-fg, var(--shiny-color-on-surface));
     /* The popover default is a centred dialog box; these are positioned by script. */
     inset: auto;
     overflow: visible;
@@ -25,10 +23,20 @@
     max-height: none;
 }
 
+/* The floating bar is the theme's "bar" material and its menus "popover": solid in Basic, glass in
+   Themes.Glass. BarColor (--shiny-fbar-bg) still pins a colour. It floats, so it takes the popover
+   shadow rather than the docked bar's. */
 .shiny-fbar {
     display: flex;
     align-items: center;
     gap: 2px;
+    background: var(--shiny-fbar-bg, var(--shiny-material-bar-fill));
+    box-shadow: var(--shiny-material-popover-shadow);
+}
+
+.shiny-fbar-menu {
+    background: var(--shiny-fbar-bg, var(--shiny-material-popover-fill));
+    box-shadow: var(--shiny-material-popover-shadow);
 }
 
 .shiny-fbar.is-vertical {
@@ -141,12 +149,12 @@
 
 .shiny-fbar ::deep .shiny-fbar-cell:hover:not(:disabled),
 .shiny-fbar-menu ::deep .shiny-fbar-menu-row:hover:not(:disabled) {
-    background: var(--shiny-color-surface-container-highest, #D7DCE1);
+    background: var(--shiny-color-surface-container-highest);
 }
 
 .shiny-fbar ::deep .shiny-fbar-cell:focus-visible,
 .shiny-fbar-menu ::deep .shiny-fbar-menu-row:focus-visible {
-    outline: 2px solid var(--shiny-color-primary, #0055D9);
+    outline: 2px solid var(--shiny-color-primary);
     outline-offset: 2px;
 }
 
@@ -207,7 +215,7 @@
     width: 1px;
     align-self: stretch;
     margin: 4px;
-    background: var(--shiny-color-outline-variant, #BBC7DF);
+    background: var(--shiny-color-outline-variant);
 }
 
 .shiny-fbar.is-vertical ::deep .shiny-fbar-sep {
@@ -219,7 +227,7 @@
 .shiny-fbar-menu ::deep .shiny-fbar-menu-sep {
     height: 1px;
     margin: 4px 6px;
-    background: var(--shiny-color-outline-variant, #BBC7DF);
+    background: var(--shiny-color-outline-variant);
 }
 
 .shiny-fbar ::deep .shiny-fbar-badge {
@@ -230,8 +238,8 @@
     height: 16px;
     padding: 0 4px;
     border-radius: 8px;
-    background: var(--shiny-color-primary, #0055D9);
-    color: var(--shiny-color-on-primary, #FFFFFF);
+    background: var(--shiny-color-primary);
+    color: var(--shiny-color-on-primary);
     font-size: 10px;
     line-height: 16px;
     text-align: center;

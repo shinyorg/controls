@@ -12,9 +12,9 @@ namespace Shiny.Maui.Controls.Tests;
 /// </summary>
 /// <remarks>
 /// <para>
-/// The colour roles are no longer hand-listed per theme — they are derived from a small authoring
-/// layer by <c>tools/ShinyThemeGen</c>, so a change to one derivation moves every pack at once and a
-/// bad mix would land in all five without anyone retyping a colour. That is worth having a number
+/// The colour roles are not hand-listed per theme — every <c>ShinyTheme</c> solves them at runtime
+/// from its seeds with the HCT engine, so a change to one role rule moves every pack at once and a
+/// bad rule would land in all of them without anyone retyping a colour. That is worth having a number
 /// stand over: an ink/ground pair a control actually paints together must clear WCAG AA.
 /// </para>
 /// <para>
@@ -30,7 +30,7 @@ public class ThemeContrastTests(ITestOutputHelper output)
 
     public static TheoryData<string> Themes =>
     [
-        "Basic", "Ocean", "Material", "Terminal", "Aurora"
+        "Basic", "Ocean", "Material", "Terminal", "Aurora", "Glass"
     ];
 
     /// <summary>The nine semantic families, each of which paints an `on-` ink over two grounds.</summary>
@@ -47,12 +47,13 @@ public class ThemeContrastTests(ITestOutputHelper output)
         // rather than off the core one - looking it up on Shiny.Maui.Controls finds only Basic and
         // would quietly pass every pack without checking a single colour.
         var assembly = theme == "Basic" ? "Shiny.Maui.Controls" : $"Shiny.Maui.Controls.Themes.{theme}";
-        var name = $"Shiny.Maui.Controls.Themes.{theme}{(dark ? "Dark" : "Light")}Theme, {assembly}";
+        var name = $"Shiny.Maui.Controls.Themes.{theme}Theme, {assembly}";
 
         var type = Type.GetType(name)
             ?? throw new InvalidOperationException($"Could not load '{name}'. Is the pack referenced by the test project?");
 
-        return (ResourceDictionary)Activator.CreateInstance(type)!;
+        var instance = (IShinyTheme)Activator.CreateInstance(type)!;
+        return dark ? instance.Dark : instance.Light;
     }
 
 
@@ -113,8 +114,8 @@ public class ThemeContrastTests(ITestOutputHelper output)
         }
 
         failures.ShouldBeEmpty(
-            "A theme has to be readable. Re-run tools/ShinyThemeGen after adjusting the seeds, or " +
-            "state the failing token outright in the theme's `tokens` block.\n" +
+            "A theme has to be readable. Adjust the theme's seeds, or check the role rule in " +
+            "MaterialDynamicColors if every theme fails the same pair.\n" +
             String.Join("\n", failures)
         );
     }

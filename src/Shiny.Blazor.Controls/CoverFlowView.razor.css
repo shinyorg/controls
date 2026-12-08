@@ -8,7 +8,7 @@
 }
 
 .shiny-coverflow:focus-visible {
-    outline: var(--shiny-border-medium, 2px) solid var(--shiny-color-primary, #0055D9);
+    outline: var(--shiny-border-medium, 2px) solid var(--shiny-color-primary);
     outline-offset: 2px;
     border-radius: var(--shiny-shape-corner-medium, 12px);
 }
@@ -16,7 +16,7 @@
 .shiny-coverflow-empty {
     padding: var(--shiny-spacing-5, 24px);
     text-align: center;
-    color: var(--shiny-color-on-surface-variant, #3B475B);
+    color: var(--shiny-color-on-surface-variant);
 }
 
 /* ===== Stage ===== */
@@ -101,6 +101,6 @@
 .shiny-coverflow-caption {
     text-align: center;
     padding-top: var(--shiny-spacing-2, 8px);
-    color: var(--shiny-color-on-surface, #161C23);
+    color: var(--shiny-color-on-surface);
     min-height: 1.5em;
 }

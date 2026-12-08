@@ -4,8 +4,8 @@
     align-items: center;
     gap: 6px;
     padding: 4px 6px;
-    border-bottom: 1px solid var(--shiny-color-outline-variant, #BBC7DF);
-    background: var(--shiny-color-surface, #F6FAFE);
+    border-bottom: 1px solid var(--shiny-color-outline-variant);
+    background: var(--shiny-color-surface);
 }
 
 .shiny-formula-name {
@@ -14,9 +14,9 @@
     width: 88px;
     height: 26px;
     padding: 0 6px;
-    border: 1px solid var(--shiny-color-outline, #6C788D);
+    border: 1px solid var(--shiny-color-outline);
     border-radius: 4px;
-    background: var(--shiny-color-surface, #F6FAFE);
+    background: var(--shiny-color-surface);
     color: inherit;
     font: inherit;
     font-size: 12px;
@@ -27,7 +27,7 @@
 .shiny-formula-fx {
     flex: 0 0 auto;
     padding: 0 2px;
-    color: var(--shiny-color-on-surface-variant, #3B475B);
+    color: var(--shiny-color-on-surface-variant);
     font-size: 12px;
     font-style: italic;
 }
@@ -40,9 +40,9 @@
     min-width: 0;
     height: 26px;
     padding: 0 8px;
-    border: 1px solid var(--shiny-color-outline, #6C788D);
+    border: 1px solid var(--shiny-color-outline);
     border-radius: 4px;
-    background: var(--shiny-color-surface, #F6FAFE);
+    background: var(--shiny-color-surface);
     color: inherit;
     font-family: var(--shiny-type-font-family-mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace);
     font-size: 12px;
@@ -67,6 +67,6 @@
 }
 
 .shiny-formula-input:read-only {
-    background: var(--shiny-color-surface-variant, #E8EEF6);
-    color: var(--shiny-color-on-surface-variant, #3B475B);
+    background: var(--shiny-color-surface-variant);
+    color: var(--shiny-color-on-surface-variant);
 }

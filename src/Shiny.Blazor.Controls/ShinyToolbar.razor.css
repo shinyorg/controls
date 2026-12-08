@@ -2,8 +2,8 @@
    appears only where the caller chose something else. */
 .shiny-toolbar {
     display: block;
-    background-color: var(--shiny-color-surface-container-low, #EFF4FB);
-    color: var(--shiny-color-on-surface, #161C23);
+    background: var(--shiny-material-bar-fill);
+    color: var(--shiny-color-on-surface);
     width: 100%;
     box-sizing: border-box;
     font-family: var(--shiny-type-font-family, inherit);
@@ -12,15 +12,11 @@
 }
 
 .shiny-toolbar--frosted {
-    background-color: color-mix(in srgb, var(--shiny-color-surface-container-low, #EFF4FB) 70%, transparent);
+    background-color: color-mix(in srgb, var(--shiny-color-surface-container-low) 70%, transparent);
 }
 
-.shiny-toolbar--shadow.shiny-toolbar--top {
-    box-shadow: var(--shiny-elevation-2, 0 2px 8px rgba(0, 0, 0, 0.12));
-}
-
-.shiny-toolbar--shadow.shiny-toolbar--bottom {
-    box-shadow: var(--shiny-elevation-2, 0 -2px 8px rgba(0, 0, 0, 0.12));
+.shiny-toolbar--shadow {
+    box-shadow: var(--shiny-material-bar-shadow);
 }
 
 .shiny-toolbar-inner {
@@ -127,8 +123,8 @@
 }
 
 .shiny-toolbar-menu {
-    background-color: var(--shiny-color-surface-container-high, #E2E6EA);
-    color: var(--shiny-color-on-surface, #161C23);
+    background: var(--shiny-material-popover-fill);
+    color: var(--shiny-color-on-surface);
     position: absolute;
     left: 0;
     /* the UA's popover rules stretch the panel with inset:0 and centre it with margin:auto - undo both,
@@ -148,8 +144,8 @@
     gap: calc(2px * var(--shiny-density-scale, 1));
     border-radius: var(--shiny-shape-corner-medium, 12px);
     /* the hairline keeps a submenu readable where it overlaps the panel it came from */
-    border: 1px solid var(--shiny-color-outline-variant, #BBC7DF);
-    box-shadow: var(--shiny-elevation-4, 0 8px 24px rgba(0, 0, 0, 0.18));
+    border: 1px solid var(--shiny-color-outline-variant);
+    box-shadow: var(--shiny-material-popover-shadow);
 }
 
 .shiny-toolbar--top > .shiny-toolbar-inner .shiny-toolbar-item-wrap > .shiny-toolbar-menu {
@@ -201,7 +197,7 @@
 .shiny-toolbar-menu-separator {
     height: 1px;
     margin: calc(4px * var(--shiny-density-scale, 1)) var(--shiny-spacing-2, 8px);
-    background: var(--shiny-color-outline-variant, #BBC7DF);
+    background: var(--shiny-color-outline-variant);
 }
 
 .shiny-toolbar-menu-item {
@@ -270,8 +266,8 @@
     align-items: center;
     justify-content: center;
     border-radius: var(--shiny-shape-corner-small, 9px);
-    background: var(--shiny-color-error, #C20014);
-    color: var(--shiny-color-on-error, #FFFFFF);
+    background: var(--shiny-color-error);
+    color: var(--shiny-color-on-error);
     font-size: calc(10px * var(--shiny-type-scale, 1));
     font-weight: 600;
     line-height: 1;
@@ -390,8 +386,8 @@
     align-items: center;
     justify-content: center;
     border-radius: var(--shiny-shape-corner-small, 8px);
-    background: var(--shiny-color-error, #C20014);
-    color: var(--shiny-color-on-error, #FFFFFF);
+    background: var(--shiny-color-error);
+    color: var(--shiny-color-on-error);
     font-size: calc(10px * var(--shiny-type-scale, 1));
     font-weight: 600;
     line-height: 1;

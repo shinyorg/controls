@@ -46,7 +46,7 @@ public class ThemeRoundTripTests(ITestOutputHelper output)
     public async Task ClearingAColourGoesBackToTheTheme()
     {
         await Task.Yield();
-        var app = Themed(new BasicLightTheme());
+        var app = Themed(new BasicTheme().Light);
         var offenders = new List<string>();
 
         foreach (var (type, property) in ColourProperties())
@@ -80,7 +80,7 @@ public class ThemeRoundTripTests(ITestOutputHelper output)
     public async Task SettingAColourChangesSomething()
     {
         await Task.Yield();
-        var app = Themed(new BasicLightTheme());
+        var app = Themed(new BasicTheme().Light);
         var offenders = new List<string>();
 
         foreach (var (type, property) in ColourProperties())
@@ -119,14 +119,14 @@ public class ThemeRoundTripTests(ITestOutputHelper output)
 
         foreach (var type in ControlTypes())
         {
-            var app = Themed(new BasicLightTheme());
+            var app = Themed(new BasicTheme().Light);
             var swapped = Build(type, app);
             if (swapped is null)
                 continue;
 
             // Exactly what ShinyThemeManager does - remove the applied dictionary, add the next one.
             app.Resources.MergedDictionaries.Remove(app.Resources.MergedDictionaries.First());
-            app.Resources.MergedDictionaries.Add(new BasicDarkTheme());
+            app.Resources.MergedDictionaries.Add(new BasicTheme().Dark);
 
             var diff = Diff(Snapshot(Build(type, app))!, Snapshot(swapped)!);
             if (diff is not null)

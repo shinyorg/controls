@@ -8,18 +8,18 @@
 .shiny-sheet-backdrop {
     position: absolute;
     inset: 0;
-    background: var(--shiny-color-scrim, #000000);
+    background: var(--shiny-color-scrim);
     transition: opacity 200ms ease;
 }
 
 /* The sheet's own paint default, mirrored so an app rule can beat it. */
 .shiny-sheet-container {
-    background: var(--shiny-color-surface-container-low, #EFF4FB);
+    background: var(--shiny-material-sheet-fill);
     position: absolute;
     left: 0;
     right: 0;
     height: 100%;
-    box-shadow: var(--shiny-elevation-5, 0 -10px 30px rgba(0,0,0,0.18));
+    box-shadow: var(--shiny-material-sheet-shadow);
     display: flex;
     flex-direction: column;
     will-change: transform;
@@ -55,7 +55,6 @@
 .is-top .shiny-sheet-container {
     top: 0;
     transform: translateY(-100%);
-    box-shadow: var(--shiny-elevation-5, 0 10px 30px rgba(0,0,0,0.18));
 }
 
 .shiny-sheet-header {
@@ -77,7 +76,7 @@
 /* The parameter defaults, mirrored so an app rule can beat them; the component inlines a value
    only where the caller chose one. */
 .shiny-sheet-handle {
-    background: var(--shiny-color-outline, #6C788D);
+    background: var(--shiny-color-outline);
     width: 40px;
     height: 4px;
     border-radius: var(--shiny-shape-corner-extra-small, 2px);

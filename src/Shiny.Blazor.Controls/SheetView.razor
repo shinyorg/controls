@@ -16,6 +16,7 @@
                  @onclick="OnBackdropClick"></div>
         }
         <div class="shiny-sheet-container"
+             data-shiny-material="sheet"
              @ref="sheetEl"
              style="@SheetStyle">
             @* The container spans the full viewport and is translated down to the detent, so the
@@ -82,8 +83,9 @@
     [Parameter] public IList<DetentValue>? Detents { get; set; }
     // Inline styles, so a literal default cannot be themed away - see ShinyToolbar for the same note.
     // Mirrored in the component stylesheet; only a caller-chosen value inlines. See StyleDefaults.
-    internal const string DefaultSheetBackgroundColor = "var(--shiny-color-surface-container-low, #EFF4FB)";
-    internal const string DefaultHandleColor = "var(--shiny-color-outline, #6C788D)";
+    // The theme's "sheet" material: solid in Basic, glass in Themes.Glass.
+    internal const string DefaultSheetBackgroundColor = "var(--shiny-material-sheet-background)";
+    internal const string DefaultHandleColor = "var(--shiny-color-outline)";
 
     [Parameter] public string SheetBackgroundColor { get; set; } = DefaultSheetBackgroundColor;
     [Parameter] public string HandleColor { get; set; } = DefaultHandleColor;

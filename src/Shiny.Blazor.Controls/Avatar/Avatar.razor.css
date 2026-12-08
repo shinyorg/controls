@@ -23,7 +23,7 @@ button.shiny-avatar {
 }
 
 button.shiny-avatar:focus-visible {
-    outline: 2px solid var(--shiny-color-primary, #0055D9);
+    outline: 2px solid var(--shiny-color-primary);
     outline-offset: 2px;
 }
 
@@ -35,10 +35,10 @@ button.shiny-avatar:focus-visible {
     justify-content: center;
     overflow: hidden;
     border-radius: var(--shiny-avatar-radius, 50%);
-    background: var(--shiny-avatar-fill, var(--shiny-color-primary-container, #C2D8FA));
-    color: var(--shiny-avatar-ink, var(--shiny-color-on-primary-container, #124294));
+    background: var(--shiny-avatar-fill, var(--shiny-color-primary-container));
+    color: var(--shiny-avatar-ink, var(--shiny-color-on-primary-container));
     /* The ring separates overlapping avatars, so by default it is the colour of what they sit on. */
-    box-shadow: 0 0 0 var(--shiny-avatar-ring-width, 0px) var(--shiny-avatar-ring-color, var(--shiny-color-surface, #F6FAFE));
+    box-shadow: 0 0 0 var(--shiny-avatar-ring-width, 0px) var(--shiny-avatar-ring-color, var(--shiny-color-surface));
     font-size: var(--shiny-avatar-font-size, calc(var(--_size) * 0.4));
     font-weight: 600;
     line-height: 1;
@@ -71,19 +71,19 @@ button.shiny-avatar:focus-visible {
     width: max(8px, calc(var(--_size) * 0.28));
     height: max(8px, calc(var(--_size) * 0.28));
     border-radius: 50%;
-    border: max(1.5px, calc(var(--_size) * 0.05)) solid var(--shiny-color-surface, #F6FAFE);
+    border: max(1.5px, calc(var(--_size) * 0.05)) solid var(--shiny-color-surface);
     box-sizing: border-box;
-    background: var(--shiny-color-outline, #6C788D);
+    background: var(--shiny-color-outline);
 }
 
 .shiny-avatar-status--online {
-    background: var(--shiny-color-success, #00711C);
+    background: var(--shiny-color-success);
 }
 
 .shiny-avatar-status--away {
-    background: var(--shiny-color-warning, #9C4500);
+    background: var(--shiny-color-warning);
 }
 
 .shiny-avatar-status--busy {
-    background: var(--shiny-color-error, #C20014);
+    background: var(--shiny-color-error);
 }

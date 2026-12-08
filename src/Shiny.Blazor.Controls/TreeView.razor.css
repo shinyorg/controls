@@ -26,11 +26,11 @@
 }
 
 .shiny-treeview-row:hover {
-    background-color: var(--shiny-color-surface-container-high, #E2E6EA);
+    background-color: var(--shiny-color-surface-container-high);
 }
 
 .shiny-treeview-item.selected > .shiny-treeview-row {
-    background-color: var(--shiny-color-secondary-container, #D0D6DC);
+    background-color: var(--shiny-color-secondary-container);
 }
 
 .shiny-treeview-row.focused {
@@ -45,7 +45,7 @@
     left: 0;
     right: 0;
     height: 2px;
-    background-color: var(--shiny-color-primary, #0055D9);
+    background-color: var(--shiny-color-primary);
     pointer-events: none;
     z-index: 1;
 }
@@ -60,12 +60,12 @@
 
 .shiny-treeview-row.drop-into {
     background-color: rgba(0, 120, 215, 0.15);
-    outline: var(--shiny-border-thin, 1px) solid var(--shiny-color-primary, #0055D9);
+    outline: var(--shiny-border-thin, 1px) solid var(--shiny-color-primary);
     outline-offset: -1px;
 }
 
 .shiny-treeview-chevron {
-    color: var(--shiny-color-on-surface-variant, #3B475B);
+    color: var(--shiny-color-on-surface-variant);
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -81,7 +81,7 @@
     flex: 0 0 auto;
     margin: 0 var(--shiny-spacing-1, 4px) 0 0;
     cursor: pointer;
-    accent-color: var(--shiny-color-primary, #0055D9);
+    accent-color: var(--shiny-color-primary);
 }
 
 .shiny-treeview-check:disabled {
@@ -104,7 +104,7 @@
     top: 0;
     bottom: 0;
     width: 1px;
-    background-color: var(--shiny-color-outline-variant, #BBC7DF);
+    background-color: var(--shiny-color-outline-variant);
     pointer-events: none;
 }
 
@@ -123,7 +123,7 @@
     border-right-color: transparent;
     border-radius: 50%;
     animation: shiny-treeview-spin 0.8s linear infinite;
-    color: var(--shiny-color-on-surface-variant, #3B475B);
+    color: var(--shiny-color-on-surface-variant);
 }
 
 @keyframes shiny-treeview-spin {
@@ -132,7 +132,7 @@
 
 .shiny-treeview-error {
     padding: var(--shiny-spacing-4, 16px);
-    color: var(--shiny-color-error, #C20014);
+    color: var(--shiny-color-error);
     text-align: center;
     cursor: pointer;
 }

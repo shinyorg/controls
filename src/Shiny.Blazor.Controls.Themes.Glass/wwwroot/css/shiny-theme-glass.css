@@ -1,0 +1,321 @@
+/* The Glass pack - Apple-style glass on every surface.
+
+   Hand-maintained. Link it AFTER the core theme (shiny-theme.css); ShinyThemeHost loads it as the
+   "glass" pack.
+
+   Materials: glass on every role - bars and controls are regular glass, popovers and sheets heavier
+   (more tint, so text stays legible), cards lighter; the scrim stays solid. Depth comes from the
+   specular rim and the inset edge light, not drop shadows - only floating sheets cast one.
+   Refraction (edge lensing) is applied by glass.js where the browser supports SVG filters in
+   backdrop-filter (Chromium); Safari and Firefox get blur + saturation + specular.
+   Shape: capsules for controls (corner-full) and concentric containers (.shiny-concentric).
+   Type: the system UI stack, SF Pro on Apple platforms, with Dynamic Type sizes on the 15 roles.
+   Motion: glass springs - the press swell and the morph spring drive spatial movement.
+   Accessibility (core): reduce transparency -> every role solid; increase contrast -> opaque fill
+   and a visible rim; reduce motion -> no springs. */
+
+:root {
+    color-scheme: light;
+
+    --shiny-background: #F2F2F7;
+    --shiny-foreground: #1C1C1E;
+    --shiny-card: #FFFFFF;
+    --shiny-popover: #FFFFFF;
+    --shiny-muted: #E5E5EA;
+    --shiny-muted-foreground: #5C5C61;
+    --shiny-primary: #0071E3;
+    --shiny-primary-foreground: #FFFFFF;
+    --shiny-secondary: #6E6E73;
+    --shiny-secondary-foreground: #FFFFFF;
+    --shiny-accent: #8944AB;
+    --shiny-accent-foreground: #FFFFFF;
+    --shiny-destructive: #D70015;
+    --shiny-destructive-foreground: #FFFFFF;
+    --shiny-success: #248A3D;
+    --shiny-success-foreground: #FFFFFF;
+    --shiny-info: #0071A4;
+    --shiny-info-foreground: #FFFFFF;
+    --shiny-warning: #B25000;
+    --shiny-warning-foreground: #FFFFFF;
+    --shiny-caution: #C93400;
+    --shiny-caution-foreground: #FFFFFF;
+    --shiny-critical: #D70015;
+    --shiny-critical-foreground: #FFFFFF;
+    --shiny-border: #D1D1D6;
+    --shiny-input: #8E8E93;
+    --shiny-ring: #0071E3;
+    --shiny-shadow-color: #000000;
+
+    --shiny-font-sans: -apple-system, BlinkMacSystemFont, 'SF Pro Text', system-ui, 'Segoe UI', Roboto, sans-serif;
+    --shiny-font-display: -apple-system, BlinkMacSystemFont, 'SF Pro Display', system-ui, 'Segoe UI', Roboto, sans-serif;
+    --shiny-font-mono: ui-monospace, 'SF Mono', SFMono-Regular, Menlo, Consolas, monospace;
+    --shiny-text-scale: 1;
+    --shiny-line-height-scale: 1;
+    --shiny-font-weight-offset: 0;
+    --shiny-letter-spacing-offset: 0px;
+    --shiny-radius: 13px;
+    --shiny-border-width: 1px;
+    --shiny-density: 1;
+}
+
+:root,
+.shiny-theme-dark,
+.shiny-theme-light {
+    /* ===== Shape: capsule controls, generous containers ===== */
+    --shiny-shape-corner-none: 0px;
+    --shiny-shape-corner-extra-large: 26px;
+    --shiny-shape-corner-extra-large-increased: 34px;
+    --shiny-shape-corner-extra-extra-large: 44px;
+    --shiny-shape-corner-full: 9999px;
+    --shiny-glass-lens-radius: var(--shiny-shape-corner-full);
+
+    /* ===== Type: Dynamic Type on the M3 roles ===== */
+    --shiny-type-display-large-size: calc(34px * var(--shiny-text-scale));
+    --shiny-type-display-large-line-height: calc(41px * var(--shiny-text-scale) * var(--shiny-line-height-scale));
+    --shiny-type-display-large-weight: calc(400 + var(--shiny-font-weight-offset));
+    --shiny-type-display-large-tracking: calc(0.4px + var(--shiny-letter-spacing-offset));
+    --shiny-type-display-medium-size: calc(28px * var(--shiny-text-scale));
+    --shiny-type-display-medium-line-height: calc(34px * var(--shiny-text-scale) * var(--shiny-line-height-scale));
+    --shiny-type-display-medium-weight: calc(400 + var(--shiny-font-weight-offset));
+    --shiny-type-display-medium-tracking: calc(0.38px + var(--shiny-letter-spacing-offset));
+    --shiny-type-display-small-size: calc(22px * var(--shiny-text-scale));
+    --shiny-type-display-small-line-height: calc(28px * var(--shiny-text-scale) * var(--shiny-line-height-scale));
+    --shiny-type-display-small-weight: calc(400 + var(--shiny-font-weight-offset));
+    --shiny-type-display-small-tracking: calc(-0.26px + var(--shiny-letter-spacing-offset));
+    --shiny-type-headline-large-size: calc(28px * var(--shiny-text-scale));
+    --shiny-type-headline-large-line-height: calc(34px * var(--shiny-text-scale) * var(--shiny-line-height-scale));
+    --shiny-type-headline-large-weight: calc(700 + var(--shiny-font-weight-offset));
+    --shiny-type-headline-large-tracking: calc(0.38px + var(--shiny-letter-spacing-offset));
+    --shiny-type-headline-medium-size: calc(22px * var(--shiny-text-scale));
+    --shiny-type-headline-medium-line-height: calc(28px * var(--shiny-text-scale) * var(--shiny-line-height-scale));
+    --shiny-type-headline-medium-weight: calc(700 + var(--shiny-font-weight-offset));
+    --shiny-type-headline-medium-tracking: calc(-0.26px + var(--shiny-letter-spacing-offset));
+    --shiny-type-headline-small-size: calc(20px * var(--shiny-text-scale));
+    --shiny-type-headline-small-line-height: calc(25px * var(--shiny-text-scale) * var(--shiny-line-height-scale));
+    --shiny-type-headline-small-weight: calc(600 + var(--shiny-font-weight-offset));
+    --shiny-type-headline-small-tracking: calc(-0.45px + var(--shiny-letter-spacing-offset));
+    --shiny-type-title-large-size: calc(20px * var(--shiny-text-scale));
+    --shiny-type-title-large-line-height: calc(25px * var(--shiny-text-scale) * var(--shiny-line-height-scale));
+    --shiny-type-title-large-weight: calc(600 + var(--shiny-font-weight-offset));
+    --shiny-type-title-large-tracking: calc(-0.45px + var(--shiny-letter-spacing-offset));
+    --shiny-type-title-medium-size: calc(17px * var(--shiny-text-scale));
+    --shiny-type-title-medium-line-height: calc(22px * var(--shiny-text-scale) * var(--shiny-line-height-scale));
+    --shiny-type-title-medium-weight: calc(600 + var(--shiny-font-weight-offset));
+    --shiny-type-title-medium-tracking: calc(-0.43px + var(--shiny-letter-spacing-offset));
+    --shiny-type-title-small-size: calc(15px * var(--shiny-text-scale));
+    --shiny-type-title-small-line-height: calc(20px * var(--shiny-text-scale) * var(--shiny-line-height-scale));
+    --shiny-type-title-small-weight: calc(600 + var(--shiny-font-weight-offset));
+    --shiny-type-title-small-tracking: calc(-0.23px + var(--shiny-letter-spacing-offset));
+    --shiny-type-body-large-size: calc(17px * var(--shiny-text-scale));
+    --shiny-type-body-large-line-height: calc(22px * var(--shiny-text-scale) * var(--shiny-line-height-scale));
+    --shiny-type-body-large-weight: calc(400 + var(--shiny-font-weight-offset));
+    --shiny-type-body-large-tracking: calc(-0.43px + var(--shiny-letter-spacing-offset));
+    --shiny-type-body-medium-size: calc(15px * var(--shiny-text-scale));
+    --shiny-type-body-medium-line-height: calc(20px * var(--shiny-text-scale) * var(--shiny-line-height-scale));
+    --shiny-type-body-medium-weight: calc(400 + var(--shiny-font-weight-offset));
+    --shiny-type-body-medium-tracking: calc(-0.23px + var(--shiny-letter-spacing-offset));
+    --shiny-type-body-small-size: calc(13px * var(--shiny-text-scale));
+    --shiny-type-body-small-line-height: calc(18px * var(--shiny-text-scale) * var(--shiny-line-height-scale));
+    --shiny-type-body-small-weight: calc(400 + var(--shiny-font-weight-offset));
+    --shiny-type-body-small-tracking: calc(-0.08px + var(--shiny-letter-spacing-offset));
+    --shiny-type-label-large-size: calc(15px * var(--shiny-text-scale));
+    --shiny-type-label-large-line-height: calc(20px * var(--shiny-text-scale) * var(--shiny-line-height-scale));
+    --shiny-type-label-large-weight: calc(500 + var(--shiny-font-weight-offset));
+    --shiny-type-label-large-tracking: calc(-0.23px + var(--shiny-letter-spacing-offset));
+    --shiny-type-label-medium-size: calc(13px * var(--shiny-text-scale));
+    --shiny-type-label-medium-line-height: calc(18px * var(--shiny-text-scale) * var(--shiny-line-height-scale));
+    --shiny-type-label-medium-weight: calc(500 + var(--shiny-font-weight-offset));
+    --shiny-type-label-medium-tracking: calc(-0.08px + var(--shiny-letter-spacing-offset));
+    --shiny-type-label-small-size: calc(11px * var(--shiny-text-scale));
+    --shiny-type-label-small-line-height: calc(13px * var(--shiny-text-scale) * var(--shiny-line-height-scale));
+    --shiny-type-label-small-weight: calc(500 + var(--shiny-font-weight-offset));
+    --shiny-type-label-small-tracking: calc(0.06px + var(--shiny-letter-spacing-offset));
+
+    /* ===== Elevation: soft and wide - glass itself never uses these ===== */
+    --shiny-elevation-0: none;
+    --shiny-elevation-1: 0 1px 3px rgb(0 0 0 / 0.08);
+    --shiny-elevation-2: 0 4px 12px rgb(0 0 0 / 0.1);
+    --shiny-elevation-3: 0 10px 28px rgb(0 0 0 / 0.14);
+    --shiny-elevation-4: 0 14px 36px rgb(0 0 0 / 0.16);
+    --shiny-elevation-5: 0 20px 48px rgb(0 0 0 / 0.2);
+
+    /* ===== Motion: glass springs ===== */
+    --shiny-motion-spring-spatial-default-stiffness: 300;
+    --shiny-motion-spring-spatial-default-damping: 0.7;
+    --shiny-motion-spring-spatial-default: linear(0, 0.036, 0.124, 0.243, 0.372, 0.502, 0.621, 0.727, 0.816, 0.888, 0.944, 0.985, 1.014, 1.032, 1.042, 1.046, 1.045, 1.042, 1.037, 1.031, 1.025, 1.019, 1.014, 1.01, 1.006, 1.003, 1.001, 1, 0.999, 0.998, 0.998, 0.998, 1);
+    --shiny-motion-spring-spatial-default-duration: 529ms;
+    --shiny-motion-spring-spatial-fast-stiffness: 500;
+    --shiny-motion-spring-spatial-fast-damping: 0.55;
+    --shiny-motion-spring-spatial-fast: linear(0, 0.055, 0.191, 0.367, 0.552, 0.723, 0.868, 0.979, 1.057, 1.103, 1.124, 1.125, 1.112, 1.092, 1.069, 1.046, 1.026, 1.01, 0.998, 0.99, 0.985, 0.984, 0.985, 0.987, 0.99, 0.993, 0.995, 0.998, 1, 1.001, 1.002, 1.002, 1);
+    --shiny-motion-spring-spatial-fast-duration: 510ms;
+    --shiny-glass-press-scale: 0.06;
+
+    /* ===== Materials ===== */
+    --shiny-material-bar-background: light-dark(rgb(250 250 252 / 0.55), rgb(36 36 40 / 0.5));
+    --shiny-material-bar-blur: 20px;
+    --shiny-material-bar-saturation: 1.8;
+    --shiny-material-bar-specular: 0.6;
+    --shiny-material-bar-rim: 0.55;
+    --shiny-material-bar-refraction: 0.6;
+    --shiny-material-bar-shadow: inset 0 1px 0 rgb(255 255 255 / 0.5), inset 0 -1px 1px rgb(255 255 255 / 0.08);
+    --shiny-material-bar-reduced: var(--shiny-color-surface-container);
+    --shiny-material-bar-backdrop: blur(var(--shiny-material-bar-blur)) saturate(var(--shiny-material-bar-saturation));
+    --shiny-material-control-background: light-dark(rgb(255 255 255 / 0.4), rgb(60 60 66 / 0.35));
+    --shiny-material-control-blur: 12px;
+    --shiny-material-control-saturation: 1.6;
+    --shiny-material-control-specular: 0.7;
+    --shiny-material-control-rim: 0.6;
+    --shiny-material-control-refraction: 0.8;
+    --shiny-material-control-shadow: inset 0 1px 0 rgb(255 255 255 / 0.5), inset 0 -1px 1px rgb(255 255 255 / 0.08);
+    --shiny-material-control-reduced: var(--shiny-color-surface-container-highest);
+    --shiny-material-control-backdrop: blur(var(--shiny-material-control-blur)) saturate(var(--shiny-material-control-saturation));
+    --shiny-material-popover-background: light-dark(rgb(250 250 252 / 0.72), rgb(40 40 44 / 0.7));
+    --shiny-material-popover-blur: 30px;
+    --shiny-material-popover-saturation: 1.8;
+    --shiny-material-popover-specular: 0.45;
+    --shiny-material-popover-rim: 0.45;
+    --shiny-material-popover-refraction: 0.3;
+    --shiny-material-popover-shadow: inset 0 1px 0 rgb(255 255 255 / 0.5), inset 0 -1px 1px rgb(255 255 255 / 0.08);
+    --shiny-material-popover-reduced: var(--shiny-color-surface-container-low);
+    --shiny-material-popover-backdrop: blur(var(--shiny-material-popover-blur)) saturate(var(--shiny-material-popover-saturation));
+    --shiny-material-sheet-background: light-dark(rgb(248 248 250 / 0.74), rgb(32 32 36 / 0.72));
+    --shiny-material-sheet-blur: 40px;
+    --shiny-material-sheet-saturation: 1.8;
+    --shiny-material-sheet-specular: 0.4;
+    --shiny-material-sheet-rim: 0.4;
+    --shiny-material-sheet-refraction: 0.2;
+    --shiny-material-sheet-shadow: inset 0 1px 0 rgb(255 255 255 / 0.5), inset 0 -1px 1px rgb(255 255 255 / 0.08), 0 18px 48px -8px rgb(0 0 0 / 0.22), 0 4px 12px rgb(0 0 0 / 0.08);
+    --shiny-material-sheet-reduced: var(--shiny-color-surface-container-low);
+    --shiny-material-sheet-backdrop: blur(var(--shiny-material-sheet-blur)) saturate(var(--shiny-material-sheet-saturation));
+    --shiny-material-card-background: light-dark(rgb(255 255 255 / 0.42), rgb(44 44 48 / 0.42));
+    --shiny-material-card-blur: 24px;
+    --shiny-material-card-saturation: 1.6;
+    --shiny-material-card-specular: 0.4;
+    --shiny-material-card-rim: 0.4;
+    --shiny-material-card-refraction: 0.3;
+    --shiny-material-card-shadow: inset 0 1px 0 rgb(255 255 255 / 0.5), inset 0 -1px 1px rgb(255 255 255 / 0.08);
+    --shiny-material-card-reduced: var(--shiny-color-surface-container-lowest);
+    --shiny-material-card-backdrop: blur(var(--shiny-material-card-blur)) saturate(var(--shiny-material-card-saturation));
+    /* the scrim stays solid: glass behind a modal would keep the page legible, which is the opposite of the point */
+    --shiny-material-scrim-background: color-mix(in srgb, var(--shiny-color-scrim) 28%, transparent);
+    --shiny-material-scrim-reduced: color-mix(in srgb, var(--shiny-color-scrim) 40%, transparent);
+
+    /* ===== Component tokens: controls whose default colours are not their material's ===== */
+    /* snackbar / tooltip are inverse-surface in Material; here they are popover glass */
+    --shiny-toast-container-color: var(--shiny-material-popover-fill);
+    --shiny-toast-on-container-color: var(--shiny-color-on-surface);
+    --shiny-tooltip-container-color: var(--shiny-material-popover-background);
+    --shiny-tooltip-on-container-color: var(--shiny-color-on-surface);
+    /* modal header and dialog floor would paint an opaque band over the glass */
+    --shiny-modal-header-color: transparent;
+    --shiny-dialog-floor: transparent;
+    --shiny-dialog-ink-layer: none;
+    /* FAB menu pills: tinted glass - the accent, see-through */
+    --shiny-fabmenu-item-container-color: color-mix(in srgb, var(--shiny-color-primary) 72%, transparent);
+}
+
+/* Explicit dark mode (toggle .shiny-theme-dark on <html> or a container) */
+:root.shiny-theme-dark,
+.shiny-theme-dark {
+    color-scheme: dark;
+
+    --shiny-background: #000000;
+    --shiny-foreground: #F5F5F7;
+    --shiny-card: #1C1C1E;
+    --shiny-popover: #2C2C2E;
+    --shiny-muted: #2C2C2E;
+    --shiny-muted-foreground: #AEAEB2;
+    --shiny-primary: #4DA3FF;
+    --shiny-primary-foreground: #00213F;
+    --shiny-secondary: #AEAEB2;
+    --shiny-secondary-foreground: #1C1C1E;
+    --shiny-accent: #D08BF5;
+    --shiny-accent-foreground: #36004F;
+    --shiny-destructive: #FF6961;
+    --shiny-destructive-foreground: #4A0006;
+    --shiny-success: #4CD964;
+    --shiny-success-foreground: #00320B;
+    --shiny-info: #64D2FF;
+    --shiny-info-foreground: #00304A;
+    --shiny-warning: #FFB340;
+    --shiny-warning-foreground: #3D1E00;
+    --shiny-caution: #FF9F5A;
+    --shiny-caution-foreground: #4A1500;
+    --shiny-critical: #FF6961;
+    --shiny-critical-foreground: #4A0006;
+    --shiny-border: #38383A;
+    --shiny-input: #8E8E93;
+    --shiny-ring: #4DA3FF;
+    --shiny-shadow-color: #000000;
+}
+
+/* Explicit light mode has to restate the scheme: it may sit inside a dark scope */
+:root.shiny-theme-light,
+.shiny-theme-light {
+    color-scheme: light;
+
+    --shiny-background: #F2F2F7;
+    --shiny-foreground: #1C1C1E;
+    --shiny-card: #FFFFFF;
+    --shiny-popover: #FFFFFF;
+    --shiny-muted: #E5E5EA;
+    --shiny-muted-foreground: #5C5C61;
+    --shiny-primary: #0071E3;
+    --shiny-primary-foreground: #FFFFFF;
+    --shiny-secondary: #6E6E73;
+    --shiny-secondary-foreground: #FFFFFF;
+    --shiny-accent: #8944AB;
+    --shiny-accent-foreground: #FFFFFF;
+    --shiny-destructive: #D70015;
+    --shiny-destructive-foreground: #FFFFFF;
+    --shiny-success: #248A3D;
+    --shiny-success-foreground: #FFFFFF;
+    --shiny-info: #0071A4;
+    --shiny-info-foreground: #FFFFFF;
+    --shiny-warning: #B25000;
+    --shiny-warning-foreground: #FFFFFF;
+    --shiny-caution: #C93400;
+    --shiny-caution-foreground: #FFFFFF;
+    --shiny-critical: #D70015;
+    --shiny-critical-foreground: #FFFFFF;
+    --shiny-border: #D1D1D6;
+    --shiny-input: #8E8E93;
+    --shiny-ring: #0071E3;
+    --shiny-shadow-color: #000000;
+}
+
+/* Follow the OS dark preference unless explicitly set to light */
+@media (prefers-color-scheme: dark) {
+    :root:not(.shiny-theme-light) {
+        color-scheme: dark;
+
+        --shiny-background: #000000;
+        --shiny-foreground: #F5F5F7;
+        --shiny-card: #1C1C1E;
+        --shiny-popover: #2C2C2E;
+        --shiny-muted: #2C2C2E;
+        --shiny-muted-foreground: #AEAEB2;
+        --shiny-primary: #4DA3FF;
+        --shiny-primary-foreground: #00213F;
+        --shiny-secondary: #AEAEB2;
+        --shiny-secondary-foreground: #1C1C1E;
+        --shiny-accent: #D08BF5;
+        --shiny-accent-foreground: #36004F;
+        --shiny-destructive: #FF6961;
+        --shiny-destructive-foreground: #4A0006;
+        --shiny-success: #4CD964;
+        --shiny-success-foreground: #00320B;
+        --shiny-info: #64D2FF;
+        --shiny-info-foreground: #00304A;
+        --shiny-warning: #FFB340;
+        --shiny-warning-foreground: #3D1E00;
+        --shiny-caution: #FF9F5A;
+        --shiny-caution-foreground: #4A1500;
+        --shiny-critical: #FF6961;
+        --shiny-critical-foreground: #4A0006;
+        --shiny-border: #38383A;
+        --shiny-input: #8E8E93;
+        --shiny-ring: #4DA3FF;
+        --shiny-shadow-color: #000000;
+    }
+}

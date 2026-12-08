@@ -177,6 +177,10 @@ sealed class KanbanCardView : Border
     {
         var card = this.Card;
 
+        // A card surface: the theme's card material when that is glass or tonal, its own Surface fill
+        // under a solid theme (the token below stays underneath as BackgroundColor).
+        ShinyMaterial.Adopt(this, MaterialRole.Card, null, ShinyMaterial.HostFill);
+        ShinyMaterial.SetStrokeToken(this, ShinyThemeKeys.Brush.OutlineVariant);
         KanbanChrome.Token(this, BackgroundColorProperty, ShinyThemeKeys.Color.Surface);
         KanbanChrome.Token(this, StrokeProperty, ShinyThemeKeys.Color.OutlineVariant);
         KanbanChrome.Token(this.title, Label.TextColorProperty, ShinyThemeKeys.Color.OnSurface);

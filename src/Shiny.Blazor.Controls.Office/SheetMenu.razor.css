@@ -10,10 +10,10 @@
     box-sizing: border-box;
     width: 240px;
     padding: 4px 0;
-    border: 1px solid var(--shiny-color-outline-variant, #BBC7DF);
+    border: 1px solid var(--shiny-color-outline-variant);
     border-radius: 6px;
-    background: var(--shiny-color-surface-container-high, #E2E6EA);
-    color: var(--shiny-color-on-surface, #161C23);
+    background: var(--shiny-color-surface-container-high);
+    color: var(--shiny-color-on-surface);
     box-shadow: 0 6px 22px rgba(0, 0, 0, 0.22);
     font-size: 12.5px;
     user-select: none;
@@ -29,8 +29,8 @@
 }
 
 .sheet-menu__item:hover:not(.is-disabled) {
-    background: var(--shiny-color-secondary-container, #D0D6DC);
-    color: var(--shiny-color-on-secondary-container, #3E4652);
+    background: var(--shiny-color-secondary-container);
+    color: var(--shiny-color-on-secondary-container);
 }
 
 .sheet-menu__item.is-disabled {
@@ -66,7 +66,7 @@
 .sheet-menu__separator {
     height: 1px;
     margin: 4px 8px;
-    background: var(--shiny-color-outline-variant, #BBC7DF);
+    background: var(--shiny-color-outline-variant);
 }
 
 .sheet-menu__sub {

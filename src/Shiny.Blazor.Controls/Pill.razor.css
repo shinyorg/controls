@@ -10,37 +10,37 @@
 }
 
 .shiny-pill-none {
-    background-color: var(--shiny-color-surface-container-high, #E2E6EA);
-    color: var(--shiny-color-on-surface-variant, #3B475B);
-    border-color: var(--shiny-color-outline-variant, #BBC7DF);
+    background-color: var(--shiny-color-surface-container-high);
+    color: var(--shiny-color-on-surface-variant);
+    border-color: var(--shiny-color-outline-variant);
 }
 
 .shiny-pill-success {
-    background-color: var(--shiny-color-success-container, #C5DBCC);
-    color: var(--shiny-color-on-success-container, #165225);
-    border-color: var(--shiny-color-success, #00711C);
+    background-color: var(--shiny-color-success-container);
+    color: var(--shiny-color-on-success-container);
+    border-color: var(--shiny-color-success);
 }
 
 .shiny-pill-info {
-    background-color: var(--shiny-color-info-container, #C2D8FA);
-    color: var(--shiny-color-on-info-container, #124294);
-    border-color: var(--shiny-color-info, #0055D9);
+    background-color: var(--shiny-color-info-container);
+    color: var(--shiny-color-on-info-container);
+    border-color: var(--shiny-color-info);
 }
 
 .shiny-pill-warning {
-    background-color: var(--shiny-color-warning-container, #E5D2C9);
-    color: var(--shiny-color-on-warning-container, #6B381E);
-    border-color: var(--shiny-color-warning, #9C4500);
+    background-color: var(--shiny-color-warning-container);
+    color: var(--shiny-color-on-warning-container);
+    border-color: var(--shiny-color-warning);
 }
 
 .shiny-pill-caution {
-    background-color: var(--shiny-color-caution-container, #EDCFC9);
-    color: var(--shiny-color-on-caution-container, #7B2C1E);
-    border-color: var(--shiny-color-caution, #B42800);
+    background-color: var(--shiny-color-caution-container);
+    color: var(--shiny-color-on-caution-container);
+    border-color: var(--shiny-color-caution);
 }
 
 .shiny-pill-critical {
-    background-color: var(--shiny-color-critical-container, #F2CDCB);
-    color: var(--shiny-color-on-critical-container, #832323);
-    border-color: var(--shiny-color-critical, #C20014);
+    background-color: var(--shiny-color-critical-container);
+    color: var(--shiny-color-on-critical-container);
+    border-color: var(--shiny-color-critical);
 }

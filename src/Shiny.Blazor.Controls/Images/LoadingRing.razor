@@ -37,9 +37,9 @@
 
     /// <summary>Colour of the progress arc. Defaults to the theme primary token.</summary>
     // Mirrored in LoadingRing.razor.css; only a caller-chosen value inlines. See StyleDefaults.
-    internal const string DefaultRingColor = "var(--shiny-color-primary, #0055D9)";
-    internal const string DefaultTrackColor = "var(--shiny-color-surface-container-highest, #D7DCE1)";
-    internal const string DefaultTextColor = "var(--shiny-color-on-surface, #161C23)";
+    internal const string DefaultRingColor = "var(--shiny-color-primary)";
+    internal const string DefaultTrackColor = "var(--shiny-color-surface-container-highest)";
+    internal const string DefaultTextColor = "var(--shiny-color-on-surface)";
 
     [Parameter] public string RingColor { get; set; } = DefaultRingColor;
 

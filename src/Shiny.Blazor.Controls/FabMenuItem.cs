@@ -13,7 +13,7 @@ public class FabMenuItem
     public string? Icon { get; set; }
     public string? Text { get; set; }
 
-    internal const string DefaultFabBackgroundColor = "var(--shiny-color-primary, #0055D9)";
+    internal const string DefaultFabBackgroundColor = "var(--shiny-color-primary)";
 
     /// <summary>Fill of the pill.</summary>
     public string FabBackgroundColor { get; set; } = DefaultFabBackgroundColor;

@@ -59,7 +59,7 @@
 .shiny-te-placeholder--up {
     top: 0;
     transform: translateY(-50%) scale(0.75);
-    background: var(--shiny-te-notch-bg, var(--shiny-color-surface, #F6FAFE));
+    background: var(--shiny-te-notch-bg, var(--shiny-color-surface));
 }
 
 .shiny-te-input {
@@ -96,7 +96,7 @@
     justify-content: center;
     gap: var(--shiny-spacing-1, 4px);
     white-space: nowrap;
-    color: var(--shiny-color-on-surface-variant, #3B475B);
+    color: var(--shiny-color-on-surface-variant);
     transition: background 0.15s, color 0.15s;
 }
 
@@ -114,29 +114,29 @@
 }
 
 .shiny-te--tools-inline .shiny-te-tool-btn:hover {
-    background: var(--shiny-color-surface-container-high, #E2E6EA);
+    background: var(--shiny-color-surface-container-high);
 }
 
 .shiny-te--tools-inline .shiny-te-tool-btn:active {
-    background: var(--shiny-color-surface-container-highest, #D7DCE1);
+    background: var(--shiny-color-surface-container-highest);
 }
 
 /* ---- Addon tools: the Bootstrap input-group block, opt-in ---- */
 .shiny-te--tools-addon .shiny-te-tools {
-    background: var(--shiny-te-addon-bg, var(--shiny-color-surface-container-high, #E2E6EA));
+    background: var(--shiny-te-addon-bg, var(--shiny-color-surface-container-high));
     /* Clips its own corners against the rounded border instead of the whole control clipping, which
        would eat the notch. */
     overflow: hidden;
 }
 
 .shiny-te--tools-addon .shiny-te-tools--left {
-    border-right: var(--shiny-border-thin, 1px) solid var(--shiny-te-border-color, var(--shiny-color-outline-variant, #BBC7DF));
+    border-right: var(--shiny-border-thin, 1px) solid var(--shiny-te-border-color, var(--shiny-color-outline-variant));
     border-top-left-radius: inherit;
     border-bottom-left-radius: inherit;
 }
 
 .shiny-te--tools-addon .shiny-te-tools--right {
-    border-left: var(--shiny-border-thin, 1px) solid var(--shiny-te-border-color, var(--shiny-color-outline-variant, #BBC7DF));
+    border-left: var(--shiny-border-thin, 1px) solid var(--shiny-te-border-color, var(--shiny-color-outline-variant));
     border-top-right-radius: inherit;
     border-bottom-right-radius: inherit;
 }
@@ -147,15 +147,15 @@
 }
 
 .shiny-te--tools-addon .shiny-te-tool-btn + .shiny-te-tool-btn {
-    border-left: var(--shiny-border-thin, 1px) solid var(--shiny-te-border-color, var(--shiny-color-outline-variant, #BBC7DF));
+    border-left: var(--shiny-border-thin, 1px) solid var(--shiny-te-border-color, var(--shiny-color-outline-variant));
 }
 
 .shiny-te--tools-addon .shiny-te-tool-btn:hover {
-    background: var(--shiny-te-addon-hover-bg, var(--shiny-color-surface-container-highest, #D7DCE1));
+    background: var(--shiny-te-addon-hover-bg, var(--shiny-color-surface-container-highest));
 }
 
 .shiny-te--tools-addon .shiny-te-tool-btn:active {
-    background: var(--shiny-te-addon-active-bg, var(--shiny-color-surface-container-highest, #D7DCE1));
+    background: var(--shiny-te-addon-active-bg, var(--shiny-color-surface-container-highest));
 }
 
 .shiny-te-hint {
@@ -166,11 +166,11 @@
 
 /* Focus state */
 .shiny-te--focused .shiny-te-border {
-    box-shadow: 0 0 0 3px color-mix(in srgb, var(--shiny-color-primary, #0055D9) 25%, transparent);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--shiny-color-primary) 25%, transparent);
 }
 
 .shiny-te--error .shiny-te-border {
-    box-shadow: 0 0 0 3px color-mix(in srgb, var(--shiny-color-error, #C20014) 25%, transparent);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--shiny-color-error) 25%, transparent);
 }
 
 .shiny-te-tool-icon {

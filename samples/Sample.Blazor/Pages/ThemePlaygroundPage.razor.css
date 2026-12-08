@@ -1,0 +1,218 @@
+/* Two columns on a wide screen, one on a phone. Nothing here sets a height that would need a
+   scrollbar: the page sizes to its content, which is what an embedded docs frame wants. */
+.tp {
+    display: grid;
+    grid-template-columns: minmax(240px, 320px) minmax(0, 1fr);
+    gap: 16px;
+    align-items: start;
+}
+
+@media (max-width: 860px) {
+    .tp {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+.tp-controls {
+    margin-bottom: 0;
+}
+
+.tp-controls h3 {
+    margin: 18px 0 8px;
+    font-size: 0.95rem;
+}
+
+.tp-field {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin-bottom: 10px;
+    font-size: 13px;
+}
+
+.tp-field select,
+.tp-field input[type="range"] {
+    width: 100%;
+}
+
+.tp-check {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    margin-bottom: 10px;
+    font-size: 13px;
+}
+
+.tp-group {
+    border: 0;
+    margin: 0;
+    padding: 0;
+    min-width: 0;
+}
+
+.tp-group:disabled {
+    opacity: 0.5;
+}
+
+.tp-seed {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.tp-seed input[type="color"] {
+    width: 44px;
+    height: 32px;
+    padding: 0;
+    border: 0;
+    background: none;
+}
+
+/* ---- the preview: something colourful and detailed behind the glass, or there is nothing to see */
+.tp-preview {
+    position: relative;
+    overflow: hidden;
+    isolation: isolate;
+    border-radius: var(--shiny-shape-corner-extra-large);
+    min-width: 0;
+}
+
+.tp-backdrop {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background:
+        repeating-linear-gradient(115deg, rgb(255 255 255 / 0.10) 0 2px, transparent 2px 22px),
+        linear-gradient(135deg, #1E3A8A, #6D28D9 45%, #DB2777 75%, #F59E0B);
+}
+
+.tp-blob {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(2px);
+    animation: tp-drift 18s ease-in-out infinite alternate;
+}
+
+.tp-blob--a { width: 220px; height: 220px; left: 6%; top: 8%; background: radial-gradient(circle at 30% 30%, #22D3EE, #0891B2); }
+.tp-blob--b { width: 160px; height: 160px; right: 10%; top: 30%; background: radial-gradient(circle at 30% 30%, #FDE047, #F97316); animation-duration: 23s; }
+.tp-blob--c { width: 260px; height: 260px; left: 35%; bottom: -60px; background: radial-gradient(circle at 30% 30%, #A3E635, #16A34A); animation-duration: 27s; }
+
+.tp-type {
+    position: absolute;
+    left: -2%;
+    top: 42%;
+    white-space: nowrap;
+    font-size: 72px;
+    font-weight: 800;
+    letter-spacing: -2px;
+    color: rgb(255 255 255 / 0.85);
+    transform: rotate(-8deg);
+}
+
+@keyframes tp-drift {
+    from { transform: translate(0, 0) scale(1); }
+    to { transform: translate(40px, 30px) scale(1.12); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .tp-blob {
+        animation: none;
+    }
+}
+
+.tp-stage {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    padding: 20px 20px 0;
+}
+
+.tp-stage ::deep .tp-card {
+    padding: 14px 16px;
+    border-radius: var(--shiny-shape-corner-large);
+    color: var(--shiny-color-on-surface);
+}
+
+.tp-stage ::deep .tp-card h3 {
+    margin: 0 0 10px;
+    font-size: 0.95rem;
+}
+
+.tp-swatches {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.tp-swatch {
+    padding: 6px 10px;
+    border-radius: var(--shiny-shape-corner-small);
+    font-size: 11px;
+    font-family: var(--shiny-type-font-family-mono);
+}
+
+.tp-stage ::deep .tp-sheet {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    color: var(--shiny-color-on-surface);
+}
+
+.tp-sheet-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 8px;
+    padding: 6px 8px 0;
+}
+
+.tp-sheet-head .state {
+    margin: 0;
+}
+
+.tp-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    padding: 4px 8px;
+}
+
+.tp-stage ::deep .tp-pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 8px 18px;
+    border-radius: var(--shiny-shape-corner-full);
+    color: var(--shiny-color-on-surface);
+    cursor: pointer;
+    user-select: none;
+    font-size: 14px;
+}
+
+/* the spatial spring, as a plain CSS transition over the precomputed linear() easing */
+.tp-track {
+    position: relative;
+    height: 28px;
+    margin: 0 8px 8px;
+    border-radius: var(--shiny-shape-corner-full);
+    background: color-mix(in srgb, var(--shiny-color-on-surface) 8%, transparent);
+}
+
+.tp-dot {
+    position: absolute;
+    top: 4px;
+    left: 4px;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: var(--shiny-color-primary);
+    transition: left var(--shiny-motion-spring-spatial-default-duration) var(--shiny-motion-spring-spatial-default);
+}
+
+.tp-dot.is-travelled {
+    left: calc(100% - 24px);
+}
+
+.tp-stage ::deep .shiny-tabbar {
+    border-radius: var(--shiny-shape-corner-extra-large) var(--shiny-shape-corner-extra-large) 0 0;
+}

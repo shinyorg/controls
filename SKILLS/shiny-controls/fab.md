@@ -191,15 +191,15 @@ URL (anything starting with `http`/`/` or ending in `.png`/`.jpg`/`.svg`/`.webp`
 | `Items` | `List<FabMenuItem>?` | `null` | Menu items |
 | `IsOpen` / `IsOpenChanged` | `bool` | `false` | Two-way bindable open state |
 | `Icon` / `Text` | `string?` | `null` | Main FAB icon / label |
-| `FabBackgroundColor` | `string` | `var(--shiny-color-primary, #2196F3)` | Main FAB fill |
-| `TextColor` | `string` | `var(--shiny-color-on-primary, #FFFFFF)` | Main FAB label color |
+| `FabBackgroundColor` | `string` | `var(--shiny-color-primary)` | Main FAB fill |
+| `TextColor` | `string` | `var(--shiny-color-on-primary)` | Main FAB label color |
 | `BorderColor` / `BorderThickness` | `string?` / `double` | `null` / `0` | Main FAB outline |
 | `FabSize` | `double` | `56` | Main FAB size |
 | `HasShadow` | `bool` | `true` | Drop shadow on the main FAB |
 | `MenuAlignment` | `string` | `"end"` | `"start"` grows the menu from the left and flips the icon to the leading edge |
 | `IconRotation` | `double` | `45` | Degrees the main FAB rotates while open (0 disables; ignored when `Text` is set) |
 | `HasBackdrop` | `bool` | `true` | Dim + 2px-blur backdrop while open |
-| `BackdropColor` | `string` | `var(--shiny-color-scrim, #000000)` | Backdrop color |
+| `BackdropColor` | `string` | `var(--shiny-color-scrim)` | Backdrop color |
 | `BackdropOpacity` | `double` | `0.4` | Backdrop peak opacity |
 | `CloseOnBackdropTap` / `CloseOnItemTap` | `bool` | `true` | Auto-close behavior |
 | `ItemTapped` | `EventCallback<FabMenuItem>` | — | Fires the tapped item |

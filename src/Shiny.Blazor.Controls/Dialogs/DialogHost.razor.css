@@ -22,7 +22,7 @@
 
    This used to be the obvious one-liner:
 
-       background-color: var(--shiny-color-surface, #F6FAFE);
+       background-color: var(--shiny-color-surface);
 
    and it painted nothing at all inside a host that themes the surface slot as see-through. The
    ShinyOS desktop is exactly such a host: its default theme sets ContentBackground to the string
@@ -68,7 +68,12 @@
 
    A caller-supplied DialogConfig.BackgroundColor still wins outright: CardStyle() in the .razor
    emits `background-image:none` alongside it, which collapses all of this back to one flat colour
-   rather than letting layer 2 blend against the caller's choice. */
+   rather than letting layer 2 blend against the caller's choice.
+
+   v2: layer 1 is the theme's "sheet" material. A glass theme cannot have an opaque floor under its
+   glass, so it switches layers 2 and 3 off with two component tokens - --shiny-dialog-floor
+   (transparent) and --shiny-dialog-ink-layer (none) - which Themes.Glass sets. Their defaults are
+   the opaque construction above, so every other theme (and the ShinyOS host) is unchanged. */
 .shiny-dialog {
     width: 100%;
     box-sizing: border-box;
@@ -76,13 +81,13 @@
     flex-direction: column;
     gap: var(--shiny-spacing-3, 12px);
     padding: calc(20px * var(--shiny-density-scale, 1));
-    color: var(--shiny-color-on-surface, #161C23);
-    background-color: #ffffff;
+    color: var(--shiny-color-on-surface);
+    background-color: var(--shiny-dialog-floor, #ffffff);
     background-image:
-        linear-gradient(var(--shiny-color-surface, #F6FAFE), var(--shiny-color-surface, #F6FAFE)),
-        linear-gradient(currentColor, currentColor);
+        linear-gradient(var(--shiny-material-sheet-background), var(--shiny-material-sheet-background)),
+        var(--shiny-dialog-ink-layer, linear-gradient(currentColor, currentColor));
     background-blend-mode: normal, difference;
-    box-shadow: var(--shiny-elevation-5, 0 12px 40px rgba(0, 0, 0, 0.3));
+    box-shadow: var(--shiny-material-sheet-shadow);
 }
 
 .shiny-dialog-title {
@@ -96,7 +101,7 @@
     line-height: 1.5;
     white-space: pre-wrap;
     word-break: break-word;
-    color: var(--shiny-color-on-surface-variant, #3B475B);
+    color: var(--shiny-color-on-surface-variant);
 }
 
 /* Everything below sits *on* the panel, which the block above has already made opaque, so these do
@@ -111,17 +116,17 @@
     padding: calc(10px * var(--shiny-density-scale, 1)) var(--shiny-spacing-3, 12px);
     font-size: var(--shiny-type-body-medium-size, 14px);
     border-radius: var(--shiny-shape-corner-small, 8px);
-    border: var(--shiny-border-thin, 1px) solid var(--shiny-color-outline, #6C788D);
-    color: var(--shiny-color-on-surface, #161C23);
+    border: var(--shiny-border-thin, 1px) solid var(--shiny-color-outline);
+    color: var(--shiny-color-on-surface);
     background-color: transparent;
     background-image:
-        linear-gradient(var(--shiny-color-surface, #F6FAFE), var(--shiny-color-surface, #F6FAFE)),
+        linear-gradient(var(--shiny-color-surface), var(--shiny-color-surface)),
         linear-gradient(color-mix(in srgb, currentColor 8%, transparent), color-mix(in srgb, currentColor 8%, transparent));
 }
 
 .shiny-dialog-input:focus {
     outline: none;
-    border-color: var(--shiny-color-primary, #0055D9);
+    border-color: var(--shiny-color-primary);
     box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.25);
 }
 
@@ -152,10 +157,10 @@
    its bridge maps --shiny-color-surface-variant onto it, so the neutral button slot resolved to
    transparent too. A 12% wash reads as a quiet neutral button on either a light or a dark panel. */
 .shiny-dialog-button-cancel {
-    color: var(--shiny-color-on-surface-variant, #3B475B);
+    color: var(--shiny-color-on-surface-variant);
     background-color: transparent;
     background-image:
-        linear-gradient(var(--shiny-color-surface-variant, #E8EEF6), var(--shiny-color-surface-variant, #E8EEF6)),
+        linear-gradient(var(--shiny-color-surface-variant), var(--shiny-color-surface-variant)),
         linear-gradient(color-mix(in srgb, currentColor 12%, transparent), color-mix(in srgb, currentColor 12%, transparent));
 }
 
@@ -163,10 +168,10 @@
    are there but there is no background". It gets the same underlay anyway - a host that themes its
    accent as transparent is pathological, but the insurance costs one gradient. */
 .shiny-dialog-button-ok {
-    color: var(--shiny-color-on-primary, #FFFFFF);
+    color: var(--shiny-color-on-primary);
     background-color: transparent;
     background-image:
-        linear-gradient(var(--shiny-color-primary, #0055D9), var(--shiny-color-primary, #0055D9)),
+        linear-gradient(var(--shiny-color-primary), var(--shiny-color-primary)),
         linear-gradient(color-mix(in srgb, currentColor 30%, transparent), color-mix(in srgb, currentColor 30%, transparent));
 }
 
@@ -193,10 +198,10 @@
     font-weight: 500;
     padding: calc(13px * var(--shiny-density-scale, 1)) var(--shiny-spacing-4, 16px);
     border-radius: var(--shiny-shape-corner-medium, 10px);
-    color: var(--shiny-color-on-surface, #161C23);
+    color: var(--shiny-color-on-surface);
     background-color: transparent;
     background-image:
-        linear-gradient(var(--shiny-color-surface-variant, #E8EEF6), var(--shiny-color-surface-variant, #E8EEF6)),
+        linear-gradient(var(--shiny-color-surface-variant), var(--shiny-color-surface-variant)),
         linear-gradient(color-mix(in srgb, currentColor 12%, transparent), color-mix(in srgb, currentColor 12%, transparent));
     transition: filter 0.15s ease;
 }
@@ -206,7 +211,7 @@
 }
 
 .shiny-dialog-action-destructive {
-    color: var(--shiny-color-error, #C20014);
+    color: var(--shiny-color-error);
     font-weight: 600;
 }
 

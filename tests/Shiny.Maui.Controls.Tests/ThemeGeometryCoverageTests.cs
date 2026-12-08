@@ -187,7 +187,7 @@ public class ThemeGeometryCoverageTests(ITestOutputHelper output)
             .Where(f =>
                 !f.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}") &&
                 !f.Contains($"{Path.DirectorySeparatorChar}bin{Path.DirectorySeparatorChar}") &&
-                !f.Contains($"{Path.DirectorySeparatorChar}Generated{Path.DirectorySeparatorChar}"));
+                !f.Contains($"{Path.DirectorySeparatorChar}Themes{Path.DirectorySeparatorChar}"));
 
     static string FindLibraryRoot()
     {

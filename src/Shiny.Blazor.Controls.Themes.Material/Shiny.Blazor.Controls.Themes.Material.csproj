@@ -4,7 +4,7 @@
         <TargetFramework>$(BaseTargetFramework)</TargetFramework>
         <IsAotCompatible>true</IsAotCompatible>
         <RootNamespace>Shiny.Blazor.Controls.Themes.Material</RootNamespace>
-        <Description>Material theme pack for Shiny.Blazor.Controls — a Material Design 3 purple palette. Link _content/Shiny.Blazor.Controls.Themes.Material/css/shiny-theme-material.css after the core theme.</Description>
+        <Description>Material theme pack for Shiny.Blazor.Controls — full Material 3 (incl. M3 Expressive): the published baseline scheme for every role, Roboto, the M3 type and corner scales, Expressive motion springs, state layers and tonal elevation. Link _content/Shiny.Blazor.Controls.Themes.Material/css/shiny-theme-material.css after the core theme.</Description>
         <PackageTags>blazor shiny controls theme material material3</PackageTags>
     </PropertyGroup>
 

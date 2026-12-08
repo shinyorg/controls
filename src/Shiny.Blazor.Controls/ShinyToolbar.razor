@@ -16,7 +16,7 @@
          @onclick="CloseMenus"></div>
 }
 
-<div class="@RootClass" style="@RootStyle" @ref="rootEl" @onkeydown="OnKeyDown">
+<div class="@RootClass" style="@RootStyle" data-shiny-material="bar" @ref="rootEl" @onkeydown="OnKeyDown">
     <div class="shiny-toolbar-inner">
         @if (StartContent != null)
         {
@@ -115,11 +115,12 @@
     // Theme tokens, not literals - a bar is app chrome and has to follow light/dark. A literal
     // white default painted a white bar (with near-black text) straight through dark mode.
     // Mirrored in ShinyToolbar.razor.css; only a caller-chosen value inlines. See StyleDefaults.
-    internal const string DefaultBackgroundColor = "var(--shiny-color-surface-container-low, #EFF4FB)";
-    internal const string DefaultTextColor = "var(--shiny-color-on-surface, #161C23)";
-    internal const string DefaultMenuBackgroundColor = "var(--shiny-color-surface-container-high, #E2E6EA)";
-    internal const string DefaultMenuTextColor = "var(--shiny-color-on-surface, #161C23)";
-    internal const string DefaultTintColor = "color-mix(in srgb, var(--shiny-color-surface-container-low, #EFF4FB) 70%, transparent)";
+    // The bar and its menus are the theme's "bar" and "popover" materials.
+    internal const string DefaultBackgroundColor = "var(--shiny-material-bar-background)";
+    internal const string DefaultTextColor = "var(--shiny-color-on-surface)";
+    internal const string DefaultMenuBackgroundColor = "var(--shiny-material-popover-background)";
+    internal const string DefaultMenuTextColor = "var(--shiny-color-on-surface)";
+    internal const string DefaultTintColor = "color-mix(in srgb, var(--shiny-color-surface-container-low) 70%, transparent)";
 
     [Parameter] public string BackgroundColor { get; set; } = DefaultBackgroundColor;
     [Parameter] public string TextColor { get; set; } = DefaultTextColor;
@@ -450,6 +451,7 @@
         @<div class="shiny-toolbar-menu @(submenu ? "shiny-toolbar-submenu" : null)"
               role="menu"
               popover="manual"
+              data-shiny-material="popover"
               data-menu-depth="@depth"
               style="@MenuStyle">
             @foreach (var item in items)
