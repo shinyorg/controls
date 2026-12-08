@@ -38,6 +38,60 @@ public class ThemePlaygroundPage : ContentPage
     readonly Border motionDot;
     readonly Label status = new();
 
+    static readonly (string Name, Func<IShinyTheme> Create)[] Packs =
+    [
+        ("Basic", () => new BasicTheme()),
+        ("Ocean", () => new OceanTheme()),
+        ("Material", () => new MaterialTheme()),
+        ("Terminal", () => new TerminalTheme()),
+        ("Aurora", () => new AuroraTheme()),
+        ("Glass", () => new GlassTheme()),
+    ];
+
+    readonly List<Button> packButtons = new();
+
+
+    /// <summary>
+    /// The shipped packs, one tap each. The macOS head has no flyout footer to hold the theme
+    /// buttons the phone heads have, so this row is how every head reaches every pack.
+    /// </summary>
+    View BuildPackRow()
+    {
+        var row = new FlexLayout { Wrap = Microsoft.Maui.Layouts.FlexWrap.Wrap };
+        foreach (var (name, create) in Packs)
+        {
+            var button = new Button
+            {
+                Text = name,
+                Margin = new Thickness(0, 0, 6, 6),
+                AutomationId = $"pack-{name.ToLowerInvariant()}"
+            };
+            button.Clicked += (_, _) =>
+            {
+                ShinyThemeManager.SetTheme(create());
+                this.MarkPack(name);
+                this.status.Text = $"Applied the {name} pack.";
+            };
+            this.packButtons.Add(button);
+            row.Children.Add(button);
+        }
+
+        this.MarkPack(ShinyThemeManager.CurrentTheme?.Name ?? "Basic");
+        return row;
+    }
+
+
+    void MarkPack(string name)
+    {
+        foreach (var button in this.packButtons)
+        {
+            var selected = button.Text == name;
+            button.Opacity = selected ? 1 : 0.6;
+            button.FontAttributes = selected ? FontAttributes.Bold : FontAttributes.None;
+        }
+    }
+
+
     public ThemePlaygroundPage()
     {
         this.Title = "Theme Playground";
@@ -118,6 +172,8 @@ public class ThemePlaygroundPage : ContentPage
             Spacing = 12,
             Children =
             {
+                Header("Theme pack"),
+                this.BuildPackRow(),
                 Header("Seed"),
                 seedRow,
                 new Grid

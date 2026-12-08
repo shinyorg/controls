@@ -74,6 +74,7 @@ public static class MauiProgram
         builder.Services.AddTransient<BasicFlowchartPage>();
         builder.Services.AddTransient<DirectionsPage>();
         builder.Services.AddTransient<ThemesPage>();
+        builder.Services.AddTransient<Sample.Features.Theming.ThemePlaygroundPage>();
         builder.Services.AddTransient<SubgraphsPage>();
         builder.Services.AddTransient<InteractiveEditorPage>();
         builder.Services.AddSingleton<ISchedulerEventProvider, SampleSchedulerProvider>();

@@ -46,6 +46,11 @@
 
     <ItemGroup>
         <ProjectReference Include="..\..\src\Shiny.Maui.Controls\Shiny.Maui.Controls.csproj" />
+        <ProjectReference Include="..\..\src\Shiny.Maui.Controls.Themes.Ocean\Shiny.Maui.Controls.Themes.Ocean.csproj" />
+        <ProjectReference Include="..\..\src\Shiny.Maui.Controls.Themes.Material\Shiny.Maui.Controls.Themes.Material.csproj" />
+        <ProjectReference Include="..\..\src\Shiny.Maui.Controls.Themes.Terminal\Shiny.Maui.Controls.Themes.Terminal.csproj" />
+        <ProjectReference Include="..\..\src\Shiny.Maui.Controls.Themes.Aurora\Shiny.Maui.Controls.Themes.Aurora.csproj" />
+        <ProjectReference Include="..\..\src\Shiny.Maui.Controls.Themes.Glass\Shiny.Maui.Controls.Themes.Glass.csproj" />
         <ProjectReference Include="..\..\src\Shiny.Maui.Controls.Barcodes\Shiny.Maui.Controls.Barcodes.csproj" />
         <ProjectReference Include="..\..\src\Shiny.Maui.Controls.Desktop\Shiny.Maui.Controls.Desktop.csproj" />
         <ProjectReference Include="..\..\src\Shiny.Maui.Controls.Markdown\Shiny.Maui.Controls.Markdown.csproj" />

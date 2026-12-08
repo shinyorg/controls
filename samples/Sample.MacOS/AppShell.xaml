@@ -30,6 +30,7 @@
        xmlns:colorpicker="clr-namespace:Sample.Features.ColorPicker;assembly=Sample.MacOS"
        xmlns:countryaddress="clr-namespace:Sample.Features.CountryAddress;assembly=Sample.MacOS"
        xmlns:datagrid="clr-namespace:Sample.Features.DataGrid;assembly=Sample.MacOS"
+       xmlns:theming="clr-namespace:Sample.Features.Theming;assembly=Sample.MacOS"
        xmlns:diagrams="clr-namespace:Sample.Features.Diagrams;assembly=Sample.MacOS"
        xmlns:dialogs="clr-namespace:Sample.Features.Dialogs;assembly=Sample.MacOS"
        xmlns:docking="clr-namespace:Sample.Features.Docking;assembly=Sample.MacOS"
@@ -92,6 +93,8 @@
     <FlyoutItem Title="Get Started" FlyoutDisplayOptions="AsMultipleItems">
         <ShellContent Title="Home" Route="home" ContentTemplate="{DataTemplate home:HomePage}"
                       macos:MacOSShell.SystemImage="house" />
+        <ShellContent Title="Theme Playground" Route="themeplayground" ContentTemplate="{DataTemplate theming:ThemePlaygroundPage}"
+                      macos:MacOSShell.SystemImage="paintpalette" />
     </FlyoutItem>
 
     <FlyoutItem Title="Layout &amp; Collections" FlyoutDisplayOptions="AsMultipleItems">
