@@ -166,6 +166,12 @@ public abstract class AnimatedBorder : Layout
     /// <summary>The resolved track colour.</summary>
     internal Color ResolvedTrackColor => this.TrackColor ?? (Color)this.GetValue(ThemeTrackColorProperty);
 
+    /// <summary>
+    /// How thick the drawn border is right now - <see cref="BorderWidth"/> unless a subclass thickens it
+    /// (a focused beam). Only the drawing changes; the content stays inset by <see cref="BorderWidth"/>.
+    /// </summary>
+    internal virtual double DrawnBorderWidth => this.BorderWidth;
+
     /// <summary>Draws the animated part of the border along <paramref name="path"/>.</summary>
     internal abstract void DrawEffect(ICanvas canvas, BorderPath path, float width, float height);
 
@@ -190,12 +196,13 @@ public abstract class AnimatedBorder : Layout
     internal BorderPath PathFor(double width, double height)
     {
         var size = new Size(width, height);
-        if (size != this.pathSize || this.pathRadius != this.CornerRadius || this.pathWidth != this.BorderWidth)
+        var border = this.DrawnBorderWidth;
+        if (size != this.pathSize || this.pathRadius != this.CornerRadius || this.pathWidth != border)
         {
             this.pathSize = size;
             this.pathRadius = this.CornerRadius;
-            this.pathWidth = this.BorderWidth;
-            this.path = BorderPath.Create(width, height, this.CornerRadius, this.BorderWidth);
+            this.pathWidth = border;
+            this.path = BorderPath.Create(width, height, this.CornerRadius, border);
         }
         return this.path;
     }
@@ -205,8 +212,13 @@ public abstract class AnimatedBorder : Layout
     internal void Advance(TimeSpan delta)
     {
         this.Elapsed += delta;
+        this.OnAdvanced();
         this.Invalidate();
     }
+
+
+    /// <summary>Called after every frame of time, before the repaint - for state a subclass keeps outside the canvas.</summary>
+    private protected virtual void OnAdvanced() { }
 
 
     // ---------------------------------------------------------------------------------------------
@@ -345,7 +357,7 @@ public abstract class AnimatedBorder : Layout
         {
             var width = (float)owner.canvas.Width;
             var height = (float)owner.canvas.Height;
-            var border = (float)owner.BorderWidth;
+            var border = (float)owner.DrawnBorderWidth;
 
             if (width <= 0 || height <= 0 || border <= 0)
                 return;

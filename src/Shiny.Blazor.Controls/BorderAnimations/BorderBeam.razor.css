@@ -50,7 +50,7 @@
     position: absolute;
     width: var(--shiny-border-beam-size, 50px);
     aspect-ratio: 1;
-    background: linear-gradient(to left, var(--shiny-border-beam-from, #ffaa40), var(--shiny-border-beam-to, #9c40ff), transparent);
+    background: var(--shiny-border-beam-gradient, linear-gradient(to left, var(--shiny-border-beam-from, #ffaa40), var(--shiny-border-beam-to, #9c40ff), transparent));
     offset-path: rect(0 auto auto 0 round var(--shiny-border-radius, 12px));
     offset-distance: var(--shiny-border-beam-start, 0%);
     animation: shiny-border-beam var(--shiny-border-beam-duration, 6s) linear infinite;
@@ -63,12 +63,132 @@
     to { offset-distance: var(--shiny-border-beam-end, 100%); }
 }
 
-.shiny-border-beam--paused .shiny-border-beam__beam {
+/*
+    Holds the beam so its opacity can breathe on its own animation - a press stops just this one, which
+    would restart the lap if it shared the beam's animation list. Inset 0, so it is also the box the
+    beam's offset-path traces.
+*/
+.shiny-border-beam__pulse {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+}
+
+.shiny-border-beam--pulse .shiny-border-beam__pulse {
+    animation: shiny-border-beam-pulse var(--shiny-border-beam-pulse-duration, 4s) ease-in-out infinite;
+}
+
+@keyframes shiny-border-beam-pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: var(--shiny-border-beam-pulse-min, 1); }
+}
+
+/*
+    LengthRatio: a conic gradient with its head at 0deg, on a square big enough to cover the card at any
+    rotation (w + h is never shorter than the diagonal), spun about the card's centre.
+*/
+.shiny-border-beam--ratio .shiny-border-beam__ring {
+    container-type: size;
+}
+
+.shiny-border-beam--ratio .shiny-border-beam__beam {
+    left: 50%;
+    top: 50%;
+    width: calc(100cqw + 100cqh);
+    translate: -50% -50%;
+    offset-path: none;
+    background: var(--shiny-border-beam-conic);
+    rotate: var(--shiny-border-beam-spin-start, 0deg);
+    animation-name: shiny-border-beam-spin;
+}
+
+@keyframes shiny-border-beam-spin {
+    from { rotate: var(--shiny-border-beam-spin-start, 0deg); }
+    to { rotate: var(--shiny-border-beam-spin-end, 360deg); }
+}
+
+/*
+    Inner glow: the same beam in a band as wide as half the glow, blurred by the other half - so it is
+    brightest at the border and fades inward. The card's overflow clip cuts off the half that spreads out.
+*/
+.shiny-border-beam__glow {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    border-radius: inherit;
+    pointer-events: none;
+    opacity: var(--shiny-border-beam-glow-opacity, 0.5);
+    filter: blur(calc(var(--shiny-border-beam-glow-size, 16px) / 2));
+}
+
+.shiny-border-beam__ring--glow {
+    padding: calc(var(--shiny-border-beam-glow-size, 16px) / 2);
+    background: none;
+}
+
+/* Outer glow: a halo in the head colour, breathing with the pulse. */
+.shiny-border-beam--halo {
+    box-shadow: 0 0 var(--shiny-border-beam-halo-size, 12px) var(--shiny-border-beam-halo);
+}
+
+.shiny-border-beam--halo.shiny-border-beam--pulse {
+    animation: shiny-border-beam-halo var(--shiny-border-beam-pulse-duration, 4s) ease-in-out infinite;
+}
+
+@keyframes shiny-border-beam-halo {
+    0%, 100% { box-shadow: 0 0 var(--shiny-border-beam-halo-size, 12px) var(--shiny-border-beam-halo); }
+    50% { box-shadow: 0 0 var(--shiny-border-beam-halo-size, 12px) var(--shiny-border-beam-halo-dim); }
+}
+
+/* Focus inside: a thicker border (drawn only - the content stays put) and a brighter glow. */
+.shiny-border-beam--focus-feedback:focus-within > .shiny-border-beam__ring {
+    padding: max(var(--shiny-border-width, 1px), var(--shiny-border-beam-focus-width, 2px));
+}
+
+.shiny-border-beam--focus-feedback:focus-within > .shiny-border-beam__glow {
+    opacity: var(--shiny-border-beam-glow-focus, 0.6);
+}
+
+.shiny-border-beam--halo.shiny-border-beam--focus-feedback:focus-within {
+    animation: none;
+    box-shadow: 0 0 var(--shiny-border-beam-halo-size, 12px) var(--shiny-border-beam-halo-focus);
+}
+
+/* Pressed: the glow brightens and the breath holds at full. Last, so it wins over focus. */
+.shiny-border-beam--press-feedback:active .shiny-border-beam__pulse {
+    animation: none;
+}
+
+.shiny-border-beam--press-feedback:active > .shiny-border-beam__glow {
+    opacity: var(--shiny-border-beam-glow-press, 0.8);
+}
+
+.shiny-border-beam--halo.shiny-border-beam--press-feedback:active {
+    animation: none;
+    box-shadow: 0 0 var(--shiny-border-beam-halo-size, 12px) var(--shiny-border-beam-halo-press);
+}
+
+/* Inactive: only the track. Hidden, not removed, so the beams stay in step when they come back. */
+.shiny-border-beam--inactive .shiny-border-beam__pulse,
+.shiny-border-beam--inactive > .shiny-border-beam__glow {
+    visibility: hidden;
+}
+
+.shiny-border-beam--inactive.shiny-border-beam--halo {
+    animation: none;
+    box-shadow: none;
+}
+
+.shiny-border-beam--paused .shiny-border-beam__beam,
+.shiny-border-beam--paused .shiny-border-beam__pulse,
+.shiny-border-beam--paused.shiny-border-beam--halo {
     animation-play-state: paused;
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .shiny-border-beam--respect-motion .shiny-border-beam__beam {
+    .shiny-border-beam--respect-motion .shiny-border-beam__beam,
+    .shiny-border-beam--respect-motion .shiny-border-beam__pulse,
+    .shiny-border-beam--respect-motion.shiny-border-beam--halo {
         animation-play-state: paused;
     }
 }

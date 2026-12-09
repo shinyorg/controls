@@ -33,6 +33,35 @@
 </section>
 
 <section class="demo-section">
+    <h2>Glow, pulse and feedback</h2>
+    <p>
+        A palette, a beam sized as a share of the lap, an inner glow, an outer halo and a slow breath.
+        Focus the field to thicken the border; switch off Thinking to leave just the track.
+    </p>
+
+    <div style="padding:12px">
+        <BorderBeam CornerRadius="20" BorderWidth="1.5" Palette="BorderBeamPalette.Spectrum" LengthRatio="0.45"
+                    Duration="TimeSpan.FromSeconds(3)" InnerGlowSize="18" InnerGlowOpacity="0.45"
+                    OuterGlowSize="16" OuterGlowOpacity="0.35" PulseAmount="0.4" IsActive="thinking"
+                    Style="max-width:420px; padding:10px 14px; background:var(--shiny-color-surface, #fff);">
+            <input placeholder="Ask anything..." style="width:100%; border:none; outline:none; background:transparent; font:inherit; color:inherit" />
+        </BorderBeam>
+    </div>
+    <label><input type="checkbox" @bind="thinking" /> Thinking</label>
+
+    <h3>Palettes</h3>
+    <div style="display:flex; flex-wrap:wrap; gap:8px">
+        @foreach (var palette in palettes)
+        {
+            <BorderBeam Palette="palette" LengthRatio="0.35" BorderWidth="2" CornerRadius="999" InnerGlowSize="10"
+                        Style="padding:6px 14px">@palette</BorderBeam>
+        }
+        <BorderBeam Colors="@(["#60E6FF", "#7E5CFF", "#FF60A3"])" LengthRatio="0.35" BorderWidth="2" CornerRadius="999"
+                    InnerGlowSize="10" Style="padding:6px 14px">Custom</BorderBeam>
+    </div>
+</section>
+
+<section class="demo-section">
     <h2>Shine Border</h2>
     <p>A multi-colour glow drifting across the border and back.</p>
 
@@ -64,4 +93,11 @@
     const string CardStyle = "max-width:420px; padding:20px; background:var(--shiny-color-surface, #fff);";
 
     bool running = true;
+    bool thinking = true;
+
+    static readonly BorderBeamPalette[] palettes =
+    [
+        BorderBeamPalette.Theme, BorderBeamPalette.Ocean, BorderBeamPalette.Sunset,
+        BorderBeamPalette.Aurora, BorderBeamPalette.Ember, BorderBeamPalette.Neon
+    ];
 }

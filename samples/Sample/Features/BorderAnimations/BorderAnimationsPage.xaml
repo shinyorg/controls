@@ -50,6 +50,57 @@
                                   InputTransparent="True" />
             </Grid>
 
+            <Label Text="Glow, pulse and feedback" FontSize="18" FontAttributes="Bold" />
+            <Label Text="A palette, a beam sized as a share of the lap, an inner glow, an outer halo and a slow breath. Focus the field to thicken the border; switch off Thinking to leave just the track." FontSize="13" />
+
+            <shiny:BorderBeam AutomationId="GlowBeam"
+                              Margin="12"
+                              CornerRadius="20"
+                              BorderWidth="1.5"
+                              Padding="14,6"
+                              Palette="Spectrum"
+                              LengthRatio="0.45"
+                              Duration="0:0:3"
+                              InnerGlowSize="18"
+                              InnerGlowOpacity="0.45"
+                              OuterGlowSize="16"
+                              OuterGlowOpacity="0.35"
+                              PulseAmount="0.4"
+                              IsActive="{Binding IsToggled, Source={x:Reference ThinkingSwitch}}"
+                              Background="{AppThemeBinding Light=#FFFFFF, Dark=#18181B}">
+                <Entry Placeholder="Ask anything..." AutomationId="GlowBeamEntry" />
+            </shiny:BorderBeam>
+
+            <HorizontalStackLayout Spacing="8">
+                <Switch x:Name="ThinkingSwitch" AutomationId="ThinkingSwitch" IsToggled="True" />
+                <Label Text="Thinking" VerticalOptions="Center" />
+            </HorizontalStackLayout>
+
+            <Label Text="Palettes" FontSize="14" FontAttributes="Bold" />
+            <FlexLayout Wrap="Wrap" JustifyContent="Start">
+                <shiny:BorderBeam Palette="Theme" LengthRatio="0.35" BorderWidth="2" CornerRadius="999" Padding="14,6" Margin="0,0,8,8" InnerGlowSize="10">
+                    <Label Text="Theme" />
+                </shiny:BorderBeam>
+                <shiny:BorderBeam Palette="Ocean" LengthRatio="0.35" BorderWidth="2" CornerRadius="999" Padding="14,6" Margin="0,0,8,8" InnerGlowSize="10">
+                    <Label Text="Ocean" />
+                </shiny:BorderBeam>
+                <shiny:BorderBeam Palette="Sunset" LengthRatio="0.35" BorderWidth="2" CornerRadius="999" Padding="14,6" Margin="0,0,8,8" InnerGlowSize="10">
+                    <Label Text="Sunset" />
+                </shiny:BorderBeam>
+                <shiny:BorderBeam Palette="Aurora" LengthRatio="0.35" BorderWidth="2" CornerRadius="999" Padding="14,6" Margin="0,0,8,8" InnerGlowSize="10">
+                    <Label Text="Aurora" />
+                </shiny:BorderBeam>
+                <shiny:BorderBeam Palette="Ember" LengthRatio="0.35" BorderWidth="2" CornerRadius="999" Padding="14,6" Margin="0,0,8,8" InnerGlowSize="10">
+                    <Label Text="Ember" />
+                </shiny:BorderBeam>
+                <shiny:BorderBeam Palette="Neon" LengthRatio="0.35" BorderWidth="2" CornerRadius="999" Padding="14,6" Margin="0,0,8,8" InnerGlowSize="10">
+                    <Label Text="Neon" />
+                </shiny:BorderBeam>
+                <shiny:BorderBeam Colors="#60E6FF,#7E5CFF,#FF60A3" LengthRatio="0.35" BorderWidth="2" CornerRadius="999" Padding="14,6" Margin="0,0,8,8" InnerGlowSize="10">
+                    <Label Text="Custom" />
+                </shiny:BorderBeam>
+            </FlexLayout>
+
             <Label Text="Shine Border" FontSize="18" FontAttributes="Bold" />
             <Label Text="A multi-colour glow drifting across the border and back." FontSize="13" />
 

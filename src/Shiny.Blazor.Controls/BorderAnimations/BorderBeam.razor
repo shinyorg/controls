@@ -4,12 +4,26 @@
 @*
     Magic UI's construction: a square with a gradient across it rides an offset-path around the box
     while the ring it sits in is masked down to the border, so only the slice of the square crossing the
-    border shows. Declared in markup so CSS isolation stamps its scope attribute on every element.
+    border shows. A LengthRatio beam swaps the square for a rotating conic gradient. The glow is a
+    blurred copy of the ring in a wider band. Declared in markup so CSS isolation stamps its scope
+    attribute on every element.
 *@
 
-<div class="shiny-border-beam @this.StateClasses @Class" style="@this.RootStyle">
+<div class="shiny-border-beam @this.StateClasses @this.BeamClasses @Class" style="@this.RootStyle">
     @ChildContent
+    @if (this.HasInnerGlow)
+    {
+        <div class="shiny-border-beam__glow" aria-hidden="true">
+            <div class="shiny-border-beam__ring shiny-border-beam__ring--glow">
+                <div class="shiny-border-beam__pulse">
+                    <div class="shiny-border-beam__beam"></div>
+                </div>
+            </div>
+        </div>
+    }
     <div class="shiny-border-beam__ring" aria-hidden="true">
-        <div class="shiny-border-beam__beam"></div>
+        <div class="shiny-border-beam__pulse">
+            <div class="shiny-border-beam__beam"></div>
+        </div>
     </div>
 </div>

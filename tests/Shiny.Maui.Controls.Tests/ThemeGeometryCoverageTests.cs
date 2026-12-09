@@ -39,6 +39,7 @@ public class ThemeGeometryCoverageTests(ITestOutputHelper output)
         ["TextEntry.cs"] = "focusGlow is animated by mutating Radius/Opacity on the instance",
         ["TooltipBubble.cs"] = "one Shadow built at construction and toggled by Opacity for HasShadow - the same reason as ShinyButton, since reassigning Shadow tears the native layer down",
         ["NotchView.cs"] = "one Shadow built at construction and toggled by Opacity for HasShadow - reassigning Shadow on Android tears the native view down and drops focus from anything typing inside it",
+        ["BorderBeam.cs"] = "the outer-glow halo is the beam's own colour, not an elevation, and is built once then mutated (breath, press, focus) - reassigning Shadow would drop focus from an Entry inside the card on Android",
         ["FlyoutPanel.cs"] = "surfaceShadow is built at construction and toggled by Opacity as the panel opens - assigning a fresh Shadow mid-interaction unfocuses whatever is inside it on Android",
     };
 
@@ -49,6 +50,7 @@ public class ThemeGeometryCoverageTests(ITestOutputHelper output)
     /// </summary>
     static readonly Dictionary<string, string> RadiusIsIntrinsic = new(StringComparer.OrdinalIgnoreCase)
     {
+        ["BorderBeam.cs"] = "the outer-glow halo is the beam's own colour, not an elevation, and is built once then mutated (breath, press, focus) - reassigning Shadow would drop focus from an Entry inside the card on Android",
         ["FlyoutPanel.cs"] = "the docked panel is flush to the window edge, so its surface is square by design",
     };
 

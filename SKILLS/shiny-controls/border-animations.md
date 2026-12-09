@@ -34,6 +34,27 @@ Animated card outlines in the style of Magic UI's border beam and shine border. 
 - **Colours:** any CSS colour strings, including theme tokens such as `var(--shiny-color-primary)`.
 - **`Overlay="true"`:** renders only the ring, absolutely positioned over the nearest positioned ancestor. Use it to decorate an existing element or to stack a second effect.
 
+## Palettes, glow, pulse and feedback (BorderBeam)
+
+```xml
+<shiny:BorderBeam Palette="Spectrum" LengthRatio="0.45" InnerGlowSize="18" OuterGlowSize="16"
+                  PulseAmount="0.4" IsActive="{Binding IsBusy}" CornerRadius="20" Padding="14,6" Margin="12">
+    <Entry Placeholder="Ask anything..." />
+</shiny:BorderBeam>
+```
+```razor
+<BorderBeam Palette="BorderBeamPalette.Spectrum" LengthRatio="0.45" InnerGlowSize="18" OuterGlowSize="16"
+            PulseAmount="0.4" IsActive="busy" CornerRadius="20" Style="padding:10px 14px">...</BorderBeam>
+```
+
+- **Colour precedence:** `Colors` (any number of colours, head first) wins over `Palette` (`BorderBeamPalette` enum: `Default`, `Theme`, `Spectrum`, `Ocean`, `Sunset`, `Aurora`, `Ember`, `Neon`), which wins over `ColorFrom`/`ColorTo`. MAUI `Colors` is a comma list in XAML. Blazor takes `IReadOnlyList<string>` and the enum needs the `BorderBeamPalette.` prefix.
+- **`LengthRatio`** (0 to 1) replaces `Size` with a share of the lap. On Blazor it switches to a rotating conic gradient, measured by angle.
+- **Glow:** `InnerGlowSize`/`InnerGlowOpacity` (0/0.5) is light reaching inward along the beam. `OuterGlowSize`/`OuterGlowOpacity` (0/0.35) is a halo in the head colour: MAUI uses the control's `Shadow` (it takes over a shadow you set), Blazor uses `box-shadow`. Give the control a `Margin` so the halo has room.
+- **Pulse:** `PulseAmount` (0 to 1) and `PulseDuration` (4s) make the beam, glow and halo breathe.
+- **`IsActive="False"`** hides the beam and glow and leaves the track. Use it for busy states. `IsRunning="False"` freezes the beam instead.
+- **Feedback:** with `PressFeedback` (default true), a pressed `Button`/`ImageButton` inside (Blazor: `:active`) brightens the glow and holds the pulse. With `FocusFeedback` (default true), focus inside (Blazor: `:focus-within`) draws the border at least `FocusBorderWidth` (2) and brightens the glow. The content inset doesn't change.
+- Every one of these is off or neutral by default, so a plain `BorderBeam` still looks like Magic UI's.
+
 ## Properties
 
 | Property | Default | Applies to |
@@ -50,5 +71,12 @@ Animated card outlines in the style of Magic UI's border beam and shine border. 
 | `ColorFrom` / `ColorTo` | `#FFAA40` / `#9C40FF` | BorderBeam |
 | `Reverse` | false (anticlockwise when true) | BorderBeam |
 | `InitialOffset` | 0 (% of the lap from the top-left) | BorderBeam |
+| `LengthRatio` | 0 (use `Size`) | BorderBeam |
+| `Colors` / `Palette` | none / `Default` | BorderBeam |
+| `IsActive` | true | BorderBeam |
+| `InnerGlowSize` / `InnerGlowOpacity` | 0 / 0.5 | BorderBeam |
+| `OuterGlowSize` / `OuterGlowOpacity` | 0 / 0.35 | BorderBeam |
+| `PulseAmount` / `PulseDuration` | 0 / 4s | BorderBeam |
+| `PressFeedback` / `FocusFeedback` / `FocusBorderWidth` | true / true / 2 | BorderBeam |
 | `ShineColors` | `#A07CFE, #FE8FB5, #FFBE7B` | ShineBorder |
 | `Duration` | 14s | ShineBorder |

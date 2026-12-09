@@ -125,6 +125,156 @@ public class BorderAnimationTests
     }
 
 
+    [Fact]
+    public void ManyColoursSpreadOverTheFrontHalf()
+    {
+        var beam = new BorderBeam { Colors = [Colors.Red, Colors.Lime, Colors.Blue] };
+
+        beam.ColorAlong(0).ShouldBe(Colors.Red);
+        beam.ColorAlong(0.25).ShouldBe(Colors.Lime);
+        beam.ColorAlong(0.5).ShouldBe(Colors.Blue);
+        beam.ColorAlong(1).Alpha.ShouldBe(0);
+    }
+
+
+    [Fact]
+    public void ColoursWinOverThePaletteWhichWinsOverFromAndTo()
+    {
+        var beam = new BorderBeam { ColorFrom = Colors.Red, ColorTo = Colors.Blue };
+        beam.ResolvedColors.ShouldBe([Colors.Red, Colors.Blue]);
+
+        beam.Palette = BorderBeamPalette.Ocean;
+        beam.ResolvedColors.Count.ShouldBe(3);
+        beam.ResolvedColors[0].ShouldBe(Color.FromArgb("#67E8F9"));
+
+        beam.Colors = [Colors.Lime];
+        beam.ResolvedColors.ShouldBe([Colors.Lime]);
+
+        // An empty list is no list.
+        beam.Colors = [];
+        beam.ResolvedColors.Count.ShouldBe(3);
+    }
+
+
+    [Fact]
+    public void EveryPresetPaletteHasColours()
+    {
+        foreach (var palette in Enum.GetValues<BorderBeamPalette>())
+            new BorderBeam { Palette = palette }.ResolvedColors.Count.ShouldBeGreaterThan(0);
+    }
+
+
+    [Fact]
+    public void ALengthRatioIsAShareOfTheLap()
+    {
+        new BorderBeam { Size = 50 }.BeamLength(400).ShouldBe(50);
+        new BorderBeam { Size = 50, LengthRatio = 0.25 }.BeamLength(400).ShouldBe(100);
+        new BorderBeam { LengthRatio = 5 }.BeamLength(400).ShouldBe(400);
+        new BorderBeam { Size = 999 }.BeamLength(400).ShouldBe(400);
+    }
+
+
+    [Fact]
+    public void ThePulseBreathesDownByItsAmountAndBack()
+    {
+        var beam = new BorderBeam { PulseAmount = 0.4, PulseDuration = TimeSpan.FromSeconds(4) };
+
+        beam.PulseFactor.ShouldBe(1, 1e-9);
+        beam.Advance(TimeSpan.FromSeconds(2));
+        beam.PulseFactor.ShouldBe(0.6, 1e-9);
+        beam.Advance(TimeSpan.FromSeconds(2));
+        beam.PulseFactor.ShouldBe(1, 1e-9);
+
+        new BorderBeam().PulseFactor.ShouldBe(1);
+    }
+
+
+    [Fact]
+    public void APressedButtonInsideBrightensTheGlowAndHoldsThePulse()
+    {
+        var button = new Button();
+        var beam = new BorderBeam { Content = new VerticalStackLayout { button }, PulseAmount = 1 };
+        beam.Advance(TimeSpan.FromSeconds(2));
+        beam.PulseFactor.ShouldBeLessThan(0.1);
+
+        ((IButton)button).Pressed();
+        beam.IsPressed.ShouldBeTrue();
+        beam.PulseFactor.ShouldBe(1);
+        beam.GlowBoost.ShouldBe(BorderBeam.PressBoost);
+
+        ((IButton)button).Released();
+        beam.IsPressed.ShouldBeFalse();
+        beam.GlowBoost.ShouldBe(1);
+
+        beam.PressFeedback = false;
+        ((IButton)button).Pressed();
+        beam.GlowBoost.ShouldBe(1);
+    }
+
+
+    [Fact]
+    public void FocusInsideThickensTheDrawnBorderButNotTheInset()
+    {
+        var entry = new Entry();
+        var beam = new BorderBeam { Content = entry, BorderWidth = 1, FocusBorderWidth = 3 };
+        beam.DrawnBorderWidth.ShouldBe(1);
+
+        ((IView)entry).IsFocused = true;
+        beam.HasFocusWithin.ShouldBeTrue();
+        beam.DrawnBorderWidth.ShouldBe(3);
+        beam.BorderWidth.ShouldBe(1);
+
+        ((IView)entry).IsFocused = false;
+        beam.DrawnBorderWidth.ShouldBe(1);
+    }
+
+
+    [Fact]
+    public void RemovedContentStopsCountingAsPressed()
+    {
+        var button = new Button();
+        var beam = new BorderBeam { Content = button };
+        ((IButton)button).Pressed();
+
+        beam.Content = null;
+        beam.IsPressed.ShouldBeFalse();
+    }
+
+
+    [Fact]
+    public void TheOuterGlowIsAHaloShadowInTheHeadColour()
+    {
+        var beam = new BorderBeam { ColorFrom = Colors.Red, OuterGlowSize = 12, OuterGlowOpacity = 0.5 };
+
+        beam.Shadow.ShouldBeSameAs(beam.Halo);
+        beam.Halo!.Radius.ShouldBe(12);
+        beam.Halo.Opacity.ShouldBe(0.5f);
+        ((SolidColorBrush)beam.Halo.Brush).Color.ShouldBe(Colors.Red);
+
+        // Off is a transparent halo, never a fresh Shadow: reassigning one drops focus on Android.
+        var halo = beam.Halo;
+        beam.IsActive = false;
+        beam.Shadow.ShouldBeSameAs(halo);
+        halo.Opacity.ShouldBe(0);
+
+        beam.IsActive = true;
+        halo.Opacity.ShouldBe(0.5f);
+        beam.OuterGlowSize = 0;
+        beam.Shadow.ShouldBeSameAs(halo);
+        halo.Opacity.ShouldBe(0);
+    }
+
+
+    [Fact]
+    public void AShadowTheAppSetIsLeftAloneWithoutAHalo()
+    {
+        var shadow = new Shadow();
+        var beam = new BorderBeam { Shadow = shadow };
+        beam.PulseAmount = 0.5;
+        beam.Shadow.ShouldBeSameAs(shadow);
+    }
+
+
     // ---------------------------------------------------------------------------------------------
     // Shine
     // ---------------------------------------------------------------------------------------------
