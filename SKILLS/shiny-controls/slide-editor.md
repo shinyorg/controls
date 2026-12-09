@@ -324,6 +324,12 @@ c.Notes; c.SetNotes("...");    // creates notes page + notes master if missing; 
   → master placeholder → master `p:txStyles` → `p:defaultTextStyle`, ending at `tx1`, with scheme colours mapped by
   `p:clrMap`/`p:clrMapOvr`. So don't hard-code a text colour to make a dark theme readable — use `a:schemeClr val="tx1"`
   (or nothing) and let the theme decide.
+  Placeholders inherit position, size, `a:bodyPr` (anchor, insets, autofit, `vertOverflow`) and text styles from the
+  layout placeholder and then the master's, so a generated slide on a stock layout can leave `p:spPr` empty. A shape
+  coloured only by `p:style` (`a:fillRef`/`a:lnRef`/`a:effectRef` into the theme's `a:fmtScheme`, `phClr` = the
+  reference's colour) is drawn filled and outlined. `ShapeOutline.HeadEnd`/`TailEnd` (`LineEndStyle`) are the
+  arrowheads; `SlideShape.ImageCrop` (`a:srcRect`) and `ImageGeometry` (the picture's frame) are drawn;
+  `ShapeTextBody.ClipsOverflow` is false on slides (text spills past its box like PowerPoint) unless `vertOverflow="clip"`.
 - **Transitions**: `SetTransition(SlideTransition, applyToAll)`, `SetTransitionKind(SlideTransitionKind)`, `UpdateTransition`,
   `ApplyTransitionToAll`; kinds None/Fade/Push/Wipe/Split/Reveal/Cover/Zoom/Morph.
 - **Animations**: `Animate(SlideAnimationEffect, add)`, `UpdateAnimation`, `MoveAnimation`, `RemoveAnimation`, `ShowAnimationMarkers`;

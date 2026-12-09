@@ -145,8 +145,17 @@ public sealed class SkiaTextMeasurer : ITextMeasurer, IDisposable
         if (this.fonts.TryGetValue(key, out var cached))
             return cached;
 
-        var typeface = this.ResolveTypeface(style.FontFamily, style.Bold, style.Italic);
+        var (typeface, italic, bold) = this.ResolveTypeface(style.FontFamily, style.Bold, style.Italic);
         var font = new SKFont(typeface, size) { Subpixel = true, Edging = SKFontEdging.SubpixelAntialias };
+
+        // A family with no face in the style asked for is slanted or emboldened, as PowerPoint and Word
+        // synthesise it, rather than drawn upright or light: italic that comes out upright reads as
+        // the text having lost its emphasis.
+        if (style.Italic && !italic)
+            font.SkewX = SyntheticItalicSkew;
+
+        if (style.Bold && !bold)
+            font.Embolden = true;
 
         this.fonts[key] = font;
         return font;
@@ -170,10 +179,17 @@ public sealed class SkiaTextMeasurer : ITextMeasurer, IDisposable
         return this.Registry.GetSubstitutes(requested).Concat(builtIn);
     }
 
-    SKTypeface ResolveTypeface(string requested, bool bold, bool italic)
+    /// <summary>The horizontal skew a synthesised italic is drawn with — Skia's own fake-italic slant.</summary>
+    internal const float SyntheticItalicSkew = -0.25f;
+
+    /// <summary>
+    /// The face for a family and style, and whether that face really is italic and bold — when it is
+    /// not, <see cref="GetFont"/> synthesises the missing style.
+    /// </summary>
+    (SKTypeface Face, bool Italic, bool Bold) ResolveTypeface(string requested, bool bold, bool italic)
     {
         if (this.Registry.Find(requested, bold, italic) is { } exact)
-            return exact;
+            return (exact, exact.IsItalic, exact.IsBold);
 
         // The substitution table is consulted against the registry first: on WebAssembly the platform
         // has nothing, so a bundled Carlito is the only way a Calibri request resolves correctly.
@@ -182,7 +198,7 @@ public sealed class SkiaTextMeasurer : ITextMeasurer, IDisposable
             .FirstOrDefault(x => x is not null);
 
         if (substituted is not null)
-            return substituted;
+            return (substituted, substituted.IsItalic, substituted.IsBold);
 
         var fontStyle = new SKFontStyle(
             bold ? SKFontStyleWeight.Bold : SKFontStyleWeight.Normal,
@@ -190,7 +206,65 @@ public sealed class SkiaTextMeasurer : ITextMeasurer, IDisposable
             italic ? SKFontStyleSlant.Italic : SKFontStyleSlant.Upright);
 
         var family = this.ResolveFamily(requested);
-        return SKTypeface.FromFamilyName(family, fontStyle) ?? SKTypeface.Default;
+        var matched = SKTypeface.FromFamilyName(family, fontStyle) ?? SKTypeface.Default;
+        if (!italic || matched.IsItalic)
+            return (matched, matched.IsItalic, matched.IsBold);
+
+        // The font manager's style match can hand back the upright face of a family that has an
+        // italic one — seen with Calibri on macOS, whose regular italic came back upright while its
+        // bold italic did not. The family's own face list, read by style and by name, finds it.
+        if (FindItalicFace(family, bold) is { } face)
+        {
+            if (!ReferenceEquals(matched, SKTypeface.Default))
+                matched.Dispose();
+
+            return (face, true, face.IsBold || face.FontWeight >= (int)SKFontStyleWeight.SemiBold);
+        }
+
+        return (matched, false, matched.IsBold);
+    }
+
+    /// <summary>A family's italic (or oblique) face nearest the weight wanted, from its face list.</summary>
+    static SKTypeface? FindItalicFace(string family, bool bold)
+    {
+        try
+        {
+            using var set = SKFontManager.Default.GetFontStyles(family);
+            if (set is null || set.Count == 0)
+                return null;
+
+            var faces = Enumerable.Range(0, set.Count).Select(i => (Name: set.GetStyleName(i), Style: set[i])).ToList();
+            var index = PickItalicFace(faces, bold);
+            return index < 0 ? null : set.CreateTypeface(index);
+        }
+        catch (Exception)
+        {
+            return null;
+        }
+    }
+
+    /// <summary>
+    /// The index of the italic face nearest the wanted weight (normal width preferred), or -1 when the
+    /// family has none. A face counts as italic by its slant or by "Italic"/"Oblique" in its style name,
+    /// which covers fonts whose slant the platform misreports.
+    /// </summary>
+    internal static int PickItalicFace(IReadOnlyList<(string? Name, SKFontStyle Style)> faces, bool bold)
+    {
+        var wanted = bold ? (int)SKFontStyleWeight.Bold : (int)SKFontStyleWeight.Normal;
+
+        return faces
+            .Select((face, index) => (face, index))
+            .Where(x => IsItalicFace(x.face.Name, x.face.Style))
+            .OrderBy(x => Math.Abs(x.face.Style.Weight - wanted))
+            .ThenBy(x => Math.Abs(x.face.Style.Width - (int)SKFontStyleWidth.Normal))
+            .Select(x => x.index)
+            .DefaultIfEmpty(-1)
+            .First();
+
+        static bool IsItalicFace(string? name, SKFontStyle style)
+            => style.Slant != SKFontStyleSlant.Upright
+                || (name?.Contains("Italic", StringComparison.OrdinalIgnoreCase) ?? false)
+                || (name?.Contains("Oblique", StringComparison.OrdinalIgnoreCase) ?? false);
     }
 
     void ClearCache()

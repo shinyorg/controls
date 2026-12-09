@@ -84,6 +84,53 @@ public sealed record ShapeOutline(ArgbColor Color, double Width, bool Dashed = f
     /// line is broken; this is what the slide painter and the ribbon read.
     /// </summary>
     public LineDash Dash { get; init; } = Dashed ? LineDash.Dash : LineDash.Solid;
+
+    /// <summary>The arrowhead at the line's start (<c>a:headEnd</c>), or null for a plain end.</summary>
+    public LineEndStyle? HeadEnd { get; init; }
+
+    /// <summary>The arrowhead at the line's end (<c>a:tailEnd</c>), or null for a plain end.</summary>
+    public LineEndStyle? TailEnd { get; init; }
+}
+
+/// <summary>The decorations DrawingML puts on the end of a line.</summary>
+public enum LineEndKind
+{
+    None,
+
+    /// <summary>A filled triangle.</summary>
+    Triangle,
+
+    /// <summary>A filled arrowhead with a notched back.</summary>
+    Stealth,
+
+    /// <summary>A filled diamond centred on the end.</summary>
+    Diamond,
+
+    /// <summary>A filled oval centred on the end.</summary>
+    Oval,
+
+    /// <summary>An open arrowhead: two strokes, no fill.</summary>
+    Arrow
+}
+
+/// <summary>An arrowhead's width or length, as a multiple of the line's width.</summary>
+public enum LineEndSize
+{
+    Small,
+    Medium,
+    Large
+}
+
+/// <summary>An arrowhead on one end of a line — <c>a:headEnd</c> or <c>a:tailEnd</c>.</summary>
+public sealed record LineEndStyle(LineEndKind Kind, LineEndSize Width = LineEndSize.Medium, LineEndSize Length = LineEndSize.Medium);
+
+/// <summary>
+/// How much of a picture is cut off each edge before it is stretched over its frame — a
+/// <c>a:srcRect</c>, as fractions of the picture's width and height. Negative values pad instead.
+/// </summary>
+public sealed record ImageCrop(double Left, double Top, double Right, double Bottom)
+{
+    public bool IsEmpty => this.Left == 0 && this.Top == 0 && this.Right == 0 && this.Bottom == 0;
 }
 
 /// <summary>

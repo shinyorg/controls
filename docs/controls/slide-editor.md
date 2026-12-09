@@ -401,6 +401,19 @@ any layout/slide `clrMapOvr`. Text nobody coloured is `tx1`, so a dark theme suc
 **Dark** variant draws it light on the dark background, in the editor and the slideshow alike. **Slide size** 16:9, 4:3 or
 custom (content scales with it). **Format background** — solid, gradient or picture, this slide or all.
 
+**Drawn as PowerPoint draws it.** A placeholder takes whatever the slide leaves out (position, size,
+anchoring, insets, autofit, text styles) from its layout placeholder and then from the master's, matched
+by index then type. PowerPoint's own Office Theme leaves the *Title and Content* and *Title Only*
+placeholders' positions to the master, so those slides used to come out blank. A shape with no fill or
+line of its own takes them from its `p:style` (`a:fillRef`, `a:lnRef`, `a:effectRef`), looked up in the
+theme's format scheme with `phClr` as the reference's colour, which is how every shape PowerPoint inserts
+is coloured. Lines and connectors draw their arrowheads (`a:headEnd` / `a:tailEnd`: triangle, stealth,
+diamond, oval, open arrow), pictures honour their crop (`a:srcRect`) and are cut to an oval or other
+frame, and text that overflows its box spills past it (a middle-anchored box spills both ways) unless
+the box says `vertOverflow="clip"`; `a:normAutofit` shrinks by the recorded `fontScale` and
+`lnSpcReduction`. A family with no italic (or bold) face, or one whose italic the platform reports as
+upright, is slanted (or emboldened) instead of drawn plain.
+
 **Transitions.** None, Fade, Push, Wipe, Split, Reveal, Cover, Zoom and Morph, with duration, direction,
 **Apply to all**, advance on click and/or after N seconds, and **Preview** on the editing surface.
 Written as PowerPoint writes them (`mc:AlternateContent` with the `p14` duration) and played in the show.

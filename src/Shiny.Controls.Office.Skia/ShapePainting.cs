@@ -291,9 +291,151 @@ public static class ShapePainting
         stroke.StrokeWidth = (float)outline.Width;
         stroke.PathEffect = DashEffect(outline);
 
-        canvas.DrawPath(path, stroke);
+        if (geometry == ShapeGeometry.Line && (outline.HeadEnd is not null || outline.TailEnd is not null))
+        {
+            // The line stops short of a filled head, so its square end does not poke out of the tip.
+            using var trimmed = new SKPath();
+            var (from, to) = Trim(new SKPoint(bounds.Left, bounds.Top), new SKPoint(bounds.Right, bounds.Bottom), outline);
+            trimmed.MoveTo(from);
+            trimmed.LineTo(to);
+            canvas.DrawPath(trimmed, stroke);
+        }
+        else
+        {
+            canvas.DrawPath(path, stroke);
+        }
+
         stroke.PathEffect?.Dispose();
         stroke.PathEffect = null;
+
+        // A line's box runs from its start (top-left) to its end (bottom-right); flips are the
+        // caller's transform, so the ends follow them.
+        if (geometry == ShapeGeometry.Line)
+        {
+            var start = new SKPoint(bounds.Left, bounds.Top);
+            var end = new SKPoint(bounds.Right, bounds.Bottom);
+
+            if (outline.HeadEnd is { } head)
+                DrawLineEnd(canvas, fill, stroke, end, start, head, outline);
+
+            if (outline.TailEnd is { } tail)
+                DrawLineEnd(canvas, fill, stroke, start, end, tail, outline);
+        }
+    }
+
+    /// <summary>A line's two ends, each pulled back under its arrowhead.</summary>
+    static (SKPoint From, SKPoint To) Trim(SKPoint from, SKPoint to, ShapeOutline outline)
+    {
+        var dx = to.X - from.X;
+        var dy = to.Y - from.Y;
+        var length = MathF.Sqrt(dx * dx + dy * dy);
+        if (length < 0.01f)
+            return (from, to);
+
+        var ux = dx / length;
+        var uy = dy / length;
+        var head = Math.Min(length / 2, Inset(outline.HeadEnd, outline));
+        var tail = Math.Min(length / 2, Inset(outline.TailEnd, outline));
+
+        return (new SKPoint(from.X + ux * head, from.Y + uy * head), new SKPoint(to.X - ux * tail, to.Y - uy * tail));
+
+        static float Inset(LineEndStyle? end, ShapeOutline outline) => end?.Kind switch
+        {
+            LineEndKind.Triangle => HeadLength(end, outline) * 0.8f,
+            LineEndKind.Stealth => HeadLength(end, outline) * 0.6f,
+            _ => 0
+        };
+    }
+
+    /// <summary>
+    /// An arrowhead's length along the line: small, medium and large are two, three and five line
+    /// widths, with a floor so a hairline still shows a head.
+    /// </summary>
+    static float HeadLength(LineEndStyle end, ShapeOutline outline)
+        => Math.Max(6, Multiple(end.Length) * (float)Math.Max(1, outline.Width));
+
+    static float HeadHalfWidth(LineEndStyle end, ShapeOutline outline)
+        => Math.Max(3, Multiple(end.Width) * (float)Math.Max(1, outline.Width)) / 2;
+
+    static float Multiple(LineEndSize size) => size switch
+    {
+        LineEndSize.Small => 2,
+        LineEndSize.Large => 5,
+        _ => 3
+    };
+
+    /// <summary>
+    /// Draws an arrowhead with its tip at <paramref name="tip"/>, pointing away from
+    /// <paramref name="from"/>, sized from the line's width as DrawingML sizes them.
+    /// </summary>
+    public static void DrawLineEnd(SKCanvas canvas, SKPaint fill, SKPaint stroke, SKPoint from, SKPoint tip, LineEndStyle end, ShapeOutline outline)
+    {
+        var dx = tip.X - from.X;
+        var dy = tip.Y - from.Y;
+        var length = MathF.Sqrt(dx * dx + dy * dy);
+        if (length < 0.01f || end.Kind == LineEndKind.None)
+            return;
+
+        // Along the line and across it, as unit vectors.
+        var ux = dx / length;
+        var uy = dy / length;
+        var nx = -uy;
+        var ny = ux;
+
+        var lineWidth = (float)Math.Max(1, outline.Width);
+        var headLength = HeadLength(end, outline);
+        var halfWidth = HeadHalfWidth(end, outline);
+
+        SKPoint At(float along, float across)
+            => new(tip.X - ux * along + nx * across, tip.Y - uy * along + ny * across);
+
+        using var path = new SKPath();
+        switch (end.Kind)
+        {
+            case LineEndKind.Triangle:
+                path.MoveTo(tip);
+                path.LineTo(At(headLength, halfWidth));
+                path.LineTo(At(headLength, -halfWidth));
+                path.Close();
+                break;
+
+            case LineEndKind.Stealth:
+                path.MoveTo(tip);
+                path.LineTo(At(headLength, halfWidth));
+                path.LineTo(At(headLength * 0.65f, 0));
+                path.LineTo(At(headLength, -halfWidth));
+                path.Close();
+                break;
+
+            case LineEndKind.Diamond:
+                path.MoveTo(At(-headLength / 2, 0));
+                path.LineTo(At(0, halfWidth));
+                path.LineTo(At(headLength / 2, 0));
+                path.LineTo(At(0, -halfWidth));
+                path.Close();
+                break;
+
+            case LineEndKind.Oval:
+                var centre = tip;
+                path.AddOval(new SKRect(centre.X - headLength / 2, centre.Y - halfWidth, centre.X + headLength / 2, centre.Y + halfWidth));
+                path.Transform(SKMatrix.CreateRotationDegrees(MathF.Atan2(uy, ux) * 180 / MathF.PI, centre.X, centre.Y));
+                break;
+
+            case LineEndKind.Arrow:
+                path.MoveTo(At(headLength, halfWidth));
+                path.LineTo(tip);
+                path.LineTo(At(headLength, -halfWidth));
+
+                stroke.Color = ToSk(outline.Color);
+                stroke.StrokeWidth = lineWidth;
+                canvas.DrawPath(path, stroke);
+                return;
+        }
+
+        fill.Shader?.Dispose();
+        fill.Shader = null;
+        fill.Color = ToSk(outline.Color);
+        canvas.DrawPath(path, fill);
     }
 
     /// <summary>

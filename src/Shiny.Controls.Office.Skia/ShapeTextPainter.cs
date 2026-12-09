@@ -42,7 +42,10 @@ public static class ShapeTextPainter
             return;
 
         canvas.Save();
-        canvas.ClipRect(bounds);
+
+        // A slide's text spills past its box, as PowerPoint draws it; other hosts cut it at the edge.
+        if (body.ClipsOverflow)
+            canvas.ClipRect(bounds);
 
         foreach (var block in layout.Paragraphs)
         {

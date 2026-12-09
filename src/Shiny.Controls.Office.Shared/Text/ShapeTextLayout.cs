@@ -101,10 +101,13 @@ public static class ShapeTextLayout
         }
 
         var available = shapeHeight - (body.InsetTop + body.InsetBottom);
+        // Text that spills out of its box spills both ways from a middle anchor and upward from a
+        // bottom one, as PowerPoint draws it; text that is clipped keeps its first line at the top.
+        var floor = body.ClipsOverflow ? 0 : double.NegativeInfinity;
         var top = body.InsetTop + body.Anchor switch
         {
-            TextAnchor.Middle => Math.Max(0, (available - total) / 2),
-            TextAnchor.Bottom => Math.Max(0, available - total),
+            TextAnchor.Middle => Math.Max(floor, (available - total) / 2),
+            TextAnchor.Bottom => Math.Max(floor, available - total),
             _ => 0
         };
 

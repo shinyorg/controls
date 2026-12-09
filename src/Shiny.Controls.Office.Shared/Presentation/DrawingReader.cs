@@ -11,9 +11,15 @@ namespace Shiny.Controls.Office.Presentation;
 /// <summary>
 /// Reads the DrawingML vocabulary shared by shapes, fills, outlines and text bodies.
 /// </summary>
-sealed class DrawingReader(ThemeColors theme)
+sealed class DrawingReader(ThemeColors theme, FormatScheme? formats = null)
 {
     public ThemeColors Theme { get; } = theme;
+
+    /// <summary>
+    /// The theme's format scheme: the fill, line and effect style lists a shape's <c>p:style</c>
+    /// references point into.
+    /// </summary>
+    public FormatScheme? Formats { get; } = formats;
 
     public static ShapeGeometry MapGeometry(string? preset) => preset switch
     {
@@ -50,63 +56,149 @@ sealed class DrawingReader(ThemeColors theme)
         _ => false
     };
 
-    public ShapeFill ReadFill(OpenXmlElement? properties)
-    {
-        if (properties is null)
-            return ShapeFill.None;
+    public ShapeFill ReadFill(OpenXmlElement? properties) => this.ReadFill(properties, null);
 
-        foreach (var child in properties.ChildElements)
+    /// <summary>The first fill among an element's children, with <c>phClr</c> standing for <paramref name="placeholder"/>.</summary>
+    ShapeFill ReadFill(OpenXmlElement? properties, ArgbColor? placeholder)
+        => properties?.ChildElements.Select(x => this.ReadFillElement(x, placeholder)).FirstOrDefault(x => x is not null) ?? ShapeFill.None;
+
+    /// <summary>One fill element, or null when the element is not a fill at all.</summary>
+    ShapeFill? ReadFillElement(OpenXmlElement element, ArgbColor? placeholder)
+    {
+        switch (element)
         {
-            switch (child)
-            {
-                case NoFill:
+            case NoFill:
+                return ShapeFill.None;
+
+            case SolidFill solid:
+                var color = this.ReadColor(solid, placeholder);
+                return color is null ? ShapeFill.None : new ShapeFill { Solid = color };
+
+            case GradientFill gradient:
+                var stops = new List<(double, ArgbColor)>();
+                foreach (var stop in gradient.GradientStopList?.Elements<GradientStop>() ?? [])
+                {
+                    var stopColor = this.ReadColor(stop, placeholder);
+                    if (stopColor is not null)
+                        stops.Add((stop.Position?.Value / 100000d ?? 0, stopColor.Value));
+                }
+
+                if (stops.Count == 0)
                     return ShapeFill.None;
 
-                case SolidFill solid:
-                    var color = this.ReadColor(solid);
-                    return color is null ? ShapeFill.None : new ShapeFill { Solid = color };
+                var angle = gradient.GetFirstChild<LinearGradientFill>()?.Angle?.Value is { } a
+                    ? OoxmlUnits.AngleToDegrees(a)
+                    : 90;
 
-                case GradientFill gradient:
-                    var stops = new List<(double, ArgbColor)>();
-                    foreach (var stop in gradient.GradientStopList?.Elements<GradientStop>() ?? [])
-                    {
-                        var stopColor = this.ReadColor(stop);
-                        if (stopColor is not null)
-                            stops.Add((stop.Position?.Value / 100000d ?? 0, stopColor.Value));
-                    }
+                return new ShapeFill { GradientStops = stops.OrderBy(x => x.Item1).ToList(), GradientAngle = angle };
 
-                    if (stops.Count == 0)
-                        return ShapeFill.None;
-
-                    var angle = gradient.GetFirstChild<LinearGradientFill>()?.Angle?.Value is { } a
-                        ? OoxmlUnits.AngleToDegrees(a)
-                        : 90;
-
-                    return new ShapeFill { GradientStops = stops.OrderBy(x => x.Item1).ToList(), GradientAngle = angle };
-            }
+            default:
+                return null;
         }
-
-        return ShapeFill.None;
     }
 
-    public ShapeOutline? ReadOutline(OpenXmlElement? properties)
+    /// <summary>
+    /// The fill a shape's <c>a:fillRef</c> names: an entry in the theme's fill style list (1-999) or
+    /// background fill style list (1001 and up), with <c>phClr</c> taking the reference's own colour.
+    /// </summary>
+    /// <remarks>
+    /// This is how every shape PowerPoint inserts is coloured — its <c>p:spPr</c> carries no fill, and
+    /// <c>&lt;a:fillRef idx="1"&gt;&lt;a:schemeClr val="accent1"/&gt;&lt;/a:fillRef&gt;</c> says "the
+    /// theme's first fill style, in Accent 1". Index 0 means no fill.
+    /// </remarks>
+    public ShapeFill ReadStyleFill(FillReference? reference)
     {
-        var line = properties?.GetFirstChild<Outline>();
-        if (line is null)
+        var index = (int)(reference?.Index?.Value ?? 0);
+        if (reference is null || index == 0 || index == 1000)
+            return ShapeFill.None;
+
+        var list = index > 1000
+            ? (OpenXmlElement?)this.Formats?.BackgroundFillStyleList
+            : this.Formats?.FillStyleList;
+
+        var position = index > 1000 ? index - 1001 : index - 1;
+        var placeholder = this.ReadColor(reference);
+
+        // A theme without that entry (or without a format scheme at all) still means "filled with this
+        // colour", which is what the reference's own colour is for.
+        var entry = list?.ChildElements.ElementAtOrDefault(position);
+        return entry is null
+            ? placeholder is { } solid ? new ShapeFill { Solid = solid } : ShapeFill.None
+            : this.ReadFillElement(entry, placeholder) ?? ShapeFill.None;
+    }
+
+    public ShapeOutline? ReadOutline(OpenXmlElement? properties) => this.ReadOutline(properties, null);
+
+    /// <summary>
+    /// A shape's outline: its own <c>a:ln</c>, over the theme line style its <c>a:lnRef</c> names.
+    /// </summary>
+    /// <remarks>
+    /// Merged property by property, as PowerPoint does — a shape whose <c>a:ln</c> only sets a width
+    /// keeps the style's colour, and an <c>a:noFill</c> line on the shape turns the style's line off.
+    /// </remarks>
+    public ShapeOutline? ReadOutline(OpenXmlElement? properties, LineReference? reference)
+    {
+        var own = properties?.GetFirstChild<Outline>();
+        if (own?.GetFirstChild<NoFill>() is not null)
             return null;
 
-        if (line.GetFirstChild<NoFill>() is not null)
-            return null;
+        var styled = this.LineStyle(reference);
+        var placeholder = reference is null ? null : this.ReadColor(reference);
 
-        var color = this.ReadColor(line.GetFirstChild<SolidFill>());
+        var color = this.ReadColor(own?.GetFirstChild<SolidFill>())
+            ?? (styled is null || styled.GetFirstChild<NoFill>() is not null
+                ? null
+                : this.ReadColor(styled.GetFirstChild<SolidFill>(), placeholder) ?? (styled.GetFirstChild<SolidFill>() is null ? placeholder : null));
+
         if (color is null)
             return null;
 
         // Width is in EMU; a line with no width is a hairline, which PowerPoint draws at 1px.
-        var width = line.Width?.Value is { } w ? OoxmlUnits.EmuToPixels(w) : 1;
-        var dash = MapDash(OoxmlUnits.EnumAttribute(line.GetFirstChild<PresetDash>(), "val"));
+        var width = (own?.Width?.Value ?? styled?.Width?.Value) is { } w ? OoxmlUnits.EmuToPixels(w) : 1;
+        var dash = MapDash(OoxmlUnits.EnumAttribute(own?.GetFirstChild<PresetDash>(), "val")
+            ?? OoxmlUnits.EnumAttribute(styled?.GetFirstChild<PresetDash>(), "val"));
 
-        return new ShapeOutline(color.Value, Math.Max(0.5, width), dash != LineDash.Solid) { Dash = dash };
+        return new ShapeOutline(color.Value, Math.Max(0.5, width), dash != LineDash.Solid)
+        {
+            Dash = dash,
+            HeadEnd = ReadLineEnd(own?.GetFirstChild<HeadEnd>()) ?? ReadLineEnd(styled?.GetFirstChild<HeadEnd>()),
+            TailEnd = ReadLineEnd(own?.GetFirstChild<TailEnd>()) ?? ReadLineEnd(styled?.GetFirstChild<TailEnd>())
+        };
+    }
+
+    /// <summary>The theme line style an <c>a:lnRef</c> names (1-based), or null.</summary>
+    Outline? LineStyle(LineReference? reference)
+    {
+        var index = (int)(reference?.Index?.Value ?? 0);
+        return index <= 0 ? null : this.Formats?.LineStyleList?.Elements<Outline>().ElementAtOrDefault(index - 1);
+    }
+
+    /// <summary>
+    /// An arrowhead from <c>a:headEnd</c> / <c>a:tailEnd</c>, or null for none — read as the
+    /// attributes' tokens so an unknown kind degrades to no arrowhead rather than a throw.
+    /// </summary>
+    static LineEndStyle? ReadLineEnd(OpenXmlElement? end)
+    {
+        var kind = OoxmlUnits.EnumAttribute(end, "type") switch
+        {
+            "triangle" => LineEndKind.Triangle,
+            "stealth" => LineEndKind.Stealth,
+            "diamond" => LineEndKind.Diamond,
+            "oval" => LineEndKind.Oval,
+            "arrow" => LineEndKind.Arrow,
+            _ => LineEndKind.None
+        };
+
+        return kind == LineEndKind.None
+            ? null
+            : new LineEndStyle(kind, SizeOf(OoxmlUnits.EnumAttribute(end, "w")), SizeOf(OoxmlUnits.EnumAttribute(end, "len")));
+
+        static LineEndSize SizeOf(string? token) => token switch
+        {
+            "sm" => LineEndSize.Small,
+            "lg" => LineEndSize.Large,
+            _ => LineEndSize.Medium
+        };
     }
 
     /// <summary>The dash pattern for an <c>a:prstDash val</c>, read as the spec's token.</summary>
@@ -144,19 +236,35 @@ sealed class DrawingReader(ThemeColors theme)
     /// Only <c>a:outerShdw</c>: it is what every Shadow preset in PowerPoint's Shape Effects gallery
     /// writes, and the inner and perspective kinds would each need a painter of their own.
     /// </remarks>
-    public ShapeShadow? ReadShadow(OpenXmlElement? properties)
+    public ShapeShadow? ReadShadow(OpenXmlElement? properties) => this.ReadShadowIn(properties, null);
+
+    ShapeShadow? ReadShadowIn(OpenXmlElement? properties, ArgbColor? placeholder)
     {
         var shadow = properties?.GetFirstChild<EffectList>()?.GetFirstChild<OuterShadow>();
         if (shadow is null)
             return null;
 
-        var color = this.ReadColor(shadow) ?? new ArgbColor(102, 0, 0, 0);
+        var color = this.ReadColor(shadow, placeholder) ?? new ArgbColor(102, 0, 0, 0);
 
         return new ShapeShadow(
             color,
             shadow.BlurRadius?.Value is { } blur ? OoxmlUnits.EmuToPixels(blur) : 0,
             shadow.Distance?.Value is { } distance ? OoxmlUnits.EmuToPixels(distance) : 0,
             shadow.Direction?.Value is { } direction ? OoxmlUnits.AngleToDegrees(direction) : 0);
+    }
+
+    /// <summary>
+    /// A shape's shadow: its own effect list when it has one (an empty <c>a:effectLst</c> means "none"),
+    /// else the theme effect style its <c>a:effectRef</c> names.
+    /// </summary>
+    public ShapeShadow? ReadShadow(OpenXmlElement? properties, EffectReference? reference)
+    {
+        if (properties?.GetFirstChild<EffectList>() is not null)
+            return this.ReadShadow(properties);
+
+        var index = (int)(reference?.Index?.Value ?? 0);
+        var style = index <= 0 ? null : this.Formats?.EffectStyleList?.Elements<EffectStyle>().ElementAtOrDefault(index - 1);
+        return style is null ? null : this.ReadShadowIn(style, this.ReadColor(reference));
     }
 
     /// <summary>
@@ -168,7 +276,13 @@ sealed class DrawingReader(ThemeColors theme)
     /// and <c>alpha</c> are how "Accent 1, Lighter 40%" is stored. Ignoring them renders every themed
     /// shape at full saturation, which is the single most obvious way a deck looks wrong.
     /// </remarks>
-    public ArgbColor? ReadColor(OpenXmlElement? container)
+    public ArgbColor? ReadColor(OpenXmlElement? container) => this.ReadColor(container, null);
+
+    /// <summary>
+    /// A colour element where <c>phClr</c> — the placeholder colour a theme style is written in —
+    /// stands for <paramref name="placeholder"/>, the colour of the style reference using it.
+    /// </summary>
+    public ArgbColor? ReadColor(OpenXmlElement? container, ArgbColor? placeholder)
     {
         if (container is null)
             return null;
@@ -181,7 +295,9 @@ sealed class DrawingReader(ThemeColors theme)
                     return ApplyModifiers(ParseHex(value), hex);
 
                 case SchemeColor scheme when OoxmlUnits.EnumAttribute(scheme, "val") is { } name:
-                    var resolved = this.Theme.Resolve(name);
+                    var resolved = placeholder is not null && string.Equals(name, "phClr", StringComparison.OrdinalIgnoreCase)
+                        ? placeholder
+                        : this.Theme.Resolve(name);
                     return resolved is null ? null : ApplyModifiers(resolved.Value, scheme);
 
                 case SystemColor system:

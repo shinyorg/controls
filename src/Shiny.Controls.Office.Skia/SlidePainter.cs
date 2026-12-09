@@ -637,10 +637,25 @@ public sealed class SlidePainter(SkiaTextMeasurer measurer) : IDisposable
     {
         if (shape.Image is { } image)
         {
-            this.DrawImage(canvas, image, bounds);
+            // A picture in an oval (or any frame but a rectangle) is cut to it, and its crop decides
+            // which part of the picture is stretched over the frame.
+            var clipped = shape.ImageGeometry is not (ShapeGeometry.Rectangle or ShapeGeometry.None or ShapeGeometry.Line);
+            canvas.Save();
+            if (clipped)
+            {
+                using var frame = ShapePainting.BuildPath(shape.ImageGeometry, bounds, shape.CornerRadius);
+                canvas.ClipPath(frame, antialias: true);
+            }
+            else if (shape.ImageCrop is not null)
+            {
+                canvas.ClipRect(bounds);
+            }
+
+            this.DrawImage(canvas, image, CroppedDestination(bounds, shape.ImageCrop));
+            canvas.Restore();
 
             if (shape.Outline is { } outline)
-                ShapePainting.DrawShape(canvas, this.fill, this.stroke, ShapeGeometry.Rectangle, bounds, null, outline);
+                ShapePainting.DrawShape(canvas, this.fill, this.stroke, clipped ? shape.ImageGeometry : ShapeGeometry.Rectangle, bounds, null, outline, shape.CornerRadius);
         }
         else if (shape.Table is { } table)
         {
@@ -742,6 +757,28 @@ public sealed class SlidePainter(SkiaTextMeasurer measurer) : IDisposable
                 canvas.DrawRect(rect, this.stroke);
             }
         }
+    }
+
+    /// <summary>
+    /// Where the whole picture lands so that its cropped part fills <paramref name="frame"/>: the frame
+    /// grown by the cropped-off fractions (shrunk, for a negative crop that pads).
+    /// </summary>
+    internal static SKRect CroppedDestination(SKRect frame, ImageCrop? crop)
+    {
+        if (crop is null || crop.IsEmpty)
+            return frame;
+
+        var visibleWidth = 1 - crop.Left - crop.Right;
+        var visibleHeight = 1 - crop.Top - crop.Bottom;
+        if (visibleWidth <= 0.0001 || visibleHeight <= 0.0001)
+            return frame;
+
+        var width = frame.Width / visibleWidth;
+        var height = frame.Height / visibleHeight;
+        var left = frame.Left - crop.Left * width;
+        var top = frame.Top - crop.Top * height;
+
+        return new SKRect((float)left, (float)top, (float)(left + width), (float)(top + height));
     }
 
     void DrawImage(SKCanvas canvas, byte[] data, SKRect destination)

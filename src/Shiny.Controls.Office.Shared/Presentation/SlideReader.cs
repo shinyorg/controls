@@ -41,7 +41,7 @@ sealed class SlideReader
         var themePart = this.master?.ThemePart;
         this.colors = ThemeColors.From(themePart).WithMap(this.ColorMap(part.Slide?.ColorMapOverride));
         this.fonts = ThemeFonts.From(themePart);
-        this.drawing = new DrawingReader(this.colors);
+        this.drawing = new DrawingReader(this.colors, themePart?.Theme?.ThemeElements?.FormatScheme);
     }
 
     /// <summary>A reader for a master, or a layout of it, as the Slide Master view shows them.</summary>
@@ -56,7 +56,7 @@ sealed class SlideReader
         var themePart = master.ThemePart;
         this.colors = ThemeColors.From(themePart).WithMap(this.ColorMap(null));
         this.fonts = ThemeFonts.From(themePart);
-        this.drawing = new DrawingReader(this.colors);
+        this.drawing = new DrawingReader(this.colors, themePart?.Theme?.ThemeElements?.FormatScheme);
     }
 
     /// <summary>
@@ -337,19 +337,23 @@ sealed class SlideReader
     SlideShape? ReadShape(Shape shape)
     {
         var placeholder = shape.NonVisualShapeProperties?.ApplicationNonVisualDrawingProperties?.PlaceholderShape;
-        var inherited = placeholder is null ? null : this.FindInheritedPlaceholder(placeholder);
 
-        var transform = shape.ShapeProperties?.Transform2D ?? inherited?.ShapeProperties?.Transform2D;
-        if (transform is null)
+        // The layout placeholder and then the master one, nearest first. Each property comes from the
+        // first of the shape, then them, that states it: PowerPoint's own Title and Content layout
+        // leaves its placeholders' position to the master, so stopping at the layout loses the shape.
+        var chain = placeholder is null ? [] : this.PlaceholderChain(placeholder);
+        var inherited = chain.FirstOrDefault();
+
+        var transform = new[] { shape }.Concat(chain)
+            .Select(x => x.ShapeProperties?.Transform2D)
+            .FirstOrDefault(x => x?.Offset is not null && x.Extents is not null);
+
+        if (transform?.Offset is not { } offset || transform.Extents is not { } extents)
             return null;
 
-        var offset = transform.Offset;
-        var extents = transform.Extents;
-        if (offset is null || extents is null)
-            return null;
-
-        var preset = OoxmlUnits.EnumAttribute(shape.ShapeProperties?.GetFirstChild<D.PresetGeometry>(), "prst")
-            ?? OoxmlUnits.EnumAttribute(inherited?.ShapeProperties?.GetFirstChild<D.PresetGeometry>(), "prst");
+        var preset = new[] { shape }.Concat(chain)
+            .Select(x => OoxmlUnits.EnumAttribute(x.ShapeProperties?.GetFirstChild<D.PresetGeometry>(), "prst"))
+            .FirstOrDefault(x => x is not null);
 
         if (!DrawingReader.IsKnownGeometry(preset))
         {
@@ -358,9 +362,15 @@ sealed class SlideReader
                 $"'{preset}' is drawn as a rectangle."));
         }
 
-        var fill = this.drawing.ReadFill(shape.ShapeProperties);
-        if (fill.IsEmpty && inherited is not null)
-            fill = this.drawing.ReadFill(inherited.ShapeProperties);
+        // The shape's own fill, else an inherited placeholder's, else the theme fill style its
+        // p:style names — the last is how every shape PowerPoint inserts gets its colour.
+        var style = shape.ShapeStyle;
+        var fill = new[] { shape }.Concat(chain)
+            .Select(x => this.drawing.ReadFill(x.ShapeProperties))
+            .FirstOrDefault(x => !x.IsEmpty) ?? ShapeFill.None;
+
+        if (fill.IsEmpty && !StatesFill(shape.ShapeProperties))
+            fill = this.drawing.ReadStyleFill(style?.FillReference);
 
         var custom = shape.ShapeProperties?.GetFirstChild<D.CustomGeometry>() is not null;
         if (custom)
@@ -371,17 +381,17 @@ sealed class SlideReader
         }
 
         var text = this.ReadTextBody(shape.TextBody, placeholder, inherited, shape);
-        var bodyProperties = shape.TextBody?.BodyProperties;
-        var inheritedBody = inherited?.TextBody?.BodyProperties;
+        var bodies = BodyChain(shape.TextBody?.BodyProperties, chain);
 
         return new SlideShape
         {
             Id = shape.NonVisualShapeProperties?.NonVisualDrawingProperties?.Id?.Value ?? 0,
-            Shadow = this.drawing.ReadShadow(shape.ShapeProperties) ?? this.drawing.ReadShadow(inherited?.ShapeProperties),
+            Shadow = this.drawing.ReadShadow(shape.ShapeProperties, style?.EffectReference)
+                ?? chain.Select(x => this.drawing.ReadShadow(x.ShapeProperties)).FirstOrDefault(x => x is not null),
             Hyperlink = this.ReadHyperlink(shape.NonVisualShapeProperties?.NonVisualDrawingProperties?.HyperlinkOnClick),
             PlaceholderType = PlaceholderTypeOf(placeholder),
-            Autofit = bodyProperties is not null && bodyProperties.HasChildren ? AutofitOf(bodyProperties) : AutofitOf(inheritedBody),
-            TextDirection = OoxmlUnits.EnumAttribute(bodyProperties, "vert") is not null ? DirectionOf(bodyProperties) : DirectionOf(inheritedBody),
+            Autofit = AutofitOf(bodies.FirstOrDefault(StatesAutofit)),
+            TextDirection = DirectionOf(bodies.FirstOrDefault(x => OoxmlUnits.EnumAttribute(x, "vert") is not null)),
             X = OoxmlUnits.EmuToPixels(offset.X?.Value ?? 0),
             Y = OoxmlUnits.EmuToPixels(offset.Y?.Value ?? 0),
             Width = OoxmlUnits.EmuToPixels(extents.Cx?.Value ?? 0),
@@ -391,13 +401,52 @@ sealed class SlideReader
                 ? ShapeGeometry.None
                 : DrawingReader.MapGeometry(preset),
             Fill = fill,
-            Outline = this.drawing.ReadOutline(shape.ShapeProperties) ?? this.drawing.ReadOutline(inherited?.ShapeProperties),
+            Outline = shape.ShapeProperties?.GetFirstChild<D.Outline>() is not null || style?.LineReference is not null
+                ? this.drawing.ReadOutline(shape.ShapeProperties, style?.LineReference)
+                : chain.Select(x => this.drawing.ReadOutline(x.ShapeProperties)).FirstOrDefault(x => x is not null),
             Text = text,
             Rotation = transform.Rotation?.Value is { } rotation ? OoxmlUnits.AngleToDegrees(rotation) : 0,
             FlipHorizontal = transform.HorizontalFlip?.Value ?? false,
             FlipVertical = transform.VerticalFlip?.Value ?? false,
             Name = shape.NonVisualShapeProperties?.NonVisualDrawingProperties?.Name?.Value
         };
+    }
+
+    /// <summary>True when shape properties say something about the fill, <c>a:noFill</c> included.</summary>
+    static bool StatesFill(OpenXmlElement? properties)
+        => properties?.ChildElements.Any(x => x is D.NoFill or D.SolidFill or D.GradientFill or D.BlipFill or D.PatternFill or D.GroupFill) == true;
+
+    /// <summary>True when body properties choose an autofit — shrink, resize or none.</summary>
+    static bool StatesAutofit(D.BodyProperties body)
+        => body.GetFirstChild<D.NormalAutoFit>() is not null
+            || body.GetFirstChild<D.ShapeAutoFit>() is not null
+            || body.GetFirstChild<D.NoAutoFit>() is not null;
+
+    /// <summary>A text body's own <c>a:bodyPr</c>, then each inherited placeholder's, nearest first.</summary>
+    static List<D.BodyProperties> BodyChain(D.BodyProperties? own, IReadOnlyList<Shape> chain)
+        => new[] { own }.Concat(chain.Select(x => x.TextBody?.BodyProperties)).OfType<D.BodyProperties>().ToList();
+
+    /// <summary>
+    /// The placeholders a placeholder inherits from, nearest first: the layout's (by index, then type)
+    /// and then the master's (by kind).
+    /// </summary>
+    /// <remarks>
+    /// The master placeholder is looked up from the layout placeholder's own type when there is one —
+    /// that is the placeholder the master is actually the parent of.
+    /// </remarks>
+    List<Shape> PlaceholderChain(PlaceholderShape placeholder)
+    {
+        var chain = new List<Shape>();
+        var nearest = this.FindInheritedPlaceholder(placeholder);
+        if (nearest is not null)
+            chain.Add(nearest);
+
+        var key = nearest?.NonVisualShapeProperties?.ApplicationNonVisualDrawingProperties?.PlaceholderShape ?? placeholder;
+        var master = this.FindMasterPlaceholder(key) ?? this.FindMasterPlaceholder(placeholder);
+        if (master is not null && !chain.Contains(master))
+            chain.Add(master);
+
+        return chain;
     }
 
     /// <summary>The grey the placeholder prompts are drawn in, PowerPoint's own.</summary>
@@ -525,24 +574,29 @@ sealed class SlideReader
         var properties = body.GetFirstChild<D.BodyProperties>();
         var normalAutofit = properties?.GetFirstChild<D.NormalAutoFit>();
 
-        // A placeholder that says nothing about anchoring takes its layout's - a title centred on the
-        // layout is centred on every slide using it.
-        var inheritedProperties = inherited?.TextBody?.BodyProperties;
+        // A placeholder that says nothing about anchoring, insets or wrapping takes its layout's, and
+        // then its master's - a title centred on the master is centred on every slide using it.
+        var bodies = BodyChain(properties, placeholder is null ? [] : this.PlaceholderChain(placeholder));
+        T? First<T>(Func<D.BodyProperties, T?> pick) where T : struct
+            => bodies.Select(pick).FirstOrDefault(x => x is not null);
 
         return new ShapeTextBody(paragraphs)
         {
             Element = body,
-            Anchor = (properties?.Anchor?.Value ?? inheritedProperties?.Anchor?.Value) switch
+            Anchor = First(x => x.Anchor?.Value) switch
             {
                 var v when v == D.TextAnchoringTypeValues.Center => TextAnchor.Middle,
                 var v when v == D.TextAnchoringTypeValues.Bottom => TextAnchor.Bottom,
                 _ => TextAnchor.Top
             },
-            InsetLeft = properties?.LeftInset?.Value is { } l ? OoxmlUnits.EmuToPixels(l) : 9.6,
-            InsetRight = properties?.RightInset?.Value is { } r ? OoxmlUnits.EmuToPixels(r) : 9.6,
-            InsetTop = properties?.TopInset?.Value is { } t ? OoxmlUnits.EmuToPixels(t) : 4.8,
-            InsetBottom = properties?.BottomInset?.Value is { } b ? OoxmlUnits.EmuToPixels(b) : 4.8,
-            WordWrap = properties?.Wrap?.Value != D.TextWrappingValues.None,
+            InsetLeft = First(x => x.LeftInset?.Value) is { } l ? OoxmlUnits.EmuToPixels(l) : 9.6,
+            InsetRight = First(x => x.RightInset?.Value) is { } r ? OoxmlUnits.EmuToPixels(r) : 9.6,
+            InsetTop = First(x => x.TopInset?.Value) is { } t ? OoxmlUnits.EmuToPixels(t) : 4.8,
+            InsetBottom = First(x => x.BottomInset?.Value) is { } b ? OoxmlUnits.EmuToPixels(b) : 4.8,
+            WordWrap = First(x => x.Wrap?.Value) != D.TextWrappingValues.None,
+
+            // PowerPoint lets text run out of its box unless the box clips it.
+            ClipsOverflow = bodies.Select(x => OoxmlUnits.EnumAttribute(x, "vertOverflow")).FirstOrDefault(x => x is not null) == "clip",
 
             // PowerPoint stores the shrink factor it computed; recomputing it would need its exact
             // font metrics, so the recorded value is honoured instead.
@@ -971,16 +1025,36 @@ sealed class SlideReader
             Height = OoxmlUnits.EmuToPixels(extents.Cy?.Value ?? 0),
             Geometry = ShapeGeometry.None,
             Image = data,
+            ImageCrop = ReadCrop(picture.BlipFill?.SourceRectangle),
+            ImageGeometry = DrawingReader.MapGeometry(OoxmlUnits.EnumAttribute(picture.ShapeProperties?.GetFirstChild<D.PresetGeometry>(), "prst")),
             Rotation = transform?.Rotation?.Value is { } rotation ? OoxmlUnits.AngleToDegrees(rotation) : 0,
             FlipHorizontal = transform?.HorizontalFlip?.Value ?? false,
             FlipVertical = transform?.VerticalFlip?.Value ?? false,
-            Outline = this.drawing.ReadOutline(picture.ShapeProperties),
-            Shadow = this.drawing.ReadShadow(picture.ShapeProperties),
+            Outline = this.drawing.ReadOutline(picture.ShapeProperties, picture.ShapeStyle?.LineReference),
+            Shadow = this.drawing.ReadShadow(picture.ShapeProperties, picture.ShapeStyle?.EffectReference),
             Id = picture.NonVisualPictureProperties?.NonVisualDrawingProperties?.Id?.Value ?? 0,
             Hyperlink = this.ReadHyperlink(picture.NonVisualPictureProperties?.NonVisualDrawingProperties?.HyperlinkOnClick),
             Media = SlideMediaXml.Read(picture, this.owner),
             Name = picture.NonVisualPictureProperties?.NonVisualDrawingProperties?.Name?.Value
         };
+    }
+
+    /// <summary>
+    /// A picture's <c>a:srcRect</c> as fractions of its size, or null when it shows the whole picture.
+    /// The attributes are thousandths of a percent; negative values pad rather than crop.
+    /// </summary>
+    static ImageCrop? ReadCrop(D.SourceRectangle? source)
+    {
+        if (source is null)
+            return null;
+
+        var crop = new ImageCrop(
+            (source.Left?.Value ?? 0) / 100000d,
+            (source.Top?.Value ?? 0) / 100000d,
+            (source.Right?.Value ?? 0) / 100000d,
+            (source.Bottom?.Value ?? 0) / 100000d);
+
+        return crop.IsEmpty ? null : crop;
     }
 
     /// <summary>The mapping from a group's child space to the space the group itself is placed in.</summary>
@@ -1026,7 +1100,9 @@ sealed class SlideReader
             Geometry = ShapeGeometry.Line,
             Id = connection.NonVisualConnectionShapeProperties?.NonVisualDrawingProperties?.Id?.Value ?? 0,
             Rotation = transform?.Rotation?.Value is { } rotation ? OoxmlUnits.AngleToDegrees(rotation) : 0,
-            Outline = this.drawing.ReadOutline(connection.ShapeProperties) ?? new ShapeOutline(new ArgbColor(255, 0, 0, 0), 1),
+            // A connector PowerPoint draws takes its colour and weight from p:style's line reference.
+            Outline = this.drawing.ReadOutline(connection.ShapeProperties, connection.ShapeStyle?.LineReference)
+                ?? (connection.ShapeProperties?.GetFirstChild<D.Outline>()?.GetFirstChild<D.NoFill>() is not null ? null : new ShapeOutline(new ArgbColor(255, 0, 0, 0), 1)),
             FlipHorizontal = transform?.HorizontalFlip?.Value ?? false,
             FlipVertical = transform?.VerticalFlip?.Value ?? false
         };

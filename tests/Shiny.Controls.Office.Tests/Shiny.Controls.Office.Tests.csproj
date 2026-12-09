@@ -31,6 +31,10 @@
         <None Include="..\..\src\Shiny.Blazor.Controls.Office\wwwroot\fonts\Carlito-Regular.ttf"
               Link="Carlito-Regular.ttf"
               CopyToOutputDirectory="PreserveNewest"/>
+
+        <None Include="..\..\src\Shiny.Blazor.Controls.Office\wwwroot\fonts\Carlito-Italic.ttf"
+              Link="Carlito-Italic.ttf"
+              CopyToOutputDirectory="PreserveNewest"/>
     </ItemGroup>
 
     <ItemGroup>
