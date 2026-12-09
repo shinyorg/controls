@@ -29,6 +29,15 @@ public sealed record SlideShape
     /// <summary>Image bytes when this shape is a picture.</summary>
     public byte[]? Image { get; init; }
 
+    /// <summary>The part of <see cref="Image"/> shown — its <c>a:srcRect</c> — or null for all of it.</summary>
+    public ImageCrop? ImageCrop { get; init; }
+
+    /// <summary>
+    /// The outline a picture is cut to — an oval or rounded frame from its <c>a:prstGeom</c>.
+    /// <see cref="ShapeGeometry.Rectangle"/> for an ordinary picture.
+    /// </summary>
+    public ShapeGeometry ImageGeometry { get; init; } = ShapeGeometry.Rectangle;
+
     public string? Name { get; init; }
 
     /// <summary>Corner radius as a fraction of the smaller side, for rounded rectangles.</summary>

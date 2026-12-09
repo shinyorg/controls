@@ -66,6 +66,15 @@ public sealed record ShapeTextBody(IReadOnlyList<ShapeParagraph> Paragraphs)
 
     public double LineSpaceReduction { get; init; }
 
+    /// <summary>
+    /// True when text that does not fit is cut off at the shape's edge; false when it spills past it.
+    /// </summary>
+    /// <remarks>
+    /// PowerPoint lets text overflow its box unless the box says otherwise (<c>vertOverflow="clip"</c>),
+    /// so a slide reads false here. A Word drawing or a notebook container keeps the default and clips.
+    /// </remarks>
+    public bool ClipsOverflow { get; init; } = true;
+
     public string PlainText => string.Join(Environment.NewLine, this.Paragraphs.Select(x => x.PlainText));
 
     /// <summary>
