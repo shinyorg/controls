@@ -79,6 +79,17 @@ public class Fab : ContentView, ITapTarget
         tap.Tapped += OnTapped;
         border.GestureRecognizers.Add(tap);
 
+        // The FAB is a control surface. Under a glass theme it becomes glass tinted with its own primary
+        // fill, the same treatment as the FabMenu's item pills; ApplyMaterial explains the rest.
+        ShinyMaterial.SetManageShadow(border, false);
+        ShinyMaterial.SetFallbackToken(border, ShinyMaterial.HostFill);
+        this.SetDynamicResource(ThemeControlRecipeProperty, ShinyThemeKeys.Material.Control);
+        border.PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName == VisualElement.BackgroundColorProperty.PropertyName)
+                this.ApplyMaterial();
+        };
+
         Content = border;
         HorizontalOptions = LayoutOptions.End;
         VerticalOptions = LayoutOptions.End;
@@ -150,6 +161,43 @@ public class Fab : ContentView, ITapTarget
         set => SetValue(CommandParameterProperty, value);
     }
 
+    static readonly BindableProperty ThemeControlRecipeProperty = BindableProperty.Create(
+        "ThemeControlRecipe", typeof(MaterialRecipe), typeof(Fab), null,
+        propertyChanged: (b, _, _) => ((Fab)b).ApplyMaterial());
+
+    /// <summary>
+    /// Puts the FAB on glass when the theme's control material is glass.
+    /// </summary>
+    /// <remarks>
+    /// <para>Not the theme's control recipe as it stands: that is a neutral wash, and a FAB is the most
+    /// prominent action on the screen - Apple's "tinted" glass. The recipe is taken over with the FAB's
+    /// resolved primary as tint and wash, so the on-primary icon and label stay readable.</para>
+    /// <para>An explicit <see cref="FabBackgroundColor"/> or <see cref="BorderColor"/> wins (an outlined
+    /// FAB is a deliberate look), and under a solid theme the FAB keeps its primary fill as before.</para>
+    /// </remarks>
+    void ApplyMaterial()
+    {
+        if (this.border is null)
+            return;
+
+        var themed = this.GetValue(ThemeControlRecipeProperty) as MaterialRecipe;
+        var explicitLook = this.FabBackgroundColor is not null || this.BorderColor is not null;
+        if (explicitLook || themed is not { IsGlass: true } || this.border.BackgroundColor is not { } primary)
+        {
+            ShinyMaterial.SetRecipe(this.border, null);
+            return;
+        }
+
+        ShinyMaterial.SetRecipe(this.border, themed with
+        {
+            Style = GlassStyle.Tinted,
+            Tint = primary.WithAlpha(0.55f),
+            Background = primary.WithAlpha(0.45f),
+            Reduced = primary.WithAlpha(1f),
+            Interactive = true
+        });
+    }
+
     public static readonly BindableProperty FabBackgroundColorProperty = BindableProperty.Create(
         nameof(FabBackgroundColor),
         typeof(Color),
@@ -159,6 +207,7 @@ public class Fab : ContentView, ITapTarget
             {
             var fab = (Fab)b;
             ThemeProbe.Tint(fab.border, VisualElement.BackgroundColorProperty, n as Color, ShinyThemeKeys.Color.Primary);
+            fab.ApplyMaterial();
         }));
     public Color? FabBackgroundColor
     {
@@ -179,6 +228,7 @@ public class Fab : ContentView, ITapTarget
                 fab.border.Stroke = c;
             else
                 fab.border.ClearValue(Border.StrokeProperty);
+            fab.ApplyMaterial();
         }));
     public Color? BorderColor
     {

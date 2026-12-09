@@ -29,12 +29,15 @@
 
                 <BoxView HeightRequest="1" Color="LightGray" />
 
+                <Label Text="These follow the theme: solid primary in Basic, M3 primary in Material, tinted glass in Glass."
+                       FontSize="13"
+                       TextColor="Gray" />
+
                 <Label Text="Inline Fab (icon only)" FontAttributes="Bold" />
                 <shiny:Fab AutomationId="InlineFab"
                            Icon="dotnet_bot.png"
                            IconSize="32"
                            Size="56"
-                           FabBackgroundColor="#2196F3"
                            Command="{Binding AddCommand}"
                            HorizontalOptions="Start" />
 
@@ -42,12 +45,10 @@
                 <shiny:Fab AutomationId="ExtendedFab"
                            Icon="dotnet_bot.png"
                            Text="Add Item"
-                           FabBackgroundColor="#4CAF50"
-                           TextColor="White"
                            Command="{Binding AddCommand}"
                            HorizontalOptions="Start" />
 
-                <Label Text="Outlined Fab (icon + text)" FontAttributes="Bold" />
+                <Label Text="Outlined Fab with its own colours (an explicit colour stays solid in every theme)" FontAttributes="Bold" />
                 <shiny:Fab Icon="dotnet_bot.png"
                            Text="Outlined"
                            FabBackgroundColor="Transparent"
@@ -67,7 +68,7 @@
             </VerticalStackLayout>
         </ScrollView>
 
-        <!-- Floating single Fab, bottom-left -->
+        <!-- Floating single Fab, bottom-left: an explicit colour, so it stays solid in every theme -->
         <shiny:Fab Icon="dotnet_bot.png"
                    FabBackgroundColor="#E91E63"
                    Command="{Binding AddCommand}"
@@ -75,20 +76,17 @@
                    VerticalOptions="End"
                    Margin="24" />
 
-        <!-- Floating Fab menu, bottom-right -->
+        <!-- Floating Fab menu, bottom-right: follows the theme (tinted glass under Glass) -->
         <shiny:FabMenu AutomationId="FabMenu" IsOpen="{Binding IsMenuOpen}"
                        Icon="dotnet_bot.png"
-                       FabBackgroundColor="#2196F3"
                        Margin="0,0,24,24">
             <shiny:FabMenuItem AutomationId="FabMenuShare"
                                Icon="dotnet_bot.png"
                                Text="Share"
-                               FabBackgroundColor="#4CAF50"
                                Command="{Binding ShareCommand}" />
             <shiny:FabMenuItem AutomationId="FabMenuEdit"
                                Icon="dotnet_bot.png"
                                Text="Edit"
-                               FabBackgroundColor="#FF9800"
                                Command="{Binding EditCommand}" />
             <shiny:FabMenuItem Icon="dotnet_bot.png"
                                Text="Delete"
@@ -96,7 +94,6 @@
                                Command="{Binding DeleteCommand}" />
             <!-- No Text: the pill collapses to a plain circle, still on the main FAB's axis -->
             <shiny:FabMenuItem Icon="dotnet_bot.png"
-                               FabBackgroundColor="#0EA5E9"
                                Command="{Binding ShareCommand}" />
         </shiny:FabMenu>
 

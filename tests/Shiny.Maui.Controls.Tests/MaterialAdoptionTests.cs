@@ -151,6 +151,27 @@ public class MaterialAdoptionTests
     }
 
     [Fact]
+    public void AFabOnGlassIsPrimaryTintedGlassAndSolidOnBasic()
+    {
+        var fab = Host(new Fab { Text = "Add" }, this.glass);
+        var surface = (Border)fab.Content!;
+
+        var recipe = ShinyMaterial.GetRecipe(surface).ShouldNotBeNull();
+        recipe.Style.ShouldBe(GlassStyle.Tinted);
+        recipe.Tint!.WithAlpha(1).ShouldBe(Token(this.glass, ShinyThemeKeys.Color.Primary));
+
+        var solid = Host(new Fab { Text = "Add" }, this.basic);
+        ShinyMaterial.GetRecipe((Border)solid.Content!).ShouldBeNull();
+    }
+
+    [Fact]
+    public void AFabWithItsOwnColourStaysSolidOnGlass()
+    {
+        var fab = Host(new Fab { Text = "Add", FabBackgroundColor = Colors.Red }, this.glass);
+        ShinyMaterial.GetRecipe((Border)fab.Content!).ShouldBeNull();
+    }
+
+    [Fact]
     public void AnExplicitFabColourStaysSolidOnGlass()
     {
         var item = Host(new FabMenuItem { Text = "Share", FabBackgroundColor = Colors.Orange }, this.glass);
