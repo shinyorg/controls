@@ -150,7 +150,7 @@ class MediaCapturePage : ContentPage
 
         var topBar = new Grid
         {
-            ColumnDefinitions = [new(GridLength.Auto), new(GridLength.Star), new(GridLength.Auto), new(GridLength.Auto)],
+            ColumnDefinitions = [new(GridLength.Auto), new(GridLength.Star), new(GridLength.Auto), new(GridLength.Auto), new(GridLength.Auto)],
             ColumnSpacing = 8,
             Padding = new Thickness(14, 12),
             VerticalOptions = LayoutOptions.Start,
@@ -160,6 +160,7 @@ class MediaCapturePage : ContentPage
         topBar.Add(this.titleLabel, 1);
         topBar.Add(this.flashButton, 2);
         topBar.Add(this.torchButton, 3);
+        topBar.Add(this.flipButton, 4);
 
         // ---- bottom bar ----------------------------------------------------------------------------
         this.instructionsLabel = new Label
