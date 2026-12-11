@@ -15,6 +15,16 @@ public class FoundationModelsChatClientTests
     record LineItem(string Name, int Quantity, double Amount);
     record Receipt(string Merchant, string? InvoiceNumber, double Total, List<LineItem> Lines, LineItem? MostExpensive);
     record TreeNode(string Name, List<TreeNode> Children);
+    record Appointment(string Title, [property: System.Text.Json.Serialization.JsonConverter(typeof(LooseDateConverter))] DateTime? When);
+
+    sealed class LooseDateConverter : System.Text.Json.Serialization.JsonConverter<DateTime?>
+    {
+        public override DateTime? Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
+            => DateTime.TryParse(reader.GetString(), out var value) ? value : null;
+
+        public override void Write(Utf8JsonWriter writer, DateTime? value, JsonSerializerOptions options)
+            => writer.WriteStringValue(value?.ToString("O"));
+    }
 
     static JsonElement SchemaOf<T>() => AIJsonUtilities.CreateJsonSchema(typeof(T));
 
@@ -267,6 +277,45 @@ public class FoundationModelsChatClientTests
 
         FoundationModelsSchema.ToAppleSchema(union.RootElement).ShouldBeNull();
         FoundationModelsSchema.ToAppleSchema(SchemaOf<TreeNode>()).ShouldBeNull();
+    }
+
+
+    [Fact]
+    public void A_custom_converter_property_is_not_expressible()
+    {
+        // MEAI writes `true` ("anything") for a property it cannot describe, such as one with a custom JsonConverter;
+        // GenerationSchema cannot decode a boolean schema, so passing it through failed every request on the device
+        var schema = SchemaOf<Appointment>();
+        schema.GetProperty("properties").GetProperty("when").ValueKind.ShouldBe(JsonValueKind.True);
+
+        FoundationModelsSchema.ToAppleSchema(schema).ShouldBeNull();
+    }
+
+    [Theory]
+    [InlineData("""{"type":"object","properties":{"a":true}}""")]
+    [InlineData("""{"type":"object","properties":{"a":false}}""")]
+    [InlineData("""{"type":"object","properties":{"a":{"type":"array","items":true}}}""")]
+    [InlineData("""{"type":"object","properties":{"a":{"anyOf":[{"type":"string"},true]}}}""")]
+    [InlineData("""{"type":"object","properties":{"a":{"anyOf":[{"type":"null"},true]}}}""")]
+    public void Boolean_schemas_anywhere_are_not_expressible(string json)
+    {
+        using var doc = JsonDocument.Parse(json);
+
+        FoundationModelsSchema.ToAppleSchema(doc.RootElement).ShouldBeNull();
+    }
+
+    [Fact]
+    public void A_custom_converter_property_falls_back_to_the_instructions()
+    {
+        var request = FoundationModelsRequestBuilder.Build(
+            [new(ChatRole.User, "book it")],
+            new ChatOptions { ResponseFormat = ChatResponseFormat.ForJsonSchema(SchemaOf<Appointment>()) },
+            Defaults,
+            false);
+
+        request.Payload.Schema.ShouldBeNull();
+        request.JsonInPrompt.ShouldBeTrue();
+        request.Payload.Instructions!.ShouldContain("\"title\"");
     }
 
 

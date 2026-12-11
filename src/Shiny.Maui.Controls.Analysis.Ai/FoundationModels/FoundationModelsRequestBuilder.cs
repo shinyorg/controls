@@ -160,6 +160,8 @@ static class FoundationModelsRequestBuilder
 //   - anyOf/oneOf with a {"type":"null"} branch collapses to the other branch, likewise optional
 //   - no "$ref": MEAI points at the first occurrence of a repeated type ("#/properties/a/items"), which
 //     Foundation Models cannot resolve, so every reference is inlined; recursive types cannot be, and fall back
+//   - no boolean schemas: `true` ("anything", what MEAI writes for a property with a custom JsonConverter) and
+//     `false` have no GenerationSchema equivalent, so a property, items or branch that is one falls back
 // Returns null when the schema cannot be expressed, and the caller asks for the JSON in the instructions instead.
 static class FoundationModelsSchema
 {
@@ -267,14 +269,18 @@ static class FoundationModelsSchema
         {
             if (node[keyword] is JsonArray branches)
             {
-                var nonNull = branches.OfType<JsonObject>().Where(b => b["type"]?.GetValue<string>() != "null").ToList();
+                // only a {"type":"null"} branch is null; a boolean branch stays, and fails below
+                var nonNull = branches.Where(b => !(b is JsonObject o && o["type"] is JsonValue t && t.GetValue<string>() == "null")).ToList();
                 if (nonNull.Count < branches.Count)
                 {
                     nullable = true;
                     if (nonNull.Count == 1)
                     {
+                        if (nonNull[0] is not JsonObject only)
+                            return false;
+
                         node.Remove(keyword);
-                        foreach (var (key, value) in nonNull[0].ToList())
+                        foreach (var (key, value) in only.ToList())
                         {
                             if (!node.ContainsKey(key))
                                 node[key] = value?.DeepClone();
@@ -290,9 +296,9 @@ static class FoundationModelsSchema
 
                 if (node[keyword] is JsonArray remaining)
                 {
-                    foreach (var branch in remaining.OfType<JsonObject>())
+                    foreach (var branch in remaining)
                     {
-                        if (!Rewrite(branch, out _))
+                        if (branch is not JsonObject branchObject || !Rewrite(branchObject, out _))
                             return false;
                     }
                 }
@@ -304,13 +310,12 @@ static class FoundationModelsSchema
             var optional = new List<string>();
             foreach (var (name, value) in properties.ToList())
             {
-                if (value is JsonObject property)
-                {
-                    if (!Rewrite(property, out var propertyNullable))
-                        return false;
-                    if (propertyNullable)
-                        optional.Add(name);
-                }
+                // a boolean schema (`true` = anything) is what MEAI writes for a property with a custom
+                // JsonConverter; GenerationSchema cannot decode it, so it is not expressible
+                if (value is not JsonObject property || !Rewrite(property, out var propertyNullable))
+                    return false;
+                if (propertyNullable)
+                    optional.Add(name);
             }
 
             if (optional.Count > 0 && node["required"] is JsonArray required)
@@ -322,7 +327,7 @@ static class FoundationModelsSchema
             }
         }
 
-        if (node["items"] is JsonObject items && !Rewrite(items, out _))
+        if (node["items"] is { } itemsNode && (itemsNode is not JsonObject items || !Rewrite(items, out _)))
             return false;
 
         return true;
