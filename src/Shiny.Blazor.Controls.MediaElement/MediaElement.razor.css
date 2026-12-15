@@ -175,7 +175,7 @@
 
 /* casting: the button takes the theme's primary colour while playback is on another device */
 .shiny-media-btn-active {
-    color: var(--shiny-media-cast-active, var(--shiny-color-primary, #4C9AFF));
+    color: var(--shiny-media-cast-active, var(--shiny-color-primary, #0055D9));
 }
 
 .shiny-media-time {

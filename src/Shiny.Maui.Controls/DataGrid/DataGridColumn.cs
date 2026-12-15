@@ -340,7 +340,16 @@ public class DataGridColumn : BindableObject
         set => this.SetValue(HighlightProperty, value);
     }
 
-    /// <summary>Custom cell content. When null, a default <see cref="Label"/> bound to <see cref="PropertyName"/> is used.</summary>
+    /// <summary>
+    /// Custom cell content. When null, a default <see cref="Label"/> shows the column's text - the
+    /// value from <see cref="ValueGetter"/> (or <see cref="PropertyName"/>) run through the column's
+    /// formatting, exactly as search and grouping see it.
+    /// </summary>
+    /// <remarks>
+    /// The template's <c>BindingContext</c> is the <b>row item</b>, not the column's value: bind to the
+    /// item's own properties. <see cref="ValueGetter"/> and the formatting properties do not reach a
+    /// templated cell, though sorting, filtering and grouping on the column still use them.
+    /// </remarks>
     public DataTemplate? CellTemplate { get; set; }
 
     /// <summary>Custom header content. When null, <see cref="Title"/> text is shown.</summary>
@@ -355,10 +364,27 @@ public class DataGridColumn : BindableObject
     /// <summary>Footer/group aggregate for this column.</summary>
     public DataGridAggregateDefinition? Aggregate { get; set; }
 
-    /// <summary>Optional reflection-free value accessor (set for full-trim/AOT scenarios).</summary>
+    /// <summary>
+    /// Supplies the column's value from the row item, instead of reading <see cref="PropertyName"/>.
+    /// When set it is the value for <b>everything</b> - the cell text, sorting, the quick filter, column
+    /// filters, grouping, aggregates and the editor's starting value - and <see cref="PropertyName"/>
+    /// is then only the column's key (it need not exist on the item, and may be left unset if
+    /// <see cref="Title"/> is unique). Also the reflection-free route for full-trim/AOT apps.
+    /// </summary>
+    /// <remarks>
+    /// A getter can read anything, so its cell refreshes whenever the row item raises
+    /// <c>PropertyChanged</c>, for any property. A change raised only by a nested object the getter
+    /// reads (<c>x.Progress.Score</c>) is not seen - raise it on the row item too.
+    /// </remarks>
     public Func<object, object?>? ValueGetter { get; set; }
 
-    /// <summary>Optional reflection-free value setter (inline editing).</summary>
+    /// <summary>
+    /// Writes an edited value back to the row item, instead of setting <see cref="PropertyName"/>.
+    /// Receives what the editor produced: the text of the built-in <see cref="Entry"/> (a
+    /// <see cref="string"/>; convert it yourself). Only called for a column the user actually changed.
+    /// A column with a <see cref="ValueGetter"/> but no setter and no writable property is shown
+    /// read-only in the edit row.
+    /// </summary>
     public Action<object, object?>? ValueSetter { get; set; }
 
     /// <summary>Optional custom value comparer for sorting.</summary>
@@ -430,6 +456,25 @@ public class DataGridColumn : BindableObject
         Culture = this.Culture
     };
 
-    internal Type GetDataType(Type itemType)
-        => DataGridReflection.GetPropertyType(itemType, this.PropertyName);
+    /// <summary>
+    /// The CLR type of the column's values - what picks the filter operators and the <c>Auto</c>
+    /// alignment. A <see cref="ValueGetter"/> column is typed by what the getter actually returns over
+    /// <paramref name="sample"/> (its first non-null value): its <see cref="PropertyName"/> may name
+    /// nothing at all, and reading the type from it would class every such column as text.
+    /// </summary>
+    internal Type GetDataType(Type itemType, IEnumerable<object>? sample = null)
+    {
+        if (this.ValueGetter is not null && sample is not null)
+        {
+            var sampled = DataGridReflection.SampleType(sample, this.ValueGetter);
+            if (sampled is not null)
+                return sampled;
+        }
+        return DataGridReflection.GetPropertyType(itemType, this.PropertyName);
+    }
+
+    /// <summary>True when an edit to this column can be written back to an item of <paramref name="itemType"/>.</summary>
+    internal bool CanWrite(Type? itemType)
+        => this.ValueSetter is not null
+            || (itemType is not null && DataGridReflection.CanWrite(itemType, this.PropertyName));
 }

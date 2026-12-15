@@ -1139,8 +1139,19 @@ public partial class DataGrid<TItem> : IAsyncDisposable
 
     internal bool EditingEnabled => this.EditMode != DataGridEditMode.None && !this.ReadOnly;
 
+    /// <summary>
+    /// Whether a column gets an editor. A value column needs somewhere to write the edit
+    /// (<see cref="ColumnBase{TItem}.CanWrite"/>); an <c>EditTemplate</c> binds to <c>context.Item</c>
+    /// itself, so it always counts - which is also what makes a <c>TemplateColumn</c>'s EditTemplate show.
+    /// </summary>
     internal bool EffectiveEditable(ColumnBase<TItem> col)
-        => this.EditingEnabled && (col.Editable ?? col.HasValue) && col.HasValue;
+        => this.EditingEnabled
+           && (col.Editable ?? (col.HasValue || col.EditTemplate is not null))
+           && (col.EditTemplate is not null || (col.HasValue && col.CanWrite));
+
+    // The columns the built-in editor actually changed. Only these are written back on commit: writing
+    // every column back reverted whatever an EditTemplate had written straight into the item.
+    readonly HashSet<string> editedColumns = new();
 
     internal bool IsEditingRow(TItem item) => this.editingItem is not null && EqualityComparer<TItem>.Default.Equals(this.editingItem, item);
 
@@ -1149,12 +1160,17 @@ public partial class DataGrid<TItem> : IAsyncDisposable
 
     internal object? GetEditValue(ColumnBase<TItem> col) => this.editValues.TryGetValue(col.Id, out var v) ? v : null;
 
-    internal void SetEditValue(ColumnBase<TItem> col, object? value) => this.editValues[col.Id] = value;
+    internal void SetEditValue(ColumnBase<TItem> col, object? value)
+    {
+        this.editValues[col.Id] = value;
+        this.editedColumns.Add(col.Id);
+    }
 
     void BeginEdit(TItem item)
     {
         this.editingItem = item;
         this.editValues.Clear();
+        this.editedColumns.Clear();
         foreach (var col in this.columns.Where(c => c.HasValue))
             this.editValues[col.Id] = col.GetValue(item);
     }
@@ -1185,12 +1201,10 @@ public partial class DataGrid<TItem> : IAsyncDisposable
             return;
         var item = this.editingItem;
 
-        foreach (var col in this.columns.Where(this.EffectiveEditable))
-        {
-            if (this.editValues.TryGetValue(col.Id, out var v))
-                col.SetValue(item, v);
-        }
+        foreach (var col in this.columns.Where(c => this.editedColumns.Contains(c.Id) && this.EffectiveEditable(c)))
+            col.SetValue(item, this.editValues[col.Id]);
 
+        this.editedColumns.Clear();
         this.editingItem = default;
         this.editingCell = null;
         await this.CommittedItemChanges.InvokeAsync(item);
@@ -1204,6 +1218,7 @@ public partial class DataGrid<TItem> : IAsyncDisposable
         this.editingItem = default;
         this.editingCell = null;
         this.editValues.Clear();
+        this.editedColumns.Clear();
         if (item is not null)
             await this.CanceledEditingItem.InvokeAsync(item);
         this.StateHasChanged();

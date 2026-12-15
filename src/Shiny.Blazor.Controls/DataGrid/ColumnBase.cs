@@ -124,6 +124,13 @@ public abstract class ColumnBase<TItem> : ComponentBase, IDisposable
     /// <summary>Writes a value back (inline editing). No-op when the column isn't bound to a property.</summary>
     internal virtual void SetValue(TItem item, object? value) { }
 
+    /// <summary>
+    /// True when <see cref="SetValue"/> can actually write - a settable property at the end of the
+    /// column's expression. A computed expression (<c>x =&gt; x.First + " " + x.Last</c>) cannot, so its
+    /// column gets no built-in editor rather than one whose value is dropped on commit.
+    /// </summary>
+    internal virtual bool CanWrite => false;
+
     /// <summary>CLR type of the column value — drives filter operators and editor selection.</summary>
     internal virtual Type GetDataType() => typeof(string);
 

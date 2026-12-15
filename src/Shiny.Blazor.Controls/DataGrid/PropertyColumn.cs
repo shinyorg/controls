@@ -16,6 +16,11 @@ public sealed class PropertyColumn<TItem, TProperty> : ColumnBase<TItem>
     PropertyInfo? propertyInfo;
     string? memberName;
 
+    // The object the property is read from: the item itself for x => x.Name, x.Address for
+    // x => x.Address.City. SetValue writes the property on this, not on the item - setting City's
+    // property on the root item threw TargetException, and took the whole commit down with it.
+    Func<TItem, object?>? owner;
+
     [Parameter] public Expression<Func<TItem, TProperty>> Property { get; set; } = default!;
 
     /// <summary>
@@ -68,15 +73,34 @@ public sealed class PropertyColumn<TItem, TProperty> : ColumnBase<TItem>
     protected override void OnParametersSet()
     {
         this.getter = this.Property.Compile();
-        this.memberName = (this.Property.Body as MemberExpression)?.Member.Name;
-        this.propertyInfo = (this.Property.Body as MemberExpression)?.Member as PropertyInfo;
+        var member = this.Property.Body as MemberExpression;
+        this.memberName = member?.Member.Name;
+        this.propertyInfo = member?.Member as PropertyInfo;
+        this.owner = member?.Expression is { } target && target != this.Property.Parameters[0]
+            ? Expression.Lambda<Func<TItem, object?>>(Expression.Convert(target, typeof(object)), this.Property.Parameters).Compile()
+            : null;
         base.OnParametersSet();
     }
 
     protected override string ComputeId() => this.memberName ?? this.Title ?? Guid.NewGuid().ToString("N");
 
     internal override object? GetValue(TItem item)
-        => item is null || this.getter is null ? null : this.getter(item);
+    {
+        if (item is null || this.getter is null)
+            return null;
+
+        try
+        {
+            return this.getter(item);
+        }
+        catch (NullReferenceException)
+        {
+            // An expression tree cannot use ?. - so x => x.Address.City throws for a row with no
+            // Address. A null anywhere along the path is no value (NullText), as on the MAUI grid,
+            // rather than an exception out of rendering, sorting or the quick filter.
+            return null;
+        }
+    }
 
     internal override DataGridColumnFormat DisplayFormat => this.DisplayAs;
 
@@ -121,12 +145,32 @@ public sealed class PropertyColumn<TItem, TProperty> : ColumnBase<TItem>
 
     internal override void SetValue(TItem item, object? value)
     {
-        if (item is null || this.propertyInfo is null || !this.propertyInfo.CanWrite)
+        if (item is null || !this.CanWrite)
             return;
 
-        var target = this.propertyInfo.PropertyType;
-        var converted = ConvertValue(value, target);
-        this.propertyInfo.SetValue(item, converted);
+        var target = this.ResolveOwner(item);
+        if (target is null)
+            return;
+
+        var converted = ConvertValue(value, this.propertyInfo!.PropertyType);
+        this.propertyInfo.SetValue(target, converted);
+    }
+
+    internal override bool CanWrite => this.propertyInfo is { CanWrite: true };
+
+    object? ResolveOwner(TItem item)
+    {
+        if (this.owner is null)
+            return item;
+
+        try
+        {
+            return this.owner(item);
+        }
+        catch (NullReferenceException)
+        {
+            return null;
+        }
     }
 
     internal override Type GetDataType() => Nullable.GetUnderlyingType(typeof(TProperty)) ?? typeof(TProperty);
@@ -142,6 +186,11 @@ public sealed class PropertyColumn<TItem, TProperty> : ColumnBase<TItem>
             return value;
 
         var underlying = Nullable.GetUnderlyingType(targetType) ?? targetType;
+
+        // An emptied editor means "no value" for a nullable target, not a parse failure.
+        if (value is string blank && blank.Length == 0 && (Nullable.GetUnderlyingType(targetType) is not null || !targetType.IsValueType))
+            return null;
+
         try
         {
             if (underlying.IsEnum)

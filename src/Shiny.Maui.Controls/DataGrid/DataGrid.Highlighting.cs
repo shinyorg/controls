@@ -177,7 +177,12 @@ public partial class DataGrid
     /// <see cref="GraphicsView"/> laid on top - added only if a stroke ever actually shows up, since
     /// most styled grids only ever colour text.
     /// </summary>
-    View WrapHighlight(View content, Label? label, DataGridColumn column)
+    /// <remarks>
+    /// Re-resolved when the cell is re-bound to another row, and - through <paramref name="text"/> -
+    /// when its value changes on the item, so a <see cref="DataGridColumn.CellStyle"/> such as "red when
+    /// negative" follows a live edit instead of keeping the colour of the old value.
+    /// </remarks>
+    View WrapHighlight(View content, Label? label, DataGridColumn column, DataGridCellText? text = null)
     {
         var columns = this.VisibleColumns;
         var firstColumn = ReferenceEquals(columns.FirstOrDefault(), column);
@@ -189,9 +194,8 @@ public partial class DataGrid
         GraphicsView? paint = null;
         DataGridHighlightDrawable? drawable = null;
 
-        host.BindingContextChanged += (sender, _) =>
+        void Restyle(Grid cell)
         {
-            var cell = (Grid)sender!;
             var row = cell.BindingContext as DataGridRow;
             var style = row is null
                 ? null
@@ -231,7 +235,11 @@ public partial class DataGrid
             {
                 paint.IsVisible = false;
             }
-        };
+        }
+
+        host.BindingContextChanged += (sender, _) => Restyle((Grid)sender!);
+        if (text is not null)
+            text.Changed += () => Restyle(host);
 
         return host;
     }

@@ -512,6 +512,28 @@ Rules that matter:
     unbounded.
 - **AOT/trimming**: MAUI string-path value access uses reflection (annotated). For full trim/NativeAOT,
   set a column's `ValueGetter`/`ValueSetter`/`Comparer` to avoid reflection.
+- **Column value (MAUI)**: one value per column, read the same way by the cell, sort, quick filter,
+  filter row/menu, grouping, aggregates, auto-width and the editor. `ValueGetter` wins when set, and
+  `PropertyName` is then only a key (it need not exist on the item; omit it if `Title` is unique).
+  Without a getter, `PropertyName` is a path (`Address.City`, `Tags[0]`, `[Key]`), case-insensitive,
+  null-safe. Formatting applies the same on both. A getter cell refreshes on any `PropertyChanged` of
+  the row item (raise on the item for nested changes); a path cell refreshes on changes along its path.
+  `ValueSetter` gets the editor's text (`string`), only for edited columns; a getter column with no
+  setter and no writable property is read-only. A `CellTemplate` binds to the **row item**, not the value.
+  Do **not** add a dummy model property just so a getter column renders - that was a 3.1.6 workaround.
+
+```csharp
+new DataGridColumn
+{
+    Title = "Mastery",
+    PropertyName = "Mastery",          // a key only
+    ValueGetter = x => ((Card)x).Progress?.MasteryScore,
+    DisplayAs = DataGridColumnFormat.Percent,
+    NullText = "—"
+};
+```
+- **Column value (Blazor)**: `Property` is the value path. Nested (`x => x.Address.City`) is null-safe
+  and edits the nested object; a computed expression is read-only in the editor.
 
 ## Automation ids (MAUI)
 

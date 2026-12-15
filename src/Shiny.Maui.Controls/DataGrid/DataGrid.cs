@@ -418,12 +418,27 @@ public partial class DataGrid : ContentView
     // ---------- Inline editing ----------
     bool EditingEnabled => this.EditMode != DataGridEditMode.None && !this.ReadOnly;
 
-    bool EffectiveEditable(DataGridColumn col) => this.EditingEnabled && col.Editable && col.HasValue;
+    /// <summary>
+    /// Whether this column gets an editor in the edit row. A column whose edit could never be written
+    /// back - a <see cref="DataGridColumn.ValueGetter"/> with no <see cref="DataGridColumn.ValueSetter"/>
+    /// and no writable property behind it - is shown read-only instead of offering an editor whose
+    /// value is silently dropped on commit. An <see cref="DataGridColumn.EditTemplate"/> binds to the
+    /// item itself, so it always counts.
+    /// </summary>
+    bool EffectiveEditable(DataGridColumn col)
+        => this.EditingEnabled && col.Editable &&
+           (col.EditTemplate is not null || (col.HasValue && col.CanWrite(this.editingRow?.Data?.GetType() ?? this.ItemTypeOrString())));
+
+    // The columns the built-in editor actually changed. Only these are written back on commit: an
+    // untouched column is not rewritten (which pushed every value through ValueSetter again, and
+    // reverted whatever an EditTemplate had written straight into the item).
+    readonly HashSet<string> editedColumns = new();
 
     void StartEdit(DataGridRow row)
     {
         this.editingRow = row;
         this.editValues.Clear();
+        this.editedColumns.Clear();
         foreach (var col in this.Columns.Where(c => c.HasValue))
             this.editValues[col.Id] = col.GetCellValue(row.Data);
 
@@ -440,12 +455,10 @@ public partial class DataGrid : ContentView
             return;
         var row = this.editingRow;
 
-        foreach (var col in this.Columns.Where(this.EffectiveEditable))
-        {
-            if (this.editValues.TryGetValue(col.Id, out var v))
-                col.SetCellValue(row.Data, v);
-        }
+        foreach (var col in this.Columns.Where(c => this.editedColumns.Contains(c.Id) && this.EffectiveEditable(c)))
+            col.SetCellValue(row.Data, this.editValues[col.Id]);
 
+        this.editedColumns.Clear();
         row.IsEditing = false;
         this.editingRow = null;
         if (this.editActionsBar is not null)
@@ -462,6 +475,7 @@ public partial class DataGrid : ContentView
         row.IsEditing = false;
         this.editingRow = null;
         this.editValues.Clear();
+        this.editedColumns.Clear();
         if (this.editActionsBar is not null)
             this.editActionsBar.IsVisible = false;
         this.RefreshRow(row);
@@ -519,7 +533,11 @@ public partial class DataGrid : ContentView
             Margin = new Thickness(8, 2),
             VerticalOptions = LayoutOptions.Center
         };
-        entry.TextChanged += (_, e) => this.editValues[capture.Id] = e.NewTextValue;
+        entry.TextChanged += (_, e) =>
+        {
+            this.editValues[capture.Id] = e.NewTextValue;
+            this.editedColumns.Add(capture.Id);
+        };
         this.NamePart(entry, EditAutomationIdSuffix, this.ColumnIndex(column));
         return entry;
     }
@@ -949,7 +967,7 @@ public partial class DataGrid : ContentView
         };
         entry.TextChanged += (_, e) => this.ApplyColumnFilter(
             capture,
-            this.DefaultOperator(capture.GetDataType(this.ItemTypeOrString())),
+            this.DefaultOperator(this.ColumnDataType(capture)),
             string.IsNullOrEmpty(e.NewTextValue) ? null : e.NewTextValue);
         this.NamePart(entry, FilterEntryAutomationIdSuffix, this.ColumnIndex(column));
         return entry;
@@ -1039,6 +1057,12 @@ public partial class DataGrid : ContentView
     Type ItemTypeOrString()
         => this.ItemsSource?.Cast<object>().FirstOrDefault()?.GetType() ?? typeof(string);
 
+    /// <summary>The type of a column's values, sampling a ValueGetter over the items it will show.</summary>
+    Type ColumnDataType(DataGridColumn column)
+        => column.GetDataType(
+            this.ItemTypeOrString(),
+            (this.serverItems ?? this.ItemsSource)?.Cast<object>().Where(i => i is not null));
+
     internal void SetQuickSearch(string? text)
     {
         this.quickSearch = text ?? string.Empty;
@@ -1067,9 +1091,9 @@ public partial class DataGrid : ContentView
         this.Reload();
     }
 
-    void OpenFilterMenu(DataGridColumn col)
+    internal void OpenFilterMenu(DataGridColumn col)
     {
-        var type = col.GetDataType(this.ItemTypeOrString());
+        var type = this.ColumnDataType(col);
         var ops = this.OperatorsFor(type).ToList();
         var existing = this.filterDefs.FirstOrDefault(d => d.ColumnId == col.Id);
 
@@ -1305,23 +1329,24 @@ public partial class DataGrid : ContentView
     /// </summary>
     View BuildCellView(DataGridColumn column, out View named, out View? treeToggle)
     {
-        var content = this.BuildPlainCellView(column, out var label);
+        var content = this.BuildPlainCellView(column, out var label, out var text);
         named = (View?)label ?? content;
         treeToggle = null;
         if (this.IsTreeColumn(column))
             content = this.WrapTreeCell(content, out treeToggle);
 
-        return this.HasCellStyling ? this.WrapHighlight(content, label, column) : content;
+        return this.HasCellStyling ? this.WrapHighlight(content, label, column, text) : content;
     }
 
     /// <summary>
     /// The cell's content. <paramref name="label"/> comes back set for the default text cell and null
     /// for a templated one - the styling hook needs the label to colour its text, and a template owns
-    /// its own.
+    /// its own. <paramref name="text"/> is what keeps the label's text current (null for a template).
     /// </summary>
-    View BuildPlainCellView(DataGridColumn column, out Label? label)
+    View BuildPlainCellView(DataGridColumn column, out Label? label, out DataGridCellText? text)
     {
         label = null;
+        text = null;
         if (column.CellTemplate is not null)
         {
             var content = (View)column.CellTemplate.CreateContent();
@@ -1346,15 +1371,11 @@ public partial class DataGrid : ContentView
 
         cell.SetDynamicResource(Label.TextColorProperty, ShinyThemeKeys.Color.OnSurfaceVariant);
 
-        if (!string.IsNullOrEmpty(column.PropertyName))
-        {
-            // Converter rather than the binding's own StringFormat: presets, prefix/suffix, the null
-            // placeholder and a TextFormatter delegate all live in Column.FormatValue, and routing the
-            // cell through it is what keeps the cell text identical to what search and export see.
-            cell.SetBinding(Label.TextProperty, MemberPath.Binding(
-                $"{nameof(DataGridRow.Data)}.{column.PropertyName}",
-                converter: new DataGridCellTextConverter(column)));
-        }
+        // Not a string binding to Data.{PropertyName}: that ignored ValueGetter (blank cells on a column
+        // whose getter supplies the value) and resolved paths by different rules from sorting and
+        // search. The text comes from Column.GetText - the same value, formatting and null placeholder
+        // the quick filter, group headers and auto-width use. See DataGridCellText for the refresh rules.
+        text = DataGridCellText.Attach(column, cell);
 
         label = cell;
         return cell;
@@ -1371,7 +1392,7 @@ public partial class DataGrid : ContentView
             if (!column.HasValue)
                 return TextAlignment.Start;
 
-            return DataGridValueFormatter.IsNumericAlignment(column.DisplayAs, column.GetDataType(this.ItemTypeOrString()))
+            return DataGridValueFormatter.IsNumericAlignment(column.DisplayAs, this.ColumnDataType(column))
                 ? TextAlignment.End
                 : TextAlignment.Start;
         }

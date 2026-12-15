@@ -74,6 +74,48 @@ template. Colors follow the theme tokens.
 Reflection-based string-path columns are annotated for trimming; set a column's `ValueGetter`/
 `ValueSetter` (MAUI) for fully reflection-free AOT.
 
+### Where a column's value comes from (MAUI)
+
+A `DataGridColumn` has **one** value, and everything reads it the same way: the cell text, sorting,
+the quick filter, the filter row and menu, group headers, summary aggregates, auto-width and the
+editor's starting value.
+
+- **`ValueGetter`** wins when it is set. `PropertyName` is then only the column's key (for `GroupBy`,
+  `SummaryCell.Column`, highlights and the sort/filter state) and does not have to exist on the item;
+  leave it out entirely if the `Title` is unique. The column is typed by what the getter returns, so a
+  numeric getter right-aligns and gets the numeric filter operators.
+- Otherwise **`PropertyName`** is a path: `Name`, `Address.City`, `Tags[0]`, `[Key]` (dictionary rows).
+  Names match case-insensitively; a null anywhere along the path is no value (`NullText`).
+- Formatting (`DisplayAs`, `Decimals`, `StringFormat`, `TextFormatter`, `NullText`, `Prefix`/`Suffix`)
+  applies identically whichever one supplies the value.
+- **Live updates:** a `PropertyName` cell refreshes when an object along its path raises
+  `PropertyChanged` for it (a replaced `Address` and a changed `City` both count). A `ValueGetter` can
+  read anything, so its cell refreshes on **any** `PropertyChanged` of the row item. A change raised
+  only by a nested object the getter reads (`x.Progress.Score`) is not seen: raise it on the row item.
+  The grid subscribes weakly, so an item that outlives the page does not keep the grid alive.
+- **Editing:** `ValueSetter` receives the editor's value (the built-in editor's text, a `string`), and
+  only for the columns the user actually changed. A column with a `ValueGetter` but no `ValueSetter`
+  and no writable property shows read-only in the edit row.
+- A `CellTemplate`'s `BindingContext` is the **row item**, not the column's value: bind to the item's
+  own properties. `ValueGetter` and the formatting properties do not reach a templated cell (sorting
+  and filtering on the column still use them).
+
+```csharp
+// PropertyName is only the key here; the item has no Mastery property.
+var mastery = new DataGridColumn
+{
+    Title = "Mastery",
+    PropertyName = "Mastery",
+    ValueGetter = x => ((VocabularyCard)x).Progress?.MasteryScore,
+    DisplayAs = DataGridColumnFormat.Percent,
+    NullText = "—"
+};
+```
+
+On Blazor a `PropertyColumn`'s `Property` expression is the single value path. A nested expression
+(`x => x.Address.City`) reads as no value when a parent is null, and edits write the nested object. A
+computed expression (`x => x.First + " " + x.Last`) is read-only in the editor.
+
 Header titles ellipsize and clip to their own column, so budget columns to the width you have: a
 phone-width grid fits roughly **3–4** columns, fewer once `AllowColumnResize`, `AllowColumnReorder`,
 `Groupable`, or `FilterMode="Menu"` add their glyphs to each header. On MAUI those glyphs take only the
