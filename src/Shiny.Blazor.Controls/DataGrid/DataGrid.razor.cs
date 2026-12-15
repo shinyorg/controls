@@ -559,6 +559,46 @@ public partial class DataGrid<TItem> : IAsyncDisposable
             if (this.SelectedItem is not null)
                 this.selected.Add(this.SelectedItem);
         }
+
+        this.selectionPruned = this.PruneSelection();
+    }
+
+    bool selectionPruned;
+
+    protected override async Task OnParametersSetAsync()
+    {
+        // Reported here rather than in OnParametersSet, which cannot await the callbacks.
+        if (!this.selectionPruned)
+            return;
+
+        this.selectionPruned = false;
+        if (this.SelectionMode == DataGridSelectionMode.Single)
+            await this.SelectedItemChanged.InvokeAsync(this.SelectedItem);
+        else
+            await this.SelectedItemsChanged.InvokeAsync(this.SelectedItems);
+    }
+
+    /// <summary>
+    /// Drops selected items that are no longer in <see cref="Items"/> (anywhere in the loaded tree, in
+    /// tree mode). The selection is kept by item, so sorting, filtering and paging never touch it and
+    /// items filtered out of view or on another page stay selected - but an item that left the source
+    /// has nothing left to be selected. Server data is left alone: the grid only ever holds one page.
+    /// </summary>
+    bool PruneSelection()
+    {
+        if (this.selected.Count == 0 || this.ServerData is not null || this.Items is null)
+            return false;
+
+        var present = new HashSet<TItem>(this.Items.SelectMany(r => this.TreeEnabled ? this.Descendants(r).Prepend(r) : new[] { r }));
+        var removed = this.selected.RemoveWhere(i => !present.Contains(i));
+        if (removed == 0)
+            return false;
+
+        if (this.SelectionMode == DataGridSelectionMode.Single)
+            this.SelectedItem = this.selected.FirstOrDefault();
+        else
+            this.SelectedItems = this.SelectedItems.Where(this.selected.Contains).ToList();
+        return true;
     }
 
     // ---- Sorting / filtering / paging pipeline ----
@@ -1013,21 +1053,30 @@ public partial class DataGrid<TItem> : IAsyncDisposable
         this.StateHasChanged();
     }
 
+    /// <summary>
+    /// The header checkbox. Applies to the rows in view only: checking it adds them, unchecking removes
+    /// them. It used to clear the whole selection first, which threw away everything selected on other
+    /// pages or filtered out of view.
+    /// </summary>
     internal async Task ToggleSelectAllAsync(bool select)
     {
-        this.selected.Clear();
-        if (select)
-        {
-            foreach (var item in this.GetRenderedItems())
-                this.selected.Add(item);
-        }
-        await this.RaiseSelectedItemsAsync();
+        var changed = false;
+        foreach (var item in this.GetRenderedItems())
+            changed |= select ? this.selected.Add(item) : this.selected.Remove(item);
+
+        if (changed)
+            await this.RaiseSelectedItemsAsync();
         this.StateHasChanged();
     }
 
     async Task RaiseSelectedItemsAsync()
     {
-        this.SelectedItems = this.selected.ToList();
+        // In selection order: what was already selected keeps its place, new items go on the end.
+        var ordered = this.SelectedItems.Where(this.selected.Contains).ToList();
+        var known = new HashSet<TItem>(ordered);
+        ordered.AddRange(this.selected.Where(known.Add));
+
+        this.SelectedItems = ordered;
         await this.SelectedItemsChanged.InvokeAsync(this.SelectedItems);
     }
 

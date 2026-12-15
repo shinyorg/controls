@@ -42,7 +42,6 @@ public partial class DataGrid : ContentView
     Button? pagerFirst, pagerPrev, pagerNext, pagerLast;
 
     IDisposable? itemsSubscription;
-    bool syncingSelection;
     int currentPage;
     string quickSearch = string.Empty;
     IList? serverItems;
@@ -136,13 +135,63 @@ public partial class DataGrid : ContentView
     /// <summary>The flattened list the CollectionView renders - rows, group headers and detail rows.</summary>
     internal IReadOnlyList<object> DisplayItems => this.displayItems;
 
+    /// <summary>The header row, for tests.</summary>
+    internal Grid HeaderGrid => this.headerGrid;
+
+    /// <summary>The CollectionView currently hosting the rows, for tests - it is replaced when the row shape changes.</summary>
+    internal CollectionView RowsView => this.collection;
+
     bool HasMultiSelect => this.SelectionMode == DataGridSelectionMode.Multiple;
 
     void OnColumnsCollectionChanged(object? sender, NotifyCollectionChangedEventArgs e)
     {
+        this.ObserveColumns();
         this.PushBindingContextToColumns();
         this.RebuildAll();
     }
+
+    // The columns whose PropertyChanged the grid is listening to. Kept separately from Columns because
+    // a Reset (Columns.Clear()) reports no OldItems, so the removed columns are only known from here.
+    readonly List<DataGridColumn> observedColumns = new();
+    bool suppressColumnChanges;
+
+    /// <summary>
+    /// Columns are plain <see cref="BindableObject"/>s the grid reads when it builds the header and the
+    /// row template. Nothing used to tell the grid when one of them changed after that, so flipping
+    /// <see cref="DataGridColumn.IsVisible"/> (or <c>Width</c>, <c>Frozen</c>, a format...) at runtime left
+    /// the header as it was, while the next unrelated row rebuild - an items change, a sort - picked the
+    /// new column set up for the rows only: header and cells out of line, trailing cells empty.
+    /// </summary>
+    void ObserveColumns()
+    {
+        foreach (var column in this.observedColumns.Where(c => !this.Columns.Contains(c)).ToList())
+        {
+            column.PropertyChanged -= this.OnColumnPropertyChanged;
+            this.observedColumns.Remove(column);
+        }
+
+        foreach (var column in this.Columns.Where(c => !this.observedColumns.Contains(c)).ToList())
+        {
+            column.PropertyChanged += this.OnColumnPropertyChanged;
+            this.observedColumns.Add(column);
+        }
+    }
+
+    void OnColumnPropertyChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        // BindingContext is pushed down by the grid itself (PushBindingContextToColumns); any property
+        // that actually changes because of it raises its own notification.
+        if (this.suppressColumnChanges || e.PropertyName == BindableObject.BindingContextProperty.PropertyName)
+            return;
+
+        // Every column property feeds the header, the row template or both, and the row structure key
+        // only covers the layout ones - bump the revision so a formatting/template-level change also
+        // drops the cells the CollectionView has already built.
+        this.columnRevision++;
+        this.RebuildAll();
+    }
+
+    int columnRevision;
 
     /// <summary>
     /// Columns are <see cref="BindableObject"/>s, not elements, so they are not in the visual tree and
@@ -172,6 +221,7 @@ public partial class DataGrid : ContentView
         this.itemsSubscription = WeakEventSubscription.CollectionChanged(this.ItemsSource, this.OnItemsCollectionChanged);
 
         this.autoWidthsDirty = true;
+        this.selectionPrunePending = true;
         this.RebuildRows();
     }
 
@@ -180,6 +230,7 @@ public partial class DataGrid : ContentView
     void OnItemsCollectionChanged(object? sender, NotifyCollectionChangedEventArgs e)
     {
         this.autoWidthsDirty = true;
+        this.selectionPrunePending = true;
 
         // A burst of changes (a loop of Add calls, results streaming in) becomes one rebuild on the
         // next turn of the UI loop instead of one full rebuild per item - which was quadratic.
@@ -206,6 +257,9 @@ public partial class DataGrid : ContentView
 
     void RebuildRows()
     {
+        // Before the rows are built, so a row for an item that left the source is never drawn selected.
+        var selectionPruned = this.PruneSelectionIfSourceChanged();
+
         // One Reset for the whole rewrite instead of a change per row (see BatchingObservableCollection).
         using (this.displayItems.Batch())
             this.RebuildRowItems();
@@ -224,6 +278,12 @@ public partial class DataGrid : ContentView
         this.EnsureRowStructure();
         this.RebuildFooter();
         this.UpdatePager();
+        this.UpdateSelectAllBox();
+
+        // Only a real change is reported: a sort, filter or page turn rebuilds the rows without
+        // touching the selection, so it raises nothing.
+        if (selectionPruned)
+            this.PublishSelection();
     }
 
     void RebuildRowItems()
@@ -306,7 +366,9 @@ public partial class DataGrid : ContentView
             .Append(this.RowHeight).Append('|')
             // A styled cell is wrapped in a highlight host; an unstyled one is the bare label. Turning
             // highlighting on has to drop the cells the CollectionView already built.
-            .Append(this.HasCellStyling).Append('|');
+            .Append(this.HasCellStyling).Append('|')
+            // Any in-place column change (format, alignment, wrap, title...) - see OnColumnPropertyChanged.
+            .Append(this.columnRevision).Append('|');
 
         foreach (var column in this.VisibleColumns)
             sb.Append(column.Id).Append(':').Append(this.ResolveWidth(column)).Append(',');
@@ -611,7 +673,7 @@ public partial class DataGrid : ContentView
     bool EffectiveSortable(DataGridColumn col)
         => col.Sortable && this.SortMode != DataGridSortMode.None && col.HasValue;
 
-    void OnHeaderTapped(DataGridColumn col)
+    internal void OnHeaderTapped(DataGridColumn col)
     {
         if (!this.EffectiveSortable(col))
             return;
@@ -664,6 +726,7 @@ public partial class DataGrid : ContentView
     {
         this.ClearColumnDragCells();
         this.headerGrid.Children.Clear();
+        this.selectAllBox = null;
         this.headerGrid.ColumnDefinitions = this.BuildColumnDefinitions();
         this.headerWrapper.IsVisible = this.ShowColumnHeaders;
         if (!this.ShowColumnHeaders)
@@ -675,8 +738,18 @@ public partial class DataGrid : ContentView
 
         if (this.HasMultiSelect)
         {
-            var check = new CheckBox { HorizontalOptions = LayoutOptions.Center, VerticalOptions = LayoutOptions.Center };
-            check.CheckedChanged += (_, e) => this.ToggleSelectAll(e.Value);
+            var check = new CheckBox
+            {
+                HorizontalOptions = LayoutOptions.Center,
+                VerticalOptions = LayoutOptions.Center,
+                IsChecked = this.AllRowsInViewSelected
+            };
+            check.CheckedChanged += (_, e) =>
+            {
+                if (!this.updatingSelectAll)
+                    this.ToggleSelectAll(e.Value);
+            };
+            this.selectAllBox = check;
             this.NamePart(check, SelectAllAutomationIdSuffix);
             leading.Add(check);
         }
@@ -932,7 +1005,18 @@ public partial class DataGrid : ContentView
                     var width = this.ClampColumnWidth(col, startWidth + e.TotalX);
                     if (Math.Abs(width - col.Width.Value) < 0.5 && col.Width.IsAbsolute)
                         break;
-                    col.Width = new GridLength(width);
+                    // The drag rebuilds the header itself and the rows once on release; letting the
+                    // column-change hook run a full rebuild (and a fresh CollectionView) per pan step
+                    // would make the drag crawl.
+                    this.suppressColumnChanges = true;
+                    try
+                    {
+                        col.Width = new GridLength(width);
+                    }
+                    finally
+                    {
+                        this.suppressColumnChanges = false;
+                    }
                     this.RebuildHeader();
                     break;
                 case GestureStatus.Completed:
@@ -1306,6 +1390,7 @@ public partial class DataGrid : ContentView
             : this.ResolveAlignment(column, column.HeaderAlignment);
 
     // ---------- Selection ----------
+    // The selection itself lives in DataGrid.Selection.cs; this is only the tap that drives it.
     void OnRowTapped(DataGridRow row)
     {
         if (this.ExpandOnRowTap && this.ExpansionEnabled)
@@ -1324,69 +1409,14 @@ public partial class DataGrid : ContentView
         switch (this.SelectionMode)
         {
             case DataGridSelectionMode.Single:
-                foreach (var r in this.dataRows)
-                    r.IsSelected = ReferenceEquals(r, row);
+                this.SelectOnly(row.Data);
                 break;
 
             case DataGridSelectionMode.Multiple:
+                // Raises OnRowPropertyChanged, which records it - the same path the row checkbox takes.
                 row.IsSelected = !row.IsSelected;
                 break;
         }
-    }
-
-    void OnRowPropertyChanged(object? sender, PropertyChangedEventArgs e)
-    {
-        if (e.PropertyName == nameof(DataGridRow.IsSelected) && !this.syncingSelection)
-            this.SyncSelectionFromRows();
-    }
-
-    void SyncSelectionFromRows()
-    {
-        this.syncingSelection = true;
-        try
-        {
-            var selectedData = this.dataRows.Where(r => r.IsSelected).Select(r => r.Data).ToList();
-
-            if (this.SelectedItems is { } list)
-            {
-                list.Clear();
-                foreach (var item in selectedData)
-                    list.Add(item);
-            }
-
-            this.SelectedItem = selectedData.Count > 0 ? selectedData[0] : null;
-
-            this.SelectionChanged?.Invoke(this, new DataGridSelectionChangedEventArgs(selectedData));
-            if (this.SelectionChangedCommand?.CanExecute(selectedData) == true)
-                this.SelectionChangedCommand.Execute(selectedData);
-        }
-        finally
-        {
-            this.syncingSelection = false;
-        }
-    }
-
-    void OnSelectedItemChanged(object? newValue)
-    {
-        if (this.syncingSelection || this.SelectionMode != DataGridSelectionMode.Single)
-            return;
-
-        this.syncingSelection = true;
-        try
-        {
-            foreach (var row in this.dataRows)
-                row.IsSelected = ReferenceEquals(row.Data, newValue);
-        }
-        finally
-        {
-            this.syncingSelection = false;
-        }
-    }
-
-    void ToggleSelectAll(bool select)
-    {
-        foreach (var row in this.dataRows)
-            row.IsSelected = select;
     }
 
     // ---------- Pager ----------
@@ -1440,7 +1470,7 @@ public partial class DataGrid : ContentView
         return button;
     }
 
-    void GoToPage(int page)
+    internal void GoToPage(int page)
     {
         this.currentPage = Math.Clamp(page, 0, this.TotalPages - 1);
         this.Reload();

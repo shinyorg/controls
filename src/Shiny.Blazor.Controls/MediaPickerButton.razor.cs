@@ -22,6 +22,13 @@ public partial class MediaPickerButton : IAsyncDisposable
     bool viewerOpen;
     string? viewerSource;
     bool showChooser;
+
+    /// <summary>Whether the Gallery / Camera menu is open - for tests, which cannot click the add button.</summary>
+    internal bool ChooserOpen
+    {
+        get => showChooser;
+        set => showChooser = value;
+    }
     bool nativeChooser;
     bool permissionDenied;
     bool editing;
@@ -57,8 +64,14 @@ public partial class MediaPickerButton : IAsyncDisposable
 
     /// <summary>Space between thumbnails in the inline carousel, in pixels. Default 12.</summary>
     [Parameter] public double ItemSpacing { get; set; } = 12;
+    /// <summary>The gallery choice in the Gallery / Camera menu shown when both are allowed. Default "Choose from Gallery".</summary>
     [Parameter] public string GalleryActionText { get; set; } = "Choose from Gallery";
+
+    /// <summary>The camera choice in the Gallery / Camera menu shown when both are allowed. Default "Take Photo".</summary>
     [Parameter] public string CameraActionText { get; set; } = "Take Photo";
+
+    /// <summary>The button that dismisses the Gallery / Camera menu without picking. Default "Cancel".</summary>
+    [Parameter] public string CancelActionText { get; set; } = "Cancel";
 
     /// <summary>
     /// Where each photo is posted as multipart form data, by the browser itself. Set it and the bytes

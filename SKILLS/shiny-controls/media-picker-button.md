@@ -67,7 +67,7 @@ ObservableCollection<MediaPickerItem> photos = new();   // Shiny.Maui.Controls.M
 | `AddButtonText` | `string` | "➕ Add Photo" | Text on the add trigger (Blazor: also the accessible name when `AddButtonTemplate` is set) |
 | `AddButtonTemplate` | `DataTemplate?` / `RenderFragment?` | `null` | Replaces the dashed add trigger; still hides at `MaxPhotos`. Visuals only: the template is the tap target (MAUI — a `Button` inside swallows the tap) or sits inside a `<button>` (Blazor — no nested buttons/links) |
 | `ItemSpacing` | `double` | `0` (MAUI) / `12` (Blazor) | Space between thumbnails in the inline carousel |
-| `GalleryActionText` / `CameraActionText` | `string` | "Choose from Gallery" / "Take Photo" | Chooser labels |
+| `GalleryActionText` / `CameraActionText` / `CancelActionText` | `string` | "Choose from Gallery" / "Take Photo" / "Cancel" | Labels of the gallery/camera chooser (bindable on MAUI) - set all three to localize it; nothing in the chooser is hard-coded |
 | `UseFeedback` | `bool` (MAUI) | `true` | Haptic/sound feedback on actions |
 
 ## Events / Callbacks

@@ -403,6 +403,15 @@ Rules that matter:
   rebuilt every row and re-added them one by one, which is quadratic and stalled the AppKit head (whose
   CollectionView reloads on each change) for seconds with a few thousand items. Rows therefore appear one
   dispatcher turn after the change, not synchronously inside it.
+- **Selection is kept by item** (both hosts): it survives sort, filter, paging, expand and an items
+  refresh, and keeps items filtered out of view or on other pages (MudBlazor-style). An item removed from
+  the source leaves the selection (not for `ServerData`). A rebuild raises no selection event; each real
+  change raises one. The select-all checkbox adds/removes the rows in view only. MAUI: bind
+  `SelectedItems="{Binding Selected}"` to an `ObservableCollection<object>` - the grid writes into that
+  same instance, and adding/removing items in it (or assigning a new list) selects them.
+- **Columns can change at runtime** (both hosts): toggle `IsVisible` (MAUI) / `Hidden` (Blazor), change
+  `Width`, `Frozen`, `Title` or formatting, or add/remove/move columns - header and rows are rebuilt
+  together. Binding `IsVisible="{Binding ShowAge}"` on a MAUI column is the way to offer a column picker.
 - **Sorting**: click/tap a header to cycle asc → desc → none. In `Multiple` mode each header adds to the
   sort with an order badge.
 - **Filtering**: `Menu` shows a per-column filter popup (type-aware operators); `Row` shows inline

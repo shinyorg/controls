@@ -12,19 +12,36 @@
         <Label Grid.Row="0" Text="{Binding StatusMessage}" FontSize="13" TextColor="Gray"
                AutomationId="DataGridStatus" />
 
-        <HorizontalStackLayout Grid.Row="1" Spacing="8" VerticalOptions="Center">
-            <Label Text="Freeze first column" FontSize="13" VerticalOptions="Center" />
-            <Switch IsToggled="{Binding FreezeFirstColumn, Mode=TwoWay}"
-                    AutomationId="FreezeColumnSwitch" />
-        </HorizontalStackLayout>
+        <FlexLayout Grid.Row="1" Wrap="Wrap" AlignItems="Center">
+            <HorizontalStackLayout Spacing="8" Margin="0,0,16,4" VerticalOptions="Center">
+                <Label Text="Freeze first column" FontSize="13" VerticalOptions="Center" />
+                <Switch IsToggled="{Binding FreezeFirstColumn, Mode=TwoWay}"
+                        AutomationId="FreezeColumnSwitch" />
+            </HorizontalStackLayout>
+            <!-- Flips DataGridColumn.IsVisible on a live grid: the header and the rows are rebuilt
+                 together, so the remaining columns stay lined up. -->
+            <HorizontalStackLayout Spacing="8" Margin="0,0,16,4" VerticalOptions="Center">
+                <Label Text="Show Age column" FontSize="13" VerticalOptions="Center" />
+                <Switch IsToggled="{Binding ShowAge, Mode=TwoWay}"
+                        AutomationId="ShowAgeSwitch" />
+            </HorizontalStackLayout>
+            <!-- Multiple selection is kept by item: select a few rows, then sort, filter or page -
+                 they stay selected, including the ones you can no longer see. -->
+            <HorizontalStackLayout Spacing="8" Margin="0,0,16,4" VerticalOptions="Center">
+                <Label Text="Multi-select" FontSize="13" VerticalOptions="Center" />
+                <Switch IsToggled="{Binding MultiSelect, Mode=TwoWay}"
+                        AutomationId="MultiSelectSwitch" />
+            </HorizontalStackLayout>
+        </FlexLayout>
 
         <!-- HorizontalScroll puts the header, rows and footer in one sideways scroller, which is
              what makes freezing meaningful: the pinned columns stay put while the rest slides. -->
         <shiny:DataGrid Grid.Row="2"
                         AutomationId="PeopleGrid"
                         ItemsSource="{Binding People}"
-                        SelectionMode="Single"
+                        SelectionMode="{Binding SelectionMode}"
                         SelectedItem="{Binding SelectedItem, Mode=TwoWay}"
+                        SelectedItems="{Binding SelectedPeople}"
                         SortMode="Multiple"
                         FilterMode="Menu"
                         Groupable="True"
@@ -78,7 +95,8 @@
                                   MinWidth="90" MaxWidth="260" />
             <shiny:DataGridColumn Title="Last" PropertyName="LastName" Width="1.2*" />
             <shiny:DataGridColumn Title="Age" PropertyName="Age" Width="0.6*"
-                                  MinWidth="60" MaxWidth="110" />
+                                  MinWidth="60" MaxWidth="110"
+                                  IsVisible="{Binding ShowAge}" />
             <!-- WidthPercent wins over Width. Under HorizontalScroll it is a percentage of the
                  scroller's own width, so percentages past 100 are what make the grid scroll. -->
             <shiny:DataGridColumn Title="Department" PropertyName="Department" WidthPercent="30" />

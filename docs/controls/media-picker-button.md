@@ -24,6 +24,7 @@ A button that adds photos from the gallery and/or camera, compresses/re-encodes 
 | AllowCamera | bool | true | Offer "take photo" (chooser shown when both are enabled; on Blazor on iPhone/iPad the browser's own library/camera/files sheet is used instead) |
 | AllowPhotoEdit | bool | false | Show an Edit button that opens the ImageEditor |
 | PermissionDeniedText | string | "Permission denied…" | Shown when camera/gallery access is denied |
+| GalleryActionText / CameraActionText / CancelActionText | string | "Choose from Gallery" / "Take Photo" / "Cancel" | Labels of the gallery/camera menu shown when both sources are allowed (bindable on MAUI) |
 | NoImagesTemplate | DataTemplate? | null | Shown when there are no photos yet |
 | ShowAsCarouselInView | bool | true | Inline carousel (true) vs compact preview + pinch/zoom overlay (false) |
 | MaxPhotos | int | 1 | Maximum photos (added one at a time) |

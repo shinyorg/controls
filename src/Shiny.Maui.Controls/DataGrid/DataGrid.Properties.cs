@@ -17,7 +17,7 @@ public partial class DataGrid
         nameof(SelectionMode), typeof(DataGridSelectionMode), typeof(DataGrid), DataGridSelectionMode.None,
         propertyChanged: (b, _, _) => StyleGuard.WhenReady(b, typeof(DataGrid), () =>
             {
-                ((DataGrid)b).RebuildAll();
+                ((DataGrid)b).OnSelectionModeChanged();
             }));
 
     public static readonly BindableProperty SelectedItemProperty = BindableProperty.Create(
@@ -28,7 +28,11 @@ public partial class DataGrid
             }));
 
     public static readonly BindableProperty SelectedItemsProperty = BindableProperty.Create(
-        nameof(SelectedItems), typeof(IList), typeof(DataGrid), null, BindingMode.TwoWay);
+        nameof(SelectedItems), typeof(IList), typeof(DataGrid), null, BindingMode.TwoWay,
+        propertyChanged: (b, _, n) => StyleGuard.WhenReady(b, typeof(DataGrid), () =>
+            {
+                ((DataGrid)b).OnSelectedItemsChanged((IList?)n);
+            }));
 
     public static readonly BindableProperty DenseProperty = BindableProperty.Create(
         nameof(Dense), typeof(bool), typeof(DataGrid), false,
@@ -208,6 +212,15 @@ public partial class DataGrid
         set => this.SetValue(SelectedItemProperty, value);
     }
 
+    /// <summary>
+    /// The selected items (<see cref="DataGridSelectionMode.Multiple"/>), written back in the order they
+    /// were selected. The selection is kept by item - not by row - so it survives sorting, filtering,
+    /// paging and refreshes, and it still holds items that are filtered out of view or sit on another
+    /// page. An item removed from <see cref="ItemsSource"/> leaves it. Items are matched with
+    /// <see cref="object.Equals(object?)"/>, the same as <see cref="ExpandRow"/>. Assigning a list (or
+    /// changing an <see cref="System.Collections.Specialized.INotifyCollectionChanged"/> one) selects
+    /// exactly its items.
+    /// </summary>
     public IList? SelectedItems
     {
         get => (IList?)this.GetValue(SelectedItemsProperty);

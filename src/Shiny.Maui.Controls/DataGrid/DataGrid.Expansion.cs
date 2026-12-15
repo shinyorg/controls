@@ -539,7 +539,10 @@ public partial class DataGrid
             HasDetail = this.HasRowDetail && (this.IsRowExpandable?.Invoke(item) ?? true),
             IsExpanded = this.IsRowExpanded(item),
             IsLoadingChildren = this.loadingChildren.Contains(item),
-            IsLoadingDetail = this.loadingDetails.Contains(item)
+            IsLoadingDetail = this.loadingDetails.Contains(item),
+            // From the grid's own selection, not the previous row object: rows are rebuilt on every
+            // sort, filter and page turn, and a fresh row used to start unselected (DataGrid.Selection.cs).
+            IsSelected = this.IsItemSelected(item)
         };
         row.PropertyChanged += this.OnRowPropertyChanged;
         return row;

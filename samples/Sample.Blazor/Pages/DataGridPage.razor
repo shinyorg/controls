@@ -22,12 +22,16 @@
             </select>
         </label>
         <label class="toggle-row"><span>Loading</span><input type="checkbox" @bind="loading" /></label>
+        @* Hiding a column at runtime re-renders the header and the rows together. *@
+        <label class="toggle-row"><span>Show Age column</span><input type="checkbox" @bind="showAge" /></label>
     </div>
 </section>
 
 <section class="demo-section">
     <h2>Full-featured data grid</h2>
-    <p>Multi-sort (click headers), filter menus, grouping (⊞ icon), paging, and form editing (click a row).</p>
+    <p>Multi-sort (click headers), filter menus, grouping (⊞ icon), paging, and form editing (click a row).
+       With Multiple selection, tick a few rows and then sort, filter or page: the selection is kept by item,
+       so it survives, rows out of view included.</p>
     <DataGrid TItem="Person"
               Items="people"
               SelectionMode="selectionMode"
@@ -44,7 +48,7 @@
         <Columns>
             <PropertyColumn Property="x => x.FirstName" Title="First" />
             <PropertyColumn Property="x => x.LastName" Title="Last" />
-            <PropertyColumn Property="x => x.Age" Format="N0" />
+            <PropertyColumn Property="x => x.Age" Format="N0" Hidden="!showAge" />
             <PropertyColumn Property="x => x.Department" />
             <PropertyColumn Property="x => x.Salary" Format="C0">
                 <FooterTemplate>Total: @people.Sum(p => p.Salary).ToString("C0")</FooterTemplate>
@@ -490,7 +494,7 @@
     DataGridExpandMode expandMode = DataGridExpandMode.Multiple;
     int frozenStart = 1, frozenEnd = 1;
     bool frozenMultiSelect;
-    bool dense, striped = true, bordered, hover = true, loading;
+    bool dense, striped = true, bordered, hover = true, loading, showAge = true;
     DataGridSelectionMode selectionMode = DataGridSelectionMode.Multiple;
     DataGridFilterMode filterMode = DataGridFilterMode.Menu;
     DataGridEditMode editMode = DataGridEditMode.Form;
@@ -576,7 +580,9 @@
     }
 
     void OnSelectionChanged(IReadOnlyCollection<Person> selected)
-        => status = $"{selected.Count} selected";
+        => status = selected.Count == 0
+            ? "Nothing selected"
+            : $"{selected.Count} selected: {string.Join(", ", selected.Select(p => p.FirstName))}";
 
     void OnSaved(Person p) => status = $"Saved {p.FirstName} {p.LastName}";
 

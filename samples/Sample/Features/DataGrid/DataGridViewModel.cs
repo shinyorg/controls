@@ -1,6 +1,7 @@
 using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using Shiny.Maui.Controls;
+using Shiny.Maui.Controls.DataGrid;
 
 using Shiny;
 
@@ -21,6 +22,35 @@ public partial class DataGridViewModel : ObservableObject
 
     /// <summary>DataGrid.FrozenColumns takes a count, the demo toggle is a switch.</summary>
     public int FrozenCount => this.FreezeFirstColumn ? 1 : 0;
+
+    /// <summary>Bound to the Age column's IsVisible - hiding it at runtime rebuilds header and rows together.</summary>
+    [ObservableProperty]
+    bool showAge = true;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(SelectionMode))]
+    bool multiSelect;
+
+    public DataGridSelectionMode SelectionMode
+        => this.MultiSelect ? DataGridSelectionMode.Multiple : DataGridSelectionMode.Single;
+
+    /// <summary>
+    /// The grid writes its multiple selection back here. It is kept by item, so it survives a sort, a
+    /// filter or a page turn and still holds rows that are out of view.
+    /// </summary>
+    public ObservableCollection<object> SelectedPeople { get; } = new();
+
+    public DataGridViewModel()
+        => this.SelectedPeople.CollectionChanged += (_, _) =>
+        {
+            if (this.MultiSelect)
+                this.StatusMessage = this.SelectedPeople.Count == 0
+                    ? "Tick rows, then sort or page - the selection stays"
+                    : $"{this.SelectedPeople.Count} selected: {string.Join(", ", this.SelectedPeople.OfType<Person>().Select(p => p.FirstName))}";
+        };
+
+    partial void OnMultiSelectChanged(bool value)
+        => this.StatusMessage = value ? "Tick rows, then sort or page - the selection stays" : "Tap a row to select";
 
     public ObservableCollection<Person> People { get; } =
     [

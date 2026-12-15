@@ -280,6 +280,34 @@ which you set yourself to cover the grid while its own data loads.
 </shiny:DataGrid>
 ```
 
+## Selection
+
+- **Kept by item, not by row.** `SelectionMode="Multiple"` (MAUI: `SelectedItems`, `SelectionChanged`,
+  `SelectionChangedCommand`; Blazor: `SelectedItems`/`SelectedItemsChanged`) tracks the selected *items*,
+  matched with `Equals`, so the selection survives sorting, filtering, re-filtering, paging, expanding
+  and an `ItemsSource` refresh. Items that are filtered out of view or sit on another page stay
+  selected, the way MudBlazor's grid does. Single selection is kept the same way.
+- **Removed items leave it.** An item removed from the source (or a new source without it) drops out of
+  the selection, and that one change is reported. Server data (`ServerData`) is never pruned: the grid
+  only ever sees one page of it.
+- **Events are real changes only.** A rebuild (sort, filter, page, refresh) raises nothing; a tap,
+  checkbox, select-all or removal raises one event with the whole selection, in selection order.
+- **Select-all applies to the rows in view**: the header checkbox adds the current page's rows, or removes
+  them, and leaves everything else selected. It shows checked when every row in view is selected.
+- **MAUI two-way binding**: bind `SelectedItems` to an `ObservableCollection<object>` and the grid writes
+  the selection into it (same instance) after each change; assigning a list, or adding/removing items in
+  the bound collection, selects exactly those items. Fixed in 3.1.6: before, every rebuild started the
+  rows unselected and the next tap rewrote `SelectedItems` from the visible rows only.
+
+## Changing columns at runtime
+
+Change a column whenever you like: `IsVisible`, `Width`/`WidthPercent`/`MinWidth`/`MaxWidth`, `Frozen`,
+`Title`, the formatting properties, or the order and membership of `Columns`. The grid rebuilds the
+header and the rows together, so they always line up. On MAUI a `DataGridColumn` property set after
+layout used to go unnoticed (fixed in 3.1.6): hiding a column left its header in place while the rows
+dropped the cell, so headers sat over the wrong cells and the last columns came out empty. Blazor
+re-renders header and rows in one pass and never had the problem.
+
 ## Live collections
 
 - **Live collections**: an `ItemsSource` that raises `INotifyCollectionChanged` is followed, but a burst of

@@ -337,6 +337,7 @@ public class MediaPickerButton : ContentView
         set => SetValue(AddButtonTextProperty, value);
     }
 
+    /// <summary>The gallery choice in the Gallery / Camera action sheet. Default "Choose from Gallery".</summary>
     public static readonly BindableProperty GalleryActionTextProperty = BindableProperty.Create(
         nameof(GalleryActionText), typeof(string), typeof(MediaPickerButton), "Choose from Gallery");
     public string GalleryActionText
@@ -345,6 +346,7 @@ public class MediaPickerButton : ContentView
         set => SetValue(GalleryActionTextProperty, value);
     }
 
+    /// <summary>The camera choice in the Gallery / Camera action sheet. Default "Take Photo".</summary>
     public static readonly BindableProperty CameraActionTextProperty = BindableProperty.Create(
         nameof(CameraActionText), typeof(string), typeof(MediaPickerButton), "Take Photo");
     public string CameraActionText
@@ -352,6 +354,25 @@ public class MediaPickerButton : ContentView
         get => (string)GetValue(CameraActionTextProperty);
         set => SetValue(CameraActionTextProperty, value);
     }
+
+    /// <summary>
+    /// The button that dismisses the Gallery / Camera action sheet without picking (shown when both
+    /// <see cref="AllowGallery"/> and <see cref="AllowCamera"/> are on). Default "Cancel".
+    /// </summary>
+    public static readonly BindableProperty CancelActionTextProperty = BindableProperty.Create(
+        nameof(CancelActionText), typeof(string), typeof(MediaPickerButton), "Cancel");
+    public string CancelActionText
+    {
+        get => (string)GetValue(CancelActionTextProperty);
+        set => SetValue(CancelActionTextProperty, value);
+    }
+
+    /// <summary>
+    /// Shows the Gallery / Camera menu: (page, cancel, buttons) to the choice, or null when dismissed.
+    /// A seam for tests - an action sheet needs a real window to appear in.
+    /// </summary>
+    internal Func<Page, string, string[], Task<string?>> ShowActionSheet { get; set; }
+        = (page, cancel, buttons) => page.DisplayActionSheetAsync(null, cancel, null, buttons);
 
     public static readonly BindableProperty UseFeedbackProperty = BindableProperty.Create(
         nameof(UseFeedback), typeof(bool), typeof(MediaPickerButton), true);
@@ -415,7 +436,7 @@ public class MediaPickerButton : ContentView
 
     #region Add / capture flow
 
-    async Task OnAddTappedAsync()
+    internal async Task OnAddTappedAsync()
     {
         HidePermissionMessage();
 
@@ -432,7 +453,7 @@ public class MediaPickerButton : ContentView
             if (page == null)
                 return;
 
-            var choice = await page.DisplayActionSheetAsync(null, "Cancel", null, this.GalleryActionText, this.CameraActionText);
+            var choice = await this.ShowActionSheet(page, this.CancelActionText, [this.GalleryActionText, this.CameraActionText]);
             if (choice == this.CameraActionText)
                 useCamera = true;
             else if (choice != this.GalleryActionText)

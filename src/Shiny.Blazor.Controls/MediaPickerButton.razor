@@ -68,7 +68,7 @@
             <div class="shiny-mediapicker-sheet" @onclick:stopPropagation="true">
                 <button type="button" @onclick="PickFromGalleryAsync">@GalleryActionText</button>
                 <button type="button" @onclick="CaptureFromCameraAsync">@CameraActionText</button>
-                <button type="button" class="shiny-mediapicker-sheet-cancel" @onclick="() => showChooser = false">Cancel</button>
+                <button type="button" class="shiny-mediapicker-sheet-cancel" @onclick="() => showChooser = false">@CancelActionText</button>
             </div>
         </div>
     }

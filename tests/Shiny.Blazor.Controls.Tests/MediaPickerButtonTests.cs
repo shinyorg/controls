@@ -21,7 +21,21 @@ public class MediaPickerButtonTests
         public ValueTask<TValue> InvokeAsync<TValue>(string identifier, CancellationToken cancellationToken, object?[]? args) => default;
     }
 
-    static async Task<string> RenderAsync(params (string Name, object? Value)[] parameters)
+    /// <summary>The picker with its Gallery / Camera menu already open, as after a tap on Add.</summary>
+    sealed class OpenMenuPicker : MediaPickerButton
+    {
+        protected override async Task OnParametersSetAsync()
+        {
+            await base.OnParametersSetAsync();
+            this.ChooserOpen = true;
+        }
+    }
+
+    static Task<string> RenderAsync(params (string Name, object? Value)[] parameters)
+        => RenderAsync<MediaPickerButton>(parameters);
+
+    static async Task<string> RenderAsync<TPicker>(params (string Name, object? Value)[] parameters)
+        where TPicker : MediaPickerButton
     {
         var services = new ServiceCollection();
         services.AddSingleton<ILoggerFactory>(NullLoggerFactory.Instance);
@@ -36,7 +50,7 @@ public class MediaPickerButtonTests
             foreach (var (name, value) in parameters)
                 values[name] = value;
 
-            var output = await renderer.RenderComponentAsync<MediaPickerButton>(ParameterView.FromDictionary(values));
+            var output = await renderer.RenderComponentAsync<TPicker>(ParameterView.FromDictionary(values));
             return System.Net.WebUtility.HtmlDecode(output.ToHtmlString());
         });
     }
@@ -119,5 +133,34 @@ public class MediaPickerButtonTests
         );
 
         html.ShouldNotContain("Snap one");
+    }
+
+
+    // ---- the Gallery / Camera menu ----
+
+    [Fact]
+    public async Task TheMenuKeepsItsEnglishDefaults()
+    {
+        var html = await RenderAsync<OpenMenuPicker>();
+
+        html.ShouldContain(">Choose from Gallery</button>");
+        html.ShouldContain(">Take Photo</button>");
+        html.ShouldMatch("shiny-mediapicker-sheet-cancel\"[^>]*>Cancel</button>");
+    }
+
+    /// <summary>"Cancel" was hard-coded in the markup, so a localized app showed it in English.</summary>
+    [Fact]
+    public async Task EveryMenuButtonCanBeRelabelled()
+    {
+        var html = await RenderAsync<OpenMenuPicker>(
+            ("GalleryActionText", "Galerie"),
+            ("CameraActionText", "Appareil photo"),
+            ("CancelActionText", "Annuler")
+        );
+
+        html.ShouldContain(">Galerie</button>");
+        html.ShouldContain(">Appareil photo</button>");
+        html.ShouldMatch("shiny-mediapicker-sheet-cancel\"[^>]*>Annuler</button>");
+        html.ShouldNotContain(">Cancel</button>");
     }
 }
