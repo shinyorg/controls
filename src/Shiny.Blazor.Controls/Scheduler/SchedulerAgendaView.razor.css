@@ -307,3 +307,49 @@
     justify-content: center;
     color: var(--shiny-color-on-surface-variant, #3B475B);
 }
+
+/* ---- all-day band per day (several days) ---- */
+.shiny-agenda-allday--columns {
+    display: grid;
+    padding: var(--shiny-spacing-1, 4px) 0;
+    gap: 0;
+    align-items: start;
+}
+
+.shiny-agenda-allday--columns .shiny-agenda-allday-label {
+    padding: calc(2px * var(--shiny-density-scale, 1)) var(--shiny-spacing-1, 4px);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.shiny-agenda-allday-list--day {
+    flex-direction: column;
+    flex-wrap: nowrap;
+    gap: calc(2px * var(--shiny-density-scale, 1));
+    padding: 0 calc(2px * var(--shiny-density-scale, 1));
+    min-width: 0;
+}
+
+.shiny-agenda-allday-list--day .shiny-agenda-allday-event {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* ---- event dots on the date pickers (ShowDatePickerEventDots) ---- */
+.shiny-agenda-date-dot {
+    width: 4px;
+    height: 4px;
+    margin: 2px auto 0;
+    border-radius: 50%;
+}
+
+.shiny-agenda-date-dot.has-events { background: var(--shiny-color-on-surface-variant, #3B475B); }
+
+.shiny-agenda-calendar-cell.has-events {
+    background-image: radial-gradient(circle, var(--shiny-color-on-surface-variant, #3B475B) 2px, transparent 2.5px);
+    background-size: 6px 6px;
+    background-repeat: no-repeat;
+    background-position: center bottom 1px;
+}

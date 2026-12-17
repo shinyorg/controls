@@ -39,6 +39,11 @@ public class SchedulerAgendaView : ContentView
     /// <summary>Appended to the view's <see cref="Element.AutomationId"/>, then the date as <c>yyyyMMdd</c>, to name each day's header label.</summary>
     public const string DayHeaderAutomationIdSuffix = "_DayHeader";
 
+    /// <summary>The default <see cref="TimelinePadding"/>: 10 over midnight and under the last hour.</summary>
+    // Declared before the bindable properties: static fields initialise in order, and
+    // TimelinePaddingProperty takes this as its default.
+    public static readonly Thickness DefaultTimelinePadding = new(0, 10, 0, 10);
+
     readonly Grid rootGrid;
     readonly AllDayEventsSection allDaySection;
     readonly DateCarouselPicker datePicker;
@@ -51,9 +56,13 @@ public class SchedulerAgendaView : ContentView
     readonly List<AgendaTimelinePanel> panels = [];
 
     readonly List<SchedulerEvent> loadedTimedEvents = [];
+    readonly List<SchedulerEvent> loadedAllDayEvents = [];
     readonly AgendaDragController dragController;
 
     CancellationTokenSource? loadCts;
+    CancellationTokenSource? dotsCts;
+    bool pendingInitialScroll;
+    double? pendingScrollY;
     IDispatcherTimer? timer;
     PinchGestureRecognizer? pinchGesture;
     PointerGestureRecognizer? pointerGesture;
@@ -80,7 +89,7 @@ public class SchedulerAgendaView : ContentView
         nameof(DaysToShow), typeof(int), typeof(SchedulerAgendaView), 1,
         propertyChanged: (b, _, _) => StyleGuard.WhenReady(b, typeof(SchedulerAgendaView), () =>
             {
-                ((SchedulerAgendaView)b).Rebuild();
+                ((SchedulerAgendaView)b).OpenDays();
             }));
 
     public static readonly BindableProperty ShowCarouselDatePickerProperty = BindableProperty.Create(
@@ -89,6 +98,73 @@ public class SchedulerAgendaView : ContentView
             {
                 ((SchedulerAgendaView)b).UpdateDatePickerVisibility();
             }));
+
+    public static readonly BindableProperty ShowDatePickerEventDotsProperty = BindableProperty.Create(
+        nameof(ShowDatePickerEventDots), typeof(bool), typeof(SchedulerAgendaView), false,
+        propertyChanged: (b, _, _) => StyleGuard.WhenReady(b, typeof(SchedulerAgendaView), () =>
+            {
+                ((SchedulerAgendaView)b).LoadEventDays();
+            }));
+
+    public static readonly BindableProperty FirstDayOfWeekProperty = BindableProperty.Create(
+        nameof(FirstDayOfWeek), typeof(DayOfWeek), typeof(SchedulerAgendaView), DayOfWeek.Sunday,
+        propertyChanged: (b, _, n) => StyleGuard.WhenReady(b, typeof(SchedulerAgendaView), () =>
+            {
+                var view = (SchedulerAgendaView)b;
+                view.calendarSheetPicker.FirstDayOfWeek = (DayOfWeek)n;
+                view.LoadEventDays();
+            }));
+
+    public static readonly BindableProperty ShowDayHeadersProperty = BindableProperty.Create(
+        nameof(ShowDayHeaders), typeof(bool), typeof(SchedulerAgendaView), true,
+        propertyChanged: (b, _, n) => StyleGuard.WhenReady(b, typeof(SchedulerAgendaView), () =>
+            {
+                ((SchedulerAgendaView)b).dayHeadersGrid.IsVisible = (bool)n;
+            }));
+
+    public static readonly BindableProperty DayHeaderFormatProperty = BindableProperty.Create(
+        nameof(DayHeaderFormat), typeof(string), typeof(SchedulerAgendaView), null,
+        propertyChanged: (b, _, _) => StyleGuard.WhenReady(b, typeof(SchedulerAgendaView), () =>
+            {
+                ((SchedulerAgendaView)b).BuildDayHeaders();
+            }));
+
+    public static readonly BindableProperty DayHeaderTextColorProperty = BindableProperty.Create(
+        nameof(DayHeaderTextColor), typeof(Color), typeof(SchedulerAgendaView), null,
+        propertyChanged: (b, _, _) => StyleGuard.WhenReady(b, typeof(SchedulerAgendaView), () =>
+            {
+                ((SchedulerAgendaView)b).BuildDayHeaders();
+            }));
+
+    public static readonly BindableProperty CurrentDayHeaderTextColorProperty = BindableProperty.Create(
+        nameof(CurrentDayHeaderTextColor), typeof(Color), typeof(SchedulerAgendaView), null,
+        propertyChanged: (b, _, _) => StyleGuard.WhenReady(b, typeof(SchedulerAgendaView), () =>
+            {
+                ((SchedulerAgendaView)b).BuildDayHeaders();
+            }));
+
+    public static readonly BindableProperty DayHeaderFontSizeProperty = BindableProperty.Create(
+        nameof(DayHeaderFontSize), typeof(double), typeof(SchedulerAgendaView), -1.0,
+        propertyChanged: (b, _, _) => StyleGuard.WhenReady(b, typeof(SchedulerAgendaView), () =>
+            {
+                ((SchedulerAgendaView)b).BuildDayHeaders();
+            }));
+
+    public static readonly BindableProperty TimelinePaddingProperty = BindableProperty.Create(
+        nameof(TimelinePadding), typeof(Thickness), typeof(SchedulerAgendaView), DefaultTimelinePadding,
+        propertyChanged: (b, _, _) => StyleGuard.WhenReady(b, typeof(SchedulerAgendaView), () =>
+            {
+                ((SchedulerAgendaView)b).ApplyTimelinePadding();
+            }));
+
+    public static readonly BindableProperty InitialScrollProperty = BindableProperty.Create(
+        nameof(InitialScroll), typeof(AgendaInitialScroll), typeof(SchedulerAgendaView), AgendaInitialScroll.CurrentTime);
+
+    public static readonly BindableProperty InitialScrollTimeProperty = BindableProperty.Create(
+        nameof(InitialScrollTime), typeof(TimeSpan), typeof(SchedulerAgendaView), TimeSpan.FromHours(8));
+
+    public static readonly BindableProperty InitialScrollOffsetProperty = BindableProperty.Create(
+        nameof(InitialScrollOffset), typeof(TimeSpan), typeof(SchedulerAgendaView), TimeSpan.FromHours(1));
 
     public static readonly BindableProperty DatePickerModeProperty = BindableProperty.Create(
         nameof(DatePickerMode), typeof(AgendaDatePickerMode), typeof(SchedulerAgendaView),
@@ -99,10 +175,25 @@ public class SchedulerAgendaView : ContentView
             }));
 
     public static readonly BindableProperty ShowCurrentTimeMarkerProperty = BindableProperty.Create(
-        nameof(ShowCurrentTimeMarker), typeof(bool), typeof(SchedulerAgendaView), true);
+        nameof(ShowCurrentTimeMarker), typeof(bool), typeof(SchedulerAgendaView), true,
+        propertyChanged: (b, _, _) => StyleGuard.WhenReady(b, typeof(SchedulerAgendaView), () =>
+            {
+                ((SchedulerAgendaView)b).UpdateTimeMarker();
+            }));
+
+    public static readonly BindableProperty CurrentTimeMarkerBehindEventsProperty = BindableProperty.Create(
+        nameof(CurrentTimeMarkerBehindEvents), typeof(bool), typeof(SchedulerAgendaView), false,
+        propertyChanged: (b, _, _) => StyleGuard.WhenReady(b, typeof(SchedulerAgendaView), () =>
+            {
+                ((SchedulerAgendaView)b).UpdateTimeMarker(reorder: true);
+            }));
 
     public static readonly BindableProperty EventItemTemplateProperty = BindableProperty.Create(
-        nameof(EventItemTemplate), typeof(DataTemplate), typeof(SchedulerAgendaView));
+        nameof(EventItemTemplate), typeof(DataTemplate), typeof(SchedulerAgendaView),
+        propertyChanged: (b, _, _) => StyleGuard.WhenReady(b, typeof(SchedulerAgendaView), () =>
+            {
+                ((SchedulerAgendaView)b).Relayout();
+            }));
 
     public static readonly BindableProperty DayPickerItemTemplateProperty = BindableProperty.Create(
         nameof(DayPickerItemTemplate), typeof(DataTemplate), typeof(SchedulerAgendaView),
@@ -113,7 +204,11 @@ public class SchedulerAgendaView : ContentView
             }));
 
     public static readonly BindableProperty LoaderTemplateProperty = BindableProperty.Create(
-        nameof(LoaderTemplate), typeof(DataTemplate), typeof(SchedulerAgendaView));
+        nameof(LoaderTemplate), typeof(DataTemplate), typeof(SchedulerAgendaView),
+        propertyChanged: (b, _, _) => StyleGuard.WhenReady(b, typeof(SchedulerAgendaView), () =>
+            {
+                ((SchedulerAgendaView)b).ResetLoader();
+            }));
 
     public static readonly BindableProperty CurrentTimeMarkerColorProperty = BindableProperty.Create(
         nameof(CurrentTimeMarkerColor), typeof(Color), typeof(SchedulerAgendaView), null,
@@ -123,16 +218,24 @@ public class SchedulerAgendaView : ContentView
             }));
 
     public static readonly BindableProperty TimezoneColorProperty = BindableProperty.Create(
-        nameof(TimezoneColor), typeof(Color), typeof(SchedulerAgendaView), null);
+        nameof(TimezoneColor), typeof(Color), typeof(SchedulerAgendaView), null,
+        propertyChanged: (b, _, _) => StyleGuard.WhenReady(b, typeof(SchedulerAgendaView), () =>
+            {
+                ((SchedulerAgendaView)b).Relayout();
+            }));
 
     public static readonly BindableProperty DefaultEventColorProperty = BindableProperty.Create(
-        nameof(DefaultEventColor), typeof(Color), typeof(SchedulerAgendaView), null);
+        nameof(DefaultEventColor), typeof(Color), typeof(SchedulerAgendaView), null,
+        propertyChanged: (b, _, _) => StyleGuard.WhenReady(b, typeof(SchedulerAgendaView), () =>
+            {
+                ((SchedulerAgendaView)b).Relayout();
+            }));
 
     public static readonly BindableProperty TimeSlotHeightProperty = BindableProperty.Create(
         nameof(TimeSlotHeight), typeof(double), typeof(SchedulerAgendaView), 60.0,
         propertyChanged: (b, _, _) => StyleGuard.WhenReady(b, typeof(SchedulerAgendaView), () =>
             {
-                ((SchedulerAgendaView)b).Rebuild();
+                ((SchedulerAgendaView)b).Relayout();
             }));
 
     public static readonly BindableProperty MinDateProperty = BindableProperty.Create(
@@ -160,21 +263,21 @@ public class SchedulerAgendaView : ContentView
         nameof(Use24HourTime), typeof(bool), typeof(SchedulerAgendaView), true,
         propertyChanged: (b, _, _) => StyleGuard.WhenReady(b, typeof(SchedulerAgendaView), () =>
             {
-                ((SchedulerAgendaView)b).Rebuild();
+                ((SchedulerAgendaView)b).Relayout();
             }));
 
     public static readonly BindableProperty SeparatorColorProperty = BindableProperty.Create(
         nameof(SeparatorColor), typeof(Color), typeof(SchedulerAgendaView), null,
         propertyChanged: (b, _, _) => StyleGuard.WhenReady(b, typeof(SchedulerAgendaView), () =>
             {
-                ((SchedulerAgendaView)b).Rebuild();
+                ((SchedulerAgendaView)b).Relayout();
             }));
 
     public static readonly BindableProperty ShowAdditionalTimezonesProperty = BindableProperty.Create(
         nameof(ShowAdditionalTimezones), typeof(bool), typeof(SchedulerAgendaView), false,
         propertyChanged: (b, _, _) => StyleGuard.WhenReady(b, typeof(SchedulerAgendaView), () =>
             {
-                ((SchedulerAgendaView)b).Rebuild();
+                ((SchedulerAgendaView)b).Relayout();
             }));
 
     public static readonly BindableProperty AllowEventDragProperty = BindableProperty.Create(
@@ -182,7 +285,7 @@ public class SchedulerAgendaView : ContentView
         propertyChanged: (b, _, _) => StyleGuard.WhenReady(b, typeof(SchedulerAgendaView), () =>
             {
                 ((SchedulerAgendaView)b).UpdateDragGestures();
-                ((SchedulerAgendaView)b).Rebuild();
+                ((SchedulerAgendaView)b).Relayout();
             }));
 
     public static readonly BindableProperty AllowEventResizeProperty = BindableProperty.Create(
@@ -190,7 +293,7 @@ public class SchedulerAgendaView : ContentView
         propertyChanged: (b, _, _) => StyleGuard.WhenReady(b, typeof(SchedulerAgendaView), () =>
             {
                 ((SchedulerAgendaView)b).UpdateDragGestures();
-                ((SchedulerAgendaView)b).Rebuild();
+                ((SchedulerAgendaView)b).Relayout();
             }));
 
     public static readonly BindableProperty DragSnapMinutesProperty = BindableProperty.Create(
@@ -212,14 +315,14 @@ public class SchedulerAgendaView : ContentView
         nameof(ShowLockedIndicator), typeof(bool), typeof(SchedulerAgendaView), true,
         propertyChanged: (b, _, _) => StyleGuard.WhenReady(b, typeof(SchedulerAgendaView), () =>
             {
-                ((SchedulerAgendaView)b).Rebuild();
+                ((SchedulerAgendaView)b).Relayout();
             }));
 
     public static readonly BindableProperty MinResizableEventHeightProperty = BindableProperty.Create(
         nameof(MinResizableEventHeight), typeof(double), typeof(SchedulerAgendaView), 48.0,
         propertyChanged: (b, _, _) => StyleGuard.WhenReady(b, typeof(SchedulerAgendaView), () =>
             {
-                ((SchedulerAgendaView)b).Rebuild();
+                ((SchedulerAgendaView)b).Relayout();
             }));
 
     internal static readonly BindablePropertyKey IsEventLockedPropertyKey = BindableProperty.CreateAttachedReadOnly(
@@ -239,6 +342,90 @@ public class SchedulerAgendaView : ContentView
     {
         get => (ISchedulerEventProvider?)GetValue(ProviderProperty);
         set => SetValue(ProviderProperty, value);
+    }
+
+    /// <summary>The space around the hours inside the scroller: room over midnight and under the last hour, or clear of a scroll bar that is always shown. Its left and right are kept by the day headings and the all-day band too, so they stay over their columns. Defaults to 10 top and bottom.</summary>
+    public Thickness TimelinePadding
+    {
+        get => (Thickness)GetValue(TimelinePaddingProperty);
+        set => SetValue(TimelinePaddingProperty, value);
+    }
+
+    /// <summary>Where the hours scroll to when a day is opened: first shown, or a new <see cref="SelectedDate"/> or <see cref="DaysToShow"/>. Never on <see cref="ReloadAsync"/> or as the current-time marker moves. Defaults to <see cref="AgendaInitialScroll.CurrentTime"/>.</summary>
+    public AgendaInitialScroll InitialScroll
+    {
+        get => (AgendaInitialScroll)GetValue(InitialScrollProperty);
+        set => SetValue(InitialScrollProperty, value);
+    }
+
+    /// <summary>The time of day <see cref="AgendaInitialScroll.Time"/> scrolls to, and where <see cref="AgendaInitialScroll.FirstEvent"/> and <see cref="AgendaInitialScroll.Auto"/> go when the shown days have no timed event. Defaults to 08:00.</summary>
+    public TimeSpan InitialScrollTime
+    {
+        get => (TimeSpan)GetValue(InitialScrollTimeProperty);
+        set => SetValue(InitialScrollTimeProperty, value);
+    }
+
+    /// <summary>How far above the current time or the first event the hours open, so what leads up to it shows. Not applied to <see cref="InitialScrollTime"/>. Defaults to an hour.</summary>
+    public TimeSpan InitialScrollOffset
+    {
+        get => (TimeSpan)GetValue(InitialScrollOffsetProperty);
+        set => SetValue(InitialScrollOffsetProperty, value);
+    }
+
+    /// <summary>Marks the days that have events on the built-in date picker (carousel or calendar sheet) with a dot. The picker's days are asked of the provider with one extra <see cref="ISchedulerEventProvider.GetEvents"/> call for its range. Off by default.</summary>
+    public bool ShowDatePickerEventDots
+    {
+        get => (bool)GetValue(ShowDatePickerEventDotsProperty);
+        set => SetValue(ShowDatePickerEventDotsProperty, value);
+    }
+
+    /// <summary>The first day of the week on the calendar sheet date picker. Defaults to Sunday, as <see cref="SchedulerCalendarView.FirstDayOfWeek"/> does.</summary>
+    public DayOfWeek FirstDayOfWeek
+    {
+        get => (DayOfWeek)GetValue(FirstDayOfWeekProperty);
+        set => SetValue(FirstDayOfWeekProperty, value);
+    }
+
+    /// <summary>Shows the heading over each day's column. On by default.</summary>
+    public bool ShowDayHeaders
+    {
+        get => (bool)GetValue(ShowDayHeadersProperty);
+        set => SetValue(ShowDayHeadersProperty, value);
+    }
+
+    /// <summary>The date format of each day's heading. Null uses <c>dddd, MMMM d, yyyy</c> for one day and <c>ddd, MMM d</c> for several.</summary>
+    public string? DayHeaderFormat
+    {
+        get => (string?)GetValue(DayHeaderFormatProperty);
+        set => SetValue(DayHeaderFormatProperty, value);
+    }
+
+    /// <summary>The colour of the day headings. Null follows the theme.</summary>
+    public Color? DayHeaderTextColor
+    {
+        get => (Color?)GetValue(DayHeaderTextColorProperty);
+        set => SetValue(DayHeaderTextColorProperty, value);
+    }
+
+    /// <summary>The colour of today's heading. Null uses <see cref="DayHeaderTextColor"/>.</summary>
+    public Color? CurrentDayHeaderTextColor
+    {
+        get => (Color?)GetValue(CurrentDayHeaderTextColorProperty);
+        set => SetValue(CurrentDayHeaderTextColorProperty, value);
+    }
+
+    /// <summary>The font size of the day headings. Zero or less (the default) uses 16 for one day and 12 for several.</summary>
+    public double DayHeaderFontSize
+    {
+        get => (double)GetValue(DayHeaderFontSizeProperty);
+        set => SetValue(DayHeaderFontSizeProperty, value);
+    }
+
+    /// <summary>Draws the current-time marker behind the events rather than over them, so it shows through washed event blocks without crossing their titles. Off by default.</summary>
+    public bool CurrentTimeMarkerBehindEvents
+    {
+        get => (bool)GetValue(CurrentTimeMarkerBehindEventsProperty);
+        set => SetValue(CurrentTimeMarkerBehindEventsProperty, value);
     }
 
     public DateOnly SelectedDate
@@ -471,16 +658,21 @@ public class SchedulerAgendaView : ContentView
             if (MaxDate.HasValue && date > MaxDate.Value) return;
             SelectedDate = date;
         };
+        // Paging the sheet to another month shows days the dots were not asked for.
+        calendarSheetPicker.RangeChanged = LoadEventDays;
 
         timeIndicator = new CurrentTimeIndicator();
         dayHeadersGrid = new Grid();
 
-        columnsGrid = new Grid { Padding = new Thickness(0, 10, 0, 10) };
+        columnsGrid = new Grid { Padding = DefaultTimelinePadding };
         scrollView = new ScrollView
         {
             Content = columnsGrid,
             Orientation = ScrollOrientation.Vertical
         };
+        // A scroll asked for before the hours have a size waits for one.
+        scrollView.SizeChanged += (_, _) => ApplyPendingScroll();
+        columnsGrid.SizeChanged += (_, _) => ApplyPendingScroll();
 
         dragController = new AgendaDragController(this, scrollView);
 
@@ -512,21 +704,17 @@ public class SchedulerAgendaView : ContentView
         HorizontalOptions = LayoutOptions.Fill;
         VerticalOptions = LayoutOptions.Fill;
         Content = rootGrid;
+        UpdateDatePickerVisibility();
+        pendingInitialScroll = true;
         Rebuild();
 
         AutomationIds.Link(this, datePicker, DatePickerAutomationIdSuffix);
         AutomationIds.Link(this, calendarSheetPicker, CalendarPickerAutomationIdSuffix);
         AutomationIds.Link(this, allDaySection, AllDayAutomationIdSuffix);
         AutomationIds.Track(this, NameDays);
-    
-
 
         // Last line: replays any styled property that was applied before the
-
-
         // children existed. See StyleGuard.
-
-
         StyleGuard.MarkReady(this, typeof(SchedulerAgendaView));
 
         // A handler is not disconnected when the view merely leaves the tree (a tab switch, a swapped
@@ -536,10 +724,9 @@ public class SchedulerAgendaView : ContentView
         {
             if (Handler != null)
                 StartTimer();
+            ApplyPendingScroll();
         };
         Unloaded += (_, _) => StopTimer();
-
-
     }
 
     protected override void OnHandlerChanged()
@@ -566,11 +753,25 @@ public class SchedulerAgendaView : ContentView
         timer = null;
     }
 
-    void UpdateTimeMarker()
+    /// <summary>
+    /// Moves the current-time marker to the minute, in place: nothing is rebuilt, nothing is asked of
+    /// the provider and the hours are not scrolled. Rebuilding every minute reloaded the events,
+    /// jumped a scrolled day back to now, and on the AppKit head (which never shows a view added
+    /// after the agenda is on screen) left the agenda blank.
+    /// </summary>
+    internal void UpdateTimeMarker(bool reorder = false)
     {
-        if (!ShowCurrentTimeMarker) return;
-        // Rebuild will reposition the marker
-        Rebuild();
+        var today = DateOnly.FromDateTime(ShinyTime.For(this).Today());
+        var panel = panels.FirstOrDefault(p => p.BuildDate == today);
+        if (panel is null)
+        {
+            if (timeIndicator.Parent is Layout holder)
+                holder.Remove(timeIndicator);
+            return;
+        }
+        if (reorder && timeIndicator.Parent is Layout parent)
+            parent.Remove(timeIndicator);
+        panel.PlaceTimeIndicator(timeIndicator, ShowCurrentTimeMarker, CurrentTimeMarkerBehindEvents);
     }
 
     void UpdateZoomGesture()
@@ -629,11 +830,22 @@ public class SchedulerAgendaView : ContentView
         }
     }
 
-    void OnProviderChanged() => LoadEvents();
-    void OnSelectedDateChanged()
+    void OnProviderChanged()
     {
-        datePicker.SelectedDate = SelectedDate;
-        calendarSheetPicker.SelectedDate = SelectedDate;
+        pendingInitialScroll = true;
+        LoadEvents();
+    }
+
+    void OnSelectedDateChanged() => OpenDays();
+
+    /// <summary>A new set of days: built again, their events asked for, and scrolled per <see cref="InitialScroll"/>.</summary>
+    void OpenDays()
+    {
+        pendingInitialScroll = true;
+        // The cached events are another range's; drawing them while the new ones load would put
+        // an overnight event on the wrong day for a moment.
+        loadedTimedEvents.Clear();
+        loadedAllDayEvents.Clear();
         Rebuild();
     }
 
@@ -646,7 +858,76 @@ public class SchedulerAgendaView : ContentView
         calendarSheetPicker.SelectedDate = SelectedDate;
         BuildDayHeaders();
         BuildColumns();
+        LayoutDays();
+        ShowAllDayEvents();
         LoadEvents();
+    }
+
+    /// <summary>
+    /// Builds the days again from the events already loaded, for a change to how they look (a
+    /// template, a colour, the hour's height): the provider is not asked again and the hours are not
+    /// scrolled.
+    /// </summary>
+    void Relayout()
+    {
+        dragController.Cancel(relayout: false);
+        BuildDayHeaders();
+        BuildColumns();
+        LayoutDays();
+        ShowAllDayEvents();
+    }
+
+    /// <summary>
+    /// Asks the provider for the shown days' events again and lays them out, without swapping the
+    /// provider, rebuilding the columns or scrolling: for when the events changed behind it.
+    /// </summary>
+    public Task ReloadAsync() => LoadEventsAsync();
+
+    /// <summary>Scrolls the hours so <paramref name="time"/> is at the top. Asked before the agenda has a size, it scrolls once it has one.</summary>
+    public Task ScrollToTimeAsync(TimeSpan time, bool animate = false)
+    {
+        var minutes = Math.Clamp(time.TotalMinutes, 0, AgendaGeometry.MinutesPerDay);
+        var y = AgendaGeometry.MinutesToY(minutes, TimeSlotHeight);
+        if (!CanScroll)
+        {
+            pendingScrollY = y;
+            return Task.CompletedTask;
+        }
+        pendingScrollY = null;
+        return scrollView.ScrollToAsync(0, y, animate);
+    }
+
+    bool CanScroll => scrollView.Handler != null && scrollView.Height > 0 && columnsGrid.Height > 0;
+
+    void ApplyPendingScroll()
+    {
+        if (pendingScrollY is not { } y || !CanScroll)
+            return;
+        pendingScrollY = null;
+        // Let the platform finish the layout that made it scrollable first.
+        Dispatcher.DispatchDelayed(TimeSpan.FromMilliseconds(50), () => _ = scrollView.ScrollToAsync(0, y, false));
+    }
+
+    /// <summary>Scrolls to where <see cref="InitialScroll"/> says, once per day opened.</summary>
+    void ScrollToInitial()
+    {
+        if (!pendingInitialScroll)
+            return;
+        pendingInitialScroll = false;
+
+        var time = ShinyTime.For(this);
+        var isToday = SelectedDate == DateOnly.FromDateTime(time.Today());
+        var last = SelectedDate.AddDays(DaysToShow - 1);
+        var first = loadedTimedEvents
+            .Select(e => e.Start.LocalDateTime)
+            .Where(start => DateOnly.FromDateTime(start) >= SelectedDate && DateOnly.FromDateTime(start) <= last)
+            .Select(start => (double?)start.TimeOfDay.TotalMinutes)
+            .Min();
+
+        var minutes = AgendaGeometry.InitialScrollMinutes(
+            InitialScroll, isToday, time.LocalNow().TimeOfDay.TotalMinutes, first, InitialScrollTime, InitialScrollOffset);
+        if (minutes is { } target)
+            _ = ScrollToTimeAsync(TimeSpan.FromMinutes(target));
     }
 
     int timeColumnCount;
@@ -656,13 +937,15 @@ public class SchedulerAgendaView : ContentView
         dayHeadersGrid.Children.Clear();
         dayHeadersGrid.ColumnDefinitions.Clear();
         dayHeaders.Clear();
+        dayHeadersGrid.IsVisible = ShowDayHeaders;
+        dayHeadersGrid.Padding = new Thickness(TimelinePadding.Left, 0, TimelinePadding.Right, 0);
 
         var showTz = ShowAdditionalTimezones && AdditionalTimezones.Count > 0;
         var localTz = TimeZoneInfo.Local;
         var localAbbr = GetTimezoneAbbreviation(localTz);
 
         // Local tz header — only show label when additional timezones are visible
-        dayHeadersGrid.ColumnDefinitions.Add(new ColumnDefinition(new GridLength(56)));
+        dayHeadersGrid.ColumnDefinitions.Add(new ColumnDefinition(new GridLength(TimeColumnWidth)));
         if (showTz)
         {
             var localAbbrLabel = new Label
@@ -680,7 +963,7 @@ public class SchedulerAgendaView : ContentView
             // Additional tz headers
             for (var t = 0; t < AdditionalTimezones.Count; t++)
             {
-                dayHeadersGrid.ColumnDefinitions.Add(new ColumnDefinition(new GridLength(56)));
+                dayHeadersGrid.ColumnDefinitions.Add(new ColumnDefinition(new GridLength(TimeColumnWidth)));
                 var tz = AdditionalTimezones[t];
                 var abbr = GetTimezoneAbbreviation(tz);
                 var abbrLabel = new Label
@@ -700,27 +983,45 @@ public class SchedulerAgendaView : ContentView
         timeColumnCount = 1 + (showTz ? AdditionalTimezones.Count : 0);
 
         // Day headers
+        var today = DateOnly.FromDateTime(ShinyTime.For(this).Today());
+        var format = DayHeaderFormat ?? (DaysToShow > 1 ? DefaultMultiDayHeaderFormat : DefaultDayHeaderFormat);
+        var fontSize = DayHeaderFontSize > 0 ? DayHeaderFontSize : DaysToShow > 1 ? 12 : 16;
         for (var i = 0; i < DaysToShow; i++)
         {
             dayHeadersGrid.ColumnDefinitions.Add(new ColumnDefinition(GridLength.Star));
-            var date = SelectedDate.AddDays(i).ToDateTime(TimeOnly.MinValue);
+            var day = SelectedDate.AddDays(i);
+            var date = day.ToDateTime(TimeOnly.MinValue);
 
             var headerLabel = new Label
             {
-                Text = date.ToString("dddd, MMMM d, yyyy"),
-                FontSize = DaysToShow > 1 ? 12 : 16,
+                Text = date.ToString(format),
+                FontSize = fontSize,
                 FontAttributes = FontAttributes.Bold,
                 Padding = new Thickness(8, 8),
                 HorizontalTextAlignment = DaysToShow > 1 ? TextAlignment.Center : TextAlignment.Start,
                 LineBreakMode = LineBreakMode.TailTruncation,
                 MaxLines = 1
             };
+            var color = day == today ? CurrentDayHeaderTextColor ?? DayHeaderTextColor : DayHeaderTextColor;
+            if (color is null)
+                headerLabel.SetDynamicResource(Label.TextColorProperty, ShinyThemeKeys.Color.OnSurface);
+            else
+                headerLabel.TextColor = color;
 
             dayHeadersGrid.Add(headerLabel, timeColumnCount + i);
             dayHeaders.Add(headerLabel);
         }
         NameDays();
     }
+
+    /// <summary>The day heading's format for one day, when <see cref="DayHeaderFormat"/> is not set.</summary>
+    public const string DefaultDayHeaderFormat = "dddd, MMMM d, yyyy";
+
+    /// <summary>The day headings' format for several days, short enough to fit a column, when <see cref="DayHeaderFormat"/> is not set.</summary>
+    public const string DefaultMultiDayHeaderFormat = "ddd, MMM d";
+
+    /// <summary>The width of the column of hours (and of each additional timezone's).</summary>
+    internal const double TimeColumnWidth = 56;
 
     readonly List<Label> dayHeaders = [];
 
@@ -733,11 +1034,19 @@ public class SchedulerAgendaView : ContentView
             AutomationIds.Set(panels[i], SchedulerAutomationIds.For(this, DayColumnAutomationIdSuffix, SchedulerAutomationIds.DateKey(SelectedDate.AddDays(i))));
     }
 
+    void ApplyTimelinePadding()
+    {
+        columnsGrid.Padding = TimelinePadding;
+        dayHeadersGrid.Padding = new Thickness(TimelinePadding.Left, 0, TimelinePadding.Right, 0);
+        ShowAllDayEvents();
+    }
+
     void BuildColumns()
     {
         columnsGrid.Children.Clear();
         columnsGrid.ColumnDefinitions.Clear();
         columnsGrid.RowDefinitions.Clear();
+        columnsGrid.Padding = TimelinePadding;
         panels.Clear();
 
         var showTz = ShowAdditionalTimezones && AdditionalTimezones.Count > 0;
@@ -746,9 +1055,9 @@ public class SchedulerAgendaView : ContentView
         var timeFormat = Use24HourTime ? "HH:mm" : "h tt";
 
         // Match column structure: [local time] [extra tz...] [day panels...]
-        columnsGrid.ColumnDefinitions.Add(new ColumnDefinition(new GridLength(56)));
+        columnsGrid.ColumnDefinitions.Add(new ColumnDefinition(new GridLength(TimeColumnWidth)));
         foreach (var _ in extraTzs)
-            columnsGrid.ColumnDefinitions.Add(new ColumnDefinition(new GridLength(56)));
+            columnsGrid.ColumnDefinitions.Add(new ColumnDefinition(new GridLength(TimeColumnWidth)));
         for (var i = 0; i < DaysToShow; i++)
             columnsGrid.ColumnDefinitions.Add(new ColumnDefinition(GridLength.Star));
 
@@ -763,7 +1072,6 @@ public class SchedulerAgendaView : ContentView
             var lbl = new Label
             {
                 Text = new TimeOnly(hour, 0).ToString(timeFormat),
-                TextColor = TimezoneColor,
                 VerticalTextAlignment = TextAlignment.Center,
                 HorizontalTextAlignment = TextAlignment.End,
                 Padding = new Thickness(0, 0, 8, 0),
@@ -771,6 +1079,11 @@ public class SchedulerAgendaView : ContentView
                 VerticalOptions = LayoutOptions.Start,
                 HeightRequest = 16
             }.WithFontSize(ShinyThemeKeys.Type.LabelSmallSize);
+            // Null follows the theme, as the timeline panel's own hour labels do.
+            if (TimezoneColor is null)
+                lbl.SetDynamicResource(Label.TextColorProperty, ShinyThemeKeys.Color.OnSurfaceVariant);
+            else
+                lbl.TextColor = TimezoneColor;
             columnsGrid.Add(lbl, 0, hour);
 
             for (var t = 0; t < extraTzs.Count; t++)
@@ -843,6 +1156,12 @@ public class SchedulerAgendaView : ContentView
 
     async void LoadEvents()
     {
+        // These loaders are fire-and-forget, so LoadEventsAsync never throws (see there).
+        await LoadEventsAsync();
+    }
+
+    async Task LoadEventsAsync()
+    {
         if (Provider == null) return;
 
         loadCts?.Cancel();
@@ -862,22 +1181,23 @@ public class SchedulerAgendaView : ContentView
             var events = await Provider.GetEvents(start, end);
             if (token.IsCancellationRequested) return;
 
-            var allDayEvents = events.Where(e => e.IsAllDay).ToList();
-            allDaySection.SetEvents(allDayEvents, EventItemTemplate, OnEventTapped);
-
+            loadedAllDayEvents.Clear();
+            loadedAllDayEvents.AddRange(events.Where(e => e.IsAllDay));
             loadedTimedEvents.Clear();
             loadedTimedEvents.AddRange(events.Where(e => !e.IsAllDay));
+            ShowAllDayEvents();
             LayoutDays();
 
-            ScrollToCurrentTime();
+            ScrollToInitial();
+            LoadEventDays();
         }
-        catch (TaskCanceledException) { }
+        catch (OperationCanceledException) { }
         catch (Exception ex)
         {
-            // These loaders are `async void`, so anything escaping here is posted to the sync
-            // context and terminates the process - including an exception from the consumer's
-            // ISchedulerEventProvider. Surface it for debugging and leave the view usable rather
-            // than taking the host app down.
+            // The loaders run fire-and-forget (async void), so anything escaping here is posted to
+            // the sync context and terminates the process - including an exception from the
+            // consumer's ISchedulerEventProvider. Surface it for debugging and leave the view usable
+            // rather than taking the host app down.
             System.Diagnostics.Debug.WriteLine($"[Shiny.Scheduler] load failed: {ex}");
         }
         finally
@@ -887,18 +1207,71 @@ public class SchedulerAgendaView : ContentView
         }
     }
 
+    void ShowAllDayEvents()
+        => allDaySection.SetEvents(
+            loadedAllDayEvents,
+            EventItemTemplate,
+            OnEventTapped,
+            SelectedDate,
+            DaysToShow,
+            TimeColumnWidth * timeColumnCount,
+            TimelinePadding,
+            DefaultEventColor);
+
     void LayoutDays()
     {
         for (var i = 0; i < DaysToShow && i < panels.Count; i++)
         {
             var date = SelectedDate.AddDays(i);
+            // An event ending at exactly midnight is over before the next day starts (AgendaGeometry.LastDay).
             var dayEvents = loadedTimedEvents
-                .Where(e => DateOnly.FromDateTime(e.Start.LocalDateTime) <= date &&
-                            DateOnly.FromDateTime(e.End.LocalDateTime) >= date)
+                .Where(e => AgendaGeometry.OccursOn(e.Start, e.End, date))
                 .ToList();
 
-            var indicator = i == 0 ? timeIndicator : null;
-            panels[i].Build(date, dayEvents, indicator, ShowCurrentTimeMarker);
+            // Every panel is offered the marker; only the one showing today takes it.
+            panels[i].Build(date, dayEvents, timeIndicator, ShowCurrentTimeMarker, CurrentTimeMarkerBehindEvents);
+        }
+        // The marker is re-adopted only by a panel showing today: if none does, it must not stay
+        // behind in a discarded panel's layer.
+        if (!panels.Any(p => p.HoldsTimeIndicator(timeIndicator)) && timeIndicator.Parent is Layout stale)
+            stale.Remove(timeIndicator);
+    }
+
+    /// <summary>
+    /// Asks the provider which days in the built-in picker's range have events and dots them, when
+    /// <see cref="ShowDatePickerEventDots"/> is on and a picker shows.
+    /// </summary>
+    async void LoadEventDays()
+    {
+        var picker = DatePickerMode switch
+        {
+            AgendaDatePickerMode.Carousel => (IAgendaDatePicker)datePicker,
+            AgendaDatePickerMode.Calendar => calendarSheetPicker,
+            _ => null
+        };
+        if (!ShowDatePickerEventDots || !ShowCarouselDatePicker || picker is null || Provider is null)
+        {
+            datePicker.EventDays = null;
+            calendarSheetPicker.EventDays = null;
+            return;
+        }
+
+        dotsCts?.Cancel();
+        dotsCts = new CancellationTokenSource();
+        var token = dotsCts.Token;
+        try
+        {
+            var (from, to) = picker.VisibleRange;
+            var events = await Provider.GetEvents(
+                new DateTimeOffset(from.ToDateTime(TimeOnly.MinValue)),
+                new DateTimeOffset(to.ToDateTime(TimeOnly.MinValue)));
+            if (token.IsCancellationRequested) return;
+            picker.EventDays = AgendaGeometry.DaysWithEvents(events.Select(e => (e.Start, e.End)), from, to);
+        }
+        catch (OperationCanceledException) { }
+        catch (Exception ex)
+        {
+            System.Diagnostics.Debug.WriteLine($"[Shiny.Scheduler] event days failed: {ex}");
         }
     }
 
@@ -908,6 +1281,15 @@ public class SchedulerAgendaView : ContentView
         index >= 0 && index < panels.Count ? panels[index] : null;
 
     internal int IndexOfPanel(AgendaTimelinePanel panel) => panels.IndexOf(panel);
+
+    // For tests: the parts a property is expected to reach.
+    internal int PanelCount => panels.Count;
+    internal Grid DayHeadersGrid => dayHeadersGrid;
+    internal Grid ColumnsGrid => columnsGrid;
+    internal AllDayEventsSection AllDaySection => allDaySection;
+    internal DateCarouselPicker CarouselPicker => datePicker;
+    internal CalendarSheetPicker SheetPicker => calendarSheetPicker;
+    internal CurrentTimeIndicator TimeIndicator => timeIndicator;
 
     /// <summary>
     /// Re-runs the overlap clustering and rebuilds the visible days from the already-loaded events,
@@ -919,18 +1301,6 @@ public class SchedulerAgendaView : ContentView
     internal void RaiseChangeFailed(SchedulerEventChange change, Exception ex) =>
         EventChangeFailed?.Invoke(this, new SchedulerEventChangeFailure(change, ex));
 
-    async void ScrollToCurrentTime()
-    {
-        await Task.Delay(100);
-        var time = ShinyTime.For(this);
-        if (SelectedDate == DateOnly.FromDateTime(time.Today()))
-        {
-            var now = time.LocalNow().TimeOfDay.TotalMinutes;
-            var scrollY = Math.Max(0, (now - 60) * TimeSlotHeight / 60.0);
-            await scrollView.ScrollToAsync(0, scrollY, false);
-        }
-    }
-
     void ShowLoader(bool show)
     {
         if (show && loaderOverlay.Content == null)
@@ -939,6 +1309,15 @@ public class SchedulerAgendaView : ContentView
             loaderOverlay.Content = (View)template.CreateContent();
         }
         loaderOverlay.IsVisible = show;
+    }
+
+    /// <summary>A new <see cref="LoaderTemplate"/>: the old loader goes, and the next load builds the new one.</summary>
+    void ResetLoader()
+    {
+        var showing = loaderOverlay.IsVisible;
+        loaderOverlay.Content = null;
+        if (showing)
+            ShowLoader(true);
     }
 
     void OnEventTapped(SchedulerEvent evt)
@@ -963,8 +1342,11 @@ public class SchedulerAgendaView : ContentView
         var show = ShowCarouselDatePicker;
         var mode = DatePickerMode;
 
-        datePicker.IsVisible = show && mode == AgendaDatePickerMode.Carousel;
+        // A hidden carousel builds nothing: its 29 days are made only once it shows.
+        datePicker.IsActive = show && mode == AgendaDatePickerMode.Carousel;
+        datePicker.IsVisible = datePicker.IsActive;
         calendarSheetPicker.IsVisible = show && mode == AgendaDatePickerMode.Calendar;
         // None hides both — user controls date externally
+        LoadEventDays();
     }
 }

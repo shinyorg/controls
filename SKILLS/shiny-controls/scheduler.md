@@ -114,6 +114,21 @@ public class DatePickerItemContext
     public string MonthName { get; set; }   // "MAR"
     public bool IsSelected { get; set; }
     public bool IsToday { get; set; }
+    public bool HasEvents { get; set; }     // the day has events (ShowDatePickerEventDots)
+}
+```
+
+### AgendaInitialScroll
+Where `SchedulerAgendaView` scrolls its hours when it opens a day (first shown, or a new `SelectedDate` / `DaysToShow`):
+
+```csharp
+public enum AgendaInitialScroll
+{
+    None,         // leave the hours where they are
+    CurrentTime,  // today: now - InitialScrollOffset (default); other days: left alone
+    FirstEvent,   // first timed event starting in the shown days - offset, else InitialScrollTime
+    Time,         // always InitialScrollTime
+    Auto          // today: now; otherwise the first event; otherwise InitialScrollTime
 }
 ```
 
@@ -214,8 +229,47 @@ Day/multi-day timeline with overlap detection, Apple Calendar-style date picker,
 | `MinResizableEventHeight` | `double` | `48` (shorter blocks are move-only) |
 | `ShowLockedIndicator` | `bool` | `true` (🔒 on the default event view of a locked event) |
 | `IsEventLocked` (attached, read-only) | `bool` | set on each event's root view - see Locked events |
+| `ShowDayHeaders` | `bool` | `true` |
+| `DayHeaderFormat` | `string?` | `null` (`dddd, MMMM d, yyyy` for one day, `ddd, MMM d` for several) |
+| `DayHeaderTextColor` | `Color?` | `null` (theme) |
+| `CurrentDayHeaderTextColor` | `Color?` | `null` (`DayHeaderTextColor`) |
+| `DayHeaderFontSize` | `double` | `-1` (16 for one day, 12 for several) |
+| `TimelinePadding` | `Thickness` | `0,10,0,10` - inset of the hours inside the scroller; left/right also kept by headings and all-day band |
+| `InitialScroll` | `AgendaInitialScroll` | `CurrentTime` |
+| `InitialScrollTime` | `TimeSpan` | 08:00 |
+| `InitialScrollOffset` | `TimeSpan` | 1 hour (not applied to `InitialScrollTime`) |
+| `ShowDatePickerEventDots` | `bool` | `false` (one extra `GetEvents` call for the picker's range) |
+| `FirstDayOfWeek` | `DayOfWeek` | `Sunday` (calendar sheet picker) |
+| `CurrentTimeMarkerBehindEvents` | `bool` | `false` |
 
 `EventChangeFailed` is an `EventHandler<SchedulerEventChangeFailure>` on the view.
+
+Methods: `Task ReloadAsync()` asks the provider again for the shown days without swapping it, rebuilding the
+columns or scrolling; `Task ScrollToTimeAsync(TimeSpan time, bool animate = false)` scrolls the hours so `time`
+is at the top (waits for a size if it has none yet).
+
+Every property can be set in any order: a template, colour or the hour's height changed after the days were
+built lays them out again from the events already loaded (no provider call, no scroll). The minute timer only
+moves the current-time marker. Overlapping events sit side by side in equal columns. An event ending at exactly
+midnight is drawn on the day before only. With `DaysToShow > 1` all-day events are in a column per day (an
+event over several days in each).
+
+```xml
+<!-- An agenda embedded in a panel: own heading elsewhere, room for an always-shown scroll bar,
+     opening at the first event, dots on the picker, week starting Monday -->
+<shiny:SchedulerAgendaView
+    Provider="{Binding Provider}"
+    DaysToShow="3"
+    DayHeaderFormat="ddd d"
+    DayHeaderFontSize="12"
+    CurrentDayHeaderTextColor="Red"
+    TimelinePadding="0,10,12,10"
+    InitialScroll="Auto"
+    InitialScrollOffset="00:30:00"
+    ShowDatePickerEventDots="True"
+    FirstDayOfWeek="Monday"
+    CurrentTimeMarkerBehindEvents="True" />
+```
 
 ### Drag & resize (agenda timeline only)
 
@@ -506,7 +560,7 @@ The Blazor `SchedulerAgendaView` has full feature parity with MAUI:
                      Use24HourTime="false" />
 ```
 
-Blazor agenda parameters: `Provider`, `SelectedDate` (+`SelectedDateChanged`), `DaysToShow` (1–7, clamped), `ShowCarouselDatePicker`, `DatePickerMode` (`None` / `Carousel` / `Calendar` — `Calendar` renders a full month picker with ‹/› navigation and today highlight), `ShowAdditionalTimezones`, `AdditionalTimezones` (`IList<TimeZoneInfo>` — extra time columns with UTC offset labels), `ShowCurrentTimeMarker`, `CurrentTimeMarkerColor` (default `#EF4444`), `DefaultEventColor` (default `#6366F1`), `TimeSlotHeight`, `MinDate`, `MaxDate`, `Use24HourTime`. Overlapping events lay out side-by-side with proportional widths; the current time marker refreshes itself every minute without re-rendering the component.
+Blazor agenda parameters: `Provider`, `SelectedDate` (+`SelectedDateChanged`), `DaysToShow` (1–7, clamped), `ShowCarouselDatePicker`, `DatePickerMode` (`None` / `Carousel` / `Calendar` — `Calendar` renders a full month picker with ‹/› navigation and today highlight), `ShowAdditionalTimezones`, `AdditionalTimezones` (`IList<TimeZoneInfo>` — extra time columns with UTC offset labels), `ShowCurrentTimeMarker`, `CurrentTimeMarkerColor` (default `#EF4444`), `DefaultEventColor` (default `#6366F1`), `TimeSlotHeight`, `MinDate`, `MaxDate`, `Use24HourTime`, `ShowDayHeaders`, `DayHeaderFormat`, `DayHeaderTextColor`, `CurrentDayHeaderTextColor`, `DayHeaderFontSize` (px, 0 = theme), `InitialScroll` / `InitialScrollTime` / `InitialScrollOffset`, `ShowDatePickerEventDots`, `FirstDayOfWeek`. Methods `ReloadAsync()` and `ScrollToTimeAsync(TimeSpan, bool smooth = false)`. Overlapping events lay out side-by-side with proportional widths; the current time marker refreshes itself every minute without reloading events or scrolling. `TimelinePadding` and `CurrentTimeMarkerBehindEvents` are MAUI-only (style `.shiny-agenda-timeline` / `.shiny-agenda-now` with CSS on Blazor).
 
 Blazor `SchedulerAgendaView` and `SchedulerCalendarListView` scroll themselves (the agenda has a 500px,
 the list a 400px `min-height`), so place them where they get a real height: a full-height flex column with
@@ -554,6 +608,8 @@ Blazor `SchedulerCalendarListView` parameters: `Provider`, `SelectedDate` (+`Sel
 - When using `DatePickerMode="Carousel"`, override with `DayPickerItemTemplate` using `DatePickerItemContext`
 - `SchedulerAgendaView` supports 24-hour and 12-hour (AM/PM) time via `Use24HourTime`
 - `SchedulerAgendaView` supports multiple timezone columns via `AdditionalTimezones` + `ShowAdditionalTimezones`
+- To refresh the agenda after the events changed, call `ReloadAsync()` - don't swap the `Provider` (that scrolls again)
+- Don't walk the agenda's internal visual tree to restyle it: use `ShowDayHeaders`/`DayHeader*`, `TimelinePadding`, `CurrentTimeMarkerBehindEvents`
 - All-day events always sort to top within their day group
 - Custom templates must use AOT-safe static lambda bindings, never string-based bindings
 - `AdditionalTimezones` is an `IList<TimeZoneInfo>` — add timezones in code-behind

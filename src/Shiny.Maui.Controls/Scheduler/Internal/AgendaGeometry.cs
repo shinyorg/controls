@@ -155,4 +155,89 @@ static class AgendaGeometry
 
         return (newStart, newEnd);
     }
+
+    /// <summary>
+    /// The proportional X an event in <paramref name="column"/> of <paramref name="columns"/> is placed
+    /// at in an <c>AbsoluteLayout</c>. The layout reads a proportional X as a share of the room the view
+    /// leaves (x·(W−w)), not of the whole width, so c/n would start the second of three under the
+    /// first; c/(n−1) lands each at exactly c/n of the width.
+    /// </summary>
+    public static double ColumnProportionalX(int column, int columns)
+        => columns <= 1 ? 0 : (double)Math.Clamp(column, 0, columns - 1) / (columns - 1);
+
+    /// <summary>
+    /// Where a column's left edge lands for a given proportional X in a layer <paramref name="width"/>
+    /// wide, the way an <c>AbsoluteLayout</c> works it out: x·(W−w).
+    /// </summary>
+    public static double ProportionalToLeft(double proportionalX, int columns, double width)
+        => proportionalX * (width - width / Math.Max(1, columns));
+
+    /// <summary>
+    /// The last local day an event is drawn on. One that ends at exactly midnight is over before that
+    /// day begins, so it belongs to the day before - otherwise a 22:00-00:00 event leaves a sliver at
+    /// the top of the next day. An event with no length stays on the day it is at.
+    /// </summary>
+    public static DateOnly LastDay(DateTimeOffset start, DateTimeOffset end, TimeZoneInfo? zone = null)
+    {
+        var localStart = ToLocalWallClock(start, zone);
+        var localEnd = ToLocalWallClock(end, zone);
+        if (localEnd <= localStart)
+            return DateOnly.FromDateTime(localStart);
+        return localEnd.TimeOfDay == TimeSpan.Zero
+            ? DateOnly.FromDateTime(localEnd).AddDays(-1)
+            : DateOnly.FromDateTime(localEnd);
+    }
+
+    /// <summary>Whether an event is drawn on <paramref name="date"/>: from the day it starts to its <see cref="LastDay"/>.</summary>
+    public static bool OccursOn(DateTimeOffset start, DateTimeOffset end, DateOnly date, TimeZoneInfo? zone = null)
+        => DateOnly.FromDateTime(ToLocalWallClock(start, zone)) <= date && LastDay(start, end, zone) >= date;
+
+    /// <summary>
+    /// How far into the day, in minutes, the agenda scrolls when it opens a day, or null to leave it
+    /// where it is. <paramref name="firstEventMinutes"/> is the first timed event's start on that day.
+    /// </summary>
+    public static double? InitialScrollMinutes(
+        AgendaInitialScroll mode,
+        bool isToday,
+        double nowMinutes,
+        double? firstEventMinutes,
+        TimeSpan time,
+        TimeSpan offset)
+    {
+        // Now and an event are looked back from by the offset, so what led up to them shows; the
+        // fixed time is where the day opens, so it is not.
+        var fixedTime = (Minutes: (double?)time.TotalMinutes, Back: false);
+        var target = mode switch
+        {
+            AgendaInitialScroll.CurrentTime => isToday ? (nowMinutes, true) : (null, false),
+            AgendaInitialScroll.FirstEvent => firstEventMinutes is { } first ? (first, true) : fixedTime,
+            AgendaInitialScroll.Time => fixedTime,
+            AgendaInitialScroll.Auto => isToday ? (nowMinutes, true) : firstEventMinutes is { } first ? (first, true) : fixedTime,
+            _ => (null, false)
+        };
+        if (target.Minutes is not { } minutes)
+            return null;
+
+        var scrolled = target.Back ? minutes - offset.TotalMinutes : minutes;
+        return Math.Clamp(scrolled, 0, MinutesPerDay);
+    }
+
+    /// <summary>
+    /// The days from <paramref name="from"/> up to (not including) <paramref name="to"/> that have an
+    /// event on them, an event running over several days marking each, one ending at midnight not
+    /// marking the next (see <see cref="LastDay"/>). What the date pickers' dots show.
+    /// </summary>
+    public static HashSet<DateOnly> DaysWithEvents(IEnumerable<(DateTimeOffset Start, DateTimeOffset End)> events, DateOnly from, DateOnly to, TimeZoneInfo? zone = null)
+    {
+        var days = new HashSet<DateOnly>();
+        foreach (var (start, end) in events)
+        {
+            var firstDay = DateOnly.FromDateTime(ToLocalWallClock(start, zone));
+            var first = firstDay < from ? from : firstDay;
+            var last = LastDay(start, end, zone);
+            for (var day = first; day <= last && day < to; day = day.AddDays(1))
+                days.Add(day);
+        }
+        return days;
+    }
 }

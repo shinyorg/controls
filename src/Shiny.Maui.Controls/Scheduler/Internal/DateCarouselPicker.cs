@@ -2,8 +2,11 @@ using Shiny.Maui.Controls.Infrastructure;
 
 namespace Shiny.Maui.Controls.Scheduler.Internal;
 
-class DateCarouselPicker : ContentView
+class DateCarouselPicker : ContentView, IAgendaDatePicker
 {
+    /// <summary>Days either side of the selected one.</summary>
+    const int DaysEitherSide = 14;
+
     readonly HorizontalStackLayout stack;
     readonly ScrollView scroll;
     readonly List<View> items = [];
@@ -11,8 +14,14 @@ class DateCarouselPicker : ContentView
     int daysToShow = 1;
     DataTemplate? itemTemplate;
     bool buildPending;
+    bool isActive = true;
+    bool stale = true;
+    IReadOnlySet<DateOnly>? eventDays;
 
     public Action<DateOnly>? DateSelected { get; set; }
+
+    /// <summary>For tests: the day views built.</summary>
+    internal IReadOnlyList<View> Items => items;
 
     public DateCarouselPicker()
     {
@@ -68,26 +77,63 @@ class DateCarouselPicker : ContentView
         }
     }
 
+    /// <summary>
+    /// Whether the picker shows. One that doesn't builds nothing: its days are made only once it
+    /// is active again, rather than 29 views on every change to a picker no one sees.
+    /// </summary>
+    public bool IsActive
+    {
+        get => isActive;
+        set
+        {
+            if (isActive == value) return;
+            isActive = value;
+            if (isActive && stale)
+                QueueBuild();
+        }
+    }
+
+    public (DateOnly From, DateOnly To) VisibleRange
+        => (selectedDate.AddDays(-DaysEitherSide), selectedDate.AddDays(DaysEitherSide + 1));
+
+    public IReadOnlySet<DateOnly>? EventDays
+    {
+        get => eventDays;
+        set
+        {
+            eventDays = value;
+            UpdateSelection();
+        }
+    }
+
     void QueueBuild()
     {
-        if (buildPending) return;
+        stale = true;
+        if (!isActive || buildPending) return;
         buildPending = true;
         Dispatcher.Dispatch(() =>
         {
             buildPending = false;
-            Build();
+            // Hidden since it was queued: left stale, built when it shows.
+            if (isActive)
+                Build();
         });
     }
 
+    /// <summary>For tests: how many times the days were built.</summary>
+    internal int BuildCount { get; private set; }
+
     void Build()
     {
+        BuildCount++;
+        stale = false;
         stack.Children.Clear();
         items.Clear();
 
         var today = DateOnly.FromDateTime(ShinyTime.For(this).Today());
-        var start = selectedDate.AddDays(-14);
+        var start = selectedDate.AddDays(-DaysEitherSide);
 
-        for (var i = 0; i < 29; i++)
+        for (var i = 0; i < DaysEitherSide * 2 + 1; i++)
         {
             var date = start.AddDays(i);
             var isSelected = date == selectedDate;
@@ -102,7 +148,8 @@ class DateCarouselPicker : ContentView
                 DayName = date.ToString("ddd").ToUpperInvariant(),
                 MonthName = date.ToString("MMM").ToUpperInvariant(),
                 IsSelected = isSelected,
-                IsToday = isToday
+                IsToday = isToday,
+                HasEvents = eventDays?.Contains(date) == true
             };
 
             var captured = date;
@@ -125,19 +172,14 @@ class DateCarouselPicker : ContentView
 
     void UpdateSelection()
     {
-        var today = DateOnly.FromDateTime(ShinyTime.For(this).Today());
-        var start = selectedDate.AddDays(-14);
-        for (var i = 0; i < items.Count; i++)
+        foreach (var item in items)
         {
-            var date = start.AddDays(i);
-            var isSelected = date == selectedDate;
-            var isToday = date == today;
-
-            if (items[i].BindingContext is DatePickerItemContext ctx)
+            if (item.BindingContext is DatePickerItemContext ctx)
             {
-                ctx.IsSelected = isSelected;
-                items[i].BindingContext = null;
-                items[i].BindingContext = ctx;
+                ctx.IsSelected = ctx.Date == selectedDate;
+                ctx.HasEvents = eventDays?.Contains(ctx.Date) == true;
+                item.BindingContext = null;
+                item.BindingContext = ctx;
             }
         }
     }
@@ -145,7 +187,7 @@ class DateCarouselPicker : ContentView
     async void ScrollToSelected()
     {
         await Task.Delay(50);
-        var selectedIdx = 14;
+        var selectedIdx = DaysEitherSide;
         if (selectedIdx < items.Count)
             await scroll.ScrollToAsync(items[selectedIdx], ScrollToPosition.Center, false);
     }

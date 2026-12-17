@@ -3,7 +3,7 @@ using Shiny.Maui.Controls.Infrastructure;
 
 namespace Shiny.Maui.Controls.Scheduler.Internal;
 
-class CalendarSheetPicker : ContentView
+class CalendarSheetPicker : ContentView, IAgendaDatePicker
 {
     const double RowHeight = 34;
     const double RowSpacing = 2;
@@ -35,6 +35,36 @@ class CalendarSheetPicker : ContentView
     int rowsNeeded = 5;
 
     public Action<DateOnly>? DateSelected { get; set; }
+
+    /// <summary>Raised when the month shown is paged with the arrows, so the dots can be asked for again.</summary>
+    public Action? RangeChanged { get; set; }
+
+    IReadOnlySet<DateOnly>? eventDays;
+
+    public (DateOnly From, DateOnly To) VisibleRange
+    {
+        get
+        {
+            var start = GridStart(displayMonth, firstDayOfWeek);
+            return (start, start.AddDays(42));
+        }
+    }
+
+    public IReadOnlySet<DateOnly>? EventDays
+    {
+        get => eventDays;
+        set
+        {
+            eventDays = value;
+            QueueBuild();
+        }
+    }
+
+    static DateOnly GridStart(DateOnly month, DayOfWeek first)
+    {
+        var firstOfMonth = new DateOnly(month.Year, month.Month, 1);
+        return firstOfMonth.AddDays(-(((int)firstOfMonth.DayOfWeek - (int)first + 7) % 7));
+    }
 
     public DateOnly SelectedDate
     {
@@ -153,6 +183,7 @@ class CalendarSheetPicker : ContentView
             };
             dayLabels[i] = dayLabel;
 
+            // Today's dot, and the dot of a day with events when the agenda asks for them.
             var todayDot = new BoxView
             {
                 WidthRequest = 4,
@@ -317,8 +348,8 @@ class CalendarSheetPicker : ContentView
     {
         var dm = displayMonth;
         var firstOfMonth = new DateOnly(dm.Year, dm.Month, 1);
-        var firstDayOffset = ((int)firstOfMonth.DayOfWeek - (int)firstDayOfWeek + 7) % 7;
-        var startDate = firstOfMonth.AddDays(-firstDayOffset);
+        var startDate = GridStart(dm, firstDayOfWeek);
+        var firstDayOffset = firstOfMonth.DayNumber - startDate.DayNumber;
         var today = DateOnly.FromDateTime(ShinyTime.For(this).Today());
         var totalDays = firstDayOffset + DateTime.DaysInMonth(dm.Year, dm.Month);
         rowsNeeded = (totalDays + 6) / 7;
@@ -339,44 +370,49 @@ class CalendarSheetPicker : ContentView
 
             cellBorders[i].IsVisible = row < rowsNeeded;
             if (row >= rowsNeeded)
-            {
                 cellBorders[i].Opacity = 0;
-                continue;
-            }
-
-            dayLabels[i].Text = date.Day.ToString();
-
-            if (isSelected)
-            {
-                cellBorders[i].SetDynamicResource(VisualElement.BackgroundColorProperty, ShinyThemeKeys.Color.Primary);
-                dayLabels[i].SetDynamicResource(Label.TextColorProperty, ShinyThemeKeys.Color.OnPrimary);
-                dayLabels[i].FontAttributes = FontAttributes.Bold;
-                todayIndicators[i].IsVisible = false;
-            }
-            else if (isToday)
-            {
-                ClearFill(cellBorders[i]);
-                dayLabels[i].SetDynamicResource(Label.TextColorProperty, ShinyThemeKeys.Color.Primary);
-                dayLabels[i].FontAttributes = FontAttributes.Bold;
-                todayIndicators[i].IsVisible = true;
-                todayIndicators[i].SetDynamicResource(BoxView.ColorProperty, ShinyThemeKeys.Color.Primary);
-            }
             else
-            {
-                ClearFill(cellBorders[i]);
-                dayLabels[i].SetDynamicResource(Label.TextColorProperty,
-                    isCurrentMonth ? ShinyThemeKeys.Color.OnSurface : ShinyThemeKeys.Color.OutlineVariant);
-                dayLabels[i].FontAttributes = FontAttributes.None;
-                todayIndicators[i].IsVisible = false;
-            }
-
-            cellBorders[i].Opacity = 1;
+                StyleCell(i, date, isSelected, isToday, isCurrentMonth);
         }
 
         if (selectedRow < 0)
             selectedRow = 0;
 
         NameDayCells();
+    }
+
+    void StyleCell(int i, DateOnly date, bool isSelected, bool isToday, bool isCurrentMonth)
+    {
+        dayLabels[i].Text = date.Day.ToString();
+        var hasEvents = eventDays?.Contains(date) == true;
+
+        if (isSelected)
+        {
+            cellBorders[i].SetDynamicResource(VisualElement.BackgroundColorProperty, ShinyThemeKeys.Color.Primary);
+            dayLabels[i].SetDynamicResource(Label.TextColorProperty, ShinyThemeKeys.Color.OnPrimary);
+            dayLabels[i].FontAttributes = FontAttributes.Bold;
+            todayIndicators[i].IsVisible = hasEvents;
+            todayIndicators[i].SetDynamicResource(BoxView.ColorProperty, ShinyThemeKeys.Color.OnPrimary);
+        }
+        else if (isToday)
+        {
+            ClearFill(cellBorders[i]);
+            dayLabels[i].SetDynamicResource(Label.TextColorProperty, ShinyThemeKeys.Color.Primary);
+            dayLabels[i].FontAttributes = FontAttributes.Bold;
+            todayIndicators[i].IsVisible = true;
+            todayIndicators[i].SetDynamicResource(BoxView.ColorProperty, ShinyThemeKeys.Color.Primary);
+        }
+        else
+        {
+            ClearFill(cellBorders[i]);
+            dayLabels[i].SetDynamicResource(Label.TextColorProperty,
+                isCurrentMonth ? ShinyThemeKeys.Color.OnSurface : ShinyThemeKeys.Color.OutlineVariant);
+            dayLabels[i].FontAttributes = FontAttributes.None;
+            todayIndicators[i].IsVisible = hasEvents;
+            todayIndicators[i].SetDynamicResource(BoxView.ColorProperty, ShinyThemeKeys.Color.OnSurfaceVariant);
+        }
+
+        cellBorders[i].Opacity = 1;
     }
 
     void NameDayCells()
@@ -495,5 +531,6 @@ class CalendarSheetPicker : ContentView
 
         if (!isExpanded)
             ApplyCollapsedLayout(false);
+        RangeChanged?.Invoke();
     }
 }

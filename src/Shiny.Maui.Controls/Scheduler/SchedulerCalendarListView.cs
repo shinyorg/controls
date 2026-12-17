@@ -67,7 +67,11 @@ public class SchedulerCalendarListView : ContentView
             }));
 
     public static readonly BindableProperty LoaderTemplateProperty = BindableProperty.Create(
-        nameof(LoaderTemplate), typeof(DataTemplate), typeof(SchedulerCalendarListView));
+        nameof(LoaderTemplate), typeof(DataTemplate), typeof(SchedulerCalendarListView),
+        propertyChanged: (b, _, _) => StyleGuard.WhenReady(b, typeof(SchedulerCalendarListView), () =>
+            {
+                ((SchedulerCalendarListView)b).ResetLoader();
+            }));
 
     public static readonly BindableProperty DaysPerPageProperty = BindableProperty.Create(
         nameof(DaysPerPage), typeof(int), typeof(SchedulerCalendarListView), 30);
@@ -507,6 +511,15 @@ public class SchedulerCalendarListView : ContentView
         var targetGroup = groups.FirstOrDefault(g => g.Date == SelectedDate);
         if (targetGroup != null)
             collectionView.ScrollTo(targetGroup, position: ScrollToPosition.Start, animate: false);
+    }
+
+    /// <summary>A new <see cref="LoaderTemplate"/>: the old loader goes, and the next load builds the new one.</summary>
+    void ResetLoader()
+    {
+        var showing = loaderOverlay.IsVisible;
+        loaderOverlay.Content = null;
+        if (showing)
+            ShowLoader(true);
     }
 
     void ShowLoader(bool show)

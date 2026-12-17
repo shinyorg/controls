@@ -12,10 +12,13 @@
         <button class="toggle toggle--purple" @onclick="ToggleDatePickerMode">@DatePickerToggleText</button>
         <button class="toggle toggle--slate" @onclick="ToggleTimezones">@TimezoneToggleText</button>
         <button class="toggle toggle--blue" @onclick="ToggleDays">@DaysToggleText</button>
+        <button class="toggle toggle--red" @onclick="ScrollToNow">Now</button>
+        <button class="toggle toggle--orange" @onclick="Reload">Reload</button>
     </div>
 
     <div class="demo-fill-body">
-    <SchedulerAgendaView Provider="provider"
+    <SchedulerAgendaView @ref="agenda"
+                         Provider="provider"
                          AllowEventDrag="allowDrag"
                          AllowEventResize="allowResize"
                          DragSnapMinutes="snapMinutes"
@@ -29,6 +32,11 @@
                          ShowAdditionalTimezones="showTimezones"
                          AdditionalTimezones="additionalTimezones"
                          ShowCarouselDatePicker="true"
+                         ShowDatePickerEventDots="true"
+                         FirstDayOfWeek="DayOfWeek.Monday"
+                         InitialScroll="AgendaInitialScroll.Auto"
+                         InitialScrollOffset="TimeSpan.FromMinutes(30)"
+                         CurrentDayHeaderTextColor="red"
                          ShowCurrentTimeMarker="true"
                          CurrentTimeMarkerColor="red"
                          DefaultEventColor="cornflowerblue"
@@ -66,10 +74,17 @@
     .toggle--slate { background: slategray; }
     .toggle--blue { background: dodgerblue; }
     .toggle--green { background: seagreen; }
+    .toggle--red { background: indianred; }
+    .toggle--orange { background: darkorange; }
 </style>
 
 @code {
     SampleEventProvider provider = new();
+    SchedulerAgendaView? agenda;
+
+    Task ScrollToNow() => agenda?.ScrollToTimeAsync(DateTime.Now.TimeOfDay - TimeSpan.FromHours(1), smooth: true) ?? Task.CompletedTask;
+
+    Task Reload() => agenda?.ReloadAsync() ?? Task.CompletedTask;
     DateOnly selectedDate = DateOnly.FromDateTime(DateTime.Today);
     int daysToShow = 1;
     bool showTimezones;

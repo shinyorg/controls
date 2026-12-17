@@ -75,28 +75,60 @@ public class SchedulerCalendarView : ContentView
             }));
 
     public static readonly BindableProperty ShowCalendarCellEventCountOnlyProperty = BindableProperty.Create(
-        nameof(ShowCalendarCellEventCountOnly), typeof(bool), typeof(SchedulerCalendarView), false);
+        nameof(ShowCalendarCellEventCountOnly), typeof(bool), typeof(SchedulerCalendarView), false,
+        propertyChanged: (b, _, _) => StyleGuard.WhenReady(b, typeof(SchedulerCalendarView), () =>
+            {
+                ((SchedulerCalendarView)b).ApplyCellOptions();
+            }));
 
     public static readonly BindableProperty EventItemTemplateProperty = BindableProperty.Create(
-        nameof(EventItemTemplate), typeof(DataTemplate), typeof(SchedulerCalendarView));
+        nameof(EventItemTemplate), typeof(DataTemplate), typeof(SchedulerCalendarView),
+        propertyChanged: (b, _, _) => StyleGuard.WhenReady(b, typeof(SchedulerCalendarView), () =>
+            {
+                ((SchedulerCalendarView)b).ApplyCellOptions();
+            }));
 
     public static readonly BindableProperty OverflowItemTemplateProperty = BindableProperty.Create(
-        nameof(OverflowItemTemplate), typeof(DataTemplate), typeof(SchedulerCalendarView));
+        nameof(OverflowItemTemplate), typeof(DataTemplate), typeof(SchedulerCalendarView),
+        propertyChanged: (b, _, _) => StyleGuard.WhenReady(b, typeof(SchedulerCalendarView), () =>
+            {
+                ((SchedulerCalendarView)b).ApplyCellOptions();
+            }));
 
     public static readonly BindableProperty LoaderTemplateProperty = BindableProperty.Create(
-        nameof(LoaderTemplate), typeof(DataTemplate), typeof(SchedulerCalendarView));
+        nameof(LoaderTemplate), typeof(DataTemplate), typeof(SchedulerCalendarView),
+        propertyChanged: (b, _, _) => StyleGuard.WhenReady(b, typeof(SchedulerCalendarView), () =>
+            {
+                ((SchedulerCalendarView)b).ResetLoader();
+            }));
 
     public static readonly BindableProperty MaxEventsPerCellProperty = BindableProperty.Create(
-        nameof(MaxEventsPerCell), typeof(int), typeof(SchedulerCalendarView), 3);
+        nameof(MaxEventsPerCell), typeof(int), typeof(SchedulerCalendarView), 3,
+        propertyChanged: (b, _, _) => StyleGuard.WhenReady(b, typeof(SchedulerCalendarView), () =>
+            {
+                ((SchedulerCalendarView)b).ApplyCellOptions();
+            }));
 
     public static readonly BindableProperty CalendarCellColorProperty = BindableProperty.Create(
-        nameof(CalendarCellColor), typeof(Color), typeof(SchedulerCalendarView), null);
+        nameof(CalendarCellColor), typeof(Color), typeof(SchedulerCalendarView), null,
+        propertyChanged: (b, _, _) => StyleGuard.WhenReady(b, typeof(SchedulerCalendarView), () =>
+            {
+                ((SchedulerCalendarView)b).ApplyCellOptions();
+            }));
 
     public static readonly BindableProperty CalendarCellSelectedColorProperty = BindableProperty.Create(
-        nameof(CalendarCellSelectedColor), typeof(Color), typeof(SchedulerCalendarView), null);
+        nameof(CalendarCellSelectedColor), typeof(Color), typeof(SchedulerCalendarView), null,
+        propertyChanged: (b, _, _) => StyleGuard.WhenReady(b, typeof(SchedulerCalendarView), () =>
+            {
+                ((SchedulerCalendarView)b).ApplyCellOptions();
+            }));
 
     public static readonly BindableProperty CurrentDayColorProperty = BindableProperty.Create(
-        nameof(CurrentDayColor), typeof(Color), typeof(SchedulerCalendarView), null);
+        nameof(CurrentDayColor), typeof(Color), typeof(SchedulerCalendarView), null,
+        propertyChanged: (b, _, _) => StyleGuard.WhenReady(b, typeof(SchedulerCalendarView), () =>
+            {
+                ((SchedulerCalendarView)b).ApplyCellOptions();
+            }));
 
     public static readonly BindableProperty FirstDayOfWeekProperty = BindableProperty.Create(
         nameof(FirstDayOfWeek), typeof(DayOfWeek), typeof(SchedulerCalendarView), DayOfWeek.Sunday,
@@ -468,16 +500,40 @@ public class SchedulerCalendarView : ContentView
             cell.IsCurrentMonth = date.Month == dm.Month && date.Year == dm.Year;
             cell.IsToday = date == today;
             cell.IsSelected = date == SelectedDate;
-            cell.MaxEvents = MaxEventsPerCell;
-            cell.ShowCountOnly = ShowCalendarCellEventCountOnly;
-            cell.EventTemplate = EventItemTemplate;
-            cell.OverflowTemplate = OverflowItemTemplate;
-            cell.CellColor = CalendarCellColor;
-            cell.SelectedColor = CalendarCellSelectedColor;
-            cell.CurrentDayColor = CurrentDayColor;
+            ApplyCellOptions(cell);
             cell.Events = [];
         }
         NameDayCells();
+    }
+
+    /// <summary>
+    /// The cells' look, applied again whenever one of the properties behind it changes, so one set
+    /// after the month was built is not missed until the next. Each cell redraws its own events.
+    /// </summary>
+    void ApplyCellOptions()
+    {
+        foreach (var cell in cells)
+            ApplyCellOptions(cell);
+    }
+
+    void ApplyCellOptions(CalendarDayCell cell)
+    {
+        cell.MaxEvents = MaxEventsPerCell;
+        cell.ShowCountOnly = ShowCalendarCellEventCountOnly;
+        cell.EventTemplate = EventItemTemplate;
+        cell.OverflowTemplate = OverflowItemTemplate;
+        cell.CellColor = CalendarCellColor;
+        cell.SelectedColor = CalendarCellSelectedColor;
+        cell.CurrentDayColor = CurrentDayColor;
+    }
+
+    /// <summary>A new <see cref="LoaderTemplate"/>: the old loader goes, and the next load builds the new one.</summary>
+    void ResetLoader()
+    {
+        var showing = loaderOverlay.IsVisible;
+        loaderOverlay.Content = null;
+        if (showing)
+            ShowLoader(true);
     }
 
     void NameDayCells()

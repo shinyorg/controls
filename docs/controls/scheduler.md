@@ -28,7 +28,36 @@ Calendar and agenda views for displaying events and appointments, powered by `IS
     ShowAdditionalTimezones="{Binding ShowAdditionalTimezones}" />
 ```
 
-**DatePickerMode** options: `Carousel` (default horizontal day picker), `Calendar` (collapsible month calendar with pull-to-expand), `None` (no picker).
+**DatePickerMode** options: `Carousel` (default horizontal day picker), `Calendar` (collapsible month calendar with pull-to-expand), `None` (no picker). A hidden carousel builds nothing until it shows.
+
+**Layout and look** - every property can be set in any order: a template, a colour or the hour's height changed after the days were built lays them out again from the events already loaded, without asking the provider or scrolling. Overlapping events sit side by side in equal columns. The minute timer only moves the current-time marker (nothing is rebuilt, reloaded or scrolled). An event ending at exactly midnight is drawn on its own day only, not as a sliver at the top of the next. With `DaysToShow > 1`, all-day events sit in a column per day, under that day's heading.
+
+| Property | Default | Notes |
+| --- | --- | --- |
+| `ShowDayHeaders` | `true` | The heading over each day's column. |
+| `DayHeaderFormat` | `null` | Date format of the headings; `null` is `dddd, MMMM d, yyyy` for one day, `ddd, MMM d` for several. |
+| `DayHeaderTextColor` / `CurrentDayHeaderTextColor` | theme | Today's heading uses the second (falls back to the first). CSS strings on Blazor. |
+| `DayHeaderFontSize` | auto | Zero or less: 16 for one day, 12 for several (MAUI); the theme's size (Blazor). |
+| `TimelinePadding` | `0,10,0,10` | MAUI only. The hours' inset inside the scroller, e.g. room for a scroll bar that's always shown; its left/right are kept by the headings and all-day band so they stay over their columns. |
+| `InitialScroll` | `CurrentTime` | Where the hours scroll when a day opens (first shown, new `SelectedDate` or `DaysToShow`): `None`, `CurrentTime`, `FirstEvent`, `Time`, `Auto` (now on today, else the first event, else `InitialScrollTime`). |
+| `InitialScrollTime` | 08:00 | Used by `Time`, and by `FirstEvent`/`Auto` when there's no timed event. |
+| `InitialScrollOffset` | 1 hour | How far above now or the first event it opens. |
+| `ShowDatePickerEventDots` | `false` | Dots the days with events on the built-in picker (one extra `GetEvents` call for the picker's range). |
+| `FirstDayOfWeek` | `Sunday` | The calendar sheet picker's first day. |
+| `CurrentTimeMarkerBehindEvents` | `false` | MAUI only. Draws the marker under the event blocks. |
+
+`ReloadAsync()` asks the provider again for the shown days (when the events changed behind it) without rebuilding the columns or scrolling, and `ScrollToTimeAsync(time)` scrolls the hours to a time of day.
+
+```xml
+<shiny:SchedulerAgendaView
+    Provider="{Binding Provider}"
+    DaysToShow="3"
+    DayHeaderFormat="ddd d"
+    CurrentDayHeaderTextColor="Red"
+    InitialScroll="Auto"
+    ShowDatePickerEventDots="True"
+    FirstDayOfWeek="Monday" />
+```
 
 **Drag & drop event editing** (agenda timeline only) - drag an event to a new time, across day columns when `DaysToShow > 1`, or drag its top/bottom grip to change its duration. Off by default and additive: with `AllowEventDrag`/`AllowEventResize` unset, no gesture recognizers are attached (MAUI), no JS module is imported (Blazor), and the rendered tree is unchanged.
 

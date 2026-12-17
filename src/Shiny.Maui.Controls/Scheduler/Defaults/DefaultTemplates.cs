@@ -231,11 +231,22 @@ public static class DefaultTemplates
         };
         dayNumber.SetBinding(Label.TextProperty, static (DatePickerItemContext c) => c.DayNumber);
 
+        // The day has events (the agenda's ShowDatePickerEventDots). Always there, hidden when not
+        // wanted, so the pill doesn't change height from day to day.
+        var eventDot = new BoxView
+        {
+            WidthRequest = 4,
+            HeightRequest = 4,
+            CornerRadius = 2,
+            HorizontalOptions = LayoutOptions.Center,
+            Opacity = 0
+        };
+
         var stack = new VerticalStackLayout
         {
             Spacing = 2,
             HorizontalOptions = LayoutOptions.Center,
-            Children = { dayName, dayNumber }
+            Children = { dayName, dayNumber, eventDot }
         };
 
         var circle = new Border
@@ -279,6 +290,10 @@ public static class DefaultTemplates
                 today && !selected ? ShinyThemeKeys.Color.Primary
                 : selected ? ShinyThemeKeys.Color.OnPrimary
                 : ShinyThemeKeys.Color.OnSurface);
+
+            eventDot.Opacity = ctx.HasEvents ? 1 : 0;
+            eventDot.SetDynamicResource(BoxView.ColorProperty,
+                selected ? ShinyThemeKeys.Color.OnPrimary : ShinyThemeKeys.Color.OnSurfaceVariant);
         };
 
         return circle;

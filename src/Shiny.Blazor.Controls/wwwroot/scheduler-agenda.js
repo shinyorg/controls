@@ -375,3 +375,12 @@ function suppressNextClick(el) {
     // If no click arrives (some touch stacks), don't leave the listener armed for the next tap.
     setTimeout(() => el.removeEventListener('click', swallow, true), 400);
 }
+
+// Scrolls the agenda's hours so y (pixels from midnight) is at the top. Used for the agenda's
+// InitialScroll and ScrollToTimeAsync, with or without drag on.
+export function scrollTo(root, y, smooth) {
+    const day = root && root.querySelector('.shiny-agenda-day');
+    if (!day) return false;
+    day.scrollTo({ top: Math.max(0, y), behavior: smooth ? 'smooth' : 'auto' });
+    return true;
+}

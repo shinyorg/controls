@@ -45,6 +45,20 @@
                     TextColor="White"
                     CornerRadius="8"
                     FontSize="12" />
+            <Button Text="Now"
+                    AutomationId="AgendaNowButton"
+                    Clicked="OnNowClicked"
+                    BackgroundColor="IndianRed"
+                    TextColor="White"
+                    CornerRadius="8"
+                    FontSize="12" />
+            <Button Text="Reload"
+                    AutomationId="AgendaReloadButton"
+                    Clicked="OnReloadClicked"
+                    BackgroundColor="DarkOrange"
+                    TextColor="White"
+                    CornerRadius="8"
+                    FontSize="12" />
         </HorizontalStackLayout>
 
         <shiny:SchedulerAgendaView Grid.Row="2"
@@ -61,6 +75,12 @@
             DatePickerMode="{Binding DatePickerMode}"
             ShowAdditionalTimezones="{Binding ShowAdditionalTimezones}"
             ShowCarouselDatePicker="True"
+            ShowDatePickerEventDots="True"
+            FirstDayOfWeek="Monday"
+            InitialScroll="Auto"
+            InitialScrollTime="08:00:00"
+            InitialScrollOffset="00:30:00"
+            CurrentDayHeaderTextColor="Red"
             ShowCurrentTimeMarker="True"
             CurrentTimeMarkerColor="Red"
             DefaultEventColor="CornflowerBlue"

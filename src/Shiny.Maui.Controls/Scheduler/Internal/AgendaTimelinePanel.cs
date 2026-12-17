@@ -133,8 +133,10 @@ class AgendaTimelinePanel : ContentView
         set { showTimeLabels = value; }
     }
 
-    public void Build(DateOnly date, IReadOnlyList<SchedulerEvent> timedEvents, CurrentTimeIndicator? timeIndicator, bool showTimeMarker)
+    public void Build(DateOnly date, IReadOnlyList<SchedulerEvent> timedEvents, CurrentTimeIndicator? timeIndicator, bool showTimeMarker, bool markerBehindEvents = false)
     {
+        // Set first: the time marker below is placed by the day this panel shows.
+        this.buildDate = date;
         timelineGrid.Children.Clear();
         timelineGrid.RowDefinitions.Clear();
         timelineGrid.ColumnDefinitions.Clear();
@@ -276,8 +278,10 @@ class AgendaTimelinePanel : ContentView
             // A locked event is placed the same way - nothing on it suggests it can be dragged.
             var placed = DragEnabled && !locked ? WrapForDrag(eventView, captured, h) : eventView;
 
+            // Not column / totalColumns: AbsoluteLayout reads a proportional X as a share of the room
+            // the view leaves, x·(W−w), so that started the second of three under the first.
             AbsoluteLayout.SetLayoutBounds(placed, new Rect(
-                (double)column / totalColumns, y, 1.0 / totalColumns, h));
+                AgendaGeometry.ColumnProportionalX(column, totalColumns), y, 1.0 / totalColumns, h));
             AbsoluteLayout.SetLayoutFlags(placed,
                 AbsoluteLayoutFlags.XProportional | AbsoluteLayoutFlags.WidthProportional);
 
@@ -286,33 +290,12 @@ class AgendaTimelinePanel : ContentView
 
         SchedulerAutomationIds.NameEvents(this, eventViews);
 
-        // time marker
-        var time = ShinyTime.For(this);
-        if (showTimeMarker && timeIndicator != null && date == DateOnly.FromDateTime(time.Today()))
-        {
-            var now = time.LocalNow().TimeOfDay.TotalMinutes;
-            var markerY = now * timeSlotHeight / 60.0;
-
-            timeIndicator.UpdateTime(use24HourTime);
-
-            AbsoluteLayout.SetLayoutBounds(timeIndicator, new Rect(0, markerY, 1, 16));
-            AbsoluteLayout.SetLayoutFlags(timeIndicator, AbsoluteLayoutFlags.WidthProportional);
-
-            // The indicator is a single instance owned by SchedulerAgendaView, but BuildColumns()
-            // discards its panels and creates new ones - so the *previous* panel's layer usually
-            // still has it parented. Adopt it explicitly; adding a view that already has a parent is
-            // what threw "The specified child already has a parent" on Android.
-            if (timeIndicator.Parent is Layout previousParent && !ReferenceEquals(previousParent, eventsLayer))
-                previousParent.Remove(timeIndicator);
-
-            if (!eventsLayer.Children.Contains(timeIndicator))
-                eventsLayer.Children.Add(timeIndicator);
-        }
+        if (timeIndicator != null)
+            PlaceTimeIndicator(timeIndicator, showTimeMarker, markerBehindEvents);
 
         // Tappable background. Attached once - eventsLayer is reused across Builds, so adding a
         // recognizer here every time stacked up a new one per rebuild and fired TimeSlotTapped
         // once per accumulated recognizer.
-        this.buildDate = date;
         if (this.backgroundTap is null)
         {
             this.backgroundTap = new TapGestureRecognizer();
@@ -334,6 +317,45 @@ class AgendaTimelinePanel : ContentView
         }
 
     }
+
+    /// <summary>
+    /// Puts the current-time marker at the minute when this panel shows today, or takes it out of
+    /// this panel when it doesn't (or the marker is off). Called on every build and every minute: a
+    /// marker already here is only moved, never added again, so the minute timer adds no views.
+    /// </summary>
+    public void PlaceTimeIndicator(CurrentTimeIndicator indicator, bool show, bool behindEvents)
+    {
+        var time = ShinyTime.For(this);
+        var isToday = buildDate == DateOnly.FromDateTime(time.Today());
+        if (!show || !isToday)
+        {
+            if (ReferenceEquals(indicator.Parent, eventsLayer))
+                eventsLayer.Children.Remove(indicator);
+            return;
+        }
+
+        var markerY = AgendaGeometry.MinutesToY(time.LocalNow().TimeOfDay.TotalMinutes, timeSlotHeight);
+        indicator.UpdateTime(use24HourTime);
+        AbsoluteLayout.SetLayoutBounds(indicator, new Rect(0, markerY, 1, 16));
+        AbsoluteLayout.SetLayoutFlags(indicator, AbsoluteLayoutFlags.WidthProportional);
+
+        // The indicator is a single instance owned by SchedulerAgendaView, but BuildColumns()
+        // discards its panels and creates new ones - so the *previous* panel's layer usually
+        // still has it parented. Adopt it explicitly; adding a view that already has a parent is
+        // what threw "The specified child already has a parent" on Android.
+        if (indicator.Parent is Layout previousParent && !ReferenceEquals(previousParent, eventsLayer))
+            previousParent.Remove(indicator);
+
+        if (eventsLayer.Children.Contains(indicator))
+            return;
+        if (behindEvents)
+            eventsLayer.Children.Insert(0, indicator);
+        else
+            eventsLayer.Children.Add(indicator);
+    }
+
+    /// <summary>Whether this panel's layer holds the marker.</summary>
+    public bool HoldsTimeIndicator(CurrentTimeIndicator indicator) => ReferenceEquals(indicator.Parent, eventsLayer);
 
     // ------------- drag / resize -------------
 

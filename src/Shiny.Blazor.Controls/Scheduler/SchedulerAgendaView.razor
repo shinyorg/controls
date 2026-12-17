@@ -8,7 +8,27 @@
 @inject IServiceProvider Services
 
 <div class="shiny-agenda" @ref="rootElement">
-    @if (allDayEvents.Count > 0)
+    @if (allDayEvents.Count > 0 && Days > 1)
+    {
+        @* One column per day, under that day's heading: an event over several days shows in each. *@
+        <div class="shiny-agenda-allday shiny-agenda-allday--columns" style="@GridColumnsStyle">
+            <div class="shiny-agenda-allday-label" style="grid-column:span @TimeColumnCount;">All-day</div>
+            @for (var i = 0; i < Days; i++)
+            {
+                var date = SelectedDate.AddDays(i);
+                <div class="shiny-agenda-allday-list shiny-agenda-allday-list--day">
+                    @foreach (var evt in AllDayEventsOn(date))
+                    {
+                        var captured = evt;
+                        <div class="shiny-agenda-allday-event"
+                             style="background:@(evt.Color ?? DefaultEventColor);color:@(ContrastInk.For(evt.Color ?? DefaultEventColor));"
+                             @onclick="() => OnEventTapped(captured)">@evt.Title</div>
+                    }
+                </div>
+            }
+        </div>
+    }
+    else if (allDayEvents.Count > 0)
     {
         <div class="shiny-agenda-allday">
             <div class="shiny-agenda-allday-label">All-day</div>
@@ -38,6 +58,10 @@
                      @onclick="() => SetSelectedDateAsync(captured)">
                     <div class="shiny-agenda-date-name">@d.ToString("ddd")</div>
                     <div class="shiny-agenda-date-num">@d.Day</div>
+                    @if (ShowDatePickerEventDots)
+                    {
+                        <div class="shiny-agenda-date-dot @(HasEvents(d) ? "has-events" : "")"></div>
+                    }
                 </div>
             }
         </div>
@@ -46,12 +70,12 @@
     {
         <div class="shiny-agenda-calendar">
             <div class="shiny-agenda-calendar-head">
-                <button type="button" @onclick="() => ShiftMonth(-1)">‹</button>
+                <button type="button" @onclick="() => ShiftMonthAsync(-1)">‹</button>
                 <span>@calendarMonth.ToString("MMMM yyyy")</span>
-                <button type="button" @onclick="() => ShiftMonth(1)">›</button>
+                <button type="button" @onclick="() => ShiftMonthAsync(1)">›</button>
             </div>
             <div class="shiny-agenda-calendar-grid">
-                @foreach (var dowName in DayOfWeekNames)
+                @foreach (var dowName in OrderedDayNames())
                 {
                     <div class="shiny-agenda-calendar-dow">@dowName</div>
                 }
@@ -66,7 +90,7 @@
                         var captured = cell.Value;
                         var isSel = captured == SelectedDate;
                         var isToday = captured == DateOnly.FromDateTime(time.Today());
-                        <div class="shiny-agenda-calendar-cell @(isSel ? "is-selected" : "") @(isToday ? "is-today" : "")"
+                        <div class="shiny-agenda-calendar-cell @(isSel ? "is-selected" : "") @(isToday ? "is-today" : "") @(ShowDatePickerEventDots && HasEvents(captured) ? "has-events" : "")"
                              @onclick="() => SelectCalendarDateAsync(captured)">@captured.Day</div>
                     }
                 }
@@ -74,6 +98,8 @@
         </div>
     }
 
+    @if (ShowDayHeaders)
+    {
     <div class="shiny-agenda-dayheaders" style="@GridColumnsStyle">
         <div class="shiny-agenda-tzabbr">
             @if (ShowTz)
@@ -99,11 +125,14 @@
         @for (var i = 0; i < Days; i++)
         {
             var date = SelectedDate.AddDays(i);
-            <div class="shiny-agenda-dayheader @(Days > 1 ? "shiny-agenda-dayheader--multi" : "")">
-                @date.ToString(Days > 1 ? "ddd, MMM d" : "dddd, MMMM d, yyyy")
+            var isToday = date == DateOnly.FromDateTime(time.Today());
+            <div class="shiny-agenda-dayheader @(Days > 1 ? "shiny-agenda-dayheader--multi" : "") @(isToday ? "is-today" : "")"
+                 style="@DayHeaderStyle(isToday)">
+                @date.ToString(DayHeaderFormat ?? (Days > 1 ? DefaultMultiDayHeaderFormat : DefaultDayHeaderFormat))
             </div>
         }
     </div>
+    }
 
     <div class="shiny-agenda-day">
         <div class="shiny-agenda-timeline" style="@GridColumnsStyle">
@@ -210,6 +239,42 @@
     [Parameter] public DateOnly? MaxDate { get; set; }
     [Parameter] public bool Use24HourTime { get; set; } = true;
 
+    /// <summary>Shows the heading over each day's column. On by default.</summary>
+    [Parameter] public bool ShowDayHeaders { get; set; } = true;
+
+    /// <summary>The date format of each day's heading. Null uses <see cref="DefaultDayHeaderFormat"/> for one day and <see cref="DefaultMultiDayHeaderFormat"/> for several.</summary>
+    [Parameter] public string? DayHeaderFormat { get; set; }
+
+    /// <summary>The colour of the day headings (any CSS colour). Null follows the theme.</summary>
+    [Parameter] public string? DayHeaderTextColor { get; set; }
+
+    /// <summary>The colour of today's heading. Null uses <see cref="DayHeaderTextColor"/>.</summary>
+    [Parameter] public string? CurrentDayHeaderTextColor { get; set; }
+
+    /// <summary>The font size of the day headings, in pixels. Zero or less (the default) keeps the theme's size.</summary>
+    [Parameter] public double DayHeaderFontSize { get; set; }
+
+    /// <summary>Where the hours scroll to when a day is opened (first shown, or a new date or day count). Never on <see cref="ReloadAsync"/>. Defaults to <see cref="AgendaInitialScroll.CurrentTime"/>.</summary>
+    [Parameter] public AgendaInitialScroll InitialScroll { get; set; } = AgendaInitialScroll.CurrentTime;
+
+    /// <summary>The time of day <see cref="AgendaInitialScroll.Time"/> scrolls to, and the fallback of FirstEvent and Auto. Defaults to 08:00.</summary>
+    [Parameter] public TimeSpan InitialScrollTime { get; set; } = TimeSpan.FromHours(8);
+
+    /// <summary>How far above the current time or the first event the hours open. Defaults to an hour.</summary>
+    [Parameter] public TimeSpan InitialScrollOffset { get; set; } = TimeSpan.FromHours(1);
+
+    /// <summary>Marks the days that have events on the built-in date picker with a dot, asked of the provider with one extra <see cref="ISchedulerEventProvider.GetEvents"/> call for the picker's range. Off by default.</summary>
+    [Parameter] public bool ShowDatePickerEventDots { get; set; }
+
+    /// <summary>The first day of the week on the calendar date picker. Defaults to Sunday.</summary>
+    [Parameter] public DayOfWeek FirstDayOfWeek { get; set; } = DayOfWeek.Sunday;
+
+    /// <summary>The day heading's format for one day, when <see cref="DayHeaderFormat"/> is not set.</summary>
+    public const string DefaultDayHeaderFormat = "dddd, MMMM d, yyyy";
+
+    /// <summary>The day headings' format for several days, when <see cref="DayHeaderFormat"/> is not set.</summary>
+    public const string DefaultMultiDayHeaderFormat = "ddd, MMM d";
+
     /// <summary>Drag an event to a new time (and, when <c>DaysToShow</c> &gt; 1, another day).</summary>
     /// <remarks>
     /// Off by default, and the provider must also override
@@ -265,6 +330,10 @@
 
     ElementReference rootElement;
     IJSObjectReference? dragModule;
+    IJSObjectReference? scrollModule;
+    bool pendingInitialScroll;
+    TimeSpan? scrollAfterRender;
+    HashSet<DateOnly> eventDays = new();
     bool disposed;
     DotNetObjectReference<SchedulerAgendaView>? selfRef;
     string? lastDragOptions;
@@ -287,6 +356,7 @@
         => locked ? "shiny-agenda-event shiny-agenda-event--locked" : "shiny-agenda-event";
 
     int Days => Math.Clamp(DaysToShow, 1, 7);
+    int TimeColumnCount => 1 + (ShowTz ? AdditionalTimezones!.Count : 0);
     bool ShowTz => ShowAdditionalTimezones && (AdditionalTimezones?.Count ?? 0) > 0;
     string TimeFormat => Use24HourTime ? "HH:mm" : "h:mm tt";
 
@@ -325,6 +395,7 @@
             lastSelectedDate = SelectedDate;
             lastDays = Days;
             calendarMonth = new DateOnly(SelectedDate.Year, SelectedDate.Month, 1);
+            pendingInitialScroll = true;
             _ = LoadEventsAsync();
         }
     }
@@ -363,13 +434,37 @@
         }
     }
 
+    internal string? DayHeaderStyle(bool isToday)
+    {
+        var color = isToday ? CurrentDayHeaderTextColor ?? DayHeaderTextColor : DayHeaderTextColor;
+        var size = DayHeaderFontSize > 0 ? $"font-size:{Px(DayHeaderFontSize)}px;" : null;
+        var ink = color is null ? null : $"color:{color};";
+        return size is null && ink is null ? null : ink + size;
+    }
+
+    /// <summary>The all-day events on <paramref name="date"/>; one ending at midnight is not on the next day.</summary>
+    internal IEnumerable<SchedulerEvent> AllDayEventsOn(DateOnly date)
+        => allDayEvents.Where(e => AgendaGeometry.OccursOn(e.Start, e.End, date));
+
     // ------------- calendar sheet picker -------------
-    void ShiftMonth(int delta) => calendarMonth = calendarMonth.AddMonths(delta);
+    async Task ShiftMonthAsync(int delta)
+    {
+        calendarMonth = calendarMonth.AddMonths(delta);
+        await LoadEventDaysAsync();
+    }
+
+    internal IEnumerable<string> OrderedDayNames()
+    {
+        for (var i = 0; i < 7; i++)
+            yield return DayOfWeekNames[((int)FirstDayOfWeek + i) % 7];
+    }
+
+    internal int LeadingBlanks(DateOnly firstOfMonth) => ((int)firstOfMonth.DayOfWeek - (int)FirstDayOfWeek + 7) % 7;
 
     IEnumerable<DateOnly?> CalendarCells()
     {
         var first = new DateOnly(calendarMonth.Year, calendarMonth.Month, 1);
-        for (var i = 0; i < (int)first.DayOfWeek; i++)
+        for (var i = 0; i < LeadingBlanks(first); i++)
             yield return null;
         var days = DateTime.DaysInMonth(calendarMonth.Year, calendarMonth.Month);
         for (var d = 1; d <= days; d++)
@@ -384,12 +479,12 @@
     }
 
     // ------------- event layout (overlap-aware) -------------
-    IEnumerable<(SchedulerEvent Event, double Top, double Height, double LeftPct, double WidthPct)> PositionedEvents(DateOnly date)
+    internal IEnumerable<(SchedulerEvent Event, double Top, double Height, double LeftPct, double WidthPct)> PositionedEvents(DateOnly date)
     {
         var dayStart = date.ToDateTime(TimeOnly.MinValue);
+        // An event ending at exactly midnight is over before the next day starts (AgendaGeometry.LastDay).
         var items = timedEvents
-            .Where(e => DateOnly.FromDateTime(e.Start.LocalDateTime) <= date
-                     && DateOnly.FromDateTime(e.End.LocalDateTime) >= date)
+            .Where(e => AgendaGeometry.OccursOn(e.Start, e.End, date))
             .Select(e =>
             {
                 var s = e.Start.LocalDateTime < dayStart ? dayStart : e.Start.LocalDateTime;
@@ -465,6 +560,78 @@
 
     void OnEventTapped(SchedulerEvent evt) => Provider?.OnEventSelected(evt);
 
+    /// <summary>
+    /// Asks the provider for the shown days' events again and renders them, without swapping the
+    /// provider or scrolling: for when the events changed behind it.
+    /// </summary>
+    public Task ReloadAsync() => LoadEventsAsync();
+
+    /// <summary>Scrolls the hours so <paramref name="time"/> is at the top.</summary>
+    public async Task ScrollToTimeAsync(TimeSpan time, bool smooth = false)
+    {
+        var minutes = Math.Clamp(time.TotalMinutes, 0, AgendaGeometry.MinutesPerDay);
+        var y = AgendaGeometry.MinutesToY(minutes, TimeSlotHeight);
+        try
+        {
+            scrollModule ??= await JS.InvokeAsync<IJSObjectReference>(
+                "import", "./_content/Shiny.Blazor.Controls/scheduler-agenda.js");
+            if (disposed) return;
+            await scrollModule.InvokeVoidAsync("scrollTo", rootElement, y, smooth);
+        }
+        catch (JSDisconnectedException) { }
+    }
+
+    /// <summary>Works out where <see cref="InitialScroll"/> goes, once per day opened; scrolled after the next render.</summary>
+    void QueueInitialScroll()
+    {
+        if (!pendingInitialScroll)
+            return;
+        pendingInitialScroll = false;
+
+        var isToday = SelectedDate == DateOnly.FromDateTime(time.Today());
+        var last = SelectedDate.AddDays(Days - 1);
+        var first = timedEvents
+            .Select(e => e.Start.LocalDateTime)
+            .Where(start => DateOnly.FromDateTime(start) >= SelectedDate && DateOnly.FromDateTime(start) <= last)
+            .Select(start => (double?)start.TimeOfDay.TotalMinutes)
+            .Min();
+        var minutes = AgendaGeometry.InitialScrollMinutes(
+            InitialScroll, isToday, time.LocalNow().TimeOfDay.TotalMinutes, first, InitialScrollTime, InitialScrollOffset);
+        if (minutes is { } target)
+            scrollAfterRender = TimeSpan.FromMinutes(target);
+    }
+
+    /// <summary>The days in the shown picker's range that have events, when <see cref="ShowDatePickerEventDots"/> is on.</summary>
+    async Task LoadEventDaysAsync()
+    {
+        var range = PickerRange();
+        if (!ShowDatePickerEventDots || Provider is null || range is not { } r)
+        {
+            eventDays.Clear();
+            return;
+        }
+        var events = await Provider.GetEvents(
+            new DateTimeOffset(r.From.ToDateTime(TimeOnly.MinValue)),
+            new DateTimeOffset(r.To.ToDateTime(TimeOnly.MinValue)));
+        eventDays = AgendaGeometry.DaysWithEvents(events.Select(e => (e.Start, e.End)), r.From, r.To);
+        StateHasChanged();
+    }
+
+    /// <summary>The days the shown picker covers, from, up to (not including) to; null when none shows.</summary>
+    (DateOnly From, DateOnly To)? PickerRange()
+    {
+        if (!ShowCarouselDatePicker)
+            return null;
+        if (DatePickerMode == AgendaDatePickerMode.Carousel)
+            return (SelectedDate.AddDays(-3), SelectedDate.AddDays(4));
+        if (DatePickerMode != AgendaDatePickerMode.Calendar)
+            return null;
+        var first = new DateOnly(calendarMonth.Year, calendarMonth.Month, 1);
+        return (first, first.AddMonths(1));
+    }
+
+    internal bool HasEvents(DateOnly date) => eventDays.Contains(date);
+
     async Task LoadEventsAsync()
     {
         if (Provider is null) return;
@@ -486,6 +653,8 @@
             timedEvents.AddRange(events
                 .Where(e => !e.IsAllDay)
                 .OrderBy(e => e.Start));
+            QueueInitialScroll();
+            await LoadEventDaysAsync();
         }
         catch (OperationCanceledException) { }
         finally
@@ -506,6 +675,12 @@
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
+        if (scrollAfterRender is { } scrollTo)
+        {
+            scrollAfterRender = null;
+            await ScrollToTimeAsync(scrollTo);
+        }
+
         if (!DragEnabled)
         {
             await DisposeModuleAsync();
@@ -701,6 +876,11 @@
         disposed = true;
         Dispose();
         await DisposeModuleAsync();
+        if (scrollModule is not null)
+        {
+            try { await scrollModule.DisposeAsync(); }
+            catch (JSDisconnectedException) { }
+        }
         selfRef?.Dispose();
     }
 }
