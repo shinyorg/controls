@@ -140,6 +140,11 @@ cell already supplies title, description and hint).
 | `FieldGroup` | `string?` | `null` |
 | `IsAutoCompleteEnabled` | `bool` | `true` |
 
+**Layout** — the box is vertically centred with the title (a cell's title spans the row when it has no
+`Description`). It is 40 high on iOS, Android and Windows; on the macOS AppKit and GTK4 heads it keeps the
+native field's height (an `NSTextField` draws its text at the top of a taller frame), so don't set a
+`HeightRequest` on the cell to make room for it.
+
 **Masking** — identical contract to `TextEntry`: `#` is a digit slot, other characters are literals
 inserted as the user types. `ValueText` holds the **raw digits**, `FormattedValueText` holds what is on
 screen, and the keyboard and max length are set from the mask.

@@ -23,14 +23,26 @@ public class EntryCell : CellBase, IKeyboardAccessoryHost
         StyleGuard.MarkReady(this, typeof(EntryCell));
     }
 
-    static readonly Style CleanEntryStyle = new(typeof(BorderlessEntry))
+    /// <summary>
+    /// The box's own height on the phones and Windows, where the native field centres its text in whatever
+    /// height it is given and 40 gives a finger room. The desktop heads that build from the plain TFM
+    /// (macOS AppKit, Linux GTK4) leave the field at its natural height: an AppKit <c>NSTextField</c>
+    /// draws its text at the top of its frame, so a 40-high box showed its text above the title beside
+    /// it and made the row taller than the text needed.
+    /// </summary>
+    internal const double TouchEntryHeight = 40;
+
+    static readonly Style CleanEntryStyle = CreateCleanEntryStyle();
+
+    static Style CreateCleanEntryStyle()
     {
-        Setters =
-        {
-            new Setter { Property = Entry.BackgroundColorProperty, Value = Colors.Transparent },
-            new Setter { Property = VisualElement.HeightRequestProperty, Value = 40d },
-        }
-    };
+        var style = new Style(typeof(BorderlessEntry));
+        style.Setters.Add(new Setter { Property = Entry.BackgroundColorProperty, Value = Colors.Transparent });
+#if ANDROID || IOS || WINDOWS
+        style.Setters.Add(new Setter { Property = VisualElement.HeightRequestProperty, Value = TouchEntryHeight });
+#endif
+        return style;
+    }
 
     BorderlessEntry entry = default!;
 

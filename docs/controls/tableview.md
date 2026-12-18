@@ -54,6 +54,8 @@ Bind a cell's `IsVisible` to show and hide rows. A cell hidden when the table fi
 
 A cell with `IsSelectable="False"` ignores taps on the row and has no tap recognizer on it at all, so the control inside it (a `SwitchCell`'s switch, a slider or button in a `CustomCell`) gets every click. Use it for rows where only that control should respond.
 
+A cell without a `Description` centres its title on the row with its icon and accessory; with one, the title and description stack and the accessory is centred beside both. An `EntryCell`'s box is 40 high on iOS, Android and Windows, where the native field centres its text in it; on the macOS (AppKit) and Linux (GTK4) heads it keeps the field's natural height, so the box lines up with the title and the row is no taller than the box and the cell's padding.
+
 On the macOS (AppKit) head a `TextPickerCell` has no tap recognizer either: its picker is an `NSPopUpButton` laid over the whole row, and a click goes straight to it and opens the menu. The cell's `Tapped` event doesn't fire there.
 
 `PickerCell` and `TextPickerCell` show a property of complex items through `DisplayMember` (and `SubDisplayMember` on `PickerCell`). Those are read by reflection, so in a full-trim or NativeAOT app leave them unset and override the item's `ToString()` instead.

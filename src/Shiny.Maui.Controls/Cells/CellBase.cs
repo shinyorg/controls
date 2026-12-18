@@ -24,6 +24,7 @@ public abstract class CellBase : ContentView
 
     Border border = default!;
     Grid rootGrid = default!;
+    Grid titleArea = default!;
     Image iconImage = default!;
     Label titleLabel = default!;
     Label descriptionLabel = default!;
@@ -444,7 +445,7 @@ public abstract class CellBase : ContentView
             IsVisible = false
         }.WithFontSize(ShinyThemeKeys.Type.BodySmallSize);
 
-        var titleArea = new Grid
+        titleArea = new Grid
         {
             ColumnDefinitions =
             {
@@ -460,6 +461,7 @@ public abstract class CellBase : ContentView
 
         Grid.SetColumn(titleArea, 1);
         Grid.SetRow(titleArea, 0);
+        Grid.SetRowSpan(titleArea, 2);   // until there is a description - see UpdateDescription
         rootGrid.Children.Add(titleArea);
 
         // Description
@@ -610,8 +612,15 @@ public abstract class CellBase : ContentView
     void UpdateDescription()
     {
         var text = Description;
+        var hasDescription = !string.IsNullOrEmpty(text);
         descriptionLabel.Text = text;
-        descriptionLabel.IsVisible = !string.IsNullOrEmpty(text);
+        descriptionLabel.IsVisible = hasDescription;
+
+        // Without a description the title spans both rows, as the icon and the accessory do, so it is
+        // centred on the row with them. Left in the first row it sat at the top of whatever height a
+        // taller accessory gave the row (an entry's box, a switch), and the empty second row still
+        // cost the row spacing under it.
+        Grid.SetRowSpan(titleArea, hasDescription ? 1 : 2);
     }
 
     void UpdateHintText()
