@@ -1984,6 +1984,9 @@ public partial class ShinyTabBar : Grid
         this.centerCircle.WithElevation(ShinyThemeKeys.Elevation.Level3);
 
         var icon = TabIcons.Realize(center, this.centerIconView, center.IconSize);
+        if (icon is not null)
+            icon.InputTransparent = true;
+
         if (!ReferenceEquals(icon, this.centerIconView))
         {
             this.centerIconView = icon;
