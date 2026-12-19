@@ -35,7 +35,7 @@
             }
             else
             {
-                <div class="shiny-img-error-glyph" role="img" aria-label="@(Alt ?? "Image failed to load")">@ErrorGlyph</div>
+                <div class="shiny-img-error-glyph" role="img" aria-label="@(Alt ?? FailedText)">@ErrorGlyph</div>
             }
         </div>
     }
@@ -50,6 +50,7 @@
             else
             {
                 <LoadingRing Percent="Progress.Percent"
+                             Label="@LoadingText"
                              Size="RingSize"
                              ShowPercentText="ShowProgressText"
                              RingColor="@RingColor"

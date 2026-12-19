@@ -6,11 +6,11 @@
    Swapping between two elements would make the size jump the moment a queued download starts. *@
 
 <div class="shiny-ring @(Percent is null ? "is-indeterminate" : "")" style="@RootStyle">
-    <svg class="shiny-ring-svg" viewBox="0 0 100 100" role="progressbar" aria-label="Loading image"
+    <svg class="shiny-ring-svg" viewBox="0 0 100 100" role="progressbar" aria-label="@Label"
          aria-valuemin="0" aria-valuemax="100"
          aria-valuenow="@(Percent is null ? null : ((int)(Percent.Value * 100)).ToString())">
-        <circle class="shiny-ring-track" cx="50" cy="50" r="@Radius" fill="none" stroke-width="@StrokeUnits" />
-        <circle class="shiny-ring-arc" cx="50" cy="50" r="@Radius" fill="none" stroke-width="@StrokeUnits"
+        <circle class="shiny-ring-track" cx="50" cy="50" r="@RadiusText" fill="none" stroke-width="@StrokeText" />
+        <circle class="shiny-ring-arc" cx="50" cy="50" r="@RadiusText" fill="none" stroke-width="@StrokeText"
                 stroke-linecap="round"
                 stroke-dasharray="@DashArray"
                 stroke-dashoffset="@DashOffset" />
@@ -25,6 +25,9 @@
 @code {
     /// <summary>Completion from 0-1, or null to spin.</summary>
     [Parameter] public double? Percent { get; set; }
+
+    /// <summary>What a screen reader says for the ring. English unless the app passes its own.</summary>
+    [Parameter] public string Label { get; set; } = "Loading image";
 
     /// <summary>Diameter in pixels.</summary>
     [Parameter] public double Size { get; set; } = 48;
@@ -55,6 +58,11 @@
 
     double Radius => 50 - StrokeUnits / 2;
 
+    /// <summary>The circle's radius and stroke as written into the SVG: invariant, whatever the culture.</summary>
+    internal string RadiusText => Format(Radius);
+
+    internal string StrokeText => Format(StrokeUnits);
+
     double Circumference => 2 * Math.PI * Radius;
 
     string DashArray => Percent is null
@@ -72,5 +80,7 @@
         + StyleDefaults.Override("--ring-text", TextColor, DefaultTextColor)
         + $"--ring-label-size: {Format(Math.Max(9, Size * 0.26))}px;";
 
+    // Invariant everywhere a number reaches markup: under a culture with a decimal comma (French, German) "45,8"
+    // is not an SVG length, and the browser drops the attribute, so the ring was drawn with no radius.
     static string Format(double value) => value.ToString("0.###", System.Globalization.CultureInfo.InvariantCulture);
 }

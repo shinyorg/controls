@@ -117,6 +117,12 @@ public partial class ShinyImage : IAsyncDisposable
     /// </summary>
     [Parameter] public bool DisableProgress { get; set; }
 
+    /// <summary>What a screen reader says for the loading ring. English unless the app passes its own.</summary>
+    [Parameter] public string LoadingText { get; set; } = "Loading image";
+
+    /// <summary>What a screen reader says for the error glyph when there's no <see cref="Alt"/>.</summary>
+    [Parameter] public string FailedText { get; set; } = "Image failed to load";
+
     /// <summary>The glyph shown when a load fails and no error artwork was supplied.</summary>
     [Parameter] public string ErrorGlyph { get; set; } = "🖼";
 

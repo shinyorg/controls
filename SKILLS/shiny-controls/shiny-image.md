@@ -211,6 +211,7 @@ Return the body stream **unread** — the service pumps it and reports progress.
 | ShowProgressText | bool | true | Percentage inside the ring |
 | RingColor / RingTrackColor / ProgressTextColor | string | theme vars | CSS colours, defaulting to `var(--shiny-color-*)` |
 | DisableProgress | bool | false | Skip the streamed fetch and let the browser load the URL directly |
+| LoadingText / FailedText | string | English | What a screen reader says for the loading ring, and for the error glyph without `Alt` |
 | ErrorGlyph | string | "🖼" | Glyph used when no error artwork is supplied |
 | CssClass | string? | null | Extra classes on the wrapper |
 | ImageLoaded / ImageFailed | EventCallback&lt;string?&gt; / EventCallback&lt;string&gt; | — | Completion callbacks |

@@ -128,6 +128,42 @@ public partial class MediaElement : IAsyncDisposable
     /// <summary>Raised when playback moves to another device or comes back.</summary>
     [Parameter] public EventCallback<bool> OnExternalPlaybackChanged { get; set; }
 
+    // The transport bar's words: each button's tooltip and what a screen reader says for it, and the note shown while
+    // another device plays. English unless the app passes its own, so a page in another language says them in it.
+
+    /// <summary>The play button's tooltip and accessible name.</summary>
+    [Parameter] public string PlayText { get; set; } = "Play";
+
+    /// <summary>The pause button's tooltip and accessible name.</summary>
+    [Parameter] public string PauseText { get; set; } = "Pause";
+
+    /// <summary>The mute button's tooltip and accessible name.</summary>
+    [Parameter] public string MuteText { get; set; } = "Mute";
+
+    /// <summary>The mute button's, while muted.</summary>
+    [Parameter] public string UnmuteText { get; set; } = "Unmute";
+
+    /// <summary>The full screen button's tooltip and accessible name.</summary>
+    [Parameter] public string FullScreenText { get; set; } = "Enter full screen";
+
+    /// <summary>The full screen button's, while full screen.</summary>
+    [Parameter] public string ExitFullScreenText { get; set; } = "Exit full screen";
+
+    /// <summary>The seek bar's accessible name.</summary>
+    [Parameter] public string SeekText { get; set; } = "Seek";
+
+    /// <summary>The volume slider's accessible name.</summary>
+    [Parameter] public string VolumeText { get; set; } = "Volume";
+
+    /// <summary>The Picture-in-Picture button's tooltip and accessible name.</summary>
+    [Parameter] public string PictureInPictureText { get; set; } = "Picture in picture";
+
+    /// <summary>The cast button's tooltip and accessible name.</summary>
+    [Parameter] public string CastText { get; set; } = "Play on another device";
+
+    /// <summary>The cast button's while another device plays, and the note over the picture then.</summary>
+    [Parameter] public string PlayingElsewhereText { get; set; } = "Playing on another device";
+
     /// <summary>Fade the transport bar out after <see cref="TransportBarAutoHideDelay"/> of no interaction while playing.</summary>
     [Parameter] public bool AutoHideTransportBar { get; set; } = true;
 
@@ -628,13 +664,13 @@ public partial class MediaElement : IAsyncDisposable
 
     string DurationText => MediaTimeFormatter.Format(this.Duration, this.UseHourFormat);
 
-    string PlayPauseLabel => this.CurrentState == MediaElementState.Playing ? "Pause" : "Play";
+    internal string PlayPauseLabel => this.CurrentState == MediaElementState.Playing ? this.PauseText : this.PlayText;
 
-    string MuteLabel => this.IsMuted ? "Unmute" : "Mute";
+    internal string MuteLabel => this.IsMuted ? this.UnmuteText : this.MuteText;
 
-    string FullScreenLabel => this.IsFullScreen ? "Exit full screen" : "Enter full screen";
+    internal string FullScreenLabel => this.IsFullScreen ? this.ExitFullScreenText : this.FullScreenText;
 
-    string CastLabel => this.IsExternalPlaybackActive ? "Playing on another device" : "Play on another device";
+    internal string CastLabel => this.IsExternalPlaybackActive ? this.PlayingElsewhereText : this.CastText;
 
     double SeekMax => this.Duration > TimeSpan.Zero ? this.Duration.TotalSeconds : 1d;
 

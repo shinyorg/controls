@@ -31,7 +31,7 @@
                 <path fill="none" d="M3 12a7 7 0 0 1 7 7M3 15.5A3.5 3.5 0 0 1 6.5 19" />
                 <circle cx="3.6" cy="18.4" r="1.3" fill="currentColor" stroke="none" />
             </svg>
-            <span>Playing on another device</span>
+            <span>@PlayingElsewhereText</span>
         </div>
     }
 
@@ -84,7 +84,7 @@
                        min="0"
                        max="@SeekMax.ToString(System.Globalization.CultureInfo.InvariantCulture)"
                        step="0.01"
-                       aria-label="Seek"
+                       aria-label="@SeekText"
                        value="@SeekValue.ToString(System.Globalization.CultureInfo.InvariantCulture)"
                        disabled="@(Duration <= TimeSpan.Zero)"
                        @oninput="OnScrubbing"
@@ -127,7 +127,7 @@
                            min="0"
                            max="1"
                            step="0.01"
-                           aria-label="Volume"
+                           aria-label="@VolumeText"
                            value="@Volume.ToString(System.Globalization.CultureInfo.InvariantCulture)"
                            @oninput="OnVolumeChangedAsync" />
                 }
@@ -153,8 +153,8 @@
             {
                 <button type="button"
                         class="shiny-media-btn"
-                        title="Picture in picture"
-                        aria-label="Picture in picture"
+                        title="@PictureInPictureText"
+                        aria-label="@PictureInPictureText"
                         @onclick="TryEnterPictureInPictureAsync">
                     <svg viewBox="0 0 24 24" aria-hidden="true">
                         <rect x="3" y="5" width="18" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="1.8" />
