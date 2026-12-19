@@ -204,7 +204,7 @@ row and gates `IsAcceptable`. A custom evaluator that wants the caption or the r
 | `PasswordCrackTime` | `Describe(seconds)` / `Describe(TimeSpan)` → `(Key, Count, Default)`, e.g. `(DurationDays, 21, "21 days")` |
 | `PasswordStrengthTextKey` | Every string the control paints |
 | `PasswordStrengthText` | `Key`, `Default`, `Argument`, `Value` — what the localizer is handed (`Value` = the matched word for `WarningCommonPassword` / `WarningUserInput`) |
-| `PasswordStrengthLocalizer` | `string? (PasswordStrengthText)`; return null to keep the default |
+| `PasswordStrengthLocalizer` | `string? (PasswordStrengthText)`; return null to keep the default. Screen-reader keys too: `MeterLabel` ("Password strength"), `LevelEmpty` ("Empty"), `RuleMet` / `RuleNotMet` (", met" / ", not met") |
 
 ## Localization
 

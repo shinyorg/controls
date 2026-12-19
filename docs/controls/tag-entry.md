@@ -35,6 +35,7 @@ Reach for it when the values are the user's own words. When they have to come fr
 | `CommitOnUnfocus` / `CommitOnBlur` | `bool` | `true` | Leaving the field commits what was typed |
 | `IsReadOnly` / `ReadOnly` | `bool` | `false` | Chips stay crisp, adding and removing are blocked |
 | `Placeholder` | `string` | `""` | Prompt in the typing area |
+| `RemoveTagText` | `string` | `"Remove {0}"` | Screen-reader name of a chip's remove button, given the tag |
 | `AutoFocus` | `bool` | `false` | Focus the typing area as soon as the field appears |
 | `ChipTemplate` / `ChipContent` | `DataTemplate` / `RenderFragment<string>` | `null` | Replaces a chip's label |
 | `ChipBackgroundColor`, `ChipTextColor`, `ChipCornerRadius` | | unset | Chip chrome; unset follows the theme |

@@ -36,11 +36,11 @@ public class DatePickerCell : CellBase
         builder.OpenElement(sequence, "input");
         builder.AddAttribute(sequence + 1, "type", "date");
         builder.AddAttribute(sequence + 2, "class", "shiny-tv-input");
-        builder.AddAttribute(sequence + 3, "value", Date?.ToString("yyyy-MM-dd") ?? "");
+        builder.AddAttribute(sequence + 3, "value", Date?.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture) ?? "");
         if (MinimumDate.HasValue)
-            builder.AddAttribute(sequence + 4, "min", MinimumDate.Value.ToString("yyyy-MM-dd"));
+            builder.AddAttribute(sequence + 4, "min", MinimumDate.Value.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture));
         if (MaximumDate.HasValue)
-            builder.AddAttribute(sequence + 5, "max", MaximumDate.Value.ToString("yyyy-MM-dd"));
+            builder.AddAttribute(sequence + 5, "max", MaximumDate.Value.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture));
         builder.AddAttribute(sequence + 6, "oninput", EventCallback.Factory.Create<ChangeEventArgs>(this, HandleChange));
         builder.CloseElement();
     }

@@ -45,8 +45,8 @@ showing them. Don't put the same view instance in two sections or anywhere else 
 | TextPickerCell | String list picker |
 | DatePickerCell | Date selection with min/max bounds |
 | TimePickerCell | Time selection with 24-hour mode and minute interval |
-| DurationPickerCell | TimeSpan picker with min/max |
-| NumberPickerCell | Integer picker with min/max/unit |
+| DurationPickerCell | TimeSpan picker with min/max. `HoursText`/`MinutesText` name the hour and minute pickers, `HourUnitText`/`MinuteUnitText` are the units after them ("hr"/"min") |
+| NumberPickerCell | Integer picker with min/max/unit. MAUI's prompt says `PromptText` (`"Enter a number between {0} and {1}"`) with `AcceptText`/`CancelText` |
 | SimpleCheckCell | Checkmark indicator |
 | CustomCell | Custom view content with drag-reorder support |
 
@@ -79,6 +79,7 @@ On the macOS (AppKit) head a `TextPickerCell` has no tap recognizer either: its 
 | FormattedValueText | string | "" | Read-only masked display value |
 | Accessory | KeyboardAccessoryView? | null | Bar docked to the top of the soft keyboard (iOS + Android) |
 | AccessoryPreset | KeyboardAccessoryPreset | None | `Done`, `Navigation`, `NavigationAndDone` |
+| AccessoryDoneText / AccessoryPreviousFieldText / AccessoryNextFieldText | string | "Done" / "Previous field" / "Next field" | The same words for the `AccessoryPreset` bar |
 | FieldGroup | string? | null | Scopes accessory prev/next to a subset of fields |
 | IsAutoCompleteEnabled | bool | true | False switches off autofill, autocorrect, prediction and spell check |
 

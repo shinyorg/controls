@@ -1,3 +1,4 @@
+using Shiny.Controls.Office;
 using Shiny.Controls.Office.Spreadsheet;
 using Shiny.Controls.Office.Spreadsheet.View;
 using Shiny.Controls.Office.Text;
@@ -139,6 +140,16 @@ public sealed class SpreadsheetPainter : IDisposable
         this.ownsMeasurer = measurer is null;
         this.measurer = measurer ?? new SkiaTextMeasurer();
         this.charts = new ChartPainter(this.measurer);
+    }
+
+    /// <summary>
+    /// The words painted on the grid — Page Break Preview's page numbers, and a chart's placeholder.
+    /// English by default; the view sets its own.
+    /// </summary>
+    public SpreadsheetStrings Strings
+    {
+        get => this.charts.Strings;
+        set => this.charts.Strings = value ?? new SpreadsheetStrings();
     }
 
     /// <summary>The application-supplied faces this painter resolves against.</summary>
@@ -1367,7 +1378,7 @@ public sealed class SpreadsheetPainter : IDisposable
             {
                 var rect = ToSk(viewport.RangeRect(page));
                 if (rect.IntersectsWith(content))
-                    this.measurer.DrawText(canvas, $"Page {number}", rect.MidX, rect.MidY + 12, SKTextAlign.Center, font, this.fill);
+                    this.measurer.DrawText(canvas, OfficeStrings.Fill(this.Strings.PageNumber, number), rect.MidX, rect.MidY + 12, SKTextAlign.Center, font, this.fill);
 
                 number++;
             }

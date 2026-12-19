@@ -224,6 +224,7 @@ A *transient* failure (no exception of this type) → `MessageStatus.Failed` + r
 | `BubbleCornerRadius` | `double` | `18` | Bubble corner radius (tail corner remains 4) (MAUI) |
 | `PlaceholderText` | `string` | `"Type a message..."` | Input placeholder |
 | `SendButtonText` | `string` | `"Send"` | Send button label |
+| `Strings` | `ChatStrings` | English | Every other word on screen (status lines, typing/new-message pills, connection banner, bubble actions, composer format buttons, link prompts, `TimeFormat`/`DateTimeFormat` - culture-aware when null). Assign a new instance, e.g. `Strings="@(new ChatStrings { SendingText = "Envoi…" })"`; `ChatEntryView`/`ChatEntry` take one too |
 | `SendButtonBackgroundColor` | `Color`/`string` | `#007AFF` | Send button background (MAUI) |
 | `SendButtonTextColor` | `Color`/`string` | `White` | Send button text (MAUI) |
 | `InputBarBackgroundColor` | `Color?` | theme | Area behind the composer |

@@ -86,53 +86,52 @@ public class NotebookEditorView : ContentView, IDisposable
 
     public NotebookEditorView()
     {
-        this.bold = this.MakeToggle(OfficeIcon.Bold, "Bold (Ctrl+B)", () => this.editor.Controller?.ToggleBold());
-        this.italic = this.MakeToggle(OfficeIcon.Italic, "Italic (Ctrl+I)", () => this.editor.Controller?.ToggleItalic());
-        this.underline = this.MakeToggle(OfficeIcon.Underline, "Underline (Ctrl+U)", () => this.editor.Controller?.ToggleUnderline());
-        this.strike = this.MakeToggle(OfficeIcon.Strikethrough, "Strikethrough", () => this.editor.Controller?.ToggleStrikethrough());
+        this.bold = this.MakeToggle(OfficeIcon.Bold, string.Empty, () => this.editor.Controller?.ToggleBold());
+        this.italic = this.MakeToggle(OfficeIcon.Italic, string.Empty, () => this.editor.Controller?.ToggleItalic());
+        this.underline = this.MakeToggle(OfficeIcon.Underline, string.Empty, () => this.editor.Controller?.ToggleUnderline());
+        this.strike = this.MakeToggle(OfficeIcon.Strikethrough, string.Empty, () => this.editor.Controller?.ToggleStrikethrough());
 
-        this.alignLeft = this.MakeToggle(OfficeIcon.AlignLeft, "Align left", () => this.editor.Controller?.SetAlignment(TextAlignment.Left));
-        this.alignCenter = this.MakeToggle(OfficeIcon.AlignCenter, "Centre", () => this.editor.Controller?.SetAlignment(TextAlignment.Center));
-        this.alignRight = this.MakeToggle(OfficeIcon.AlignRight, "Align right", () => this.editor.Controller?.SetAlignment(TextAlignment.Right));
+        this.alignLeft = this.MakeToggle(OfficeIcon.AlignLeft, string.Empty, () => this.editor.Controller?.SetAlignment(TextAlignment.Left));
+        this.alignCenter = this.MakeToggle(OfficeIcon.AlignCenter, string.Empty, () => this.editor.Controller?.SetAlignment(TextAlignment.Center));
+        this.alignRight = this.MakeToggle(OfficeIcon.AlignRight, string.Empty, () => this.editor.Controller?.SetAlignment(TextAlignment.Right));
 
-        this.bulletList = this.MakeToggle(OfficeIcon.BulletList, "Bulleted list", () => this.editor.Controller?.ToggleBulletList());
-        this.numberedList = this.MakeToggle(OfficeIcon.NumberedList, "Numbered list", () => this.editor.Controller?.ToggleNumberedList());
-        this.outdent = this.MakeButton(OfficeIcon.Outdent, "Outdent (Shift+Tab)", () => this.editor.Controller?.ShiftLevel(-1));
-        this.indent = this.MakeButton(OfficeIcon.Indent, "Indent (Tab)", () => this.editor.Controller?.ShiftLevel(1));
-        this.highlight = this.MakeToggle(OfficeIcon.Highlight, "Highlight text", this.ToggleTextHighlight);
+        this.bulletList = this.MakeToggle(OfficeIcon.BulletList, string.Empty, () => this.editor.Controller?.ToggleBulletList());
+        this.numberedList = this.MakeToggle(OfficeIcon.NumberedList, string.Empty, () => this.editor.Controller?.ToggleNumberedList());
+        this.outdent = this.MakeButton(OfficeIcon.Outdent, string.Empty, () => this.editor.Controller?.ShiftLevel(-1));
+        this.indent = this.MakeButton(OfficeIcon.Indent, string.Empty, () => this.editor.Controller?.ShiftLevel(1));
+        this.highlight = this.MakeToggle(OfficeIcon.Highlight, string.Empty, this.ToggleTextHighlight);
 
-        this.selectTool = this.MakeToolToggle(OfficeIcon.Pointer, "Select", NoteTool.Select);
-        this.penTool = this.MakeToolToggle(OfficeIcon.Pen, "Pen", NoteTool.Pen);
-        this.highlighterTool = this.MakeToolToggle(OfficeIcon.Highlight, "Highlighter", NoteTool.Highlighter);
-        this.eraserTool = this.MakeToolToggle(OfficeIcon.Eraser, "Eraser", NoteTool.Eraser);
-        this.lassoTool = this.MakeToolToggle(OfficeIcon.Lasso, "Lasso select", NoteTool.Lasso);
-        this.panTool = this.MakeToolToggle(OfficeIcon.Hand, "Pan", NoteTool.Pan);
+        this.selectTool = this.MakeToolToggle(OfficeIcon.Pointer, string.Empty, NoteTool.Select);
+        this.penTool = this.MakeToolToggle(OfficeIcon.Pen, string.Empty, NoteTool.Pen);
+        this.highlighterTool = this.MakeToolToggle(OfficeIcon.Highlight, string.Empty, NoteTool.Highlighter);
+        this.eraserTool = this.MakeToolToggle(OfficeIcon.Eraser, string.Empty, NoteTool.Eraser);
+        this.lassoTool = this.MakeToolToggle(OfficeIcon.Lasso, string.Empty, NoteTool.Lasso);
+        this.panTool = this.MakeToolToggle(OfficeIcon.Hand, string.Empty, NoteTool.Pan);
 
-        this.addTextBox = this.MakeButton(OfficeIcon.TextBox, "Add a text container", () => this.editor.InsertTextBox());
-        this.insertPicture = this.MakeAsyncButton(OfficeIcon.Picture, "Picture", this.InsertPictureAsync);
-        this.deleteItem = this.MakeButton(OfficeIcon.Delete, "Delete the selection", () => this.editor.Controller?.DeleteSelection());
-        this.duplicate = this.MakeButton(OfficeIcon.Duplicate, "Duplicate (Ctrl+D)", () => this.editor.Controller?.DuplicateSelection());
-        this.bringToFront = this.MakeButton(OfficeIcon.BringToFront, "Bring to front", () => this.editor.Controller?.BringToFront());
-        this.sendToBack = this.MakeButton(OfficeIcon.SendToBack, "Send to back", () => this.editor.Controller?.SendToBack());
+        this.addTextBox = this.MakeButton(OfficeIcon.TextBox, string.Empty, () => this.editor.InsertTextBox());
+        this.insertPicture = this.MakeAsyncButton(OfficeIcon.Picture, string.Empty, this.InsertPictureAsync);
+        this.deleteItem = this.MakeButton(OfficeIcon.Delete, string.Empty, () => this.editor.Controller?.DeleteSelection());
+        this.duplicate = this.MakeButton(OfficeIcon.Duplicate, string.Empty, () => this.editor.Controller?.DuplicateSelection());
+        this.bringToFront = this.MakeButton(OfficeIcon.BringToFront, string.Empty, () => this.editor.Controller?.BringToFront());
+        this.sendToBack = this.MakeButton(OfficeIcon.SendToBack, string.Empty, () => this.editor.Controller?.SendToBack());
 
-        this.newPage = this.MakeButton(OfficeIcon.NewPage, "Add a page", () => this.editor.Controller?.AddPage());
-        this.newSection = this.MakeButton(OfficeIcon.NewSection, "Add a section", () => this.editor.Controller?.AddSection());
-        this.pageRule = this.MakeButton(OfficeIcon.PageRule, "Page rule", this.CyclePageRule);
+        this.newPage = this.MakeButton(OfficeIcon.NewPage, string.Empty, () => this.editor.Controller?.AddPage());
+        this.newSection = this.MakeButton(OfficeIcon.NewSection, string.Empty, () => this.editor.Controller?.AddSection());
+        this.pageRule = this.MakeButton(OfficeIcon.PageRule, string.Empty, this.CyclePageRule);
 
-        this.zoomIn = this.MakeButton(OfficeIcon.ZoomIn, "Zoom in", () => this.editor.ZoomIn());
-        this.zoomOut = this.MakeButton(OfficeIcon.ZoomOut, "Zoom out", () => this.editor.ZoomOut());
+        this.zoomIn = this.MakeButton(OfficeIcon.ZoomIn, string.Empty, () => this.editor.ZoomIn());
+        this.zoomOut = this.MakeButton(OfficeIcon.ZoomOut, string.Empty, () => this.editor.ZoomOut());
 
-        this.undo = this.MakeButton(OfficeIcon.Undo, "Undo (Ctrl+Z)", () => this.editor.Controller?.Undo());
-        this.redo = this.MakeButton(OfficeIcon.Redo, "Redo (Ctrl+Shift+Z)", () => this.editor.Controller?.Redo());
+        this.undo = this.MakeButton(OfficeIcon.Undo, string.Empty, () => this.editor.Controller?.Undo());
+        this.redo = this.MakeButton(OfficeIcon.Redo, string.Empty, () => this.editor.Controller?.Redo());
 
         // Not tracked with the editing commands: hiding the page list is a view choice, so it stays
         // live in read-only mode and with no notebook loaded.
         this.pageListToggle = OfficeRibbonItems.Toggle(
             WordIcons.NavigationPane,
-            "Page list",
+            string.Empty,
             () => this.ShowPageList = !this.ShowPageList,
             "NotebookTogglePageList");
-        this.pageListToggle.Text = "Page list";
         this.pageListToggle.IsChecked = true;
 
         this.textColor = this.CreateColorPicker(color => this.editor.Controller?.SetTextColor(color));
@@ -224,6 +223,7 @@ public class NotebookEditorView : ContentView, IDisposable
         this.editor.PageChanged += this.OnPageChanged;
 
         this.Content = this.root;
+        this.ApplyStrings();
         this.BuildBar();
 
         // Last, not beside the ribbon it paints: ApplyAccent ends in RefreshNavigation, which reads
@@ -245,6 +245,24 @@ public class NotebookEditorView : ContentView, IDisposable
             view.Detach(old as NotebookDocument);
             view.editor.Notebook = (NotebookDocument?)value;
             view.Attach(value as NotebookDocument);
+        });
+
+    /// <summary>
+    /// Every word the editor shows — ribbon, tooltips, status line, page list — and the names it gives
+    /// new pages and sections. English by default; setting it rebuilds the bar.
+    /// </summary>
+    public static readonly BindableProperty StringsProperty = BindableProperty.Create(
+        nameof(Strings),
+        typeof(NotebookEditorStrings),
+        typeof(NotebookEditorView),
+        defaultValueCreator: _ => new NotebookEditorStrings(),
+        propertyChanged: (b, _, value) =>
+        {
+            var view = (NotebookEditorView)b;
+            view.editor.Strings = (NotebookEditorStrings)value;
+            view.ApplyStrings();
+            view.BuildBar();
+            view.RefreshNavigation();
         });
 
     public static readonly BindableProperty ThemeProperty = BindableProperty.Create(
@@ -324,6 +342,13 @@ public class NotebookEditorView : ContentView, IDisposable
     {
         get => (NotebookDocument?)this.GetValue(NotebookProperty);
         set => this.SetValue(NotebookProperty, value);
+    }
+
+    /// <inheritdoc cref="StringsProperty"/>
+    public NotebookEditorStrings Strings
+    {
+        get => (NotebookEditorStrings)this.GetValue(StringsProperty);
+        set => this.SetValue(StringsProperty, value);
     }
 
     public NotebookTheme? Theme
@@ -406,8 +431,59 @@ public class NotebookEditorView : ContentView, IDisposable
 
     // ---- ribbon ----
 
+    /// <summary>Puts the words of <see cref="Strings"/> on the buttons, which are made once and kept.</summary>
+    void ApplyStrings()
+    {
+        var s = this.Strings;
+
+        this.bold.Tooltip = $"{s.Bold} (Ctrl+B)";
+        this.italic.Tooltip = $"{s.Italic} (Ctrl+I)";
+        this.underline.Tooltip = $"{s.Underline} (Ctrl+U)";
+        this.strike.Tooltip = s.Strikethrough;
+        this.alignLeft.Tooltip = s.AlignLeft;
+        this.alignCenter.Tooltip = s.Center;
+        this.alignRight.Tooltip = s.AlignRight;
+        this.bulletList.Tooltip = s.BulletedList;
+        this.numberedList.Tooltip = s.NumberedList;
+        this.outdent.Tooltip = $"{s.Outdent} (Shift+Tab)";
+        this.indent.Tooltip = $"{s.Indent} (Tab)";
+        this.highlight.Tooltip = s.HighlightText;
+
+        this.selectTool.Tooltip = s.Select;
+        this.penTool.Tooltip = s.Pen;
+        this.highlighterTool.Tooltip = s.Highlighter;
+        this.eraserTool.Tooltip = s.Eraser;
+        this.lassoTool.Tooltip = s.LassoSelect;
+        this.panTool.Tooltip = s.Pan;
+
+        this.addTextBox.Tooltip = s.AddTextContainer;
+        this.addTextBox.Text = s.TextBox;
+        this.insertPicture.Tooltip = s.Picture;
+        this.insertPicture.Text = s.Picture;
+        this.deleteItem.Tooltip = s.DeleteSelection;
+        this.deleteItem.Text = s.Delete;
+        this.duplicate.Tooltip = $"{s.Duplicate} (Ctrl+D)";
+        this.bringToFront.Tooltip = s.BringToFront;
+        this.sendToBack.Tooltip = s.SendToBack;
+
+        this.newPage.Tooltip = s.AddPage;
+        this.newPage.Text = s.Page;
+        this.newSection.Tooltip = s.AddSection;
+        this.newSection.Text = s.Section;
+
+        this.zoomIn.Tooltip = s.ZoomIn;
+        this.zoomOut.Tooltip = s.ZoomOut;
+        this.undo.Tooltip = $"{s.Undo} (Ctrl+Z)";
+        this.redo.Tooltip = $"{s.Redo} (Ctrl+Shift+Z)";
+
+        this.pageListToggle.Tooltip = s.PageList;
+        this.pageListToggle.Text = s.PageList;
+    }
+
     void BuildBar()
     {
+        var s = this.Strings;
+
         // Clearing and re-adding tabs and quick-access items is a ribbon rebuild per change; do one.
         using var _ = this.ribbon.DeferRebuild();
 
@@ -420,13 +496,13 @@ public class NotebookEditorView : ContentView, IDisposable
         this.ribbon.QuickAccessItems.Add(this.undo);
         this.ribbon.QuickAccessItems.Add(this.redo);
 
-        var home = new RibbonTab { Title = "Home", Key = "home" };
+        var home = new RibbonTab { Title = s.Home, Key = "home" };
 
         // Rows: the two boxes on top, the run of marks underneath - the same shape the document and
         // slide editors draw, so the three bars are learned once. Filling columns put bold above italic
         // and underline above strikethrough, and forced the font picker to share a column with a
         // toggle, where the column took the picker's width and stretched the 16px B across all of it.
-        var font = new RibbonGroup { Title = "Font", Priority = 100 };
+        var font = new RibbonGroup { Title = s.Font, Priority = 100 };
 
         var fontBoxes = new RibbonRow();
 
@@ -448,7 +524,7 @@ public class NotebookEditorView : ContentView, IDisposable
         ));
         home.Groups.Add(font);
 
-        var paragraph = new RibbonGroup { Title = "Paragraph", Priority = 90 };
+        var paragraph = new RibbonGroup { Title = s.Paragraph, Priority = 90 };
         paragraph.Items.Add(OfficeRibbonItems.Row(
             this.bulletList,
             this.numberedList,
@@ -465,14 +541,13 @@ public class NotebookEditorView : ContentView, IDisposable
         // Ordering and duplicating on one row; deleting on its own underneath, which says "this one is
         // different" better than the rule that used to sit beside it in a column flow that put delete
         // under bring-to-front anyway.
-        var arrange = new RibbonGroup { Title = "Arrange", Priority = 70 };
+        var arrange = new RibbonGroup { Title = s.Arrange, Priority = 70 };
         arrange.Items.Add(OfficeRibbonItems.Row(
             this.bringToFront,
             this.sendToBack,
             this.duplicate
         ));
 
-        this.deleteItem.Text = "Delete";
         arrange.Items.Add(OfficeRibbonItems.Row(this.deleteItem));
         home.Groups.Add(arrange);
 
@@ -482,11 +557,11 @@ public class NotebookEditorView : ContentView, IDisposable
         // change what the *pointer* does. Mixed in among Bold and Centre they read as commands, and a
         // user who clicks the pen and then wonders why clicking a word no longer selects it has been
         // misled by the layout.
-        var draw = new RibbonTab { Title = "Draw", Key = "draw" };
+        var draw = new RibbonTab { Title = s.Draw, Key = "draw" };
 
         // The three ways to point at something on one row, the three ways to mark the page on the
         // other - which is the distinction the rule between them was making, said better by the lines.
-        var tools = new RibbonGroup { Title = "Tools", Priority = 100 };
+        var tools = new RibbonGroup { Title = s.Tools, Priority = 100 };
         tools.Items.Add(OfficeRibbonItems.Row(
             this.selectTool,
             this.lassoTool,
@@ -501,39 +576,35 @@ public class NotebookEditorView : ContentView, IDisposable
 
         // A row each: the two pickers are different widths, and in one column the narrower was
         // stretched to the wider one.
-        var pen = new RibbonGroup { Title = "Pen", Priority = 90 };
+        var pen = new RibbonGroup { Title = s.Pen, Priority = 90 };
         pen.Items.Add(OfficeRibbonItems.Row(OfficeRibbonItems.Host(this.penColor)));
         pen.Items.Add(OfficeRibbonItems.Row(OfficeRibbonItems.Host(this.CreateWidthPicker())));
         draw.Groups.Add(pen);
 
         this.ribbon.Tabs.Add(draw);
 
-        var insertTab = new RibbonTab { Title = "Insert", Key = "insert" };
+        var insertTab = new RibbonTab { Title = s.Insert, Key = "insert" };
         // Labelled: these are things you insert by name, not marks you recognise.
-        var insert = new RibbonGroup { Title = "Insert", Priority = 100 };
-        this.addTextBox.Text = "Text box";
-        this.insertPicture.Text = "Picture";
+        var insert = new RibbonGroup { Title = s.Insert, Priority = 100 };
         insert.Items.Add(OfficeRibbonItems.Row(this.addTextBox, this.insertPicture));
         insertTab.Groups.Add(insert);
 
-        var pages = new RibbonGroup { Title = "Pages", Priority = 90 };
-        this.newPage.Text = "Page";
-        this.newSection.Text = "Section";
+        var pages = new RibbonGroup { Title = s.Pages, Priority = 90 };
         pages.Items.Add(OfficeRibbonItems.Row(this.newPage, this.newSection));
         insertTab.Groups.Add(pages);
 
         this.ribbon.Tabs.Add(insertTab);
-        this.ribbon.Tabs.Add(OfficeRibbonItems.ShapesTab(g => this.editor.InsertShape(g)));
+        this.ribbon.Tabs.Add(OfficeRibbonItems.ShapesTab(g => this.editor.InsertShape(g), this.Strings));
 
-        var viewTab = new RibbonTab { Title = "View", Key = "view" };
-        var view = new RibbonGroup { Title = "View", Priority = 100 };
+        var viewTab = new RibbonTab { Title = s.View, Key = "view" };
+        var view = new RibbonGroup { Title = s.View, Priority = 100 };
         view.Items.Add(this.zoomOut);
         view.Items.Add(this.zoomIn);
         view.Items.Add(new RibbonSeparator());
         view.Items.Add(this.pageRule);
         viewTab.Groups.Add(view);
 
-        var show = new RibbonGroup { Title = "Show", Priority = 90 };
+        var show = new RibbonGroup { Title = s.Show, Priority = 90 };
         show.Items.Add(this.pageListToggle);
         viewTab.Groups.Add(show);
         this.ribbon.Tabs.Add(viewTab);
@@ -666,37 +737,11 @@ public class NotebookEditorView : ContentView, IDisposable
 
         this.suppressPickerEvents = false;
 
-        this.status.Text = this.StatusText(controller);
-    }
-
-    string StatusText(NotebookEditorController? controller)
-    {
-        if (controller is not { Page: { } page })
-            return string.Empty;
-
-        var tool = controller.Tool switch
-        {
-            NoteTool.Pen => "Pen — drag to draw",
-            NoteTool.Highlighter => "Highlighter — drag to mark",
-            NoteTool.Eraser => "Eraser — drag over ink to remove it",
-            NoteTool.Lasso => "Lasso — circle what you want to select",
-            NoteTool.Pan => "Pan — drag to move the page",
-            NoteTool.Text => "Text — click to start writing",
-            NoteTool.Shape => "Shape — drag out the shape",
-            _ => controller.IsEditingText
-                ? "Typing — Escape leaves the container"
-                : "Select — click to pick, double-click to write, drag empty space to marquee"
-        };
-
-        var count = controller.SelectedIds.Count;
-        var selection = count switch
-        {
-            0 => string.Empty,
-            1 => "  ·  1 item selected",
-            _ => $"  ·  {count} items selected"
-        };
-
-        return $"{page.Title}  ·  {Math.Round(controller.Zoom * 100)}%  ·  {tool}{selection}";
+        this.status.Text = controller?.StatusText ?? string.Empty;
+        this.pageRule.Tooltip = string.Format(
+            System.Globalization.CultureInfo.CurrentCulture,
+            this.Strings.PageRuleFormat,
+            controller?.RuleName(controller.Page?.Rule ?? PageRule.Blank) ?? this.Strings.RuleBlank);
     }
 
     // ---- navigation ----
@@ -844,7 +889,7 @@ public class NotebookEditorView : ContentView, IDisposable
     {
         var title = new Label
         {
-            Text = string.IsNullOrWhiteSpace(page.Title) ? "Untitled page" : page.Title,
+            Text = string.IsNullOrWhiteSpace(page.Title) ? this.Strings.UntitledPage : page.Title,
             FontSize = 13,
             FontAttributes = current ? FontAttributes.Bold : FontAttributes.None,
             LineBreakMode = LineBreakMode.TailTruncation
@@ -852,7 +897,7 @@ public class NotebookEditorView : ContentView, IDisposable
 
         var when = new Label
         {
-            Text = page.Modified.ToLocalTime().ToString("d MMM"),
+            Text = page.Modified.ToLocalTime().ToString(this.Strings.PageDateFormat, System.Globalization.CultureInfo.CurrentCulture),
             FontSize = 11,
             Opacity = 0.6
         };
@@ -918,7 +963,7 @@ public class NotebookEditorView : ContentView, IDisposable
             WidthRequest = 92,
             HeightRequest = ToolbarItemHeight,
             VerticalOptions = LayoutOptions.Center,
-            ItemsSource = new List<string> { "Fine", "Medium", "Bold", "Marker" }
+            ItemsSource = new List<string> { this.Strings.NibFine, this.Strings.NibMedium, this.Strings.NibBold, this.Strings.NibMarker }
         };
 
         picker.SelectedIndex = 1;
@@ -945,7 +990,7 @@ public class NotebookEditorView : ContentView, IDisposable
         var picker = new FontPickerButton
         {
             AvailableFonts = (this.FontFamilies ?? DefaultFontFamilies).ToList(),
-            Placeholder = "Font",
+            Placeholder = this.Strings.Font,
             WidthRequest = 150,
             HeightRequest = ToolbarItemHeight,
             VerticalOptions = LayoutOptions.Center
@@ -1039,7 +1084,7 @@ public class NotebookEditorView : ContentView, IDisposable
             var contentType = ImageContentTypes.Resolve(picked.FileName, picked.ContentType);
             if (contentType is null)
             {
-                this.DropRejected?.Invoke(this, new OfficeDropRejected(picked.FileName, "That file is not an image the editor can embed."));
+                this.DropRejected?.Invoke(this, new OfficeDropRejected(picked.FileName, this.Strings.NotAnEmbeddableImage));
                 return;
             }
 

@@ -157,12 +157,13 @@ public sealed class OfficeRulerModel
     public double ViewToMargin(double x) => this.ViewToPage(x) - this.LeftMargin;
 
     /// <summary>A length in points written in the ruler's unit — <c>1.25"</c>, <c>3.2 cm</c>.</summary>
-    public string FormatLength(double points, CultureInfo? culture = null)
+    public string FormatLength(double points, CultureInfo? culture = null, OfficeStrings? strings = null)
     {
         culture ??= CultureInfo.CurrentCulture;
+        var s = strings ?? OfficeStrings.Default;
         return this.Unit == OfficeRulerUnit.Inches
-            ? (points / PointsPerInch).ToString("0.##", culture) + "\""
-            : (points / PointsPerCentimeter).ToString("0.##", culture) + " cm";
+            ? string.Format(culture, s.Inches, (points / PointsPerInch).ToString("0.##", culture))
+            : string.Format(culture, s.Centimeters, (points / PointsPerCentimeter).ToString("0.##", culture));
     }
 
 

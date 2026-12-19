@@ -47,13 +47,14 @@
             }
             @if (this.ShowMicrophone)
             {
-                <button type="button" class="shiny-prompt-button" title="Dictate" @onclick="this.OnMicrophone">🎙</button>
+                <button type="button" class="shiny-prompt-button" title="@this.DictateText" aria-label="@this.DictateText" @onclick="this.OnMicrophone">🎙</button>
             }
             @if (this.ShowSubmitButton)
             {
                 <button type="button"
                         class="shiny-prompt-button shiny-prompt-submit"
-                        title="@(this.IsBusy ? "Stop" : "Submit")"
+                        title="@(this.IsBusy ? this.StopText : this.SubmitText)"
+                        aria-label="@(this.IsBusy ? this.StopText : this.SubmitText)"
                         @onclick="this.SubmitAsync">@(this.IsBusy ? "■" : "↵")</button>
             }
         </div>

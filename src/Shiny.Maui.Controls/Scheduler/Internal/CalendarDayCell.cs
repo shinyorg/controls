@@ -122,6 +122,19 @@ class CalendarDayCell : ContentView
         set { overflowTemplate = value; RefreshEvents(); }
     }
 
+    string moreEventsText = "+{0} more";
+    public string MoreEventsText
+    {
+        get => moreEventsText;
+        set
+        {
+            if (moreEventsText == value)
+                return;
+            moreEventsText = value;
+            RefreshEvents();
+        }
+    }
+
     public Color? CellColor
     {
         get => cellColor;
@@ -248,7 +261,7 @@ class CalendarDayCell : ContentView
             {
                 var overflowLabel = new Label
                 {
-                    Text = $"+{ctx.EventCount} more",
+                    Text = string.Format(System.Globalization.CultureInfo.CurrentCulture, moreEventsText, ctx.EventCount),
                     FontSize = 10,
                     Padding = new Thickness(2, 0)
                 };

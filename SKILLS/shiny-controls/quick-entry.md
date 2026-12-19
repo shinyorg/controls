@@ -119,6 +119,7 @@ The popup is a real OS window, so it does **not** resize itself to its content t
 | Property | Default | Notes |
 |---|---|---|
 | `HotKey` | `null` | **Desktop only.** Accelerator that toggles the popup, e.g. `"Ctrl+Alt+Space"` |
+| `HotKeyDescription` | `"Open the quick entry popup"` | **Desktop only.** What Linux/Wayland shows the user for the hotkey; set it in the user's language |
 | `Width` | `720` | Device-independent pixels |
 | `CollapsedHeight` | `76` | Height with just the prompt row |
 | `MaxHeight` | `560` | Ceiling for auto-sizing |
@@ -195,6 +196,7 @@ It is an ordinary `ContentView`, so it also works inline on a normal page — in
 | `IconContent` | Any view in the leading slot. Wins over `Icon` |
 | `ShowIcon` / `IconSize` | Hide the slot entirely, or resize the orb/image. Default true / 26 |
 | `IsBusy` / `BusyText` | Spins the orb, shows a spinner, swaps submit for a stop button |
+| `DictateText` / `SubmitText` / `StopText` | Microphone and submit buttons' names ("Dictate" / "Submit" / "Stop") |
 | `Suggestions` | `IEnumerable`. Honours `INotifyCollectionChanged`, so an `ObservableCollection` updated as the user types behaves like autocomplete |
 | `SuggestionTemplate` | Render your own rows. Binding context is the item |
 | `MaxVisibleSuggestions` | Default 6 — it is a HUD, not a list view |
@@ -368,7 +370,7 @@ if (registration == null)
 }
 ```
 
-The callback is marshalled to the UI thread, so it is safe to touch MAUI objects directly. Dispose the registration to release the key.
+The callback is marshalled to the UI thread, so it is safe to touch MAUI objects directly. Dispose the registration to release the key. `Register(accelerator, pressed, description)` also says what the hotkey does, which Linux/Wayland's GlobalShortcuts portal shows the user (ignored elsewhere); the quick entry hotkey's is `QuickEntryOptions.HotKeyDescription` ("Open the quick entry popup").
 
 Accelerators use the same grammar as tray menu accelerators — modifiers joined with `+`, then the key: `"Ctrl+Alt+Space"`, `"Cmd+Shift+K"`, `"Ctrl+F12"`. Recognised modifiers are `Ctrl`/`Control`, `Alt`/`Option`/`Opt`, `Shift`, and `Cmd`/`Command`/`Meta`/`Win`/`Super`. **At least one modifier is required** — a bare key would hijack that key system-wide, and every backend refuses it.
 

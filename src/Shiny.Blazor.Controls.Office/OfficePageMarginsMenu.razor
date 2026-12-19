@@ -20,11 +20,11 @@
     to be unscoped and would leak these names into every consuming app.
 *@
 <div class="shiny-office-picker" data-popover-host>
-    <Tooltip Text="Page margins" Placement="TooltipPlacement.Bottom" Trigger="@this.TooltipTriggerMode">
+    <Tooltip Text="@this.Strings.PageMargins" Placement="TooltipPlacement.Bottom" Trigger="@this.TooltipTriggerMode">
         <button type="button"
                 class="shiny-office-btn"
-                aria-label="Page margins"
-                title="@(this.ShowTooltips ? null : "Page margins")"
+                aria-label="@this.Strings.PageMargins"
+                title="@(this.ShowTooltips ? null : this.Strings.PageMargins)"
                 aria-haspopup="true"
                 aria-expanded="@(this.open ? "true" : "false")"
                 disabled="@this.Disabled"
@@ -35,7 +35,7 @@
     {
         <div class="shiny-office-backdrop" @onclick="() => this.open = false"></div>
 
-        <div class="shiny-office-panel" popover="manual" data-popover role="dialog" aria-label="Page margins">
+        <div class="shiny-office-panel" popover="manual" data-popover role="dialog" aria-label="@this.Strings.PageMargins">
             <div class="margin-list">
                 @foreach (var preset in PageMarginPresets.All)
                 {
@@ -45,8 +45,8 @@
                             class="@(this.IsCurrent(chosen.Margins) ? "margin-item on" : "margin-item")"
                             aria-current="@(this.IsCurrent(chosen.Margins) ? "true" : null)"
                             @onclick="() => this.PickAsync(chosen.Margins)">
-                        <span class="margin-name">@chosen.Name</span>
-                        <span class="margin-detail">@chosen.Description</span>
+                        <span class="margin-name">@this.Strings.MarginPresetNameFor(chosen)</span>
+                        <span class="margin-detail">@this.Strings.MarginPresetDescriptionFor(chosen)</span>
                     </button>
                 }
             </div>
@@ -55,6 +55,9 @@
 </div>
 
 @code {
+    /// <summary>The words this shows. English by default; the editor hosting it passes its own <c>Strings</c>.</summary>
+    [Parameter] public OfficeStrings Strings { get; set; } = new();
+
     bool open;
 
     [Parameter] public bool Disabled { get; set; }

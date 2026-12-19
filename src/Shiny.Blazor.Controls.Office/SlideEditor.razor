@@ -80,6 +80,9 @@
     static readonly System.Globalization.CultureInfo Culture = System.Globalization.CultureInfo.InvariantCulture;
 
     /// <summary>The deck to edit. Must have been opened with <c>editable: true</c>.</summary>
+    /// <summary>The words the editor shows and writes — placeholder prompts, new names. English by default.</summary>
+    [Parameter] public SlideEditorStrings Strings { get; set; } = new();
+
     [Parameter] public SlideDeck? Deck { get; set; }
 
     /// <summary>
@@ -156,6 +159,9 @@
         this.measurer ??= new SkiaTextMeasurer();
         this.painter ??= new SlidePainter(this.measurer);
 
+        if (this.controller is not null && ReferenceEquals(this.controller.Deck, this.Deck) && !ReferenceEquals(this.controller.Strings, this.Strings))
+            this.controller.Strings = this.Strings;
+
         if (this.controller is null || !ReferenceEquals(this.controller.Deck, this.Deck))
         {
             if (this.controller is not null)
@@ -164,7 +170,7 @@
                 this.controller.Edited -= this.OnEdited;
             }
 
-            this.controller = new SlideEditorController(this.Deck, this.measurer) { Time = this.time };
+            this.controller = new SlideEditorController(this.Deck, this.measurer) { Time = this.time, Strings = this.Strings };
             this.controller.Changed += this.OnControllerChanged;
 
             // Every edit reports through the controller, including a drag - which is driven straight
@@ -263,6 +269,7 @@
         if (this.preview is { } running && running.Frame() is { } frame && this.controller.SinglePlacement() is { } placement)
         {
             this.previewPainter ??= new SlideShowPainter(this.painter);
+            this.previewPainter.EndText = this.Strings.EndOfShowClickToExit;
             surface.Save();
             surface.Scale(scale);
             this.previewPainter.PaintInto(surface, frame, this.controller.Deck,
@@ -822,13 +829,13 @@
 
         if (base64 is null)
         {
-            await this.RaiseDropRejectedAsync(name, "The file is too large to embed.");
+            await this.RaiseDropRejectedAsync(name, Strings.FileTooLargeToEmbed);
             return;
         }
 
         if (ImageContentTypes.Resolve(name, contentType) is not { } resolved)
         {
-            await this.RaiseDropRejectedAsync(name, "Only images can be dropped onto a slide.");
+            await this.RaiseDropRejectedAsync(name, Strings.OnlyImagesCanBeDroppedOntoA);
             return;
         }
 

@@ -67,6 +67,7 @@ public partial class AgentView : ContentView
 
         this.itemsStack = new VerticalStackLayout { Spacing = 12 };
         this.interruptsStack = new VerticalStackLayout { Spacing = 12 };
+        this.busyLabel = AgentTheme.Text("", ShinyThemeKeys.Type.BodySmallSize, ShinyThemeKeys.Color.OnSurfaceVariant);
         this.busyRow = new HorizontalStackLayout
         {
             Spacing = 8,
@@ -75,10 +76,9 @@ public partial class AgentView : ContentView
             {
                 new ActivityIndicator { IsRunning = true, WidthRequest = 16, HeightRequest = 16 }
                     .Themed(ActivityIndicator.ColorProperty, ShinyThemeKeys.Color.Primary),
-                AgentTheme.Text("Working…", ShinyThemeKeys.Type.BodySmallSize, ShinyThemeKeys.Color.OnSurfaceVariant)
+                this.busyLabel
             }
         };
-        SemanticProperties.SetDescription(this.busyRow, "The agent is working");
 
         var content = new VerticalStackLayout
         {
@@ -91,7 +91,7 @@ public partial class AgentView : ContentView
         this.scroller = new ScrollView { Orientation = ScrollOrientation.Vertical, Content = content };
         this.scroller.Scrolled += (_, _) => this.OnScrolled();
 
-        this.jumpButton = AgentTheme.TonalButton("↓ Jump to latest");
+        this.jumpButton = AgentTheme.TonalButton("");
         this.jumpButton.HorizontalOptions = LayoutOptions.Center;
         this.jumpButton.VerticalOptions = LayoutOptions.End;
         this.jumpButton.Margin = new Thickness(0, 0, 0, 10);
@@ -126,11 +126,9 @@ public partial class AgentView : ContentView
             .Themed(Editor.PlaceholderColorProperty, ShinyThemeKeys.Color.OnSurfaceVariant);
         this.input.TextChanged += this.OnComposerTextChanged;
         this.input.AutomationId = "AgentViewComposer";
-        SemanticProperties.SetDescription(this.input, "Message");
 
         this.sendButton = new Button
         {
-            Text = "Send",
             CornerRadius = 18,
             HeightRequest = 36,
             Padding = new Thickness(16, 0),
@@ -167,6 +165,7 @@ public partial class AgentView : ContentView
                 new RowDefinition(GridLength.Auto)
             }
         };
+        this.ApplyStrings();
         this.root.Add(this.stepsLabel, 0, 0);
         this.root.Add(conversation, 0, 1);
         this.root.Add(this.suggestionChips, 0, 2);
@@ -510,8 +509,7 @@ public partial class AgentView : ContentView
     {
         var busy = this.attached?.IsBusy ?? false;
         this.SetValue(IsBusyPropertyKey, busy);
-        this.sendButton.Text = busy ? "Stop" : "Send";
-        SemanticProperties.SetDescription(this.sendButton, busy ? "Stop the agent" : "Send message");
+        this.ApplySendButton(busy);
         this.busyRow.IsVisible = busy;
         ((Command)this.RetryCommand).ChangeCanExecute();
         foreach (var view in this.views.Values.OfType<AgentErrorView>())
@@ -521,6 +519,33 @@ public partial class AgentView : ContentView
     }
 
     // ── items ────────────────────────────────────────────────────────────────────
+
+    readonly Label busyLabel;
+
+    // the words the view draws itself; the rows read Strings when they are built
+    void ApplyStrings()
+    {
+        var strings = this.Strings;
+        this.busyLabel.Text = strings.WorkingText;
+        SemanticProperties.SetDescription(this.busyRow, strings.WorkingDescriptionText);
+        this.jumpButton.Text = "↓ " + strings.JumpToLatestText;
+        SemanticProperties.SetDescription(this.input, strings.MessageDescriptionText);
+        SemanticProperties.SetDescription(this.suggestionChips, strings.SuggestionsText);
+        this.ApplySendButton(this.attached?.IsBusy ?? false);
+    }
+
+    void ApplySendButton(bool busy)
+    {
+        var strings = this.Strings;
+        this.sendButton.Text = busy ? strings.StopText : strings.SendText;
+        SemanticProperties.SetDescription(this.sendButton, busy ? strings.StopDescriptionText : strings.SendDescriptionText);
+    }
+
+    internal void OnStringsChanged()
+    {
+        this.ApplyStrings();
+        this.RebuildItems();
+    }
 
     void RebuildItems()
     {
@@ -549,7 +574,7 @@ public partial class AgentView : ContentView
         {
             AgentMessageItem { IsUser: true } m => new AgentUserMessageView(this, m),
             AgentMessageItem m => new AgentAssistantMessageView(this, m),
-            AgentReasoningItem r when this.ShowReasoning != AgentReasoningDisplay.Hidden => new AgentReasoningView(r, this.ShowReasoning == AgentReasoningDisplay.Expanded),
+            AgentReasoningItem r when this.ShowReasoning != AgentReasoningDisplay.Hidden => new AgentReasoningView(r, this.ShowReasoning == AgentReasoningDisplay.Expanded, this.Strings),
             AgentToolCallItem t => new AgentToolCallView(this, t),
             AgentActivityItem a => new AgentActivityView(this, a, this.binding),
             AgentErrorItem e => new AgentErrorView(this, e),
@@ -640,7 +665,7 @@ public partial class AgentView : ContentView
         {
             this.interruptsStack.Children.Add(this.InterruptTemplate is { } template
                 ? Inflate(template, request, this)
-                : AgentInterruptView.Create(request));
+                : AgentInterruptView.Create(request, this.Strings));
         }
     }
 
@@ -652,7 +677,7 @@ public partial class AgentView : ContentView
         if (show)
         {
             this.stepsLabel.Text = string.Join("  ›  ", steps.Select(s => s.Name));
-            SemanticProperties.SetDescription(this.stepsLabel, "Running: " + this.stepsLabel.Text);
+            SemanticProperties.SetDescription(this.stepsLabel, AgentStrings.Format(this.Strings.RunningStepsFormat, this.stepsLabel.Text));
         }
     }
 

@@ -114,7 +114,35 @@ public partial class Carousel<TItem> : IAsyncDisposable
     [Parameter] public bool ShowCounter { get; set; }
     [Parameter] public bool ShowProgress { get; set; }
     [Parameter] public bool ShowThumbnails { get; set; }
-    [Parameter] public string? AriaLabel { get; set; }
+    /// <summary>The carousel's accessible name.</summary>
+    [Parameter] public string? AriaLabel { get; set; } = "Carousel";
+
+    /// <summary>Shown when there are no items and no <see cref="EmptyTemplate"/>.</summary>
+    [Parameter] public string EmptyText { get; set; } = "No items";
+
+    /// <summary>Each slide's accessible name; <c>{0}</c> is its number, <c>{1}</c> the count.</summary>
+    [Parameter] public string SlideText { get; set; } = "{0} of {1}";
+
+    /// <summary>The previous arrow's accessible name.</summary>
+    [Parameter] public string PreviousText { get; set; } = "Previous";
+
+    /// <summary>The next arrow's accessible name.</summary>
+    [Parameter] public string NextText { get; set; } = "Next";
+
+    /// <summary>The indicator dots' accessible name.</summary>
+    [Parameter] public string IndicatorsText { get; set; } = "Carousel position";
+
+    /// <summary>Each indicator dot's accessible name; <c>{0}</c> is the position.</summary>
+    [Parameter] public string GoToText { get; set; } = "Go to {0}";
+
+    /// <summary>Each thumbnail's accessible name; <c>{0}</c> is the slide number.</summary>
+    [Parameter] public string GoToSlideText { get; set; } = "Go to slide {0}";
+
+    /// <summary>The counter under the slides; <c>{0}</c> is the position, <c>{1}</c> the number of positions.</summary>
+    [Parameter] public string CounterText { get; set; } = "{0} / {1}";
+
+    static string Format(string format, params object[] args)
+        => string.Format(System.Globalization.CultureInfo.CurrentCulture, format, args);
 
     // ----- Binding / events -----
 

@@ -64,8 +64,8 @@ public class GanttColumnDefinition
     /// </summary>
     public bool ShowHierarchy { get; set; }
 
-    public string TextFor(GanttTask task, System.Globalization.CultureInfo culture) =>
-        GanttFields.TextOf(task, this.Field, this.Format, culture);
+    public string TextFor(GanttTask task, System.Globalization.CultureInfo culture, GanttStrings? strings = null) =>
+        GanttFields.TextOf(task, this.Field, this.Format, culture, strings);
 }
 
 

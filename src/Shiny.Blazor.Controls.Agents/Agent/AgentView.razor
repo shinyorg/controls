@@ -27,13 +27,13 @@
         <div class="agent-items">
             @if (runner is null)
             {
-                <div class="agent-empty">No agent session.</div>
+                <div class="agent-empty">@Strings.NoSessionText</div>
             }
             else
             {
                 @if (runner.Thread.Items.Count == 0 && Suggestions is { Count: > 0 })
                 {
-                    <div class="agent-suggestions" role="group" aria-label="Suggestions">
+                    <div class="agent-suggestions" role="group" aria-label="@Strings.SuggestionsText">
                         @foreach (var suggestion in Suggestions)
                         {
                             var s = suggestion;
@@ -58,7 +58,7 @@
 
                 @if (runner.IsBusy && !IsStreamingText())
                 {
-                    <div class="agent-working" aria-label="Working"><span></span><span></span><span></span></div>
+                    <div class="agent-working" aria-label="@Strings.WorkingDescriptionText"><span></span><span></span><span></span></div>
                 }
 
                 @if (!runner.IsBusy && runner.Thread.RunStatus == AgentRunStatus.Interrupted && InterruptContext() is { } interrupts)
@@ -69,13 +69,13 @@
                     }
                     else
                     {
-                        <AgentInterruptCard Context="interrupts" />
+                        <AgentInterruptCard Context="interrupts" Strings="Strings" />
                     }
                 }
             }
         </div>
     </div>
-    <button type="button" class="agent-jump" @onclick="JumpToLatestAsync">Jump to latest ↓</button>
+    <button type="button" class="agent-jump" @onclick="JumpToLatestAsync">@Strings.JumpToLatestText ↓</button>
 
     <div class="agent-composer-bar">
         <div class="agent-composer">
@@ -84,12 +84,12 @@
                       value="@draft" @oninput="OnDraftInput" @onkeydown="OnComposerKeyAsync"></textarea>
             @if (runner is { IsBusy: true })
             {
-                <button type="button" class="agent-send agent-send--stop" @onclick="Cancel" aria-label="Stop">Stop</button>
+                <button type="button" class="agent-send agent-send--stop" @onclick="Cancel" aria-label="@Strings.StopDescriptionText">@Strings.StopText</button>
             }
             else
             {
                 <button type="button" class="agent-send" disabled="@(runner is null || string.IsNullOrWhiteSpace(draft))"
-                        @onclick="SendDraftAsync" aria-label="Send">Send</button>
+                        @onclick="SendDraftAsync" aria-label="@Strings.SendDescriptionText">@Strings.SendText</button>
             }
         </div>
     </div>
@@ -169,7 +169,7 @@
                         <span class="agent-error-message">@error.Message</span>
                         @if (IsLastError(error) && runner is { IsBusy: false })
                         {
-                            <button type="button" class="agent-btn" @onclick="RetryAsync">Retry</button>
+                            <button type="button" class="agent-btn" @onclick="RetryAsync">@Strings.RetryText</button>
                         }
                     </div>
                 }
@@ -218,11 +218,11 @@
                 @if (open)
                 {
                     <div class="agent-tool-body">
-                        <div class="agent-tool-label">Arguments</div>
+                        <div class="agent-tool-label">@Strings.ArgumentsText</div>
                         <pre class="agent-json">@AgentJson.Pretty(call.ArgumentsText)</pre>
                         @if (call.Result is { Length: > 0 } result)
                         {
-                            <div class="agent-tool-label">Result</div>
+                            <div class="agent-tool-label">@Strings.ResultText</div>
                             <pre class="agent-json">@AgentJson.Pretty(result)</pre>
                         }
                     </div>
@@ -236,7 +236,7 @@
         @if (prompt is not null)
         {
             <div class="agent-row agent-prompt-row">
-                <AgentPromptView @key="prompt" Prompt="prompt" />
+                <AgentPromptView @key="prompt" Prompt="prompt" Strings="Strings" />
             </div>
         }
     };
@@ -253,7 +253,7 @@
             <div class="agent-row agent-activity">
                 @foreach (var surface in binding.GetSurfaces(activity.Id))
                 {
-                    <A2UISurfaceView @key="surface" Surface="surface" Renderers="Renderers" IsScrollEnabled="false" ShowBorder="false" />
+                    <A2UISurfaceView @key="surface" Surface="surface" Renderers="Renderers" Strings="Strings" IsScrollEnabled="false" ShowBorder="false" />
                 }
             </div>
         }

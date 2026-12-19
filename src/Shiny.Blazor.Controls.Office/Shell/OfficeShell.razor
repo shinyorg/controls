@@ -67,10 +67,10 @@
         {
             <button type="button"
                     class="office-shell__exit-focus"
-                    title="Exit Focus (Esc)"
+                    title="@($"{this.Strings.ExitFocus} (Esc)")"
                     @onclick="() => this.SetFocusModeAsync(false)">
                 <OfficeShellGlyph Icon="OfficeShellIcon.ExitFocus" Size="16" />
-                <span>Exit Focus</span>
+                <span>@this.Strings.ExitFocus</span>
             </button>
         }
 

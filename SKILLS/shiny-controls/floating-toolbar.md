@@ -74,6 +74,7 @@ For a single target use `Target="{x:Reference card}"`, `TargetName="card"`, or w
 | `IsOpen` | `bool` | `false` | Two-way. |
 | `ShowLabels` | `bool` | `false` | Text beside the icon. Menus are always labelled. |
 | `OverflowEnabled` / `MaxVisibleItems` | `bool` / `int` | `true` / `0` | Zero measures what fits. **The cap counts the overflow button.** |
+| `MoreActionsText` / `MoreText` | `string` | "More actions" / "More" | Overflow button tooltip/screen-reader name; `MoreText` is its Blazor label with `ShowLabels`. |
 | `ShowDelay` / `HideDelay` | `int` | `0` / `250` | `HideDelay` is the grace period — see Rules. |
 | `LongPressDelay` / `AutoDismissDelay` | `int` | `450` / `0` | |
 | `DismissOnItemClick` | `bool` | `true` | |

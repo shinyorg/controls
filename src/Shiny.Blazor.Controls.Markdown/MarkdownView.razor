@@ -35,9 +35,13 @@
         get
         {
             var t = ResolveTheme();
-            return $"color:{t.TextColor};font-size:{t.BaseFontSize}px;";
+            return $"color:{t.TextColor};font-size:{Css(t.BaseFontSize)}px;";
         }
     }
+
+    // CSS lengths are always written with a '.': under a decimal-comma culture (fr-FR) 14.5 would come out
+    // "14,5px", which the browser drops
+    static string Css(double value) => value.ToString(System.Globalization.CultureInfo.InvariantCulture);
 
     string ContentStyle
     {
@@ -57,15 +61,15 @@
             sb.Append("--md-hr:").Append(t.HorizontalRuleColor).Append(';');
             sb.Append("--md-table-border:").Append(t.TableBorderColor).Append(';');
             sb.Append("--md-table-header-bg:").Append(t.TableHeaderBackgroundColor).Append(';');
-            sb.Append("--md-h1:").Append(t.H1FontSize).Append("px;");
-            sb.Append("--md-h2:").Append(t.H2FontSize).Append("px;");
-            sb.Append("--md-h3:").Append(t.H3FontSize).Append("px;");
-            sb.Append("--md-h4:").Append(t.H4FontSize).Append("px;");
-            sb.Append("--md-h5:").Append(t.H5FontSize).Append("px;");
-            sb.Append("--md-h6:").Append(t.H6FontSize).Append("px;");
-            sb.Append("--md-code-size:").Append(t.CodeFontSize).Append("px;");
-            sb.Append("--md-block-spacing:").Append(t.BlockSpacing).Append("px;");
-            sb.Append("--md-list-indent:").Append(t.ListIndent).Append("px;");
+            sb.Append("--md-h1:").Append(Css(t.H1FontSize)).Append("px;");
+            sb.Append("--md-h2:").Append(Css(t.H2FontSize)).Append("px;");
+            sb.Append("--md-h3:").Append(Css(t.H3FontSize)).Append("px;");
+            sb.Append("--md-h4:").Append(Css(t.H4FontSize)).Append("px;");
+            sb.Append("--md-h5:").Append(Css(t.H5FontSize)).Append("px;");
+            sb.Append("--md-h6:").Append(Css(t.H6FontSize)).Append("px;");
+            sb.Append("--md-code-size:").Append(Css(t.CodeFontSize)).Append("px;");
+            sb.Append("--md-block-spacing:").Append(Css(t.BlockSpacing)).Append("px;");
+            sb.Append("--md-list-indent:").Append(Css(t.ListIndent)).Append("px;");
             sb.Append("--md-code-font:").Append(t.CodeFontFamily).Append(';');
             return sb.ToString();
         }

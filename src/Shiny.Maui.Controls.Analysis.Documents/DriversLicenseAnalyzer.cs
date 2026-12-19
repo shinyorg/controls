@@ -21,6 +21,9 @@ public class DriversLicenseAnalyzer : FrameAnalyzer
     /// <summary>Box outline + caption color. Default a blue accent.</summary>
     public Color BoxColor { get; set; } = Color.FromArgb("#3B82F6");
 
+    /// <summary>Caption drawn on the barcode box when the license carries no number. Default "License".</summary>
+    public string? Label { get; set; } = "License";
+
     /// <summary>Command invoked (with the <see cref="DocumentDetectedEventArgs{DriversLicense}"/>) on a recognition.</summary>
     public static readonly BindableProperty DocumentDetectedCommandProperty = BindableProperty.Create(
         nameof(DocumentDetectedCommand), typeof(ICommand), typeof(DriversLicenseAnalyzer));
@@ -85,7 +88,7 @@ public class DriversLicenseAnalyzer : FrameAnalyzer
             }
 
             return this.ResolveOverlay(license, this.OverlayProvider,
-                () => new[] { new OverlayBox(code.BoundingBox, this.BoxColor, license.Number ?? "License", this.BoxColor) });
+                () => new[] { new OverlayBox(code.BoundingBox, this.BoxColor, license.Number ?? this.Label, this.BoxColor) });
         }
         this.lastDelivered = null; // no license in view -> allow re-delivery when one returns
         return null; // no license barcode in view -> clear

@@ -13,10 +13,10 @@
     Shared by the document and slide bars so the two galleries cannot drift apart — which is the same
     reason the geometry list itself lives in one place.
 *@
-<RibbonTab Title="Shapes" Key="shapes">
+<RibbonTab Title="@this.Strings.Shapes" Key="shapes">
     @foreach (var (title, priority, geometries) in Groups)
     {
-        <RibbonGroup Title="@title" Priority="priority">
+        <RibbonGroup Title="@GroupTitle(title)" Priority="priority">
             @foreach (var geometry in geometries)
             {
                 var picked = geometry;
@@ -31,6 +31,9 @@
 </RibbonTab>
 
 @code {
+    /// <summary>The words this shows. English by default; the editor hosting it passes its own <c>Strings</c>.</summary>
+    [Parameter] public OfficeStrings Strings { get; set; } = new();
+
     [Parameter] public bool Disabled { get; set; }
 
     [Parameter] public EventCallback<ShapeGeometry> Picked { get; set; }
@@ -70,6 +73,13 @@
         ])
     ];
 
-    static string NameOf(ShapeGeometry geometry)
-        => ShapeNames.Of(geometry);
+    string NameOf(ShapeGeometry geometry)
+        => this.Strings.ShapeNameFor(geometry);
+
+    string GroupTitle(string key) => key switch
+    {
+        "Rectangles" => this.Strings.ShapeGroupRectangles,
+        "Arrows" => this.Strings.ShapeGroupArrows,
+        _ => this.Strings.ShapeGroupBasic
+    };
 }

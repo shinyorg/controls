@@ -45,8 +45,20 @@ public class LocalCaptchaOptions
     /// </summary>
     public int MaxAttempts { get; set; } = 3;
 
-    /// <summary>The prompt above the input. Default "Type the characters you see".</summary>
+    /// <summary>The prompt above the input. Null uses <see cref="TextPromptText"/> or <see cref="MathPromptText"/> for the mode.</summary>
     public string? Prompt { get; set; }
+
+    /// <summary>The prompt for the text challenge when <see cref="Prompt"/> is not set. Default "Type the characters you see".</summary>
+    public string TextPromptText { get; set; } = "Type the characters you see";
+
+    /// <summary>The prompt for the math challenge when <see cref="Prompt"/> is not set. Default "Answer the question".</summary>
+    public string MathPromptText { get; set; } = "Answer the question";
+
+    /// <summary>What a screen reader says for the drawn characters. Default "Verification image. Use the refresh button if you cannot read it.".</summary>
+    public string ImageText { get; set; } = "Verification image. Use the refresh button if you cannot read it.";
+
+    /// <summary>What a screen reader says for the math question; <c>{0}</c> is the sum. Default "What is {0}?".</summary>
+    public string QuestionText { get; set; } = "What is {0}?";
 
     /// <summary>Text shown after a wrong answer. Default "That didn't match — try again".</summary>
     public string IncorrectText { get; set; } = "That didn't match — try again";

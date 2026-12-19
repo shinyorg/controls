@@ -18,6 +18,7 @@ A full-featured color picker with spectrum, hue bar, opacity slider, hex input, 
 |---|---|---|---|
 | SelectedColor | Color | Red | Currently selected color — TwoWay |
 | Text | string? | null | Button label text |
+| DoneText | string | "Done" | The button that closes the panel |
 | ShowOpacity | bool | false | Show/hide opacity slider |
 | CornerRadius | int | 8 | Button corner radius |
 | ColorChangedCommand | ICommand? | null | Fires when color changes |

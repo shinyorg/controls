@@ -80,6 +80,12 @@ public partial class ChatView : IAsyncDisposable
     [Parameter] public string OtherTextColor { get; set; } = DefaultOtherTextColor;
     [Parameter] public string PlaceholderText { get; set; } = "Type a message...";
     [Parameter] public string SendButtonText { get; set; } = "Send";
+
+    /// <summary>
+    /// Every other word the chat puts on screen - status lines, the typing and new-message pills, the
+    /// connection banner, the bubble actions and the composer's toolbar - English by default.
+    /// </summary>
+    [Parameter] public ChatStrings Strings { get; set; } = new();
     [Parameter] public bool IsInputBarVisible { get; set; } = true;
     [Parameter] public bool ShowTypingIndicator { get; set; } = true;
 
@@ -712,16 +718,10 @@ public partial class ChatView : IAsyncDisposable
             return null;
 
         var names = typing.Keys
-            .Select(id => GetUser(id)?.DisplayName ?? "Someone")
+            .Select(id => GetUser(id)?.DisplayName ?? Strings.SomeoneText)
             .ToList();
 
-        return names.Count switch
-        {
-            1 => $"{names[0]} is typing…",
-            2 => $"{names[0]}, {names[1]} are typing…",
-            3 => $"{names[0]}, {names[1]}, {names[2]} are typing…",
-            _ => "Multiple people are typing…"
-        };
+        return Strings.FormatTyping(names);
     }
 
 
@@ -729,8 +729,8 @@ public partial class ChatView : IAsyncDisposable
 
     string? ConnectionBannerText => connectionState switch
     {
-        ChatConnectionState.Reconnecting => "Reconnecting…",
-        ChatConnectionState.Offline => "You are offline",
+        ChatConnectionState.Reconnecting => Strings.ReconnectingText,
+        ChatConnectionState.Offline => Strings.OfflineText,
         _ => null
     };
 

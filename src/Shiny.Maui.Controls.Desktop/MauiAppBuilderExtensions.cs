@@ -284,7 +284,7 @@ sealed class DesktopQuickEntryInitializer : IMauiInitializeService
         var hotKeys = services.GetRequiredService<IGlobalHotKeyService>();
         var quickEntry = services.GetRequiredService<IQuickEntryService>();
 
-        if (hotKeys.Register(options.HotKey, quickEntry.Toggle) == null)
+        if (hotKeys.Register(options.HotKey, quickEntry.Toggle, options.HotKeyDescription) == null)
         {
             services
                 .GetService<ILogger<DesktopQuickEntryInitializer>>()?

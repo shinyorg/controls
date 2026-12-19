@@ -48,6 +48,8 @@ public partial class ShinyNavigationPage
         bar.IconSize = this.IconSize;
         bar.MaxVisibleItems = this.MaxVisibleItems;
         bar.OverflowIcon = this.OverflowIcon;
+        bar.MoreText = this.MoreText;
+        bar.BackText = this.BackText;
         bar.MenuTemplate = this.MenuTemplate;
         bar.AnimationDuration = this.AnimationDuration;
         bar.LargeTitleHeight = this.LargeTitleHeight;

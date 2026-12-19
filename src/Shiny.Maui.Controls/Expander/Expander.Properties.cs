@@ -34,6 +34,18 @@ public partial class Expander
     /// <summary>Optional second line under <see cref="HeaderText"/>, for a subtitle or a summary of what is inside.</summary>
     public string HeaderDetail { get => (string)GetValue(HeaderDetailProperty); set => SetValue(HeaderDetailProperty, value); }
 
+    public static readonly BindableProperty ExpandedHintTextProperty = BindableProperty.Create(
+        nameof(ExpandedHintText), typeof(string), typeof(Expander), "Expanded. Activate to collapse.",
+        propertyChanged: (b, _, _) => StyleGuard.WhenReady(b, typeof(Expander), () => ((Expander)b).ApplySemantics()));
+    /// <summary>What a screen reader says after the header while the expander is open.</summary>
+    public string ExpandedHintText { get => (string)GetValue(ExpandedHintTextProperty); set => SetValue(ExpandedHintTextProperty, value); }
+
+    public static readonly BindableProperty CollapsedHintTextProperty = BindableProperty.Create(
+        nameof(CollapsedHintText), typeof(string), typeof(Expander), "Collapsed. Activate to expand.",
+        propertyChanged: (b, _, _) => StyleGuard.WhenReady(b, typeof(Expander), () => ((Expander)b).ApplySemantics()));
+    /// <summary>What a screen reader says after the header while the expander is closed.</summary>
+    public string CollapsedHintText { get => (string)GetValue(CollapsedHintTextProperty); set => SetValue(CollapsedHintTextProperty, value); }
+
 
     // ---------------------------------------------------------------------------------------------
     // Content

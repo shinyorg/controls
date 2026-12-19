@@ -46,6 +46,8 @@ A text entry control with a Material 3 floating label, customizable border, left
 | IsTextPredictionEnabled | bool | true | Suggestion strip (forced off when IsAutoCompleteEnabled is false) |
 | Accessory | KeyboardAccessoryView? | null | Bar docked to the top of the soft keyboard (iOS + Android) |
 | AccessoryPreset | KeyboardAccessoryPreset | None | Stock bar: `Done`, `Navigation`, `NavigationAndDone` |
+| AccessoryDoneText / AccessoryPreviousFieldText / AccessoryNextFieldText | string | "Done" / "Previous field" / "Next field" | The same words for the `AccessoryPreset` bar |
+| DoneText / PreviousFieldText / NextFieldText (on `KeyboardAccessoryView`) | string | "Done" / "Previous field" / "Next field" | The Done item's word (when it has no `Text`) and the arrows' screen-reader names |
 | FieldGroup | string? | null | Groups fields for accessory prev/next navigation |
 | LeftTools | IList&lt;TextEntryTool&gt; | empty | Left tool slot |
 | RightTools | IList&lt;TextEntryTool&gt; | empty | Right tool slot (ContentProperty) |
@@ -60,7 +62,7 @@ A text entry control with a Material 3 floating label, customizable border, left
 
 When `Mask` is set, `Text` always contains raw digits (e.g., `"5551234567"`), while the user sees formatted text (e.g., `"(555) 123-4567"`). Keyboard auto-sets to Numeric and literal characters are inserted automatically as the user types.
 
-**Built-in tools:** `ClearButtonTool` (auto-shows ✕ when text present), `TextEntryStepperTool` (increment/decrement numeric values), `TextEntrySpeechToTextTool` (voice input, in SpeechAddins package).
+**Built-in tools:** `ClearButtonTool` (auto-shows ✕ when text present; a screen reader calls it "Clear", changed with `SemanticProperties.Description` on MAUI or the tool's `Description` on Blazor, which any Blazor tool can set for its tooltip and screen-reader name), `TextEntryStepperTool` (increment/decrement numeric values), `TextEntrySpeechToTextTool` (voice input, in SpeechAddins package; Blazor also has a standalone `TextEntrySpeechToTextButton` whose tooltip and screen-reader name are `VoiceInputText` / `StopListeningText`, "Voice input" / "Stop listening" unless set).
 
 **Stepper Tool:**
 

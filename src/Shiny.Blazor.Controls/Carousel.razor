@@ -6,7 +6,7 @@
      tabindex="0"
      role="region"
      aria-roledescription="carousel"
-     aria-label="@(AriaLabel ?? "Carousel")"
+     aria-label="@AriaLabel"
      @onkeydown="OnKeyDown"
      @attributes="AdditionalAttributes">
 
@@ -19,7 +19,7 @@
             }
             else
             {
-                <span>No items</span>
+                <span>@EmptyText</span>
             }
         </div>
     }
@@ -34,7 +34,7 @@
                     <div class="shiny-carousel-slide"
                          role="group"
                          aria-roledescription="slide"
-                         aria-label="@($"{index + 1} of {Count}")"
+                         aria-label="@Format(SlideText, index + 1, Count)"
                          @onclick="() => OnItemClicked(index)">
                         <div class="shiny-carousel-slide-tween">
                             @if (IsLoaded(index))
@@ -65,11 +65,11 @@
         @if (ShowArrows)
         {
             <button type="button" class="shiny-carousel-arrow prev"
-                    aria-label="Previous"
+                    aria-label="@PreviousText"
                     disabled="@(!Loop && CurrentPosition == 0)"
                     @onclick="PreviousAsync">‹</button>
             <button type="button" class="shiny-carousel-arrow next"
-                    aria-label="Next"
+                    aria-label="@NextText"
                     disabled="@(!Loop && CurrentPosition >= SnapCount - 1)"
                     @onclick="NextAsync">›</button>
         }
@@ -82,7 +82,7 @@
         <div class="shiny-carousel-footer">
             @if (ShowIndicators)
             {
-                <div class="shiny-carousel-indicators" role="tablist" aria-label="Carousel position">
+                <div class="shiny-carousel-indicators" role="tablist" aria-label="@IndicatorsText">
                     @for (var d = 0; d < SnapCount; d++)
                     {
                         var dot = d;
@@ -90,7 +90,7 @@
                                 class="shiny-carousel-dot @(dot == CurrentPosition ? "active" : "")"
                                 role="tab"
                                 aria-selected="@(dot == CurrentPosition)"
-                                aria-label="@($"Go to {dot + 1}")"
+                                aria-label="@Format(GoToText, dot + 1)"
                                 @onclick="() => GoToAsync(dot)"></button>
                     }
                 </div>
@@ -98,7 +98,7 @@
 
             @if (ShowCounter)
             {
-                <div class="shiny-carousel-counter">@(CurrentPosition + 1) / @SnapCount</div>
+                <div class="shiny-carousel-counter">@Format(CounterText, CurrentPosition + 1, SnapCount)</div>
             }
         </div>
 
@@ -111,7 +111,7 @@
                     var active = (thumb / Math.Max(1, SlidesToScroll)) == CurrentPosition;
                     <button type="button"
                             class="shiny-carousel-thumb @(active ? "active" : "")"
-                            aria-label="@($"Go to slide {thumb + 1}")"
+                            aria-label="@Format(GoToSlideText, thumb + 1)"
                             @onclick="() => OnThumbClicked(thumb)">
                         @if (ThumbnailTemplate is not null)
                         {
@@ -119,7 +119,7 @@
                         }
                         else
                         {
-                            <span>@(thumb + 1)</span>
+                            <span>@((thumb + 1).ToString(System.Globalization.CultureInfo.CurrentCulture))</span>
                         }
                     </button>
                 }

@@ -60,6 +60,8 @@
 | Command / CommandParameter | ICommand / object | null | **MAUI** — tapped. Setting it makes the avatar tappable |
 | Clicked | event | — | **MAUI** — tapped. Subscribing makes the avatar tappable |
 | OnClick | EventCallback&lt;MouseEventArgs&gt; | — | **Blazor** — handling it renders the avatar as a `<button>` |
+| OnlineText / AwayText / BusyText / OfflineText | string | English | What a screen reader says for the status dot, after the name |
+| EmptyText | string | "Avatar" | **Blazor** — the accessible name of an avatar with neither name nor initials |
 | DisplayInitials | string (read-only) | — | The initials actually shown |
 | IsShowingImage | bool (read-only) | — | **MAUI** — the picture has loaded and covers the initials |
 
@@ -79,6 +81,7 @@ An avatar nobody listens to takes no taps at all, so a list of rows with avatars
 | RingColor | Color / string | theme surface | Separator ring — set it to whatever the group sits on |
 | RingThickness | double | 2 | Separator ring thickness |
 | OverflowFormat | string | `"+{0}"` | Chip text; `{0}` is the hidden count |
+| PeopleText / PeopleAndMoreText | string | `"{0} people"` / `"{0} people and {1} more"` | The group's accessible name; `{0}` is the number drawn, `{1}` the hidden count |
 | OverflowCommand / OverflowClicked | ICommand / event | — | **MAUI** — chip tapped; the command parameter is the hidden count |
 | OnOverflowClick | EventCallback&lt;int&gt; | — | **Blazor** — chip clicked with the hidden count; makes the chip a `<button>` |
 | OverflowCount | int (read-only) | — | How many people the chip stands for |

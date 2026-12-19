@@ -61,7 +61,7 @@ public static class GanttFields
 
 
     /// <summary>The value rendered for display, honouring an optional format string.</summary>
-    public static string TextOf(GanttTask task, string field, string? format = null, CultureInfo? culture = null)
+    public static string TextOf(GanttTask task, string field, string? format = null, CultureInfo? culture = null, GanttStrings? strings = null)
     {
         culture ??= CultureInfo.CurrentCulture;
         var value = ValueOf(task, field);
@@ -71,7 +71,7 @@ public static class GanttFields
             null => string.Empty,
             string s => s,
             DateTimeOffset d => d.ToString(format ?? "d", culture),
-            TimeSpan t => format is null ? FormatDuration(t, culture) : t.ToString(format, culture),
+            TimeSpan t => format is null ? FormatDuration(t, culture, strings) : t.ToString(format, culture),
             double n when field == Progress => n.ToString(format ?? "P0", culture),
             double n => n.ToString(format ?? "0.##", culture),
             IFormattable f => f.ToString(format, culture),
@@ -88,9 +88,10 @@ public static class GanttFields
     /// <see cref="TimeSpan"/> string is unreadable at either. The dash for zero is deliberate: a
     /// milestone's duration column should say "there is nothing here", not "0".
     /// </remarks>
-    public static string FormatDuration(TimeSpan value, CultureInfo? culture = null)
+    public static string FormatDuration(TimeSpan value, CultureInfo? culture = null, GanttStrings? strings = null)
     {
         culture ??= CultureInfo.CurrentCulture;
+        strings ??= GanttStrings.Default;
 
         if (value == TimeSpan.Zero)
             return "-";
@@ -99,10 +100,10 @@ public static class GanttFields
         var magnitude = negative ? -value : value;
 
         var text = magnitude.TotalDays >= 1
-            ? magnitude.TotalDays.ToString("0.##", culture) + "d"
+            ? string.Format(culture, strings.DaysText, magnitude.TotalDays.ToString("0.##", culture))
             : magnitude.TotalHours >= 1
-                ? magnitude.TotalHours.ToString("0.##", culture) + "h"
-                : magnitude.TotalMinutes.ToString("0", culture) + "m";
+                ? string.Format(culture, strings.HoursText, magnitude.TotalHours.ToString("0.##", culture))
+                : string.Format(culture, strings.MinutesText, magnitude.TotalMinutes.ToString("0", culture));
 
         return negative ? "-" + text : text;
     }

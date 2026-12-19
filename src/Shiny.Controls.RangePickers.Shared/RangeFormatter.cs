@@ -83,21 +83,54 @@ public static class RangeFormatter
     }
 
 
-    /// <summary>"1 hr 30 min", "2 days 4 hr", "45 min".</summary>
-    public static string FormatDuration(TimeSpan duration)
+    /// <summary>"1 hr 30 min", "2 days 4 hr", "45 min", in <see cref="RangePickerStrings.Default"/>' words.</summary>
+    public static string FormatDuration(TimeSpan duration) => FormatDuration(duration, RangePickerStrings.Default);
+
+
+    /// <summary>"1 hr 30 min", "2 days 4 hr", "45 min", in <paramref name="strings"/>' words.</summary>
+    public static string FormatDuration(TimeSpan duration, RangePickerStrings strings)
     {
+        var none = RangePickerStrings.Format(strings.DurationMinutesFormat, 0);
         if (duration <= TimeSpan.Zero)
-            return "0 min";
+            return none;
 
         var parts = new List<string>(3);
         if (duration.Days > 0)
-            parts.Add(duration.Days == 1 ? "1 day" : $"{duration.Days} days");
+            parts.Add(RangePickerStrings.Format(duration.Days == 1 ? strings.DurationDayFormat : strings.DurationDaysFormat, duration.Days));
         if (duration.Hours > 0)
-            parts.Add($"{duration.Hours} hr");
+            parts.Add(RangePickerStrings.Format(strings.DurationHoursFormat, duration.Hours));
         if (duration.Minutes > 0 && duration.Days == 0)
-            parts.Add($"{duration.Minutes} min");
+            parts.Add(RangePickerStrings.Format(strings.DurationMinutesFormat, duration.Minutes));
 
-        return parts.Count == 0 ? "0 min" : string.Join(' ', parts);
+        return parts.Count == 0 ? none : string.Join(' ', parts);
+    }
+
+
+    /// <summary>
+    /// What a screen reader hears for a calendar day: the long date, then its state in
+    /// <see cref="RangePickerStrings.Default"/>' words ("Monday, March 3, 2026, range start, today").
+    /// </summary>
+    public static string DescribeDay(DateOnly date, CalendarDayState state, CultureInfo? culture = null)
+    {
+        culture ??= CultureInfo.CurrentCulture;
+        var strings = RangePickerStrings.Default;
+        var text = date.ToString(culture.DateTimeFormat.LongDatePattern, culture);
+        if (state.HasFlag(CalendarDayState.RangeStart) && state.HasFlag(CalendarDayState.RangeEnd))
+            text += ", " + strings.DaySelected;
+        else if (state.HasFlag(CalendarDayState.RangeStart))
+            text += ", " + strings.DayRangeStart;
+        else if (state.HasFlag(CalendarDayState.RangeEnd))
+            text += ", " + strings.DayRangeEnd;
+        else if (state.HasFlag(CalendarDayState.InRange))
+            text += ", " + strings.DayInRange;
+
+        if (state.HasFlag(CalendarDayState.Disabled) || state.HasFlag(CalendarDayState.Unavailable))
+            text += ", " + strings.DayUnavailable;
+
+        if (state.HasFlag(CalendarDayState.Today))
+            text += ", " + strings.DayToday;
+
+        return text;
     }
 
 

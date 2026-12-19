@@ -188,7 +188,7 @@ static class A2UIBasicRenderers
             poster.Source = A2UIMedia.ImageSource(ctx.Surface, ctx.OptionalString("posterUrl", s));
             frame.Opacity = A2UIMedia.OpenableUri(ctx.Surface, url) is null ? 0.5 : 1;
         });
-        SemanticProperties.SetDescription(frame, "Play video");
+        SemanticProperties.SetDescription(frame, ctx.Strings.PlayVideoText);
         frame.GestureRecognizers.Add(new TapGestureRecognizer { Command = new Command(() => A2UIMedia.Open(ctx.Surface, url)) });
         return frame;
     }
@@ -219,10 +219,10 @@ static class A2UIBasicRenderers
         ctx.Watch(s =>
         {
             url = ctx.String("url", s);
-            title.Text = ctx.OptionalString("description", s) is { Length: > 0 } d ? d : "Play audio";
+            title.Text = ctx.OptionalString("description", s) is { Length: > 0 } d ? d : ctx.Strings.PlayAudioText;
             row.Opacity = A2UIMedia.OpenableUri(ctx.Surface, url) is null ? 0.5 : 1;
         });
-        SemanticProperties.SetDescription(row, "Play audio");
+        SemanticProperties.SetDescription(row, ctx.Strings.PlayAudioText);
         row.GestureRecognizers.Add(new TapGestureRecognizer { Command = new Command(() => A2UIMedia.Open(ctx.Surface, url)) });
         return row;
     }
@@ -477,7 +477,7 @@ static class A2UIBasicRenderers
 
             var navigation = ctx.View.Window?.Page?.Navigation ?? ctx.View.Navigation;
             contentNode = ctx.Node.Owner.CreateChild(ctx.Node, new A2UIChild(contentId, ctx.Surface.GetComponent(contentId), ctx.Scope));
-            open = A2UIModalPage.Create(contentNode.Slot, Close);
+            open = A2UIModalPage.Create(contentNode.Slot, Close, ctx.Strings);
             await navigation.PushModalAsync(open, false);
         }
 
@@ -545,7 +545,7 @@ static class A2UIBasicRenderers
             };
             StyleChip(chip, variant);
             chip.GestureRecognizers.Add(new TapGestureRecognizer { Command = new Command(() => { if (enabled) Activate(); }) });
-            SemanticProperties.SetDescription(chip, "Button");
+            SemanticProperties.SetDescription(chip, ctx.Strings.ButtonText);
             view = chip;
             setEnabled = e =>
             {
@@ -706,7 +706,7 @@ static class A2UIBasicRenderers
 
         if (filterable)
         {
-            var filter = new SearchBar { Placeholder = "Filter" };
+            var filter = new SearchBar { Placeholder = ctx.Strings.FilterText };
             var inner = picker;
             filter.TextChanged += (_, e) =>
             {
@@ -1011,7 +1011,7 @@ static class A2UIChoices
         if (!filterable)
             return stack;
 
-        var filter = new SearchBar { Placeholder = "Filter" };
+        var filter = new SearchBar { Placeholder = ctx.Strings.FilterText };
         filter.TextChanged += (_, e) =>
         {
             foreach (var r in rows)
@@ -1090,11 +1090,11 @@ static class A2UIIcons
 /// <summary>The modal a Modal component opens: the content in a card over a scrim, closed by the scrim or ✕.</summary>
 static class A2UIModalPage
 {
-    public static ContentPage Create(View content, Action close)
+    public static ContentPage Create(View content, Action close, AgentStrings strings)
     {
         var closeButton = AgentTheme.LinkButton("✕");
         closeButton.HorizontalOptions = LayoutOptions.End;
-        SemanticProperties.SetDescription(closeButton, "Close");
+        SemanticProperties.SetDescription(closeButton, strings.CloseText);
         closeButton.Clicked += (_, _) => close();
 
         var card = new Border

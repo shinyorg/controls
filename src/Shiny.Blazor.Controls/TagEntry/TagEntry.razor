@@ -33,7 +33,7 @@
                 <button type="button"
                         class="shiny-tags__chip-remove"
                         tabindex="-1"
-                        aria-label="@($"Remove {captured}")"
+                        aria-label="@string.Format(System.Globalization.CultureInfo.CurrentCulture, this.RemoveTagText, captured)"
                         @onclick="@(() => this.RemoveTagAsync(captured))"
                         @onclick:stopPropagation="true">
                     @* An SVG rather than a glyph: a multiplication sign at this size renders as a speck

@@ -12,7 +12,8 @@ function loadMermaid() {
     return mermaidPromise;
 }
 
-export async function render(host, source, theme) {
+// failedText: what to show when the render fails without a message of its own (from .NET, so it can be translated)
+export async function render(host, source, theme, failedText) {
     if (!host) return;
     if (!source || source.trim().length === 0) {
         host.innerHTML = '';
@@ -32,6 +33,10 @@ export async function render(host, source, theme) {
         // <body>; with a fresh id per render, every bad edit in a live editor would add another one.
         document.getElementById('d' + id)?.remove();
         document.getElementById(id)?.remove();
-        host.innerHTML = '<pre style="color:#b91c1c;">' + (err && err.message ? err.message : 'Mermaid render failed') + '</pre>';
+        // textContent, not innerHTML: the message can quote the diagram source back
+        const pre = document.createElement('pre');
+        pre.style.color = '#b91c1c';
+        pre.textContent = err && err.message ? err.message : (failedText || 'Mermaid render failed');
+        host.replaceChildren(pre);
     }
 }

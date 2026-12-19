@@ -87,6 +87,7 @@ public partial class ChatView : ContentView
     readonly Grid loaderOverlay;
     readonly VerticalStackLayout errorOverlay;
     readonly Label errorLabel;
+    Button? errorRetryButton;
 
     // session state
     IChatSession? session;
@@ -214,7 +215,7 @@ public partial class ChatView : ContentView
             HorizontalTextAlignment = TextAlignment.Center,
             Margin = new Thickness(24, 0)
         };
-        var errorRetry = new Button { Text = "Retry" }.Neutralize();
+        var errorRetry = this.errorRetryButton = new Button { Text = this.Strings.RetryText }.Neutralize();
         errorRetry.Clicked += (_, _) => this.ReloadSession();
         this.errorOverlay = new VerticalStackLayout
         {

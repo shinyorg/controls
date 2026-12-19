@@ -41,10 +41,26 @@ public class NominatimAddressSearchProvider : IAddressSearchProvider
         {
             client.DefaultRequestHeaders.Add("User-Agent", "Shiny.Maui.Controls/1.0");
         }
-        client.DefaultRequestHeaders.Add("Accept-Language", "en");
         return client;
     });
     static HttpClient httpClient => lazyHttpClient.Value;
+
+    /// <summary>
+    /// The language the results' names come back in, as an Accept-Language value (e.g. "fr" or "de-CH, de;q=0.8").
+    /// Null (the default) asks for the current UI culture, falling back to English.
+    /// </summary>
+    public string? Language { get; set; }
+
+    internal static string ResolveLanguage(string? language)
+    {
+        if (!string.IsNullOrWhiteSpace(language))
+            return language;
+
+        var name = System.Globalization.CultureInfo.CurrentUICulture.Name;
+        return string.IsNullOrEmpty(name) || name.StartsWith("en", StringComparison.OrdinalIgnoreCase)
+            ? "en"
+            : $"{name}, en;q=0.5";
+    }
 
     public async Task<IList<Address>> SearchAsync(string query, string? countryCodes, CancellationToken ct)
     {
@@ -54,7 +70,11 @@ public class NominatimAddressSearchProvider : IAddressSearchProvider
         if (!string.IsNullOrWhiteSpace(countryCodes))
             url += $"&countrycodes={Uri.EscapeDataString(countryCodes)}";
 
-        var results = await httpClient.GetFromJsonAsync(url, NominatimJsonContext.Default.ListNominatimResult, ct);
+        using var request = new HttpRequestMessage(HttpMethod.Get, url);
+        request.Headers.TryAddWithoutValidation("Accept-Language", ResolveLanguage(this.Language));
+        using var response = await httpClient.SendAsync(request, ct);
+        response.EnsureSuccessStatusCode();
+        var results = await response.Content.ReadFromJsonAsync(NominatimJsonContext.Default.ListNominatimResult, ct);
 
         return results?
             .Select(r => new Address(

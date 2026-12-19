@@ -131,13 +131,14 @@ public static class WordShell
     // ---- styles ----
 
     /// <summary>The controller's style set as gallery tiles, each previewed in its own formatting.</summary>
-    public static IReadOnlyList<OfficeStyleDescriptor> Styles(DocumentEditorController? controller)
+    /// <remarks>Built-in styles are captioned in <paramref name="strings"/>' words (<see cref="OfficeStrings.StyleNameFor"/>).</remarks>
+    public static IReadOnlyList<OfficeStyleDescriptor> Styles(DocumentEditorController? controller, OfficeStrings? strings = null)
     {
         if (controller is null)
             return OfficeStyleDescriptors.Word;
 
         return controller.AvailableStyles
-            .Select(x => new OfficeStyleDescriptor(x.Id, x.Name)
+            .Select(x => new OfficeStyleDescriptor(x.Id, strings?.StyleNameFor(x.Id) ?? x.Name)
             {
                 FontFamily = x.FontFamily,
                 FontSize = x.FontSize,
@@ -208,21 +209,37 @@ public static class WordShell
 
     // ---- status bar ----
 
-    /// <summary>"Page 2 of 5".</summary>
-    public static string PageText(DocumentStatistics statistics) => OfficeStatusText.Page(statistics.CurrentPage, statistics.Pages);
+    /// <summary>"Page 2 of 5", in <paramref name="strings"/>' words (<see cref="OfficeStrings.PageOfPages"/>).</summary>
+    public static string PageText(DocumentStatistics statistics, OfficeStrings? strings = null)
+    {
+        strings ??= OfficeStrings.Default;
+        return string.Format(CultureInfo.CurrentCulture, strings.PageOfPages, Math.Max(1, statistics.CurrentPage), Math.Max(1, statistics.Pages));
+    }
 
-    /// <summary>"197 words", or "12 of 197 words" with a selection.</summary>
-    public static string WordsText(DocumentStatistics statistics)
-        => OfficeStatusText.Words(statistics.Words, statistics.SelectedWords > 0 ? statistics.SelectedWords : null);
+    /// <summary>"197 words", or "12 of 197 words" with a selection, in <paramref name="strings"/>' words.</summary>
+    public static string WordsText(DocumentStatistics statistics, OfficeStrings? strings = null)
+    {
+        strings ??= OfficeStrings.Default;
+        var culture = CultureInfo.CurrentCulture;
+        var total = statistics.Words.ToString("N0", culture);
 
-    /// <summary>The proofing language to show, from the current culture — "English (United States)".</summary>
+        if (statistics.SelectedWords > 0)
+            return string.Format(culture, strings.SelectedWordCount, statistics.SelectedWords.ToString("N0", culture), total);
+
+        return statistics.Words == 1 ? strings.OneWord : string.Format(culture, strings.WordCount, total);
+    }
+
+    /// <summary>
+    /// The proofing language to show, from the current culture — "English (United States)", named in the
+    /// UI language where the runtime has the names.
+    /// </summary>
     public static string LanguageText(CultureInfo? culture = null)
     {
         culture ??= CultureInfo.CurrentUICulture;
         if (culture.Name.Length == 0)
             culture = CultureInfo.GetCultureInfo("en-US");
 
-        return culture.EnglishName;
+        return culture.DisplayName;
     }
 
     // ---- view modes ----
@@ -255,9 +272,11 @@ public static class WordShell
         DateTimeOffset? created = null,
         DateTimeOffset? modified = null,
         long? sizeBytes = null,
-        CultureInfo? culture = null)
+        CultureInfo? culture = null,
+        DocumentEditorStrings? strings = null)
     {
         culture ??= CultureInfo.CurrentCulture;
+        strings ??= controller?.Strings ?? DocumentEditorController.DefaultStrings;
         var s = controller?.Statistics ?? DocumentStatistics.Empty;
 
         return new OfficeDocumentInfo
@@ -270,19 +289,19 @@ public static class WordShell
             SizeBytes = sizeBytes,
             Statistics =
             [
-                new("Pages", s.Pages.ToString("N0", culture)),
-                new("Words", s.Words.ToString("N0", culture)),
-                new("Characters", s.CharactersWithSpaces.ToString("N0", culture)),
-                new("Paragraphs", s.Paragraphs.ToString("N0", culture)),
-                new("Lines", s.Lines.ToString("N0", culture)),
-                new("Comments", (controller?.Comments.Count ?? 0).ToString("N0", culture))
+                new(strings.StatPages, s.Pages.ToString("N0", culture)),
+                new(strings.StatWords, s.Words.ToString("N0", culture)),
+                new(strings.StatCharacters, s.CharactersWithSpaces.ToString("N0", culture)),
+                new(strings.StatParagraphs, s.Paragraphs.ToString("N0", culture)),
+                new(strings.StatLines, s.Lines.ToString("N0", culture)),
+                new(strings.Comments, (controller?.Comments.Count ?? 0).ToString("N0", culture))
             ]
         };
     }
 
     /// <summary>A comment's date as the comments pane shows it.</summary>
-    public static string CommentDate(DocumentComment comment, DateTimeOffset now, CultureInfo? culture = null)
-        => comment.Date is { } date ? OfficeBackstageText.Relative(new DateTimeOffset(date), now, culture) : string.Empty;
+    public static string CommentDate(DocumentComment comment, DateTimeOffset now, CultureInfo? culture = null, OfficeStrings? strings = null)
+        => comment.Date is { } date ? OfficeBackstageText.Relative(new DateTimeOffset(date), now, culture, strings) : string.Empty;
 
     // ---- simple writers ----
 

@@ -11,6 +11,9 @@ public class TextEntryTool
     /// <summary>Text label displayed in the tool button.</summary>
     public string? Text { get; set; }
 
+    /// <summary>The button's tooltip and screen-reader name, for a tool that shows only a glyph. Null leaves it unnamed beyond its text.</summary>
+    public string? Description { get; set; }
+
     /// <summary>CSS color for the tool. Null follows the on-surface-variant theme token.</summary>
     public string? ToolColor { get; set; }
 

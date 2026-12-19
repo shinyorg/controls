@@ -138,6 +138,36 @@ public partial class DateRangePicker
         set => this.SetValue(FirstDayOfWeekProperty, value);
     }
 
+    public static readonly BindableProperty PreviousMonthTextProperty = BindableProperty.Create(
+        nameof(PreviousMonthText), typeof(string), typeof(DateRangePicker), "Previous month");
+
+    /// <summary>What a screen reader says for the calendar's previous-month button. English unless the app passes its own.</summary>
+    public string PreviousMonthText
+    {
+        get => (string)this.GetValue(PreviousMonthTextProperty);
+        set => this.SetValue(PreviousMonthTextProperty, value);
+    }
+
+    public static readonly BindableProperty NextMonthTextProperty = BindableProperty.Create(
+        nameof(NextMonthText), typeof(string), typeof(DateRangePicker), "Next month");
+
+    /// <summary>What a screen reader says for the calendar's next-month button. English unless the app passes its own.</summary>
+    public string NextMonthText
+    {
+        get => (string)this.GetValue(NextMonthTextProperty);
+        set => this.SetValue(NextMonthTextProperty, value);
+    }
+
+    public static readonly BindableProperty PresetsTextProperty = BindableProperty.Create(
+        nameof(PresetsText), typeof(string), typeof(DateRangePicker), "Presets");
+
+    /// <summary>What a screen reader calls the row of preset chips. English unless the app passes its own.</summary>
+    public string PresetsText
+    {
+        get => (string)this.GetValue(PresetsTextProperty);
+        set => this.SetValue(PresetsTextProperty, value);
+    }
+
     public static readonly BindableProperty PresetsProperty = BindableProperty.Create(
         nameof(Presets), typeof(IList<DateRangePreset>), typeof(DateRangePicker), null);
 

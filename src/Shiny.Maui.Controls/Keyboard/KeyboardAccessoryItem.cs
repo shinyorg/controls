@@ -76,7 +76,12 @@ public class KeyboardNavigationItem : KeyboardAccessoryItem
         textSetByUser = false;
     }
 
-    protected internal override void OnOwnerChanged(IKeyboardAccessoryHost? owner) => SyncEnabled();
+    protected internal override void OnOwnerChanged(IKeyboardAccessoryHost? owner)
+    {
+        SyncEnabled();
+        if (Bar is not null)
+            SemanticProperties.SetDescription(this, Direction == KeyboardNavigationDirection.Previous ? Bar.PreviousFieldText : Bar.NextFieldText);
+    }
 
     void SyncEnabled()
     {
@@ -101,7 +106,7 @@ public class KeyboardDismissItem : KeyboardAccessoryItem
     public KeyboardDismissItem()
     {
         if (string.IsNullOrEmpty(Text))
-            Text = "Done";
+            ApplyDefaultText("Done");
 
         this.SetDynamicResource(FontSizeProperty, Themes.ShinyThemeKeys.Type.BodyLargeSize);
         Clicked += OnClicked;
@@ -114,6 +119,34 @@ public class KeyboardDismissItem : KeyboardAccessoryItem
     private protected override string ToolColorToken => Themes.ShinyThemeKeys.Color.Primary;
 
     void OnClicked(object? sender, EventArgs e) => Owner?.DismissKeyboard();
+
+    bool textSetByUser;
+    bool applyingDefault;
+
+    protected override void OnPropertyChanged(string? propertyName = null)
+    {
+        base.OnPropertyChanged(propertyName);
+        if (propertyName == nameof(Text) && !applyingDefault)
+            textSetByUser = true;
+    }
+
+    // The word comes from the bar (KeyboardAccessoryView.DoneText), unless the item was given its own.
+    void ApplyDefaultText(string text)
+    {
+        if (textSetByUser && !string.IsNullOrEmpty(Text))
+            return;
+
+        applyingDefault = true;
+        Text = text;
+        applyingDefault = false;
+        textSetByUser = false;
+    }
+
+    protected internal override void OnOwnerChanged(IKeyboardAccessoryHost? owner)
+    {
+        if (Bar is not null)
+            ApplyDefaultText(Bar.DoneText);
+    }
 }
 
 /// <summary>

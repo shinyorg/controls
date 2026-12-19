@@ -181,6 +181,39 @@ public partial class ChatView
         set => SetValue(ChatBackgroundColorProperty, value);
     }
 
+    // ------- words -------
+
+    public static readonly BindableProperty StringsProperty = BindableProperty.Create(
+        nameof(Strings), typeof(ChatStrings), typeof(ChatView), null,
+        defaultValueCreator: _ => new ChatStrings(),
+        propertyChanged: (b, _, _) => StyleGuard.WhenReady(b, typeof(ChatView), () =>
+            {
+                ((ChatView)b).ApplyStrings();
+            }));
+
+    /// <summary>
+    /// Every word the chat puts on screen - status lines, the typing and new-message pills, the
+    /// connection banner, the action sheets and the composer's toolbar - English by default. Assign a
+    /// new <see cref="ChatStrings"/> to show the chat in another language.
+    /// </summary>
+    public ChatStrings Strings
+    {
+        get => (ChatStrings?)GetValue(StringsProperty) ?? new ChatStrings();
+        set => SetValue(StringsProperty, value);
+    }
+
+    void ApplyStrings()
+    {
+        if (this.errorRetryButton is not null)
+            this.errorRetryButton.Text = this.Strings.RetryText;
+        this.inputBar.Strings = this.Strings;
+        this.connectionBannerLabel.Text = this.connectionState == ChatConnectionState.Reconnecting
+            ? this.Strings.ReconnectingText
+            : this.Strings.OfflineText;
+        this.UpdateToastPill();
+        this.RefreshBubbles();
+    }
+
     // ------- input bar -------
 
     public static readonly BindableProperty PlaceholderTextProperty = BindableProperty.Create(
@@ -306,6 +339,8 @@ public partial class ChatView
             bar.PlaceholderText = this.PlaceholderText;
         if (this.IsSet(SendButtonTextProperty))
             bar.SendButtonText = this.SendButtonText;
+        if (this.IsSet(StringsProperty))
+            bar.Strings = this.Strings;
         if (this.SendButtonBackgroundColor is Color sendBg)
             bar.SendButtonBackgroundColor = sendBg;
         if (this.SendButtonTextColor is Color sendFg)

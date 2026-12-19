@@ -51,4 +51,4 @@ Customization comes in three tiers — data attributes, a `shinySplash.show({...
 or your own arbitrary HTML inside the host `<div>` (the script then only binds
 `[data-shiny-splash-status]`, `[data-shiny-splash-progress-fill]` and
 `[data-shiny-splash-percent]` and owns the fade/hide). A `failSafeMs` timer (30s default)
-dismisses the splash if the app fails to boot, so a startup exception is never hidden behind it.
+dismisses the splash if the app fails to boot, so a startup exception is never hidden behind it. With no `title`, a screen reader names the splash "Loading"; a page in another language passes its own word as `loadingText` (`data-loading-text`).

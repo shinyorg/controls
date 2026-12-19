@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Collections;
 using System.Collections.ObjectModel;
 using System.Collections.Specialized;
@@ -30,6 +31,8 @@ public partial class DataGrid : ContentView
     DataGridRow? editingRow;
     readonly Dictionary<string, object?> editValues = new();
     Border? editActionsBar;
+    Button? editSaveButton;
+    Button? editCancelButton;
 
     readonly List<DataGridSortDefinition> sortDefs = new();
     readonly List<DataGridFilterDefinition> filterDefs = new();
@@ -109,6 +112,7 @@ public partial class DataGrid : ContentView
 
         this.InitAutomationIds();
         this.ApplyTheme();
+        this.ApplyStringsToChrome();
         this.RebuildAll();
 
         this.Loaded += (_, _) =>
@@ -202,7 +206,10 @@ public partial class DataGrid : ContentView
     void PushBindingContextToColumns()
     {
         foreach (var column in this.Columns)
+        {
+            column.Owner = this;
             SetInheritedBindingContext(column, this.BindingContext);
+        }
 
         this.PushBindingContextToSummaryRows();
     }
@@ -960,7 +967,7 @@ public partial class DataGrid : ContentView
         var capture = column;
         var entry = new Entry
         {
-            Placeholder = "Filter",
+            Placeholder = this.Strings.FilterPlaceholder,
             FontSize = 13,
             Margin = new Thickness(8, 2),
             Text = this.filterDefs.FirstOrDefault(d => d.ColumnId == column.Id)?.Value?.ToString()
@@ -1097,14 +1104,14 @@ public partial class DataGrid : ContentView
         var ops = this.OperatorsFor(type).ToList();
         var existing = this.filterDefs.FirstOrDefault(d => d.ColumnId == col.Id);
 
-        var picker = new Picker { Title = "Operator" };
+        var picker = new Picker { Title = this.Strings.FilterOperatorTitle };
         foreach (var op in ops)
             picker.Items.Add(this.OperatorLabel(op));
         picker.SelectedIndex = existing is null ? 0 : Math.Max(0, ops.IndexOf(existing.Operator));
 
-        var valueEntry = new Entry { Placeholder = "Value", Text = existing?.Value?.ToString() };
+        var valueEntry = new Entry { Placeholder = this.Strings.FilterValuePlaceholder, Text = existing?.Value?.ToString() };
 
-        var clear = new Button { Text = "Clear", FontSize = 13 }.Neutralize();
+        var clear = new Button { Text = this.Strings.ClearText, FontSize = 13 }.Neutralize();
         clear.SetDynamicResource(Button.TextColorProperty, ShinyThemeKeys.Color.OnSurfaceVariant);
         clear.BackgroundColor = Colors.Transparent;
         clear.Clicked += (_, _) =>
@@ -1114,7 +1121,7 @@ public partial class DataGrid : ContentView
             this.RebuildHeader();
         };
 
-        var apply = new Button { Text = "Apply", FontSize = 13 }.Neutralize();
+        var apply = new Button { Text = this.Strings.ApplyText, FontSize = 13 }.Neutralize();
         apply.SetDynamicResource(Button.BackgroundColorProperty, ShinyThemeKeys.Color.Primary);
         apply.SetDynamicResource(Button.TextColorProperty, ShinyThemeKeys.Color.OnPrimary);
         apply.Clicked += (_, _) =>
@@ -1163,28 +1170,11 @@ public partial class DataGrid : ContentView
             : type == typeof(bool) || type.IsEnum ? DataGridFilterOperator.Is
             : DataGridFilterOperator.Equals;
 
-    string OperatorLabel(DataGridFilterOperator op) => op switch
-    {
-        DataGridFilterOperator.Contains => "contains",
-        DataGridFilterOperator.NotContains => "not contains",
-        DataGridFilterOperator.Equals => "equals",
-        DataGridFilterOperator.NotEquals => "not equals",
-        DataGridFilterOperator.StartsWith => "starts with",
-        DataGridFilterOperator.EndsWith => "ends with",
-        DataGridFilterOperator.Empty => "is empty",
-        DataGridFilterOperator.NotEmpty => "is not empty",
-        DataGridFilterOperator.GreaterThan => ">",
-        DataGridFilterOperator.GreaterThanOrEqual => "≥",
-        DataGridFilterOperator.LessThan => "<",
-        DataGridFilterOperator.LessThanOrEqual => "≤",
-        DataGridFilterOperator.Is => "is",
-        DataGridFilterOperator.IsNot => "is not",
-        _ => op.ToString()
-    };
+    string OperatorLabel(DataGridFilterOperator op) => this.Strings.OperatorLabel(op);
 
     (Grid Bar, Entry Search) BuildToolbar()
     {
-        var entry = new Entry { Placeholder = "Search…" };
+        var entry = new Entry();
         entry.TextChanged += (_, e) => this.SetQuickSearch(e.NewTextValue);
         var bar = new Grid { IsVisible = false, Padding = new Thickness(8, 6) };
         bar.Add(entry);
@@ -1512,7 +1502,7 @@ public partial class DataGrid : ContentView
         {
             var start = this.currentPage * this.PageSize + 1;
             var end = Math.Min(start + this.PageSize - 1, total);
-            this.pagerRangeLabel.Text = $"{start}-{end} of {total}";
+            this.pagerRangeLabel.Text = string.Format(CultureInfo.CurrentCulture, this.Strings.PageRangeText, start, end, total);
         }
 
         var atStart = this.currentPage <= 0;
@@ -1523,13 +1513,44 @@ public partial class DataGrid : ContentView
         if (this.pagerLast is not null) this.pagerLast.IsEnabled = !atEnd;
     }
 
+    /// <summary>
+    /// Writes <see cref="Strings"/> into the parts built once in the constructor - the search box, the
+    /// edit buttons and the pager. Everything else is rebuilt, and reads the strings as it goes.
+    /// </summary>
+    void ApplyStringsToChrome()
+    {
+        var strings = this.Strings;
+        this.quickSearchEntry.Placeholder = strings.SearchPlaceholder;
+        if (this.editSaveButton is not null)
+            this.editSaveButton.Text = strings.SaveText;
+        if (this.editCancelButton is not null)
+            this.editCancelButton.Text = strings.CancelText;
+        if (this.pagerFirst is not null)
+            SemanticProperties.SetDescription(this.pagerFirst, strings.FirstPageText);
+        if (this.pagerPrev is not null)
+            SemanticProperties.SetDescription(this.pagerPrev, strings.PreviousPageText);
+        if (this.pagerNext is not null)
+            SemanticProperties.SetDescription(this.pagerNext, strings.NextPageText);
+        if (this.pagerLast is not null)
+            SemanticProperties.SetDescription(this.pagerLast, strings.LastPageText);
+    }
+
+    internal void OnStringsChanged()
+    {
+        this.ApplyStringsToChrome();
+        this.UpdatePager();
+        this.RebuildAll();
+    }
+
     Border BuildEditActionsBar()
     {
-        var cancel = new Button { Text = "Cancel", FontSize = 13, BackgroundColor = Colors.Transparent }.Neutralize();
+        var cancel = new Button { FontSize = 13, BackgroundColor = Colors.Transparent }.Neutralize();
+        this.editCancelButton = cancel;
         cancel.SetDynamicResource(Button.TextColorProperty, ShinyThemeKeys.Color.OnSurfaceVariant);
         cancel.Clicked += (_, _) => this.CancelEdit();
 
-        var save = new Button { Text = "Save", FontSize = 13 }.Neutralize();
+        var save = new Button { FontSize = 13 }.Neutralize();
+        this.editSaveButton = save;
         save.SetDynamicResource(Button.BackgroundColorProperty, ShinyThemeKeys.Color.Primary);
         save.SetDynamicResource(Button.TextColorProperty, ShinyThemeKeys.Color.OnPrimary);
         save.Clicked += (_, _) => this.CommitEdit();

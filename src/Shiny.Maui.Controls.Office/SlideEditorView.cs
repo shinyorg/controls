@@ -91,8 +91,8 @@ public partial class SlideEditorView : ContentView, IDisposable
 
     public SlideEditorView()
     {
-        this.previous = this.MakeButton(OfficeIcon.Previous, "Previous slide", () => this.editor.Previous());
-        this.next = this.MakeButton(OfficeIcon.Next, "Next slide", () => this.editor.Next());
+        this.previous = this.MakeButton(OfficeIcon.Previous, this.Strings.PreviousSlide, () => this.editor.Previous());
+        this.next = this.MakeButton(OfficeIcon.Next, this.Strings.NextSlide, () => this.editor.Next());
 
         // Not MakeButton: that one runs AfterCommand, which raises DeckChanged - and starting a show
         // changes nothing about the deck. It would tell a host to save a file nobody edited. It also
@@ -100,9 +100,9 @@ public partial class SlideEditorView : ContentView, IDisposable
         // is up.
         this.present = this.Track(OfficeRibbonItems.Command(
             OfficeIcon.SlideShow,
-            "Play the deck full screen, from this slide",
+            this.Strings.PlayTheDeckFullScreenFromThis,
             () => this.StartPresenting(),
-            text: "Slide show",
+            text: this.Strings.SlideShow,
             automationId: "SlideToolbarSlideShow"));
 
         // Large, like the Blazor bar's: the label is what says "show" where the icon beside two
@@ -111,18 +111,18 @@ public partial class SlideEditorView : ContentView, IDisposable
 
         // The deck's own structure. Labelled, because a slide with a plus, a slide with an arrow and a
         // bin are four guesses in a row without words under them.
-        this.newSlide = this.MakeButton(OfficeIcon.NewSlide, "Add a slide after this one", () => this.editor.Controller?.NewSlide(), "New slide");
-        this.duplicateSlide = this.MakeButton(OfficeIcon.Duplicate, "Duplicate this slide", () => this.editor.Controller?.DuplicateSlide(), "Duplicate", "SlideToolbarDuplicateSlide");
-        this.deleteSlide = this.MakeAsyncButton(OfficeIcon.Delete, "Delete this slide", this.RequestDeleteSlideAsync, "Delete", "SlideToolbarDeleteSlide");
-        this.moveSlideEarlier = this.MakeButton(OfficeIcon.MoveSlideEarlier, "Move this slide earlier", () => this.editor.Controller?.MoveSlideEarlier());
-        this.moveSlideLater = this.MakeButton(OfficeIcon.MoveSlideLater, "Move this slide later", () => this.editor.Controller?.MoveSlideLater());
+        this.newSlide = this.MakeButton(OfficeIcon.NewSlide, this.Strings.AddASlideAfterThisOne, () => this.editor.Controller?.NewSlide(), this.Strings.NewSlide);
+        this.duplicateSlide = this.MakeButton(OfficeIcon.Duplicate, this.Strings.DuplicateThisSlide, () => this.editor.Controller?.DuplicateSlide(), this.Strings.Duplicate, "SlideToolbarDuplicateSlide");
+        this.deleteSlide = this.MakeAsyncButton(OfficeIcon.Delete, this.Strings.DeleteThisSlide, this.RequestDeleteSlideAsync, this.Strings.Delete, "SlideToolbarDeleteSlide");
+        this.moveSlideEarlier = this.MakeButton(OfficeIcon.MoveSlideEarlier, this.Strings.MoveThisSlideEarlier, () => this.editor.Controller?.MoveSlideEarlier());
+        this.moveSlideLater = this.MakeButton(OfficeIcon.MoveSlideLater, this.Strings.MoveThisSlideLater, () => this.editor.Controller?.MoveSlideLater());
 
         // Layouts are read off the current slide's master each time the menu opens, so it is built
         // empty here and filled in RefreshBar.
         this.slideLayout = this.Track(new RibbonMenuButton
         {
-            Text = "Layout",
-            Tooltip = "Change this slide's layout, or add a slide with one",
+            Text = this.Strings.Layout,
+            Tooltip = this.Strings.ChangeThisSlideSLayoutOrAdd,
             Size = RibbonItemSize.Small,
             AutomationId = "SlideToolbarLayout",
             IconTemplate = OfficeRibbonItems.IconTemplateFor(OfficeIcon.SlideLayout)
@@ -132,7 +132,7 @@ public partial class SlideEditorView : ContentView, IDisposable
         // and a ribbon column for them pushed Paragraph into a dropdown at desktop widths.
         this.notesButton = new Button
         {
-            Text = "Notes",
+            Text = this.Strings.Notes,
             FontSize = 12,
             Padding = new Thickness(10, 2),
             MinimumHeightRequest = 0,
@@ -142,20 +142,20 @@ public partial class SlideEditorView : ContentView, IDisposable
         this.notesButton.Clicked += (_, _) => this.ShowNotes = !this.ShowNotes;
         this.notesButton.SetAppThemeColor(Button.TextColorProperty, Color.FromArgb("#161C23"), Color.FromArgb("#E3E7EE"));
 
-        this.paste = this.MakeButton(OfficeIcon.Paste, "Paste the copied shape", () => this.editor.Controller?.Paste(), "Paste");
+        this.paste = this.MakeButton(OfficeIcon.Paste, this.Strings.PasteTheCopiedShape, () => this.editor.Controller?.Paste(), this.Strings.Paste);
         this.paste.Size = RibbonItemSize.Large;
-        this.cut = this.MakeButton(OfficeIcon.Cut, "Cut the selected shape", () => this.editor.Controller?.CutShape(), "Cut");
-        this.copy = this.MakeButton(OfficeIcon.Copy, "Copy the selected shape", () => this.editor.Controller?.CopyShape(), "Copy");
-        this.duplicateShape = this.MakeButton(OfficeIcon.Duplicate, "Duplicate the selected shape", () => this.editor.Controller?.DuplicateShape(), "Duplicate", "SlideToolbarDuplicateShape");
+        this.cut = this.MakeButton(OfficeIcon.Cut, this.Strings.CutTheSelectedShape, () => this.editor.Controller?.CutShape(), this.Strings.Cut);
+        this.copy = this.MakeButton(OfficeIcon.Copy, this.Strings.CopyTheSelectedShape, () => this.editor.Controller?.CopyShape(), this.Strings.Copy);
+        this.duplicateShape = this.MakeButton(OfficeIcon.Duplicate, this.Strings.DuplicateTheSelectedShape, () => this.editor.Controller?.DuplicateShape(), this.Strings.Duplicate, "SlideToolbarDuplicateShape");
 
-        this.toFront = this.MakeButton(OfficeIcon.BringToFront, "Bring to front", () => this.editor.Controller?.BringToFront(), "To front");
-        this.forward = this.MakeButton(OfficeIcon.BringForward, "Bring forward", () => this.editor.Controller?.BringForward(), "Forward");
-        this.backward = this.MakeButton(OfficeIcon.SendBackward, "Send backward", () => this.editor.Controller?.SendBackward(), "Backward");
-        this.toBack = this.MakeButton(OfficeIcon.SendToBack, "Send to back", () => this.editor.Controller?.SendToBack(), "To back");
+        this.toFront = this.MakeButton(OfficeIcon.BringToFront, this.Strings.BringToFront, () => this.editor.Controller?.BringToFront(), this.Strings.ToFront);
+        this.forward = this.MakeButton(OfficeIcon.BringForward, this.Strings.BringForward, () => this.editor.Controller?.BringForward(), this.Strings.Forward);
+        this.backward = this.MakeButton(OfficeIcon.SendBackward, this.Strings.SendBackward, () => this.editor.Controller?.SendBackward(), this.Strings.Backward);
+        this.toBack = this.MakeButton(OfficeIcon.SendToBack, this.Strings.SendToBack, () => this.editor.Controller?.SendToBack(), this.Strings.ToBack);
 
         this.notes = new Editor
         {
-            Placeholder = "Tap to add notes",
+            Placeholder = this.Strings.TapToAddNotes,
             HeightRequest = 96,
             FontSize = 13,
             AutoSize = EditorAutoSizeOption.Disabled,
@@ -164,31 +164,31 @@ public partial class SlideEditorView : ContentView, IDisposable
         };
         this.notes.TextChanged += this.OnNotesChanged;
 
-        this.bold = this.MakeToggle(OfficeIcon.Bold, "Bold (Ctrl+B)", () => this.editor.Controller?.ToggleBold());
-        this.italic = this.MakeToggle(OfficeIcon.Italic, "Italic (Ctrl+I)", () => this.editor.Controller?.ToggleItalic());
-        this.underline = this.MakeToggle(OfficeIcon.Underline, "Underline (Ctrl+U)", () => this.editor.Controller?.ToggleUnderline());
-        this.strike = this.MakeToggle(OfficeIcon.Strikethrough, "Strikethrough", () => this.editor.Controller?.ToggleStrikethrough());
+        this.bold = this.MakeToggle(OfficeIcon.Bold, $"{this.Strings.Bold} (Ctrl+B)", () => this.editor.Controller?.ToggleBold());
+        this.italic = this.MakeToggle(OfficeIcon.Italic, $"{this.Strings.Italic} (Ctrl+I)", () => this.editor.Controller?.ToggleItalic());
+        this.underline = this.MakeToggle(OfficeIcon.Underline, $"{this.Strings.Underline} (Ctrl+U)", () => this.editor.Controller?.ToggleUnderline());
+        this.strike = this.MakeToggle(OfficeIcon.Strikethrough, this.Strings.Strikethrough, () => this.editor.Controller?.ToggleStrikethrough());
 
-        this.alignLeft = this.MakeToggle(OfficeIcon.AlignLeft, "Align left", () => this.editor.Controller?.SetAlignment(TextAlignment.Left));
-        this.alignCenter = this.MakeToggle(OfficeIcon.AlignCenter, "Centre", () => this.editor.Controller?.SetAlignment(TextAlignment.Center));
-        this.alignRight = this.MakeToggle(OfficeIcon.AlignRight, "Align right", () => this.editor.Controller?.SetAlignment(TextAlignment.Right));
+        this.alignLeft = this.MakeToggle(OfficeIcon.AlignLeft, this.Strings.AlignLeft, () => this.editor.Controller?.SetAlignment(TextAlignment.Left));
+        this.alignCenter = this.MakeToggle(OfficeIcon.AlignCenter, this.Strings.Center, () => this.editor.Controller?.SetAlignment(TextAlignment.Center));
+        this.alignRight = this.MakeToggle(OfficeIcon.AlignRight, this.Strings.AlignRight, () => this.editor.Controller?.SetAlignment(TextAlignment.Right));
 
-        this.bulletList = this.MakeToggle(OfficeIcon.BulletList, "Bulleted list", () => this.editor.Controller?.ToggleBulletList());
-        this.numberedList = this.MakeToggle(OfficeIcon.NumberedList, "Numbered list", () => this.editor.Controller?.ToggleNumberedList());
+        this.bulletList = this.MakeToggle(OfficeIcon.BulletList, this.Strings.BulletedList, () => this.editor.Controller?.ToggleBulletList());
+        this.numberedList = this.MakeToggle(OfficeIcon.NumberedList, this.Strings.NumberedList, () => this.editor.Controller?.ToggleNumberedList());
 
-        this.outdent = this.MakeButton(OfficeIcon.Outdent, "Outdent (Shift+Tab)", () => this.editor.Controller?.ShiftLevel(-1));
-        this.indent = this.MakeButton(OfficeIcon.Indent, "Indent (Tab)", () => this.editor.Controller?.ShiftLevel(1));
+        this.outdent = this.MakeButton(OfficeIcon.Outdent, $"{this.Strings.Outdent} (Shift+Tab)", () => this.editor.Controller?.ShiftLevel(-1));
+        this.indent = this.MakeButton(OfficeIcon.Indent, $"{this.Strings.Indent} (Tab)", () => this.editor.Controller?.ShiftLevel(1));
 
-        this.addTextBox = this.MakeButton(OfficeIcon.TextBox, "Add a text box", this.AddTextBox);
-        this.deleteShape = this.MakeButton(OfficeIcon.Delete, "Delete the selected shape", () => this.editor.Controller?.DeleteSelectedShape());
+        this.addTextBox = this.MakeButton(OfficeIcon.TextBox, this.Strings.AddATextBox, this.AddTextBox);
+        this.deleteShape = this.MakeButton(OfficeIcon.Delete, this.Strings.DeleteTheSelectedShape, () => this.editor.Controller?.DeleteSelectedShape());
 
-        this.highlight = this.MakeToggle(OfficeIcon.Highlight, "Highlight", () => _ = this.PickHighlightAsync());
-        this.insertTable = this.MakeAsyncButton(OfficeIcon.Table, "Table", this.InsertTableAsync);
-        this.insertPicture = this.MakeAsyncButton(OfficeIcon.Picture, "Picture", this.InsertPictureAsync);
-        this.watermark = this.MakeAsyncButton(OfficeIcon.Watermark, "Watermark", this.PickWatermarkAsync);
+        this.highlight = this.MakeToggle(OfficeIcon.Highlight, this.Strings.Highlight, () => _ = this.PickHighlightAsync());
+        this.insertTable = this.MakeAsyncButton(OfficeIcon.Table, this.Strings.Table, this.InsertTableAsync);
+        this.insertPicture = this.MakeAsyncButton(OfficeIcon.Picture, this.Strings.Picture, this.InsertPictureAsync);
+        this.watermark = this.MakeAsyncButton(OfficeIcon.Watermark, this.Strings.Watermark, this.PickWatermarkAsync);
 
-        this.undo = this.MakeButton(OfficeIcon.Undo, "Undo (Ctrl+Z)", () => this.editor.Controller?.Undo());
-        this.redo = this.MakeButton(OfficeIcon.Redo, "Redo (Ctrl+Shift+Z)", () => this.editor.Controller?.Redo());
+        this.undo = this.MakeButton(OfficeIcon.Undo, $"{this.Strings.Undo} (Ctrl+Z)", () => this.editor.Controller?.Undo());
+        this.redo = this.MakeButton(OfficeIcon.Redo, $"{this.Strings.Redo} (Ctrl+Shift+Z)", () => this.editor.Controller?.Redo());
 
         this.counter = new Label
         {
@@ -293,6 +293,7 @@ public partial class SlideEditorView : ContentView, IDisposable
         // PowerPoint's window around it all. Built whole, up front, and switched part by part with
         // IsVisible: the AppKit head never realises a child added after the first layout.
         this.Content = this.BuildShell();
+        this.ApplyStrings(rebuild: false);
 
         this.BuildBar();
     }
@@ -597,6 +598,7 @@ public partial class SlideEditorView : ContentView, IDisposable
         var view = new SlideView
         {
             IsVisible = false,
+            Strings = this.Strings,
             ShowPresenterControls = this.ShowPresenterControls,
             KeepScreenOnWhilePresenting = this.KeepScreenOnWhilePresenting
         };
@@ -672,7 +674,7 @@ public partial class SlideEditorView : ContentView, IDisposable
         var picker = new FontPickerButton
         {
             AvailableFonts = (this.FontFamilies ?? DefaultFontFamilies).ToList(),
-            Placeholder = "Font",
+            Placeholder = this.Strings.Font,
             WidthRequest = 150,
             HeightRequest = ToolbarItemHeight,
             VerticalOptions = LayoutOptions.Center
@@ -737,7 +739,7 @@ public partial class SlideEditorView : ContentView, IDisposable
 
     async Task PickHighlightAsync()
     {
-        var (chosen, color) = await OfficeMenus.PickHighlightAsync(OfficeMenus.PageOf(this));
+        var (chosen, color) = await OfficeMenus.PickHighlightAsync(OfficeMenus.PageOf(this), this.Strings);
         if (!chosen)
             return;
 
@@ -761,7 +763,7 @@ public partial class SlideEditorView : ContentView, IDisposable
         if (this.editor.Controller is not { } controller)
             return;
 
-        if (await OfficeMenus.PickTableAsync(OfficeMenus.PageOf(this)) is not { } size)
+        if (await OfficeMenus.PickTableAsync(OfficeMenus.PageOf(this), this.Strings) is not { } size)
             return;
 
         // Sized to the slide rather than to the grid: a 2x2 and a 6x4 both want to be a table on a
@@ -776,7 +778,7 @@ public partial class SlideEditorView : ContentView, IDisposable
 
     async Task InsertPictureAsync()
     {
-        var (image, rejected) = await OfficeMenus.PickImageAsync(OfficeMenus.PageOf(this));
+        var (image, rejected) = await OfficeMenus.PickImageAsync(OfficeMenus.PageOf(this), this.Strings);
 
         if (rejected is not null)
         {
@@ -863,6 +865,61 @@ public partial class SlideEditorView : ContentView, IDisposable
 
     // AutomationId is set-once in MAUI, so a second button on the same icon names its own here
     // rather than having it reassigned afterwards.
+    /// <summary>
+    /// Puts <see cref="Strings"/> on the buttons the constructor made once — the ones every tab and the
+    /// quick access toolbar share. The tabs themselves are rebuilt by <c>BuildBar</c>.
+    /// </summary>
+    void RetitleItems()
+    {
+        Retitle(this.previous, this.Strings.PreviousSlide);
+        Retitle(this.next, this.Strings.NextSlide);
+        Retitle(this.newSlide, this.Strings.AddASlideAfterThisOne, this.Strings.NewSlide);
+        Retitle(this.duplicateSlide, this.Strings.DuplicateThisSlide, this.Strings.Duplicate);
+        Retitle(this.deleteSlide, this.Strings.DeleteThisSlide, this.Strings.Delete);
+        Retitle(this.moveSlideEarlier, this.Strings.MoveThisSlideEarlier);
+        Retitle(this.moveSlideLater, this.Strings.MoveThisSlideLater);
+        Retitle(this.paste, this.Strings.PasteTheCopiedShape, this.Strings.Paste);
+        Retitle(this.cut, this.Strings.CutTheSelectedShape, this.Strings.Cut);
+        Retitle(this.copy, this.Strings.CopyTheSelectedShape, this.Strings.Copy);
+        Retitle(this.duplicateShape, this.Strings.DuplicateTheSelectedShape, this.Strings.Duplicate);
+        Retitle(this.toFront, this.Strings.BringToFront, this.Strings.ToFront);
+        Retitle(this.forward, this.Strings.BringForward, this.Strings.Forward);
+        Retitle(this.backward, this.Strings.SendBackward, this.Strings.Backward);
+        Retitle(this.toBack, this.Strings.SendToBack, this.Strings.ToBack);
+        Retitle(this.bold, $"{this.Strings.Bold} (Ctrl+B)");
+        Retitle(this.italic, $"{this.Strings.Italic} (Ctrl+I)");
+        Retitle(this.underline, $"{this.Strings.Underline} (Ctrl+U)");
+        Retitle(this.strike, this.Strings.Strikethrough);
+        Retitle(this.alignLeft, this.Strings.AlignLeft);
+        Retitle(this.alignCenter, this.Strings.Center);
+        Retitle(this.alignRight, this.Strings.AlignRight);
+        Retitle(this.bulletList, this.Strings.BulletedList);
+        Retitle(this.numberedList, this.Strings.NumberedList);
+        Retitle(this.outdent, $"{this.Strings.Outdent} (Shift+Tab)");
+        Retitle(this.indent, $"{this.Strings.Indent} (Tab)");
+        Retitle(this.addTextBox, this.Strings.AddATextBox);
+        Retitle(this.deleteShape, this.Strings.DeleteTheSelectedShape);
+        Retitle(this.highlight, this.Strings.Highlight);
+        Retitle(this.insertTable, this.Strings.Table);
+        Retitle(this.insertPicture, this.Strings.Picture);
+        Retitle(this.watermark, this.Strings.Watermark);
+        Retitle(this.undo, $"{this.Strings.Undo} (Ctrl+Z)");
+        Retitle(this.redo, $"{this.Strings.Redo} (Ctrl+Shift+Z)");
+        Retitle(this.present, this.Strings.PlayTheDeckFullScreenFromThis, this.Strings.SlideShow);
+        Retitle(this.slideLayout, this.Strings.ChangeThisSlideSLayoutOrAdd, this.Strings.Layout);
+        this.notesButton.Text = this.Strings.Notes;
+        this.notes.Placeholder = this.Strings.TapToAddNotes;
+
+        // "Bold (Ctrl+B)": AfterBarBuilt moves the keys off the tooltip again, as it did the first time.
+        static void Retitle(RibbonItem item, string tooltip, string? text = null)
+        {
+            item.Tooltip = tooltip;
+            item.Shortcut = null;
+            if (text is not null)
+                item.Text = text;
+        }
+    }
+
     RibbonButton MakeButton(OfficeIcon icon, string hint, Action action, string? text = null, string? automationId = null)
         => this.Track(OfficeRibbonItems.Command(icon, hint, () =>
         {
@@ -1044,7 +1101,7 @@ public partial class SlideEditorView : ContentView, IDisposable
 
         this.slideLayout.Menu.Add(new RibbonMenuEntry { IsSeparator = true });
 
-        var add = new RibbonMenuEntry { Text = "New slide with layout", IsEnabled = enabled };
+        var add = new RibbonMenuEntry { Text = this.Strings.NewSlideWithLayout, IsEnabled = enabled };
         foreach (var layout in layouts)
         {
             var chosen = layout;
@@ -1081,14 +1138,14 @@ public partial class SlideEditorView : ContentView, IDisposable
             else if (OfficeMenus.PageOf(this) is { } page)
             {
                 var what = this.Deck?.Slides.ElementAtOrDefault(index)?.Title is { Length: > 0 } title
-                    ? $"“{title}” and everything on it"
-                    : "This slide and everything on it";
+                    ? this.Strings.Format(this.Strings.TitleAndEverythingOnIt, title)
+                    : this.Strings.ThisSlideAndEverythingOnIt;
 
                 confirmed = await page.DisplayAlertAsync(
-                    $"Delete slide {index + 1}?",
-                    $"{what} will be removed from the deck. You can undo this.",
-                    "Delete",
-                    "Cancel");
+                    this.Strings.Format(this.Strings.DeleteSlideQuestion, index + 1),
+                    this.Strings.Format(this.Strings.WillBeRemovedFromTheDeck, what),
+                    this.Strings.Delete,
+                    this.Strings.Cancel);
             }
             else
             {
@@ -1244,11 +1301,11 @@ public partial class SlideEditorView : ContentView, IDisposable
 
         this.status.Text = controller switch
         {
-            { SelectedShape: >= 0, IsEditingText: true, ActiveCell: not null } => "Editing a cell — Tab moves to the next one",
-            { SelectedShape: >= 0, IsEditingText: true } => "Editing text — double-tap a word to select it, Esc to leave",
-            { SelectedShape: >= 0, Selection.IsGroup: true } => "Group selected — double-tap to select a shape inside it",
-            { SelectedShape: >= 0 } => "Shape selected — double-tap to edit its text",
-            _ => "Tap a shape to select it; double-tap to edit its text."
+            { SelectedShape: >= 0, IsEditingText: true, ActiveCell: not null } => this.Strings.EditingACellTabMovesToThe,
+            { SelectedShape: >= 0, IsEditingText: true } => this.Strings.EditingTextDoubleTapAWordTo,
+            { SelectedShape: >= 0, Selection.IsGroup: true } => this.Strings.GroupSelectedDoubleTapToSelectA,
+            { SelectedShape: >= 0 } => this.Strings.ShapeSelectedDoubleTapToEditIts,
+            _ => this.Strings.TapAShapeToSelectItDouble
         };
 
         // Writing the pickers' selection raises their change events, which would immediately re-apply
@@ -1405,7 +1462,7 @@ public partial class SlideEditorView : ContentView, IDisposable
             return;
         }
 
-        var (image, rejected) = await OfficeMenus.PickImageAsync(OfficeMenus.PageOf(this));
+        var (image, rejected) = await OfficeMenus.PickImageAsync(OfficeMenus.PageOf(this), this.Strings);
 
         if (rejected is not null || image is null)
             return;

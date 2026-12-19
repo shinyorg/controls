@@ -29,7 +29,7 @@
             The Word window. Every slot is filled by a method in this file, so its markup - and with it
             this file's scoped CSS - is authored here even where another component renders it.
         *@
-        <OfficeShell App="OfficeApp.Word"
+        <OfficeShell Strings="Strings" App="OfficeApp.Word"
                      AccentColor="@ShellAccent"
                      IsBackstageOpen="backstageOpen"
                      IsBackstageOpenChanged="OnBackstageOpenChanged"
@@ -86,7 +86,7 @@
                 @ref="ribbonRef"
                 DisplayMode="ribbonMode"
                 DisplayModeChanged="m => this.ribbonMode = m"
-                ApplicationButtonText="@((ShellOn && ShowFileCommands) || FileMenuRequested.HasDelegate ? "File" : null)"
+                ApplicationButtonText="@((ShellOn && ShowFileCommands) || FileMenuRequested.HasDelegate ? Strings.File : null)"
                 ApplicationButtonClicked="OnFileButtonAsync"
                 QuickAccess="@(ShellOn && ShowTitleBar ? null : QuickAccessSlot)"
                 HeaderEnd="@(ShellOn ? HeaderEndSlot : null)"
@@ -96,20 +96,20 @@
                 BodyBackgroundColor="@ChosenToolbarBackground">
             <ChildContent>
                 @* ================================ HOME ================================ *@
-                <RibbonTab Title="Home" Key="home">
+                <RibbonTab Title="@Strings.Home" Key="home">
 
-                    <RibbonGroup Title="Clipboard" Priority="95">
-                        <RibbonSplitButton Text="Paste" Tooltip="Paste" Shortcut="Ctrl+V" Icon="@Ico(OfficeIcon.Paste)"
+                    <RibbonGroup Title="@Strings.Clipboard" Priority="95">
+                        <RibbonSplitButton Text="@Strings.Paste" Tooltip="@Strings.Paste" Shortcut="Ctrl+V" Icon="@Ico(OfficeIcon.Paste)"
                                            Disabled="Disabled" Menu="PasteMenu" Clicked="() => Paste(plain: false)" />
-                        <RibbonButton Size="RibbonItemSize.Small" Text="Cut" Tooltip="Cut" Shortcut="Ctrl+X" Icon="@Ico(OfficeIcon.Cut)"
+                        <RibbonButton Size="RibbonItemSize.Small" Text="@Strings.Cut" Tooltip="@Strings.Cut" Shortcut="Ctrl+X" Icon="@Ico(OfficeIcon.Cut)"
                                       Disabled="Disabled" Clicked="Cut" />
-                        <RibbonButton Size="RibbonItemSize.Small" Text="Copy" Tooltip="Copy" Shortcut="Ctrl+C" Icon="@Ico(OfficeIcon.Copy)"
+                        <RibbonButton Size="RibbonItemSize.Small" Text="@Strings.Copy" Tooltip="@Strings.Copy" Shortcut="Ctrl+C" Icon="@Ico(OfficeIcon.Copy)"
                                       Disabled="@(CurrentDocument is null)" Clicked="Copy" />
                         @* A split button: the face paints once, the menu keeps the brush loaded until it is
                            put down - Word's double-click, which a ribbon button has no way to see. *@
                         <RibbonSplitButton Size="RibbonItemSize.Small"
-                                           Text="@((C?.IsFormatPainterActive ?? false) ? "Painting…" : "Format Painter")"
-                                           Tooltip="Format Painter" Shortcut="Ctrl+Shift+C" Description="Pick up the formatting here, then select text to paint it. Esc stops."
+                                           Text="@((C?.IsFormatPainterActive ?? false) ? Strings.FormatPainterPainting : Strings.FormatPainter)"
+                                           Tooltip="@Strings.FormatPainter" Shortcut="Ctrl+Shift+C" Description="@Strings.FormatPainterDescription"
                                            Icon="@Ico(WordIcons.FormatPainter)"
                                            Disabled="Disabled" Menu="PainterMenu"
                                            Clicked="() => Run(c => c.CopyFormatting())" />
@@ -119,7 +119,7 @@
                         Row flow, which is what Word actually draws: the boxes on top and the run of
                         marks underneath.
                     *@
-                    <RibbonGroup Title="Font" Priority="100">
+                    <RibbonGroup Title="@Strings.Font" Priority="100">
                         <RibbonRow>
                             <RibbonContent Size="RibbonItemSize.Small">
                                 <FontPickerButton AvailableFonts="FontFamilies"
@@ -133,35 +133,35 @@
                                                       Disabled="Disabled"
                                                       SelectedFontSizeChanged="OnSizeChanged" />
                             </RibbonContent>
-                            <RibbonButton Size="RibbonItemSize.Small" Tooltip="Increase Font Size" Shortcut="Ctrl+Shift+>" Icon="@Ico(WordIcons.GrowFont)"
+                            <RibbonButton Size="RibbonItemSize.Small" Tooltip="@Strings.IncreaseFontSize" Shortcut="Ctrl+Shift+>" Icon="@Ico(WordIcons.GrowFont)"
                                           Disabled="Disabled" Clicked="() => Run(c => c.GrowFont())" />
-                            <RibbonButton Size="RibbonItemSize.Small" Tooltip="Decrease Font Size" Shortcut="Ctrl+Shift+<" Icon="@Ico(WordIcons.ShrinkFont)"
+                            <RibbonButton Size="RibbonItemSize.Small" Tooltip="@Strings.DecreaseFontSize" Shortcut="Ctrl+Shift+<" Icon="@Ico(WordIcons.ShrinkFont)"
                                           Disabled="Disabled" Clicked="() => Run(c => c.ShrinkFont())" />
-                            <RibbonMenuButton Size="RibbonItemSize.Small" Tooltip="Change Case" Shortcut="Shift+F3" Icon="@Ico(WordIcons.ChangeCase)"
+                            <RibbonMenuButton Size="RibbonItemSize.Small" Tooltip="@Strings.ChangeCase" Shortcut="Shift+F3" Icon="@Ico(WordIcons.ChangeCase)"
                                               Disabled="Disabled" Menu="CaseMenu" />
-                            <RibbonButton Size="RibbonItemSize.Small" Tooltip="Clear All Formatting" Shortcut="Ctrl+Space" Icon="@Ico(OfficeIcon.ClearFormat)"
+                            <RibbonButton Size="RibbonItemSize.Small" Tooltip="@Strings.ClearAllFormatting" Shortcut="Ctrl+Space" Icon="@Ico(OfficeIcon.ClearFormat)"
                                           Disabled="Disabled" Clicked="() => Run(c => c.ClearFormatting())" />
                         </RibbonRow>
 
                         <RibbonRow>
-                            <RibbonToggleButton Size="RibbonItemSize.Small" Tooltip="Bold" Shortcut="Ctrl+B" Icon="@Ico(OfficeIcon.Bold)"
+                            <RibbonToggleButton Size="RibbonItemSize.Small" Tooltip="@Strings.Bold" Shortcut="Ctrl+B" Icon="@Ico(OfficeIcon.Bold)"
                                                 Checked="Format.Bold" Disabled="Disabled" Clicked="_ => Run(c => c.ToggleBold())" />
-                            <RibbonToggleButton Size="RibbonItemSize.Small" Tooltip="Italic" Shortcut="Ctrl+I" Icon="@Ico(OfficeIcon.Italic)"
+                            <RibbonToggleButton Size="RibbonItemSize.Small" Tooltip="@Strings.Italic" Shortcut="Ctrl+I" Icon="@Ico(OfficeIcon.Italic)"
                                                 Checked="Format.Italic" Disabled="Disabled" Clicked="_ => Run(c => c.ToggleItalic())" />
-                            <RibbonToggleButton Size="RibbonItemSize.Small" Tooltip="Underline" Shortcut="Ctrl+U" Icon="@Ico(OfficeIcon.Underline)"
+                            <RibbonToggleButton Size="RibbonItemSize.Small" Tooltip="@Strings.Underline" Shortcut="Ctrl+U" Icon="@Ico(OfficeIcon.Underline)"
                                                 Checked="Format.Underline" Disabled="Disabled" Clicked="_ => Run(c => c.ToggleUnderline())" />
-                            <RibbonToggleButton Size="RibbonItemSize.Small" Tooltip="Strikethrough" Icon="@Ico(OfficeIcon.Strikethrough)"
+                            <RibbonToggleButton Size="RibbonItemSize.Small" Tooltip="@Strings.Strikethrough" Icon="@Ico(OfficeIcon.Strikethrough)"
                                                 Checked="Format.Strike" Disabled="Disabled" Clicked="_ => Run(c => c.ToggleStrikethrough())" />
-                            <RibbonToggleButton Size="RibbonItemSize.Small" Tooltip="Subscript" Shortcut="Ctrl+=" Icon="@Ico(WordIcons.Subscript)"
+                            <RibbonToggleButton Size="RibbonItemSize.Small" Tooltip="@Strings.Subscript" Shortcut="Ctrl+=" Icon="@Ico(WordIcons.Subscript)"
                                                 Checked="Format.Subscript" Disabled="Disabled" Clicked="_ => Run(c => c.ToggleSubscript())" />
-                            <RibbonToggleButton Size="RibbonItemSize.Small" Tooltip="Superscript" Shortcut="Ctrl+Shift+=" Icon="@Ico(WordIcons.Superscript)"
+                            <RibbonToggleButton Size="RibbonItemSize.Small" Tooltip="@Strings.Superscript" Shortcut="Ctrl+Shift+=" Icon="@Ico(WordIcons.Superscript)"
                                                 Checked="Format.Superscript" Disabled="Disabled" Clicked="_ => Run(c => c.ToggleSuperscript())" />
 
                             <RibbonSeparator />
 
                             @* Pickers with their own popup surface, which a ribbon button cannot be. *@
                             <RibbonContent Size="RibbonItemSize.Small">
-                                <ColorPickerButton Text="Text colour"
+                                <ColorPickerButton Text="@Strings.TextColor"
                                                    SelectedColor="@ColorHex"
                                                    ShowOpacity="false"
                                                    Disabled="Disabled"
@@ -169,7 +169,7 @@
                                                    SelectedColorChanged="OnColorChanged" />
                             </RibbonContent>
                             <RibbonContent Size="RibbonItemSize.Small">
-                                <OfficeHighlightButton Current="Format.Highlight"
+                                <OfficeHighlightButton Strings="Strings" Current="Format.Highlight"
                                                        Disabled="Disabled"
                                                        ShowTooltips="ShowToolbarTooltips"
                                                        Picked="OnHighlightPicked" />
@@ -177,61 +177,61 @@
                         </RibbonRow>
                     </RibbonGroup>
 
-                    <RibbonGroup Title="Paragraph" Priority="90">
+                    <RibbonGroup Title="@Strings.Paragraph" Priority="90">
                         <RibbonRow>
-                            <RibbonToggleButton Size="RibbonItemSize.Small" Tooltip="Bullets" Shortcut="Ctrl+Shift+L" Icon="@Ico(OfficeIcon.BulletList)"
+                            <RibbonToggleButton Size="RibbonItemSize.Small" Tooltip="@Strings.Bullets" Shortcut="Ctrl+Shift+L" Icon="@Ico(OfficeIcon.BulletList)"
                                                 Checked="@(Format.List == ListStyle.Bullet)" Disabled="Disabled"
                                                 Clicked="_ => Run(c => c.ToggleBulletList())" />
-                            <RibbonToggleButton Size="RibbonItemSize.Small" Tooltip="Numbering" Icon="@Ico(OfficeIcon.NumberedList)"
+                            <RibbonToggleButton Size="RibbonItemSize.Small" Tooltip="@Strings.Numbering" Icon="@Ico(OfficeIcon.NumberedList)"
                                                 Checked="@(Format.List == ListStyle.Numbered)" Disabled="Disabled"
                                                 Clicked="_ => Run(c => c.ToggleNumberedList())" />
                             @* A numbered list is already nine levels deep (1., a., i.); Tab walks them. *@
-                            <RibbonButton Size="RibbonItemSize.Small" Tooltip="Multilevel List" Description="Tab and Shift+Tab change an item's level"
+                            <RibbonButton Size="RibbonItemSize.Small" Tooltip="@Strings.MultilevelList" Description="@Strings.MultilevelListDescription"
                                           Icon="@Ico(WordIcons.MultilevelList)" Disabled="Disabled"
                                           Clicked="() => Run(c => c.SetListStyle(ListStyle.Numbered))" />
-                            <RibbonButton Size="RibbonItemSize.Small" Tooltip="Decrease Indent" Shortcut="Ctrl+Shift+M" Icon="@Ico(OfficeIcon.Outdent)"
+                            <RibbonButton Size="RibbonItemSize.Small" Tooltip="@Strings.DecreaseIndent" Shortcut="Ctrl+Shift+M" Icon="@Ico(OfficeIcon.Outdent)"
                                           Disabled="@(Disabled || (Format.List == ListStyle.None ? Format.IndentLeft <= 0 : Format.ListLevel == 0))"
                                           Clicked="() => Run(c => c.ChangeIndent(-1))" />
-                            <RibbonButton Size="RibbonItemSize.Small" Tooltip="Increase Indent" Shortcut="Ctrl+M" Icon="@Ico(OfficeIcon.Indent)"
+                            <RibbonButton Size="RibbonItemSize.Small" Tooltip="@Strings.IncreaseIndent" Shortcut="Ctrl+M" Icon="@Ico(OfficeIcon.Indent)"
                                           Disabled="Disabled" Clicked="() => Run(c => c.ChangeIndent(1))" />
-                            <RibbonToggleButton Size="RibbonItemSize.Small" Tooltip="Show/Hide ¶" Shortcut="Ctrl+Shift+8" Icon="@Ico(WordIcons.ShowMarks)"
+                            <RibbonToggleButton Size="RibbonItemSize.Small" Tooltip="@Strings.ShowHideMarks" Shortcut="Ctrl+Shift+8" Icon="@Ico(WordIcons.ShowMarks)"
                                                 Checked="@(C?.ShowFormattingMarks ?? false)" Disabled="@(CurrentDocument is null)"
                                                 Clicked="_ => Run(c => c.ShowFormattingMarks = !c.ShowFormattingMarks, requireEditable: false)" />
                         </RibbonRow>
 
                         <RibbonRow>
-                            <RibbonToggleButton Size="RibbonItemSize.Small" Tooltip="Align Left" Shortcut="Ctrl+L" Icon="@Ico(OfficeIcon.AlignLeft)"
+                            <RibbonToggleButton Size="RibbonItemSize.Small" Tooltip="@Strings.AlignLeft" Shortcut="Ctrl+L" Icon="@Ico(OfficeIcon.AlignLeft)"
                                                 Checked="@(Format.Alignment == TextAlignment.Left)" Disabled="Disabled"
                                                 Clicked="_ => Align(TextAlignment.Left)" />
-                            <RibbonToggleButton Size="RibbonItemSize.Small" Tooltip="Center" Shortcut="Ctrl+E" Icon="@Ico(OfficeIcon.AlignCenter)"
+                            <RibbonToggleButton Size="RibbonItemSize.Small" Tooltip="@Strings.Center" Shortcut="Ctrl+E" Icon="@Ico(OfficeIcon.AlignCenter)"
                                                 Checked="@(Format.Alignment == TextAlignment.Center)" Disabled="Disabled"
                                                 Clicked="_ => Align(TextAlignment.Center)" />
-                            <RibbonToggleButton Size="RibbonItemSize.Small" Tooltip="Align Right" Shortcut="Ctrl+R" Icon="@Ico(OfficeIcon.AlignRight)"
+                            <RibbonToggleButton Size="RibbonItemSize.Small" Tooltip="@Strings.AlignRight" Shortcut="Ctrl+R" Icon="@Ico(OfficeIcon.AlignRight)"
                                                 Checked="@(Format.Alignment == TextAlignment.Right)" Disabled="Disabled"
                                                 Clicked="_ => Align(TextAlignment.Right)" />
-                            <RibbonToggleButton Size="RibbonItemSize.Small" Tooltip="Justify" Shortcut="Ctrl+J" Icon="@Ico(OfficeIcon.AlignJustify)"
+                            <RibbonToggleButton Size="RibbonItemSize.Small" Tooltip="@Strings.Justify" Shortcut="Ctrl+J" Icon="@Ico(OfficeIcon.AlignJustify)"
                                                 Checked="@(Format.Alignment == TextAlignment.Justify)" Disabled="Disabled"
                                                 Clicked="_ => Align(TextAlignment.Justify)" />
-                            <RibbonMenuButton Size="RibbonItemSize.Small" Tooltip="Line and Paragraph Spacing" Icon="@Ico(WordIcons.LineSpacing)"
+                            <RibbonMenuButton Size="RibbonItemSize.Small" Tooltip="@Strings.LineAndParagraphSpacing" Icon="@Ico(WordIcons.LineSpacing)"
                                               Disabled="Disabled" Menu="LineSpacingMenu" />
-                            <RibbonMenuButton Size="RibbonItemSize.Small" Tooltip="Shading" Icon="@Ico(OfficeIcon.FillColor)"
+                            <RibbonMenuButton Size="RibbonItemSize.Small" Tooltip="@Strings.Shading" Icon="@Ico(OfficeIcon.FillColor)"
                                               Disabled="Disabled" Menu="ShadingMenu" />
-                            <RibbonMenuButton Size="RibbonItemSize.Small" Tooltip="Borders" Icon="@Ico(WordIcons.Borders)"
+                            <RibbonMenuButton Size="RibbonItemSize.Small" Tooltip="@Strings.Borders" Icon="@Ico(WordIcons.Borders)"
                                               Disabled="Disabled" Menu="BordersMenu" />
                         </RibbonRow>
                     </RibbonGroup>
 
-                    <RibbonGroup Title="Styles" Priority="80">
+                    <RibbonGroup Title="@Strings.Styles" Priority="80">
                         @if (ShellOn)
                         {
-                            <OfficeStyleGallery Styles="@WordShell.Styles(C)"
+                            <OfficeStyleGallery Strings="Strings" Styles="@WordShell.Styles(C, Strings)"
                                                 SelectedStyleId="@CurrentStyleId"
                                                 Disabled="Disabled"
                                                 StyleSelected="OnStyleSelected" />
                         }
                         else
                         {
-                            <RibbonMenuButton Text="@CurrentStyleName" Tooltip="Styles" Icon="@Ico(WordIcons.Styles)"
+                            <RibbonMenuButton Text="@CurrentStyleName" Tooltip="@Strings.Styles" Icon="@Ico(WordIcons.Styles)"
                                               Disabled="Disabled" Menu="StylesMenu" />
                         }
                     </RibbonGroup>
@@ -240,15 +240,15 @@
                         Not gated on Disabled: finding changes nothing, so it works in a read-only
                         document. The bar disables itself when there is no document to search.
                     *@
-                    <RibbonGroup Title="Editing" Priority="60">
+                    <RibbonGroup Title="@Strings.Editing" Priority="60">
                         <RibbonContent>
-                            <OfficeFindBar Find="@(C?.Find)"
+                            <OfficeFindBar Strings="Strings" Find="@(C?.Find)"
                                            ShowTooltips="ShowToolbarTooltips"
                                            Moved="StateHasChanged" />
                         </RibbonContent>
-                        <RibbonButton Size="RibbonItemSize.Small" Text="Replace" Tooltip="Replace" Shortcut="Ctrl+H" Icon="@Ico(WordIcons.Replace)"
+                        <RibbonButton Size="RibbonItemSize.Small" Text="@Strings.Replace" Tooltip="@Strings.Replace" Shortcut="Ctrl+H" Icon="@Ico(WordIcons.Replace)"
                                       Disabled="Disabled" Clicked="OpenReplace" />
-                        <RibbonButton Size="RibbonItemSize.Small" Text="Select All" Tooltip="Select All" Shortcut="Ctrl+A" Icon="@Ico(WordIcons.SelectAll)"
+                        <RibbonButton Size="RibbonItemSize.Small" Text="@Strings.SelectAll" Tooltip="@Strings.SelectAll" Shortcut="Ctrl+A" Icon="@Ico(WordIcons.SelectAll)"
                                       Disabled="@(CurrentDocument is null)" Clicked="() => Run(c => c.SelectAll(), requireEditable: false)" />
                     </RibbonGroup>
 
@@ -262,19 +262,19 @@
                 </RibbonTab>
 
                 @* ================================ INSERT ================================ *@
-                <RibbonTab Title="Insert" Key="insert">
-                    <RibbonGroup Title="Pages" Priority="80">
-                        <RibbonButton Size="RibbonItemSize.Small" Text="Blank Page" Tooltip="Blank Page" Icon="@Ico(WordIcons.BlankPage)"
+                <RibbonTab Title="@Strings.Insert" Key="insert">
+                    <RibbonGroup Title="@Strings.Pages" Priority="80">
+                        <RibbonButton Size="RibbonItemSize.Small" Text="@Strings.BlankPage" Tooltip="@Strings.BlankPage" Icon="@Ico(WordIcons.BlankPage)"
                                       Disabled="Disabled" Clicked="() => Run(c => c.InsertBlankPage())" />
-                        <RibbonButton Size="RibbonItemSize.Small" Text="Page Break" Tooltip="Page Break" Shortcut="Ctrl+Enter" Icon="@Ico(OfficeIcon.PageBreak)"
+                        <RibbonButton Size="RibbonItemSize.Small" Text="@Strings.PageBreak" Tooltip="@Strings.PageBreak" Shortcut="Ctrl+Enter" Icon="@Ico(OfficeIcon.PageBreak)"
                                       Disabled="Disabled" Clicked="() => Run(c => c.InsertPageBreak())" />
-                        <RibbonMenuButton Size="RibbonItemSize.Small" Text="Section Break" Tooltip="Section Break" Icon="@Ico(WordIcons.SectionBreak)"
+                        <RibbonMenuButton Size="RibbonItemSize.Small" Text="@Strings.SectionBreak" Tooltip="@Strings.SectionBreak" Icon="@Ico(WordIcons.SectionBreak)"
                                           Disabled="@(Disabled || InTable)" Menu="SectionBreakMenu" />
                     </RibbonGroup>
 
-                    <RibbonGroup Title="Tables &amp; Illustrations" Priority="100">
+                    <RibbonGroup Title="@Strings.TablesAndIllustrations" Priority="100">
                         <RibbonContent>
-                            <OfficeInsertMenu Disabled="Disabled"
+                            <OfficeInsertMenu Strings="Strings" Disabled="Disabled"
                                               ShowTooltips="ShowToolbarTooltips"
                                               ShowShapes="false"
                                               ShapePicked="OnShapePicked"
@@ -284,60 +284,60 @@
                         </RibbonContent>
                     </RibbonGroup>
 
-                    <RibbonGroup Title="Links" Priority="90">
-                        <RibbonButton Text="Link" Tooltip="Link" Shortcut="Ctrl+K" Icon="@Ico(WordIcons.Hyperlink)"
+                    <RibbonGroup Title="@Strings.Links" Priority="90">
+                        <RibbonButton Text="@Strings.Link" Tooltip="@Strings.Link" Shortcut="Ctrl+K" Icon="@Ico(WordIcons.Hyperlink)"
                                       Disabled="Disabled" Clicked="OpenHyperlink" />
-                        <RibbonButton Size="RibbonItemSize.Small" Text="Bookmark" Tooltip="Bookmark" Icon="@Ico(WordIcons.Bookmark)"
+                        <RibbonButton Size="RibbonItemSize.Small" Text="@Strings.Bookmark" Tooltip="@Strings.Bookmark" Icon="@Ico(WordIcons.Bookmark)"
                                       Disabled="Disabled" Clicked="OpenBookmark" />
-                        <RibbonButton Size="RibbonItemSize.Small" Text="Remove Link" Tooltip="Remove Link" Icon="@Ico(WordIcons.RemoveLink)"
+                        <RibbonButton Size="RibbonItemSize.Small" Text="@Strings.RemoveLink" Tooltip="@Strings.RemoveLink" Icon="@Ico(WordIcons.RemoveLink)"
                                       Disabled="@(Disabled || C?.CurrentHyperlink is null)" Clicked="() => Run(c => c.RemoveHyperlink())" />
                     </RibbonGroup>
 
-                    <RibbonGroup Title="Comments" Priority="85">
-                        <RibbonButton Text="Comment" Tooltip="New Comment" Shortcut="Ctrl+Alt+M" Icon="@Ico(WordIcons.Comment)"
+                    <RibbonGroup Title="@Strings.Comments" Priority="85">
+                        <RibbonButton Text="@Strings.Comment" Tooltip="@Strings.NewComment" Shortcut="Ctrl+Alt+M" Icon="@Ico(WordIcons.Comment)"
                                       Disabled="Disabled" Clicked="OpenComment" />
                     </RibbonGroup>
 
-                    <RibbonGroup Title="Header &amp; Footer" Priority="75">
-                        <RibbonButton Size="RibbonItemSize.Small" Text="Header" Tooltip="Header"
+                    <RibbonGroup Title="@Strings.HeaderAndFooter" Priority="75">
+                        <RibbonButton Size="RibbonItemSize.Small" Text="@Strings.Header" Tooltip="@Strings.Header"
                                       Icon="@Ico(OfficeIcon.Header)"
                                       Disabled="Disabled" Clicked="() => OpenChrome(header: true)" />
-                        <RibbonButton Size="RibbonItemSize.Small" Text="Footer" Tooltip="Footer"
+                        <RibbonButton Size="RibbonItemSize.Small" Text="@Strings.Footer" Tooltip="@Strings.Footer"
                                       Icon="@Ico(OfficeIcon.Footer)"
                                       Disabled="Disabled" Clicked="() => OpenChrome(header: false)" />
                         @* A menu, not a button: a page number has a place and a form. *@
-                        <RibbonMenuButton Size="RibbonItemSize.Small" Text="Page Number"
-                                          Tooltip="Page Number"
+                        <RibbonMenuButton Size="RibbonItemSize.Small" Text="@Strings.PageNumberMenu"
+                                          Tooltip="@Strings.PageNumberMenu"
                                           Icon="@Ico(OfficeIcon.PageNumber)"
                                           Disabled="Disabled" Menu="PageNumberMenu" />
                     </RibbonGroup>
 
-                    <RibbonGroup Title="Text" Priority="70">
-                        <RibbonMenuButton Size="RibbonItemSize.Small" Text="Date &amp; Time" Tooltip="Date &amp; Time"
+                    <RibbonGroup Title="@Strings.TextGroup" Priority="70">
+                        <RibbonMenuButton Size="RibbonItemSize.Small" Text="@Strings.DateAndTime" Tooltip="@Strings.DateAndTime"
                                           Icon="@Ico(WordIcons.DateTime)" Disabled="Disabled" Menu="DateTimeMenu" />
-                        <RibbonButton Size="RibbonItemSize.Small" Text="Page Field" Tooltip="Insert the page number here"
+                        <RibbonButton Size="RibbonItemSize.Small" Text="@Strings.PageField" Tooltip="@Strings.PageFieldDescription"
                                       Icon="@Ico(OfficeIcon.PageNumber)" Disabled="Disabled"
                                       Clicked="() => Run(c => c.InsertPageNumberField())" />
                     </RibbonGroup>
 
-                    <RibbonGroup Title="Symbols" Priority="65">
-                        <RibbonButton Size="RibbonItemSize.Small" Text="Symbol" Tooltip="Symbol" Icon="@Ico(WordIcons.Symbol)"
+                    <RibbonGroup Title="@Strings.Symbols" Priority="65">
+                        <RibbonButton Size="RibbonItemSize.Small" Text="@Strings.Symbol" Tooltip="@Strings.Symbol" Icon="@Ico(WordIcons.Symbol)"
                                       Disabled="Disabled" Clicked="() => Open(DialogKind.Symbols)" />
-                        <RibbonButton Size="RibbonItemSize.Small" Text="Horizontal Line" Tooltip="Horizontal Line" Icon="@Ico(WordIcons.HorizontalLine)"
+                        <RibbonButton Size="RibbonItemSize.Small" Text="@Strings.HorizontalLine" Tooltip="@Strings.HorizontalLine" Icon="@Ico(WordIcons.HorizontalLine)"
                                       Disabled="Disabled" Clicked="() => Run(c => c.InsertHorizontalLine())" />
                     </RibbonGroup>
                 </RibbonTab>
 
                 @* ================================ DESIGN ================================ *@
-                <RibbonTab Title="Design" Key="design">
-                    <RibbonGroup Title="Page Background" Priority="100">
-                        <RibbonMenuButton Text="Watermark" Tooltip="Watermark" Icon="@Ico(OfficeIcon.Watermark)"
+                <RibbonTab Title="@Strings.Design" Key="design">
+                    <RibbonGroup Title="@Strings.PageBackground" Priority="100">
+                        <RibbonMenuButton Text="@Strings.Watermark" Tooltip="@Strings.Watermark" Icon="@Ico(OfficeIcon.Watermark)"
                                           Disabled="Disabled" Menu="WatermarkMenu" />
-                        <RibbonMenuButton Text="Page Color" Tooltip="Page Color" Icon="@Ico(WordIcons.PageColor)"
+                        <RibbonMenuButton Text="@Strings.PageColor" Tooltip="@Strings.PageColor" Icon="@Ico(WordIcons.PageColor)"
                                           Disabled="Disabled" Menu="PageColorMenu" />
                         @* A picture drawn behind the page for display only - not written into the file. *@
                         <RibbonContent Size="RibbonItemSize.Small">
-                            <OfficeWatermarkButton Disabled="Disabled"
+                            <OfficeWatermarkButton Strings="Strings" Disabled="Disabled"
                                                    ShowTooltips="ShowToolbarTooltips"
                                                    HasWatermark="@(Watermark is not null)"
                                                    Picked="OnWatermarkPicked"
@@ -347,180 +347,180 @@
                 </RibbonTab>
 
                 @* ================================ LAYOUT ================================ *@
-                <RibbonTab Title="Layout" Key="layout">
-                    <RibbonGroup Title="Page Setup" Priority="100">
+                <RibbonTab Title="@Strings.Layout" Key="layout">
+                    <RibbonGroup Title="@Strings.PageSetup" Priority="100">
                         <RibbonContent>
-                            <OfficePageMarginsMenu Disabled="Disabled"
+                            <OfficePageMarginsMenu Strings="Strings" Disabled="Disabled"
                                                    ShowTooltips="ShowToolbarTooltips"
                                                    Current="@Margins"
                                                    MarginsPicked="OnMarginsPicked" />
                         </RibbonContent>
 
                         @* Two toggles rather than one, because a page is one of two things. *@
-                        <RibbonToggleButton Size="RibbonItemSize.Small" Tooltip="Portrait"
+                        <RibbonToggleButton Size="RibbonItemSize.Small" Tooltip="@Strings.Portrait"
                                             Icon="@Ico(OfficeIcon.Portrait)"
                                             Checked="@(Orientation == PageOrientation.Portrait)"
                                             Disabled="Disabled"
                                             Clicked="_ => Run(c => c.SetPageOrientation(PageOrientation.Portrait))" />
-                        <RibbonToggleButton Size="RibbonItemSize.Small" Tooltip="Landscape"
+                        <RibbonToggleButton Size="RibbonItemSize.Small" Tooltip="@Strings.Landscape"
                                             Icon="@Ico(OfficeIcon.Landscape)"
                                             Checked="@(Orientation == PageOrientation.Landscape)"
                                             Disabled="Disabled"
                                             Clicked="_ => Run(c => c.SetPageOrientation(PageOrientation.Landscape))" />
 
-                        <RibbonMenuButton Size="RibbonItemSize.Small" Text="Size" Tooltip="Size" Icon="@Ico(WordIcons.PageSize)"
+                        <RibbonMenuButton Size="RibbonItemSize.Small" Text="@Strings.Size" Tooltip="@Strings.Size" Icon="@Ico(WordIcons.PageSize)"
                                           Disabled="Disabled" Menu="PageSizeMenu" />
-                        <RibbonMenuButton Size="RibbonItemSize.Small" Text="Columns" Tooltip="Columns" Icon="@Ico(WordIcons.Columns)"
+                        <RibbonMenuButton Size="RibbonItemSize.Small" Text="@Strings.Columns" Tooltip="@Strings.Columns" Icon="@Ico(WordIcons.Columns)"
                                           Disabled="Disabled" Menu="ColumnsMenu" />
-                        <RibbonMenuButton Size="RibbonItemSize.Small" Text="Breaks" Tooltip="Breaks" Icon="@Ico(OfficeIcon.PageBreak)"
+                        <RibbonMenuButton Size="RibbonItemSize.Small" Text="@Strings.Breaks" Tooltip="@Strings.Breaks" Icon="@Ico(OfficeIcon.PageBreak)"
                                           Disabled="Disabled" Menu="BreaksMenu" />
                     </RibbonGroup>
 
-                    <RibbonGroup Title="Paragraph" Priority="90">
+                    <RibbonGroup Title="@Strings.Paragraph" Priority="90">
                         <RibbonRow>
-                            <RibbonButton Size="RibbonItemSize.Small" Tooltip="Decrease Indent" Icon="@Ico(OfficeIcon.Outdent)"
+                            <RibbonButton Size="RibbonItemSize.Small" Tooltip="@Strings.DecreaseIndent" Icon="@Ico(OfficeIcon.Outdent)"
                                           Disabled="Disabled" Clicked="() => Run(c => c.ChangeIndent(-1))" />
-                            <RibbonButton Size="RibbonItemSize.Small" Tooltip="Increase Indent" Icon="@Ico(OfficeIcon.Indent)"
+                            <RibbonButton Size="RibbonItemSize.Small" Tooltip="@Strings.IncreaseIndent" Icon="@Ico(OfficeIcon.Indent)"
                                           Disabled="Disabled" Clicked="() => Run(c => c.ChangeIndent(1))" />
-                            <RibbonMenuButton Size="RibbonItemSize.Small" Text="@IndentLabel" Tooltip="Indentation" Icon="@Ico(OfficeIcon.Indent)"
+                            <RibbonMenuButton Size="RibbonItemSize.Small" Text="@IndentLabel" Tooltip="@Strings.Indentation" Icon="@Ico(OfficeIcon.Indent)"
                                               Disabled="Disabled" Menu="IndentMenu" />
                         </RibbonRow>
                         <RibbonRow>
-                            <RibbonMenuButton Size="RibbonItemSize.Small" Text="@($"Before {Format.SpaceBefore:0.#} pt")" Tooltip="Spacing Before"
+                            <RibbonMenuButton Size="RibbonItemSize.Small" Text="@Fmt(Strings.SpacingBeforeValue, Format.SpaceBefore)" Tooltip="@Strings.SpacingBefore"
                                               Icon="@Ico(WordIcons.LineSpacing)" Disabled="Disabled" Menu="SpaceBeforeMenu" />
-                            <RibbonMenuButton Size="RibbonItemSize.Small" Text="@($"After {Format.SpaceAfter:0.#} pt")" Tooltip="Spacing After"
+                            <RibbonMenuButton Size="RibbonItemSize.Small" Text="@Fmt(Strings.SpacingAfterValue, Format.SpaceAfter)" Tooltip="@Strings.SpacingAfter"
                                               Icon="@Ico(WordIcons.LineSpacing)" Disabled="Disabled" Menu="SpaceAfterMenu" />
                         </RibbonRow>
                     </RibbonGroup>
                 </RibbonTab>
 
                 @* ================================ REFERENCES ================================ *@
-                <RibbonTab Title="References" Key="references">
-                    <RibbonGroup Title="Table of Contents" Priority="100">
-                        <RibbonButton Text="Table of Contents" Tooltip="Insert a table of contents from Heading 1–3"
+                <RibbonTab Title="@Strings.References" Key="references">
+                    <RibbonGroup Title="@Strings.TableOfContents" Priority="100">
+                        <RibbonButton Text="@Strings.TableOfContents" Tooltip="@Strings.TableOfContentsDescription"
                                       Icon="@Ico(WordIcons.TableOfContents)" Disabled="Disabled"
                                       Clicked="() => Run(c => c.InsertTableOfContents())" />
-                        <RibbonButton Size="RibbonItemSize.Small" Text="Update Table" Tooltip="Update Table"
+                        <RibbonButton Size="RibbonItemSize.Small" Text="@Strings.UpdateTable" Tooltip="@Strings.UpdateTable"
                                       Icon="@Ico(WordIcons.UpdateTable)"
                                       Disabled="@(Disabled || !(C?.HasTableOfContents ?? false))"
                                       Clicked="() => Run(c => c.UpdateTableOfContents())" />
                     </RibbonGroup>
 
-                    <RibbonGroup Title="Footnotes" Priority="90">
-                        <RibbonButton Text="Insert Footnote" Tooltip="Insert Footnote" Icon="@Ico(WordIcons.Footnote)"
+                    <RibbonGroup Title="@Strings.Footnotes" Priority="90">
+                        <RibbonButton Text="@Strings.InsertFootnote" Tooltip="@Strings.InsertFootnote" Icon="@Ico(WordIcons.Footnote)"
                                       Disabled="Disabled" Clicked="() => Open(DialogKind.Footnote)" />
-                        <RibbonButton Size="RibbonItemSize.Small" Text="Next Footnote" Tooltip="Next Footnote" Icon="@Ico(OfficeIcon.Next)"
+                        <RibbonButton Size="RibbonItemSize.Small" Text="@Strings.NextFootnote" Tooltip="@Strings.NextFootnote" Icon="@Ico(OfficeIcon.Next)"
                                       Disabled="@(CurrentDocument is null || (C?.Footnotes.Count ?? 0) == 0)"
                                       Clicked="() => Run(c => c.NextFootnote(), requireEditable: false)" />
                     </RibbonGroup>
                 </RibbonTab>
 
                 @* ================================ REVIEW ================================ *@
-                <RibbonTab Title="Review" Key="review">
-                    <RibbonGroup Title="Proofing" Priority="100">
-                        <RibbonToggleButton Text="Spelling" Tooltip="Check spelling"
+                <RibbonTab Title="@Strings.Review" Key="review">
+                    <RibbonGroup Title="@Strings.Proofing" Priority="100">
+                        <RibbonToggleButton Text="@Strings.Spelling" Tooltip="@Strings.CheckSpelling"
                                             Icon="@Ico(OfficeIcon.SpellCheck)"
                                             Checked="@SpellCheckOn" Disabled="Disabled"
                                             Clicked="_ => ToggleSpellCheck()" />
-                        <RibbonButton Size="RibbonItemSize.Small" Tooltip="Previous misspelling"
+                        <RibbonButton Size="RibbonItemSize.Small" Tooltip="@Strings.PreviousMisspelling"
                                       Icon="@Ico(OfficeIcon.Previous)"
                                       Disabled="@(Disabled || !SpellCheckOn)"
                                       Clicked="() => GoToSpellingError(backwards: true)" />
-                        <RibbonButton Size="RibbonItemSize.Small" Tooltip="Next misspelling"
+                        <RibbonButton Size="RibbonItemSize.Small" Tooltip="@Strings.NextMisspelling"
                                       Icon="@Ico(OfficeIcon.Next)"
                                       Disabled="@(Disabled || !SpellCheckOn)"
                                       Clicked="() => GoToSpellingError(backwards: false)" />
-                        <RibbonButton Size="RibbonItemSize.Small" Text="Word Count" Tooltip="Word Count" Shortcut="Ctrl+Shift+G"
+                        <RibbonButton Size="RibbonItemSize.Small" Text="@Strings.WordCountCommand" Tooltip="@Strings.WordCountCommand" Shortcut="Ctrl+Shift+G"
                                       Icon="@Ico(WordIcons.WordCount)" Disabled="@(CurrentDocument is null)"
                                       Clicked="() => Open(DialogKind.WordCount)" />
                     </RibbonGroup>
 
-                    <RibbonGroup Title="Comments" Priority="90">
-                        <RibbonButton Text="New Comment" Tooltip="New Comment" Shortcut="Ctrl+Alt+M" Icon="@Ico(WordIcons.Comment)"
+                    <RibbonGroup Title="@Strings.Comments" Priority="90">
+                        <RibbonButton Text="@Strings.NewComment" Tooltip="@Strings.NewComment" Shortcut="Ctrl+Alt+M" Icon="@Ico(WordIcons.Comment)"
                                       Disabled="Disabled" Clicked="OpenComment" />
-                        <RibbonButton Size="RibbonItemSize.Small" Text="Delete" Tooltip="Delete Comment" Icon="@Ico(WordIcons.DeleteComment)"
+                        <RibbonButton Size="RibbonItemSize.Small" Text="@Strings.Delete" Tooltip="@Strings.DeleteComment" Icon="@Ico(WordIcons.DeleteComment)"
                                       Disabled="@(Disabled || C?.CurrentComment is null)"
                                       Clicked="() => Run(c => c.DeleteComment())" />
-                        <RibbonButton Size="RibbonItemSize.Small" Text="Previous" Tooltip="Previous Comment" Icon="@Ico(OfficeIcon.Previous)"
+                        <RibbonButton Size="RibbonItemSize.Small" Text="@Strings.Previous" Tooltip="@Strings.PreviousComment" Icon="@Ico(OfficeIcon.Previous)"
                                       Disabled="@(CurrentDocument is null || (C?.Comments.Count ?? 0) == 0)"
                                       Clicked="() => Run(c => c.PreviousComment(), requireEditable: false)" />
-                        <RibbonButton Size="RibbonItemSize.Small" Text="Next" Tooltip="Next Comment" Icon="@Ico(OfficeIcon.Next)"
+                        <RibbonButton Size="RibbonItemSize.Small" Text="@Strings.Next" Tooltip="@Strings.NextComment" Icon="@Ico(OfficeIcon.Next)"
                                       Disabled="@(CurrentDocument is null || (C?.Comments.Count ?? 0) == 0)"
                                       Clicked="() => Run(c => c.NextComment(), requireEditable: false)" />
-                        <RibbonToggleButton Size="RibbonItemSize.Small" Text="Show Comments" Tooltip="Show Comments"
+                        <RibbonToggleButton Size="RibbonItemSize.Small" Text="@Strings.ShowComments" Tooltip="@Strings.ShowComments"
                                             Icon="@Ico(WordIcons.Comment)"
                                             Checked="@(C?.ShowComments ?? true)" Disabled="@(CurrentDocument is null)"
                                             Clicked="_ => Run(c => c.ShowComments = !c.ShowComments, requireEditable: false)" />
                     </RibbonGroup>
 
-                    <RibbonGroup Title="Tracking" Priority="80">
-                        <RibbonToggleButton Text="Track Changes" Tooltip="Track Changes" Shortcut="Ctrl+Shift+E"
+                    <RibbonGroup Title="@Strings.Tracking" Priority="80">
+                        <RibbonToggleButton Text="@Strings.TrackChanges" Tooltip="@Strings.TrackChanges" Shortcut="Ctrl+Shift+E"
                                             Icon="@Ico(WordIcons.TrackChanges)"
                                             Checked="@(C?.IsTrackingChanges ?? false)" Disabled="Disabled"
                                             Clicked="_ => Run(c => c.IsTrackingChanges = !c.IsTrackingChanges)" />
                     </RibbonGroup>
 
-                    <RibbonGroup Title="Changes" Priority="70">
-                        <RibbonSplitButton Text="Accept" Tooltip="Accept and Move to Next" Icon="@Ico(WordIcons.Accept)"
+                    <RibbonGroup Title="@Strings.Changes" Priority="70">
+                        <RibbonSplitButton Text="@Strings.Accept" Tooltip="@Strings.AcceptAndMoveToNext" Icon="@Ico(WordIcons.Accept)"
                                            Disabled="@(Disabled || (C?.Revisions.Count ?? 0) == 0)"
                                            Menu="AcceptMenu" Clicked="() => Run(c => c.AcceptChange())" />
-                        <RibbonSplitButton Text="Reject" Tooltip="Reject and Move to Next" Icon="@Ico(WordIcons.Reject)"
+                        <RibbonSplitButton Text="@Strings.Reject" Tooltip="@Strings.RejectAndMoveToNext" Icon="@Ico(WordIcons.Reject)"
                                            Disabled="@(Disabled || (C?.Revisions.Count ?? 0) == 0)"
                                            Menu="RejectMenu" Clicked="() => Run(c => c.RejectChange())" />
-                        <RibbonButton Size="RibbonItemSize.Small" Text="Previous" Tooltip="Previous Change" Icon="@Ico(OfficeIcon.Previous)"
+                        <RibbonButton Size="RibbonItemSize.Small" Text="@Strings.Previous" Tooltip="@Strings.PreviousChange" Icon="@Ico(OfficeIcon.Previous)"
                                       Disabled="@(CurrentDocument is null || (C?.Revisions.Count ?? 0) == 0)"
                                       Clicked="() => Run(c => c.PreviousChange(), requireEditable: false)" />
-                        <RibbonButton Size="RibbonItemSize.Small" Text="Next" Tooltip="Next Change" Icon="@Ico(OfficeIcon.Next)"
+                        <RibbonButton Size="RibbonItemSize.Small" Text="@Strings.Next" Tooltip="@Strings.NextChange" Icon="@Ico(OfficeIcon.Next)"
                                       Disabled="@(CurrentDocument is null || (C?.Revisions.Count ?? 0) == 0)"
                                       Clicked="() => Run(c => c.NextChange(), requireEditable: false)" />
                     </RibbonGroup>
                 </RibbonTab>
 
                 @* ================================ VIEW ================================ *@
-                <RibbonTab Title="View" Key="view">
-                    <RibbonGroup Title="Views" Priority="100">
-                        <RibbonToggleButton Text="Read Mode" Tooltip="Read Mode" Icon="@Ico(WordIcons.ReadMode)"
+                <RibbonTab Title="@Strings.View" Key="view">
+                    <RibbonGroup Title="@Strings.Views" Priority="100">
+                        <RibbonToggleButton Text="@Strings.ReadMode" Tooltip="@Strings.ReadMode" Icon="@Ico(WordIcons.ReadMode)"
                                             Checked="ReadModeOn" Disabled="@(CurrentDocument is null)"
                                             Clicked="_ => SetReadMode(!ReadModeOn)" />
-                        <RibbonToggleButton Text="Print Layout" Tooltip="Print Layout"
+                        <RibbonToggleButton Text="@Strings.PrintLayout" Tooltip="@Strings.PrintLayout"
                                             Icon="@Ico(OfficeIcon.PrintLayout)"
                                             Checked="@(LayoutMode == DocumentPageLayout.Print)"
                                             Clicked="_ => SetLayout(DocumentPageLayout.Print)" />
-                        <RibbonToggleButton Text="Web Layout" Tooltip="Web Layout — one continuous column"
+                        <RibbonToggleButton Text="@Strings.WebLayout" Tooltip="@($"{Strings.WebLayout} — {Strings.WebLayoutDescription}")"
                                             Icon="@Ico(OfficeIcon.FitWidth)"
                                             Checked="@(LayoutMode == DocumentPageLayout.Reflow)"
                                             Clicked="_ => SetLayout(DocumentPageLayout.Reflow)" />
                     </RibbonGroup>
 
-                    <RibbonGroup Title="Show" Priority="90">
-                        <RibbonToggleButton Size="RibbonItemSize.Small" Text="Navigation Pane" Tooltip="Navigation Pane"
+                    <RibbonGroup Title="@Strings.Show" Priority="90">
+                        <RibbonToggleButton Size="RibbonItemSize.Small" Text="@Strings.NavigationPane" Tooltip="@Strings.NavigationPane"
                                             Icon="@Ico(WordIcons.NavigationPane)"
                                             Checked="NavigationOpen" Disabled="@(CurrentDocument is null)"
                                             Clicked="_ => SetNavigationOpenAsync(!NavigationOpen)" />
-                        <RibbonToggleButton Size="RibbonItemSize.Small" Text="Formatting Marks" Tooltip="Show/Hide ¶" Shortcut="Ctrl+Shift+8"
+                        <RibbonToggleButton Size="RibbonItemSize.Small" Text="@Strings.FormattingMarks" Tooltip="@Strings.ShowHideMarks" Shortcut="Ctrl+Shift+8"
                                             Icon="@Ico(WordIcons.ShowMarks)"
                                             Checked="@(C?.ShowFormattingMarks ?? false)" Disabled="@(CurrentDocument is null)"
                                             Clicked="_ => Run(c => c.ShowFormattingMarks = !c.ShowFormattingMarks, requireEditable: false)" />
                     </RibbonGroup>
 
                     @* Minus, readout, plus - on one row, in that order. *@
-                    <RibbonGroup Title="Zoom" Priority="80">
+                    <RibbonGroup Title="@Strings.Zoom" Priority="80">
                         <RibbonRow>
-                            <RibbonButton Size="RibbonItemSize.Small" Tooltip="Zoom out"
+                            <RibbonButton Size="RibbonItemSize.Small" Tooltip="@Strings.ZoomOut"
                                           Icon="@Ico(OfficeIcon.ZoomOut)"
                                           Disabled="@(!CanZoomOut)" Clicked="() => StepZoom(-1)" />
                             <RibbonContent Size="RibbonItemSize.Small">
                                 <span class="zoom-readout">@($"{ZoomLevel * 100:0}%")</span>
                             </RibbonContent>
-                            <RibbonButton Size="RibbonItemSize.Small" Tooltip="Zoom in"
+                            <RibbonButton Size="RibbonItemSize.Small" Tooltip="@Strings.ZoomIn"
                                           Icon="@Ico(OfficeIcon.ZoomIn)"
                                           Disabled="@(!CanZoomIn)" Clicked="() => StepZoom(1)" />
                         </RibbonRow>
                         <RibbonRow>
-                            <RibbonButton Size="RibbonItemSize.Small" Text="100%" Tooltip="Zoom to 100%"
+                            <RibbonButton Size="RibbonItemSize.Small" Text="100%" Tooltip="@Strings.ZoomTo100"
                                           Icon="@Ico(OfficeIcon.ZoomIn)" Clicked="() => SetZoomAsync(1.0)" />
-                            <RibbonButton Size="RibbonItemSize.Small" Text="Fit width"
-                                          Tooltip="Fit the page to the window"
+                            <RibbonButton Size="RibbonItemSize.Small" Text="@Strings.FitWidth"
+                                          Tooltip="@Strings.FitPageToWindow"
                                           Icon="@Ico(OfficeIcon.FitWidth)"
                                           Clicked="FitToWidth" />
                         </RibbonRow>
@@ -528,34 +528,34 @@
                 </RibbonTab>
 
                 @* ============================ TABLE (contextual) ============================ *@
-                <RibbonTab Title="Table" Key="table" Visible="InTable" ContextTitle="Table Tools">
-                    <RibbonGroup Title="Rows &amp; Columns" Priority="100">
+                <RibbonTab Title="@Strings.Table" Key="table" Visible="InTable" ContextTitle="@Strings.TableTools">
+                    <RibbonGroup Title="@Strings.RowsAndColumns" Priority="100">
                         <RibbonRow>
-                            <RibbonButton Size="RibbonItemSize.Small" Text="Insert Above" Tooltip="Insert Row Above" Icon="@Ico(OfficeIcon.InsertRow)"
+                            <RibbonButton Size="RibbonItemSize.Small" Text="@Strings.InsertAbove" Tooltip="@Strings.InsertRowAbove" Icon="@Ico(OfficeIcon.InsertRow)"
                                           Disabled="Disabled" Clicked="() => Run(c => c.InsertTableRowAbove())" />
-                            <RibbonButton Size="RibbonItemSize.Small" Text="Insert Below" Tooltip="Insert Row Below" Icon="@Ico(OfficeIcon.InsertRow)"
+                            <RibbonButton Size="RibbonItemSize.Small" Text="@Strings.InsertBelow" Tooltip="@Strings.InsertRowBelow" Icon="@Ico(OfficeIcon.InsertRow)"
                                           Disabled="Disabled" Clicked="() => Run(c => c.InsertTableRowBelow())" />
                         </RibbonRow>
                         <RibbonRow>
-                            <RibbonButton Size="RibbonItemSize.Small" Text="Insert Left" Tooltip="Insert Column Left" Icon="@Ico(OfficeIcon.InsertColumn)"
+                            <RibbonButton Size="RibbonItemSize.Small" Text="@Strings.InsertLeft" Tooltip="@Strings.InsertColumnLeft" Icon="@Ico(OfficeIcon.InsertColumn)"
                                           Disabled="Disabled" Clicked="() => Run(c => c.InsertTableColumnLeft())" />
-                            <RibbonButton Size="RibbonItemSize.Small" Text="Insert Right" Tooltip="Insert Column Right" Icon="@Ico(OfficeIcon.InsertColumn)"
+                            <RibbonButton Size="RibbonItemSize.Small" Text="@Strings.InsertRight" Tooltip="@Strings.InsertColumnRight" Icon="@Ico(OfficeIcon.InsertColumn)"
                                           Disabled="Disabled" Clicked="() => Run(c => c.InsertTableColumnRight())" />
                         </RibbonRow>
-                        <RibbonMenuButton Text="Delete" Tooltip="Delete Rows, Columns or the Table" Icon="@Ico(WordIcons.DeleteTable)"
+                        <RibbonMenuButton Text="@Strings.Delete" Tooltip="@Strings.DeleteTableParts" Icon="@Ico(WordIcons.DeleteTable)"
                                           Disabled="Disabled" Menu="TableDeleteMenu" />
                     </RibbonGroup>
 
-                    <RibbonGroup Title="Merge" Priority="90">
-                        <RibbonButton Text="Merge Cells" Tooltip="Merge the selected cells" Icon="@Ico(WordIcons.MergeCells)"
+                    <RibbonGroup Title="@Strings.Merge" Priority="90">
+                        <RibbonButton Text="@Strings.MergeCells" Tooltip="@Strings.MergeCellsDescription" Icon="@Ico(WordIcons.MergeCells)"
                                       Disabled="@(Disabled || !(C?.CanMergeTableCells ?? false))"
                                       Clicked="() => Run(c => c.MergeTableCells())" />
-                        <RibbonButton Text="Split Cells" Tooltip="Split Cells" Icon="@Ico(WordIcons.SplitCells)"
+                        <RibbonButton Text="@Strings.SplitCells" Tooltip="@Strings.SplitCells" Icon="@Ico(WordIcons.SplitCells)"
                                       Disabled="Disabled" Clicked="() => Run(c => c.SplitTableCell())" />
                     </RibbonGroup>
                 </RibbonTab>
 
-                <OfficeShapesTab Disabled="Disabled" Picked="OnShapePicked" />
+                <OfficeShapesTab Strings="Strings" Disabled="Disabled" Picked="OnShapePicked" />
             </ChildContent>
         </Ribbon>
         </div>
@@ -564,10 +564,10 @@
     void RenderQuickAccess(RenderTreeBuilder __builder)
     {
 
-                <RibbonButton Size="RibbonItemSize.Small" Tooltip="Undo" Shortcut="Ctrl+Z" Icon="@Ico(OfficeIcon.Undo)"
+                <RibbonButton Size="RibbonItemSize.Small" Tooltip="@Strings.Undo" Shortcut="Ctrl+Z" Icon="@Ico(OfficeIcon.Undo)"
                               Disabled="@(Disabled || !(C?.CanUndo ?? false))"
                               Clicked="() => Run(c => c.Undo())" />
-                <RibbonButton Size="RibbonItemSize.Small" Tooltip="Redo" Shortcut="Ctrl+Y" Icon="@Ico(OfficeIcon.Redo)"
+                <RibbonButton Size="RibbonItemSize.Small" Tooltip="@Strings.Redo" Shortcut="Ctrl+Y" Icon="@Ico(OfficeIcon.Redo)"
                               Disabled="@(Disabled || !(C?.CanRedo ?? false))"
                               Clicked="() => Run(c => c.Redo())" />
 
@@ -578,17 +578,17 @@
     <div class="doc-body">
         @if (!ShellOn && NavigationOpen && !ReadModeOn && C is { } nav)
         {
-            <nav class="doc-nav" aria-label="Navigation">
+            <nav class="doc-nav" aria-label="@Strings.Navigation">
                 <div class="doc-nav-title">
-                    <span>Navigation</span>
-                    <button type="button" class="doc-nav-close" aria-label="Close navigation pane"
+                    <span>@Strings.Navigation</span>
+                    <button type="button" class="doc-nav-close" aria-label="@Strings.CloseNavigationPane"
                             @onclick="() => SetNavigationOpenAsync(false)">@OfficeToolbarIcons.Get(WordIcons.Reject, 14)</button>
                 </div>
 
                 @{ var headings = nav.Headings(); }
                 @if (headings.Count == 0)
                 {
-                    <div class="doc-nav-empty">Headings you add to the document appear here.</div>
+                    <div class="doc-nav-empty">@Strings.NavigationEmpty</div>
                 }
                 else
                 {
@@ -604,7 +604,7 @@
         }
 
         <div class="doc-surface">
-            <DocumentEditor @ref="editor"
+            <DocumentEditor Strings="Strings" @ref="editor"
                             Document="CurrentDocument"
                             Theme="Theme"
                             Zoom="ZoomLevel"
@@ -624,7 +624,7 @@
             {
                 <button type="button" class="doc-readmode-exit" @onclick="() => SetReadMode(false)">
                     @OfficeToolbarIcons.Get(WordIcons.ReadMode, 16)
-                    <span>Exit Read Mode</span>
+                    <span>@Strings.ExitReadMode</span>
                 </button>
             }
 
@@ -641,32 +641,32 @@
                         case DialogKind.Header:
                         case DialogKind.Footer:
                             <label class="dialog-label" for="dlg-one">
-                                @(this.dialog == DialogKind.Header ? "Shown at the top of every page" : "Shown at the bottom of every page")
+                                @(this.dialog == DialogKind.Header ? Strings.HeaderHint : Strings.FooterHint)
                             </label>
                             <input id="dlg-one" class="dialog-input" @bind="textOne" @bind:event="oninput" />
                             break;
 
                         case DialogKind.Replace:
-                            <label class="dialog-label" for="dlg-find">Find what</label>
+                            <label class="dialog-label" for="dlg-find">@Strings.FindWhat</label>
                             <input id="dlg-find" class="dialog-input" @bind="textOne" @bind:event="oninput" />
-                            <label class="dialog-label" for="dlg-replace">Replace with</label>
+                            <label class="dialog-label" for="dlg-replace">@Strings.ReplaceWith</label>
                             <input id="dlg-replace" class="dialog-input" @bind="textTwo" @bind:event="oninput" />
                             <div class="dialog-checks">
-                                <label><input type="checkbox" @bind="matchCase" /> Match case</label>
-                                <label><input type="checkbox" @bind="wholeWord" /> Find whole words only</label>
+                                <label><input type="checkbox" @bind="matchCase" /> @Strings.MatchCase</label>
+                                <label><input type="checkbox" @bind="wholeWord" /> @Strings.FindWholeWordsOnly</label>
                             </div>
                             <div class="dialog-status" aria-live="polite">@status</div>
                             break;
 
                         case DialogKind.Hyperlink:
-                            <label class="dialog-label" for="dlg-text">Text to display</label>
+                            <label class="dialog-label" for="dlg-text">@Strings.TextToDisplay</label>
                             <input id="dlg-text" class="dialog-input" @bind="textOne" @bind:event="oninput" />
-                            <label class="dialog-label" for="dlg-address">Address</label>
-                            <input id="dlg-address" class="dialog-input" placeholder="https://… or #bookmark"
+                            <label class="dialog-label" for="dlg-address">@Strings.Address</label>
+                            <input id="dlg-address" class="dialog-input" placeholder="@Strings.AddressPlaceholder"
                                    @bind="textTwo" @bind:event="oninput" />
                             @if (C?.Bookmarks is { Count: > 0 } marks)
                             {
-                                <div class="dialog-label">Or a place in this document</div>
+                                <div class="dialog-label">@Strings.PlaceInThisDocument</div>
                                 <div class="dialog-list">
                                     @foreach (var mark in marks)
                                     {
@@ -677,49 +677,49 @@
                             break;
 
                         case DialogKind.Comment:
-                            <label class="dialog-label" for="dlg-comment">Comment by @(C?.Author)</label>
+                            <label class="dialog-label" for="dlg-comment">@Fmt(Strings.CommentBy, C?.Author)</label>
                             <textarea id="dlg-comment" class="dialog-input dialog-textarea" @bind="textOne" @bind:event="oninput"></textarea>
                             break;
 
                         case DialogKind.Bookmark:
-                            <label class="dialog-label" for="dlg-bookmark">Bookmark name</label>
+                            <label class="dialog-label" for="dlg-bookmark">@Strings.BookmarkName</label>
                             <input id="dlg-bookmark" class="dialog-input" @bind="textOne" @bind:event="oninput" />
                             @if (!string.IsNullOrEmpty(textOne) && !DocumentEditorController.IsValidBookmarkName(textOne))
                             {
-                                <div class="dialog-status dialog-error">Start with a letter; letters, digits and _ only; 40 characters at most.</div>
+                                <div class="dialog-status dialog-error">@Strings.BookmarkNameRule</div>
                             }
                             @if (C?.Bookmarks is { Count: > 0 } existing)
                             {
                                 <div class="dialog-list">
                                     @foreach (var mark in existing)
                                     {
-                                        <button type="button" @onclick="() => GoToBookmark(mark.Name)">Go to @mark.Name</button>
+                                        <button type="button" @onclick="() => GoToBookmark(mark.Name)">@Fmt(Strings.GoToBookmark, mark.Name)</button>
                                     }
                                 </div>
                             }
                             break;
 
                         case DialogKind.Footnote:
-                            <label class="dialog-label" for="dlg-note">Footnote text</label>
+                            <label class="dialog-label" for="dlg-note">@Strings.FootnoteText</label>
                             <textarea id="dlg-note" class="dialog-input dialog-textarea" @bind="textOne" @bind:event="oninput"></textarea>
                             break;
 
                         case DialogKind.Watermark:
-                            <label class="dialog-label" for="dlg-mark">Watermark text</label>
+                            <label class="dialog-label" for="dlg-mark">@Strings.WatermarkText</label>
                             <input id="dlg-mark" class="dialog-input" @bind="textOne" @bind:event="oninput" />
                             break;
 
                         case DialogKind.WordCount:
                             <table class="dialog-stats">
-                                <tr><td>Pages</td><td>@stats.Pages.ToString("N0")</td></tr>
-                                <tr><td>Words</td><td>@stats.Words.ToString("N0")</td></tr>
-                                <tr><td>Characters (no spaces)</td><td>@stats.CharactersNoSpaces.ToString("N0")</td></tr>
-                                <tr><td>Characters (with spaces)</td><td>@stats.CharactersWithSpaces.ToString("N0")</td></tr>
-                                <tr><td>Paragraphs</td><td>@stats.Paragraphs.ToString("N0")</td></tr>
-                                <tr><td>Lines</td><td>@stats.Lines.ToString("N0")</td></tr>
+                                <tr><td>@Strings.StatPages</td><td>@stats.Pages.ToString("N0")</td></tr>
+                                <tr><td>@Strings.StatWords</td><td>@stats.Words.ToString("N0")</td></tr>
+                                <tr><td>@Strings.StatCharactersNoSpaces</td><td>@stats.CharactersNoSpaces.ToString("N0")</td></tr>
+                                <tr><td>@Strings.StatCharactersWithSpaces</td><td>@stats.CharactersWithSpaces.ToString("N0")</td></tr>
+                                <tr><td>@Strings.StatParagraphs</td><td>@stats.Paragraphs.ToString("N0")</td></tr>
+                                <tr><td>@Strings.StatLines</td><td>@stats.Lines.ToString("N0")</td></tr>
                                 @if (stats.SelectedWords > 0)
                                 {
-                                    <tr><td>Words selected</td><td>@stats.SelectedWords.ToString("N0")</td></tr>
+                                    <tr><td>@Strings.StatWordsSelected</td><td>@stats.SelectedWords.ToString("N0")</td></tr>
                                 }
                             </table>
                             break;
@@ -728,7 +728,7 @@
                             <div class="dialog-symbols">
                                 @foreach (var symbol in DocumentEditorController.CommonSymbols)
                                 {
-                                    <button type="button" title="@symbol" @onclick="() => InsertSymbol(symbol)">@symbol</button>
+                                    <button type="button" title="@symbol" aria-label="@Fmt(Strings.InsertSymbol, symbol)" @onclick="() => InsertSymbol(symbol)">@symbol</button>
                                 }
                             </div>
                             break;
@@ -738,9 +738,9 @@
                         @switch (this.dialog)
                         {
                             case DialogKind.Replace:
-                                <button type="button" @onclick="ReplaceFindNext">Find Next</button>
-                                <button type="button" @onclick="ReplaceOne">Replace</button>
-                                <button type="button" class="dialog-primary" @onclick="ReplaceAll">Replace All</button>
+                                <button type="button" @onclick="ReplaceFindNext">@Strings.FindNext</button>
+                                <button type="button" @onclick="ReplaceOne">@Strings.Replace</button>
+                                <button type="button" class="dialog-primary" @onclick="ReplaceAll">@Strings.ReplaceAll</button>
                                 <button type="button" @onclick="CloseDialog">Close</button>
                                 break;
 
@@ -752,10 +752,10 @@
                             case DialogKind.Hyperlink:
                                 @if (C?.CurrentHyperlink is not null)
                                 {
-                                    <button type="button" @onclick="RemoveLink">Remove Link</button>
+                                    <button type="button" @onclick="RemoveLink">@Strings.RemoveLink</button>
                                 }
                                 <button type="button" @onclick="CloseDialog">Cancel</button>
-                                <button type="button" class="dialog-primary" @onclick="CommitDialog">OK</button>
+                                <button type="button" class="dialog-primary" @onclick="CommitDialog">@Strings.Ok</button>
                                 break;
 
                             default:
@@ -789,7 +789,7 @@
 
     void RenderTitleBar(RenderTreeBuilder __builder)
     {
-        <OfficeTitleBar DocumentName="@EffectiveDocumentName"
+        <OfficeTitleBar Strings="Strings" DocumentName="@EffectiveDocumentName"
                         DocumentNameChanged="OnDocumentNameChangedAsync"
                         DocumentLocation="@EffectiveDocumentLocation"
                         SaveState="EffectiveSaveState"
@@ -809,7 +809,7 @@
 
     void RenderHeaderEnd(RenderTreeBuilder __builder)
     {
-        <OfficeRibbonActions IsCommentsOpen="CommentsOpen"
+        <OfficeRibbonActions Strings="Strings" IsCommentsOpen="CommentsOpen"
                              IsCommentsOpenChanged="SetCommentsOpenAsync"
                              CommentsTogglesRightPane="false"
                              EditMode="EditModeValue"
@@ -824,7 +824,7 @@
 
         var margins = c.PageMargins;
 
-        <OfficeRuler PageWidth="@WordShell.ToPoints(c.Document.Page.Width)"
+        <OfficeRuler Strings="Strings" PageWidth="@WordShell.ToPoints(c.Document.Page.Width)"
                      LeftMargin="@WordShell.ToPoints(margins.Left)"
                      LeftMarginChanged="OnRulerLeftMarginAsync"
                      RightMargin="@WordShell.ToPoints(margins.Right)"
@@ -843,7 +843,7 @@
     {
         var headings = WordShell.Headings(C);
 
-        <OfficeNavigationPane Headings="headings"
+        <OfficeNavigationPane Strings="Strings" Headings="headings"
                               CurrentHeadingId="@WordShell.CurrentHeadingId(C, headings)"
                               HeadingSelected="GoToHeadingAsync"
                               SearchText="@navigationSearch"
@@ -858,18 +858,18 @@
 
     void RenderComments(RenderTreeBuilder __builder)
     {
-        <OfficeSidePane Title="Comments" CloseRequested="() => SetCommentsOpenAsync(false)">
+        <OfficeSidePane Strings="Strings" Title="@Strings.Comments" CloseRequested="() => SetCommentsOpenAsync(false)">
             <HeaderContent>
                 <button type="button" class="doc-comments-new" disabled="@Disabled" @onclick="OpenComment">
                     @OfficeToolbarIcons.Get(WordIcons.Comment, 16)
-                    <span>New</span>
+                    <span>@Strings.New</span>
                 </button>
             </HeaderContent>
             <ChildContent>
                 @if (C is not { } c || c.Comments.Count == 0)
                 {
                     <div class="doc-comments-empty">
-                        No comments yet. Select some text and choose New to start a conversation.
+                        @Strings.NoComments
                     </div>
                 }
                 else
@@ -886,9 +886,9 @@
                                     <span class="doc-comment-avatar" aria-hidden="true">@OfficeColorText.Initials(item.Author)</span>
                                     <span class="doc-comment-meta">
                                         <span class="doc-comment-author">@item.Author</span>
-                                        <span class="doc-comment-date">@WordShell.CommentDate(item, now)</span>
+                                        <span class="doc-comment-date">@WordShell.CommentDate(item, now, null, Strings)</span>
                                     </span>
-                                    <button type="button" class="doc-comment-delete" title="Delete comment" aria-label="Delete comment"
+                                    <button type="button" class="doc-comment-delete" title="@Strings.DeleteThisComment" aria-label="@Strings.DeleteThisComment"
                                             disabled="@Disabled" @onclick="() => DeleteCommentAsync(item)">
                                         @OfficeToolbarIcons.Get(WordIcons.DeleteComment, 14)
                                     </button>
@@ -910,7 +910,7 @@
 
     void RenderStatus(RenderTreeBuilder __builder)
     {
-        <OfficeStatusBar Items="statusItems"
+        <OfficeStatusBar Strings="Strings" Items="statusItems"
                          ItemClicked="OnStatusItemClickedAsync"
                          SelectedViewMode="@WordShell.ViewModeId(ReadModeOn, LayoutMode)"
                          SelectedViewModeChanged="OnViewModeSelectedAsync"
@@ -926,10 +926,10 @@
 
     void RenderBackstage(RenderTreeBuilder __builder)
     {
-        <OfficeBackstage DocumentName="@EffectiveDocumentName"
+        <OfficeBackstage Strings="Strings" DocumentName="@EffectiveDocumentName"
                          SelectedPage="backstagePage"
                          SelectedPageChanged="OnBackstagePageChangedAsync"
-                         Templates="@(Templates ?? TemplateThumbnailCache.Word ?? WordTemplates.All)"
+                         Templates="@WordTemplates.Localize(Templates ?? TemplateThumbnailCache.Word ?? WordTemplates.All, Strings)"
                          RecentFiles="storeRecent"
                          DocumentInfo="backstageInfo"
                          TemplateSelected="NewFromTemplateAsync"
@@ -944,7 +944,7 @@
 
     RenderFragment PrintPreviewSlot => __builder =>
     {
-        <img class="doc-print-preview" src="@printPreview" alt="Print preview of the first page" />
+        <img class="doc-print-preview" src="@printPreview" alt="@Strings.PrintPreviewDescription" />
     };
 
     DocumentEditor? editor;
@@ -1038,6 +1038,21 @@
 
     /// <summary>Group title for <see cref="ToolbarContent"/>.</summary>
     [Parameter] public string ToolbarContentTitle { get; set; } = "Actions";
+
+    /// <summary>
+    /// The words the editor shows — its ribbon, menus, dialogs, panes, status bar and the text it writes
+    /// into a document. English by default; set a new instance to show it in another language.
+    /// </summary>
+    [Parameter] public DocumentEditorStrings Strings { get; set; } = new();
+
+    static string Fmt(string format, params object?[] args) => string.Format(System.Globalization.CultureInfo.CurrentCulture, format, args);
+
+    string PositionName(PageNumberPosition position) => position switch
+    {
+        PageNumberPosition.Left => Strings.Left,
+        PageNumberPosition.Right => Strings.Right,
+        _ => Strings.Center
+    };
 
     /// <summary>
     /// Draw the tab strip. On by default: the bar has Word's full set of tabs, and with the strip off
@@ -1284,39 +1299,39 @@
         ? """<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><rect x="1.5" y="1.5" width="13" height="13" rx="2" fill="none" stroke="currentColor" stroke-opacity=".5"/><path d="M3 13L13 3" stroke="currentColor" stroke-opacity=".6"/></svg>"""
         : $"""<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><rect x="1.5" y="1.5" width="13" height="13" rx="2" fill="#{hex}" stroke="currentColor" stroke-opacity=".35"/></svg>""";
 
-    static readonly (string Name, string Hex)[] ShadingSwatches =
+    static readonly (Func<DocumentEditorStrings, string> Name, string Hex)[] ShadingSwatches =
     [
-        ("Yellow", "FFF2CC"), ("Light Blue", "DDEBF7"), ("Light Green", "E2EFDA"), ("Light Orange", "FCE4D6"),
-        ("Light Gray", "EDEDED"), ("Gray", "BFBFBF"), ("Blue", "9BC2E6"), ("Rose", "F8CBAD")
+        (s => s.ColorYellow, "FFF2CC"), (s => s.ColorLightBlue, "DDEBF7"), (s => s.ColorLightGreen, "E2EFDA"), (s => s.ColorLightOrange, "FCE4D6"),
+        (s => s.ColorLightGray, "EDEDED"), (s => s.ColorGray, "BFBFBF"), (s => s.ColorBlue, "9BC2E6"), (s => s.ColorRose, "F8CBAD")
     ];
 
-    static readonly (string Name, string Hex)[] PageSwatches =
+    static readonly (Func<DocumentEditorStrings, string> Name, string Hex)[] PageSwatches =
     [
-        ("Cream", "FFF8E7"), ("Pale Yellow", "FFFBD6"), ("Pale Blue", "EAF2FB"), ("Pale Green", "EDF7EA"),
-        ("Pale Rose", "FCEEEE"), ("Light Gray", "F2F2F2"), ("Lavender", "F1EDFA"), ("Mint", "E8F7F3")
+        (s => s.ColorCream, "FFF8E7"), (s => s.ColorPaleYellow, "FFFBD6"), (s => s.ColorPaleBlue, "EAF2FB"), (s => s.ColorPaleGreen, "EDF7EA"),
+        (s => s.ColorPaleRose, "FCEEEE"), (s => s.ColorLightGray, "F2F2F2"), (s => s.ColorLavender, "F1EDFA"), (s => s.ColorMint, "E8F7F3")
     ];
 
     List<RibbonMenuEntry> PasteMenu =>
     [
-        Entry("Paste (Keep Source Formatting)", () => this.Paste(plain: false)),
-        Entry("Paste Text Only (Ctrl+Shift+Alt+V)", () => this.Paste(plain: true))
+        Entry(Strings.PasteKeepSourceFormatting, () => this.Paste(plain: false)),
+        Entry($"{Strings.PasteTextOnly} (Ctrl+Shift+Alt+V)", () => this.Paste(plain: true))
     ];
 
     List<RibbonMenuEntry> PainterMenu =>
     [
-        Entry("Paint Once", c => { if (!c.IsFormatPainterActive) c.CopyFormatting(); }),
-        Entry("Keep Painting", c => { c.CancelFormatPainter(); c.CopyFormatting(sticky: true); },
+        Entry(Strings.PaintOnce, c => { if (!c.IsFormatPainterActive) c.CopyFormatting(); }),
+        Entry(Strings.KeepPainting, c => { c.CancelFormatPainter(); c.CopyFormatting(sticky: true); },
             isChecked: this.C?.IsFormatPainterSticky ?? false),
-        Entry("Stop Painting", c => c.CancelFormatPainter())
+        Entry(Strings.StopPainting, c => c.CancelFormatPainter())
     ];
 
     List<RibbonMenuEntry> CaseMenu =>
     [
-        Entry("Sentence case.", c => c.ChangeCase(TextCase.Sentence)),
-        Entry("lowercase", c => c.ChangeCase(TextCase.Lower)),
-        Entry("UPPERCASE", c => c.ChangeCase(TextCase.Upper)),
-        Entry("Capitalize Each Word", c => c.ChangeCase(TextCase.Capitalize)),
-        Entry("tOGGLE cASE", c => c.ChangeCase(TextCase.Toggle))
+        Entry(Strings.CaseSentence, c => c.ChangeCase(TextCase.Sentence)),
+        Entry(Strings.CaseLower, c => c.ChangeCase(TextCase.Lower)),
+        Entry(Strings.CaseUpper, c => c.ChangeCase(TextCase.Upper)),
+        Entry(Strings.CaseCapitalize, c => c.ChangeCase(TextCase.Capitalize)),
+        Entry(Strings.CaseToggle, c => c.ChangeCase(TextCase.Toggle))
     ];
 
     List<RibbonMenuEntry> LineSpacingMenu =>
@@ -1325,32 +1340,32 @@
             Entry(value.ToString("0.0#", System.Globalization.CultureInfo.CurrentCulture), c => c.SetLineSpacing(value),
                 isChecked: Math.Abs(this.Format.LineSpacing - value) < 0.02)),
         Separator(),
-        Entry(this.Format.SpaceBefore > 0 ? "Remove Space Before Paragraph" : "Add Space Before Paragraph", c => c.ToggleSpaceBefore()),
-        Entry(this.Format.SpaceAfter > 0 ? "Remove Space After Paragraph" : "Add Space After Paragraph", c => c.ToggleSpaceAfter())
+        Entry(this.Format.SpaceBefore > 0 ? Strings.RemoveSpaceBefore : Strings.AddSpaceBefore, c => c.ToggleSpaceBefore()),
+        Entry(this.Format.SpaceAfter > 0 ? Strings.RemoveSpaceAfter : Strings.AddSpaceAfter, c => c.ToggleSpaceAfter())
     ];
 
     List<RibbonMenuEntry> ShadingMenu =>
     [
-        Entry("No Color", c => c.SetParagraphShading(null), isChecked: this.Format.Shading is null, icon: Swatch(null)),
+        Entry(Strings.ColorNone, c => c.SetParagraphShading(null), isChecked: this.Format.Shading is null, icon: Swatch(null)),
         Separator(),
         .. ShadingSwatches.Select(s =>
         {
             OfficeColors.TryParse(s.Hex, out var color);
-            return Entry(s.Name, c => c.SetParagraphShading(color), isChecked: this.Format.Shading == color, icon: Swatch(s.Hex));
+            return Entry(s.Name(Strings), c => c.SetParagraphShading(color), isChecked: this.Format.Shading == color, icon: Swatch(s.Hex));
         })
     ];
 
     List<RibbonMenuEntry> BordersMenu =>
     [
-        Entry("Bottom Border", c => c.SetParagraphBorders(ParagraphBorderPreset.Bottom),
+        Entry(Strings.BottomBorder, c => c.SetParagraphBorders(ParagraphBorderPreset.Bottom),
             isChecked: this.Format.Borders is { Bottom: true, Top: false }),
-        Entry("Top Border", c => c.SetParagraphBorders(ParagraphBorderPreset.Top),
+        Entry(Strings.TopBorder, c => c.SetParagraphBorders(ParagraphBorderPreset.Top),
             isChecked: this.Format.Borders is { Top: true, Bottom: false }),
-        Entry("Outside Borders", c => c.SetParagraphBorders(ParagraphBorderPreset.Outside),
+        Entry(Strings.OutsideBorders, c => c.SetParagraphBorders(ParagraphBorderPreset.Outside),
             isChecked: this.Format.Borders is { Top: true, Bottom: true, Left: true, Right: true }),
         Separator(),
-        Entry("No Border", c => c.SetParagraphBorders(ParagraphBorderPreset.None), isChecked: this.Format.Borders is null),
-        Entry("Horizontal Line", c => c.InsertHorizontalLine())
+        Entry(Strings.NoBorder, c => c.SetParagraphBorders(ParagraphBorderPreset.None), isChecked: this.Format.Borders is null),
+        Entry(Strings.HorizontalLine, c => c.InsertHorizontalLine())
     ];
 
     string CurrentStyleName
@@ -1358,84 +1373,84 @@
         get
         {
             var id = this.CurrentStyleId;
-            return this.C?.AvailableStyles.FirstOrDefault(x => x.Id == id)?.Name ?? this.Format.StyleName ?? "Normal";
+            return this.C?.AvailableStyles.FirstOrDefault(x => x.Id == id)is { } named ? Strings.StyleNameFor(named.Id) ?? named.Name : this.Format.StyleName ?? Strings.StyleNormal;
         }
     }
 
     List<RibbonMenuEntry> StylesMenu =>
     [
         .. (this.C?.AvailableStyles ?? []).Select(style =>
-            Entry(style.Name, c => c.ApplyStyle(style.Id), isChecked: style.Id == this.CurrentStyleId))
+            Entry(Strings.StyleNameFor(style.Id) ?? style.Name, c => c.ApplyStyle(style.Id), isChecked: style.Id == this.CurrentStyleId))
     ];
 
     List<RibbonMenuEntry> SectionBreakMenu =>
     [
-        Entry("Next Page", c => c.InsertSectionBreak(SectionBreakType.NextPage)),
-        Entry("Continuous", c => c.InsertSectionBreak(SectionBreakType.Continuous))
+        Entry(Strings.NextPage, c => c.InsertSectionBreak(SectionBreakType.NextPage)),
+        Entry(Strings.Continuous, c => c.InsertSectionBreak(SectionBreakType.Continuous))
     ];
 
     List<RibbonMenuEntry> BreaksMenu =>
     [
-        Entry("Page", c => c.InsertPageBreak()),
+        Entry(Strings.Page, c => c.InsertPageBreak()),
         Separator(),
-        new RibbonMenuEntry { Text = "Section Breaks", IsDisabled = true },
-        Entry("Next Page", c => c.InsertSectionBreak(SectionBreakType.NextPage)),
-        Entry("Continuous", c => c.InsertSectionBreak(SectionBreakType.Continuous))
+        new RibbonMenuEntry { Text = Strings.SectionBreaks, IsDisabled = true },
+        Entry(Strings.NextPage, c => c.InsertSectionBreak(SectionBreakType.NextPage)),
+        Entry(Strings.Continuous, c => c.InsertSectionBreak(SectionBreakType.Continuous))
     ];
 
     List<RibbonMenuEntry> DateTimeMenu =>
     [
-        .. DocumentEditorController.DateTimeFormats((C?.Time ?? this.time).GetLocalNow().DateTime).Distinct().Select(text => Entry(text, c => c.InsertText(text)))
+        .. DocumentEditorController.DateTimeFormats((C?.Time ?? this.time).GetLocalNow().DateTime, Strings.DateTimeFormats).Distinct().Select(text => Entry(text, c => c.InsertText(text)))
     ];
 
     List<RibbonMenuEntry> WatermarkMenu =>
     [
-        .. new[] { "CONFIDENTIAL", "DRAFT", "DO NOT COPY", "ASAP", "SAMPLE", "URGENT" }.Select(text =>
+        .. new[] { Strings.WatermarkConfidential, Strings.WatermarkDraft, Strings.WatermarkDoNotCopy, Strings.WatermarkAsap, Strings.WatermarkSample, Strings.WatermarkUrgent }.Select(text =>
             Entry(text, c => c.SetWatermarkText(text), isChecked: this.C?.WatermarkText == text)),
         Separator(),
-        Entry("Custom Watermark…", () => { this.Open(DialogKind.Watermark); return Task.CompletedTask; }),
-        Entry("Remove Watermark", c => c.SetWatermarkText(null))
+        Entry(Strings.CustomWatermarkEllipsis, () => { this.Open(DialogKind.Watermark); return Task.CompletedTask; }),
+        Entry(Strings.RemoveWatermarkMenu, c => c.SetWatermarkText(null))
     ];
 
     List<RibbonMenuEntry> PageColorMenu =>
     [
-        Entry("No Color", c => c.SetPageColor(null), isChecked: this.C?.PageColor is null, icon: Swatch(null)),
+        Entry(Strings.ColorNone, c => c.SetPageColor(null), isChecked: this.C?.PageColor is null, icon: Swatch(null)),
         Separator(),
         .. PageSwatches.Select(s =>
         {
             OfficeColors.TryParse(s.Hex, out var color);
-            return Entry(s.Name, c => c.SetPageColor(color), isChecked: this.C?.PageColor == color, icon: Swatch(s.Hex));
+            return Entry(s.Name(Strings), c => c.SetPageColor(color), isChecked: this.C?.PageColor == color, icon: Swatch(s.Hex));
         })
     ];
 
     List<RibbonMenuEntry> PageSizeMenu =>
     [
         .. PaperSize.Presets.Select(size =>
-            Entry($"{size.Name}  {size.Description}", c => c.SetPaperSize(size), isChecked: this.C?.PaperSize == size))
+            Entry(Fmt(Strings.PresetWithDescription, size.Name, size.Description), c => c.SetPaperSize(size), isChecked: this.C?.PaperSize == size))
     ];
 
     List<RibbonMenuEntry> ColumnsMenu =>
     [
-        Entry("One", c => c.SetColumns(1), isChecked: (this.C?.ColumnCount ?? 1) == 1),
-        Entry("Two", c => c.SetColumns(2), isChecked: this.C?.ColumnCount == 2),
-        Entry("Three", c => c.SetColumns(3), isChecked: this.C?.ColumnCount == 3)
+        Entry(Strings.ColumnsOne, c => c.SetColumns(1), isChecked: (this.C?.ColumnCount ?? 1) == 1),
+        Entry(Strings.ColumnsTwo, c => c.SetColumns(2), isChecked: this.C?.ColumnCount == 2),
+        Entry(Strings.ColumnsThree, c => c.SetColumns(3), isChecked: this.C?.ColumnCount == 3)
     ];
 
     string IndentLabel => this.Format.IndentFirstLine switch
     {
-        > 0.5 => "First line",
-        < -0.5 => "Hanging",
-        _ => "Special"
+        > 0.5 => Strings.FirstLine,
+        < -0.5 => Strings.Hanging,
+        _ => Strings.Special
     };
 
     List<RibbonMenuEntry> IndentMenu =>
     [
-        Entry("None", c => c.SetIndents(null, null, 0), isChecked: Math.Abs(this.Format.IndentFirstLine) < 0.5),
-        Entry("First Line (0.5\")", c => c.SetIndents(null, null, DocumentEditorController.IndentStep), isChecked: this.Format.IndentFirstLine > 0.5),
-        Entry("Hanging (0.5\")", c => c.SetIndents(null, null, -DocumentEditorController.IndentStep), isChecked: this.Format.IndentFirstLine < -0.5),
+        Entry(Strings.IndentNone, c => c.SetIndents(null, null, 0), isChecked: Math.Abs(this.Format.IndentFirstLine) < 0.5),
+        Entry(Strings.FirstLineIndent, c => c.SetIndents(null, null, DocumentEditorController.IndentStep), isChecked: this.Format.IndentFirstLine > 0.5),
+        Entry(Strings.HangingIndent, c => c.SetIndents(null, null, -DocumentEditorController.IndentStep), isChecked: this.Format.IndentFirstLine < -0.5),
         Separator(),
-        Entry("Right Indent 0\"", c => c.SetIndents(null, 0, null), isChecked: this.Format.IndentRight < 0.5),
-        Entry("Right Indent 0.5\"", c => c.SetIndents(null, DocumentEditorController.IndentStep, null),
+        Entry(Strings.RightIndentNone, c => c.SetIndents(null, 0, null), isChecked: this.Format.IndentRight < 0.5),
+        Entry(Strings.RightIndentHalf, c => c.SetIndents(null, DocumentEditorController.IndentStep, null),
             isChecked: Math.Abs(this.Format.IndentRight - DocumentEditorController.IndentStep) < 0.5)
     ];
 
@@ -1443,38 +1458,38 @@
 
     List<RibbonMenuEntry> SpaceBeforeMenu =>
     [
-        .. SpacingSteps.Select(pt => Entry($"{pt} pt", c => c.SetParagraphSpacing(pt, null), isChecked: Math.Abs(this.Format.SpaceBefore - pt) < 0.1))
+        .. SpacingSteps.Select(pt => Entry(Fmt(Strings.Points, pt), c => c.SetParagraphSpacing(pt, null), isChecked: Math.Abs(this.Format.SpaceBefore - pt) < 0.1))
     ];
 
     List<RibbonMenuEntry> SpaceAfterMenu =>
     [
-        .. SpacingSteps.Select(pt => Entry($"{pt} pt", c => c.SetParagraphSpacing(null, pt), isChecked: Math.Abs(this.Format.SpaceAfter - pt) < 0.1))
+        .. SpacingSteps.Select(pt => Entry(Fmt(Strings.Points, pt), c => c.SetParagraphSpacing(null, pt), isChecked: Math.Abs(this.Format.SpaceAfter - pt) < 0.1))
     ];
 
     List<RibbonMenuEntry> AcceptMenu =>
     [
-        Entry("Accept and Move to Next", c => c.AcceptChange()),
-        Entry("Accept All Changes", c => c.AcceptAllChanges())
+        Entry(Strings.AcceptAndMoveToNext, c => c.AcceptChange()),
+        Entry(Strings.AcceptAllChanges, c => c.AcceptAllChanges())
     ];
 
     List<RibbonMenuEntry> RejectMenu =>
     [
-        Entry("Reject and Move to Next", c => c.RejectChange()),
-        Entry("Reject All Changes", c => c.RejectAllChanges())
+        Entry(Strings.RejectAndMoveToNext, c => c.RejectChange()),
+        Entry(Strings.RejectAllChanges, c => c.RejectAllChanges())
     ];
 
     List<RibbonMenuEntry> TableDeleteMenu =>
     [
-        Entry("Delete Rows", c => c.DeleteTableRow()),
-        Entry("Delete Columns", c => c.DeleteTableColumn()),
-        Entry("Delete Table", c => c.DeleteTable())
+        Entry(Strings.DeleteRows, c => c.DeleteTableRow()),
+        Entry(Strings.DeleteColumns, c => c.DeleteTableColumn()),
+        Entry(Strings.DeleteTable, c => c.DeleteTable())
     ];
 
     List<RibbonMenuEntry> PageNumberMenu =>
     [
         .. new[] { PageNumberPlacement.Footer, PageNumberPlacement.Header }
             .SelectMany(placement => new[] { PageNumberPosition.Left, PageNumberPosition.Center, PageNumberPosition.Right }
-                .Select(position => Entry($"{placement} — {position}", c => c.InsertPageNumber(placement, position))))
+                .Select(position => Entry(Fmt(Strings.PageNumberPlacement, placement == PageNumberPlacement.Header ? Strings.TopOfPage : Strings.BottomOfPage, PositionName(position)), c => c.InsertPageNumber(placement, position))))
     ];
 
     // ---- dialogs ----
@@ -1504,26 +1519,26 @@
 
     string DialogTitle => this.dialog switch
     {
-        DialogKind.Header => "Header",
-        DialogKind.Footer => "Footer",
-        DialogKind.Replace => "Find and Replace",
-        DialogKind.Hyperlink => this.C?.CurrentHyperlink is null ? "Insert Link" : "Edit Link",
-        DialogKind.Comment => "New Comment",
-        DialogKind.Bookmark => "Bookmark",
-        DialogKind.Footnote => "Insert Footnote",
-        DialogKind.Watermark => "Custom Watermark",
-        DialogKind.WordCount => "Word Count",
-        DialogKind.Symbols => "Symbol",
+        DialogKind.Header => Strings.Header,
+        DialogKind.Footer => Strings.Footer,
+        DialogKind.Replace => Strings.FindAndReplace,
+        DialogKind.Hyperlink => this.C?.CurrentHyperlink is null ? Strings.InsertLink : Strings.EditLink,
+        DialogKind.Comment => Strings.NewComment,
+        DialogKind.Bookmark => Strings.Bookmark,
+        DialogKind.Footnote => Strings.InsertFootnote,
+        DialogKind.Watermark => Strings.CustomWatermark,
+        DialogKind.WordCount => Strings.WordCountCommand,
+        DialogKind.Symbols => Strings.Symbol,
         _ => string.Empty
     };
 
     string CommitLabel => this.dialog switch
     {
-        DialogKind.Comment => "Post",
-        DialogKind.Bookmark => "Add",
-        DialogKind.Footnote => "Insert",
-        DialogKind.Watermark => "Apply",
-        _ => "Set"
+        DialogKind.Comment => Strings.Post,
+        DialogKind.Bookmark => Strings.Add,
+        DialogKind.Footnote => Strings.Insert,
+        DialogKind.Watermark => Strings.Apply,
+        _ => Strings.Set
     };
 
     void Open(DialogKind kind)
@@ -1798,7 +1813,7 @@
         if (!this.SyncFind())
             controller.Find.FindNext();
 
-        this.status = controller.Find.Count == 0 ? "No matches." : $"Match {controller.Find.Status}";
+        this.status = controller.Find.Count == 0 ? Strings.NoMatchesFound : Fmt(Strings.MatchStatus, controller.Find.Status);
         await Task.CompletedTask;
     }
 
@@ -1810,7 +1825,7 @@
         this.SyncFind();
         controller.ReplaceCurrent(this.textTwo ?? string.Empty);
 
-        this.status = controller.Find.Count == 0 ? "All done." : $"Match {controller.Find.Status}";
+        this.status = controller.Find.Count == 0 ? Strings.AllDone : Fmt(Strings.MatchStatus, controller.Find.Status);
         await this.RaiseChangedAsync();
     }
 
@@ -1822,7 +1837,7 @@
         var options = new FindOptions { MatchCase = this.matchCase, WholeWord = this.wholeWord };
         var count = controller.ReplaceAll(this.textOne, this.textTwo ?? string.Empty, options);
 
-        this.status = count == 0 ? "No matches." : $"{count} replaced.";
+        this.status = count == 0 ? Strings.NoMatchesFound : Fmt(Strings.ReplacedCount, count);
         await this.RaiseChangedAsync();
     }
 

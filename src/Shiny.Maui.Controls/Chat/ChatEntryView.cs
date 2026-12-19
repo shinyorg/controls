@@ -78,6 +78,19 @@ public partial class ChatEntryView : ContentView
     readonly Label editBannerLabel;
 
     string defaultSendText = "Send";
+    MessageBodyPermissions? bodyPermissions;
+
+    void ApplyStrings()
+    {
+        var strings = this.Strings;
+        this.editBannerLabel.Text = strings.EditingMessageText;
+        SemanticProperties.SetDescription(this.attachButton, strings.AttachImageText);
+        SemanticProperties.SetDescription(this.actionsButton, strings.MoreActionsText);
+        if (this.IsEditing)
+            this.sendButton.Text = strings.SaveText;
+        if (this.bodyPermissions is { } permissions)
+            this.SetBodyPermissions(permissions);
+    }
 
     public ChatEntryView()
     {
@@ -128,6 +141,8 @@ public partial class ChatEntryView : ContentView
         }.Neutralize();
         this.actionsButton.SetDynamicResource(Button.TextColorProperty, ShinyThemeKeys.Color.Primary);
         this.actionsButton.Clicked += (_, _) => this.ActionsRequested?.Invoke(this, EventArgs.Empty);
+        SemanticProperties.SetDescription(this.attachButton, this.Strings.AttachImageText);
+        SemanticProperties.SetDescription(this.actionsButton, this.Strings.MoreActionsText);
 
         // Markdown composition toolbar. It gets its own row inside the card rather than sharing the
         // control row: six format buttons plus attach, overflow and anything a consumer adds does not
@@ -208,7 +223,7 @@ public partial class ChatEntryView : ContentView
         // Edit-mode banner
         this.editBannerLabel = new Label
         {
-            Text = "Editing message",
+            Text = this.Strings.EditingMessageText,
             VerticalTextAlignment = TextAlignment.Center,
             HorizontalOptions = LayoutOptions.Start
         }.WithFontSize(ShinyThemeKeys.Type.BodySmallSize);
@@ -318,7 +333,7 @@ public partial class ChatEntryView : ContentView
         this.IsEditing = true;
         this.editBanner.IsVisible = true;
         this.entry.Text = body;
-        this.sendButton.Text = "Save";
+        this.sendButton.Text = this.Strings.SaveText;
         this.entry.Focus();
     }
 
@@ -342,7 +357,9 @@ public partial class ChatEntryView : ContentView
     /// </summary>
     public void SetBodyPermissions(MessageBodyPermissions permissions)
     {
+        this.bodyPermissions = permissions;
         this.markdownToolbar.Children.Clear();
+        var strings = this.Strings;
 
         if (permissions == MessageBodyPermissions.None)
         {
@@ -351,22 +368,22 @@ public partial class ChatEntryView : ContentView
         }
 
         if (permissions.HasFlag(MessageBodyPermissions.Bold))
-            this.markdownToolbar.Children.Add(this.CreateFormatButton("Bold", "B", FontAttributes.Bold, () => this.ApplyWrap("**", "**", "bold")));
+            this.markdownToolbar.Children.Add(this.CreateFormatButton("Bold", strings.BoldText, "B", FontAttributes.Bold, () => this.ApplyWrap("**", "**", strings.BoldPlaceholderText)));
         if (permissions.HasFlag(MessageBodyPermissions.Italics))
-            this.markdownToolbar.Children.Add(this.CreateFormatButton("Italic", "I", FontAttributes.Italic, () => this.ApplyWrap("*", "*", "italic")));
+            this.markdownToolbar.Children.Add(this.CreateFormatButton("Italic", strings.ItalicText, "I", FontAttributes.Italic, () => this.ApplyWrap("*", "*", strings.ItalicPlaceholderText)));
         if (permissions.HasFlag(MessageBodyPermissions.Underline))
-            this.markdownToolbar.Children.Add(this.CreateFormatButton("Underline", "U", FontAttributes.None, () => this.ApplyWrap("<u>", "</u>", "underline")));
+            this.markdownToolbar.Children.Add(this.CreateFormatButton("Underline", strings.UnderlineText, "U", FontAttributes.None, () => this.ApplyWrap("<u>", "</u>", strings.UnderlinePlaceholderText)));
         if (permissions.HasFlag(MessageBodyPermissions.Strikethrough))
-            this.markdownToolbar.Children.Add(this.CreateFormatButton("Strikethrough", "S", FontAttributes.None, () => this.ApplyWrap("~~", "~~", "strike")));
+            this.markdownToolbar.Children.Add(this.CreateFormatButton("Strikethrough", strings.StrikethroughText, "S", FontAttributes.None, () => this.ApplyWrap("~~", "~~", strings.StrikethroughPlaceholderText)));
         if (permissions.HasFlag(MessageBodyPermissions.Codeblocks))
-            this.markdownToolbar.Children.Add(this.CreateFormatButton("Code", "</>", FontAttributes.None, () => this.ApplyWrap("`", "`", "code")));
+            this.markdownToolbar.Children.Add(this.CreateFormatButton("Code", strings.CodeText, "</>", FontAttributes.None, () => this.ApplyWrap("`", "`", strings.CodePlaceholderText)));
         if (permissions.HasFlag(MessageBodyPermissions.Links))
-            this.markdownToolbar.Children.Add(this.CreateFormatButton("Link", "🔗", FontAttributes.None, () => this.LinkRequested?.Invoke(this, EventArgs.Empty)));
+            this.markdownToolbar.Children.Add(this.CreateFormatButton("Link", strings.LinkText, "🔗", FontAttributes.None, () => this.LinkRequested?.Invoke(this, EventArgs.Empty)));
 
         this.markdownToolbar.IsVisible = this.markdownToolbar.Children.Count > 0;
     }
 
-    Button CreateFormatButton(string key, string text, FontAttributes attrs, Action action)
+    Button CreateFormatButton(string key, string description, string text, FontAttributes attrs, Action action)
     {
         var btn = new Button
         {
@@ -380,6 +397,8 @@ public partial class ChatEntryView : ContentView
         }.Neutralize().WithFontSize(ShinyThemeKeys.Type.BodyMediumSize);
         btn.SetDynamicResource(Button.TextColorProperty, ShinyThemeKeys.Color.OnSurfaceVariant);
         btn.Clicked += (_, _) => action();
+        SemanticProperties.SetDescription(btn, description);
+        ToolTipProperties.SetText(btn, description);
         this.NameFormatButton(btn);
         return btn;
     }

@@ -2,6 +2,7 @@
 @typeparam TItem
 @attribute [CascadingTypeParameter(nameof(TItem))]
 @using Microsoft.AspNetCore.Components.Web.Virtualization
+@using System.Globalization
 
 <CascadingValue Value="this" IsFixed="true">
     @Columns
@@ -20,7 +21,7 @@
             <div class="shiny-dg-toolbar">
                 @if (FilterMode == DataGridFilterMode.Toolbar)
                 {
-                    <input class="shiny-dg-quickfilter" type="search" placeholder="Search…"
+                    <input class="shiny-dg-quickfilter" type="search" placeholder="@Strings.SearchPlaceholder"
                            value="@QuickSearch" @oninput="e => SetQuickSearchAsync(e.Value?.ToString())" />
                 }
                 @ToolbarContent
@@ -79,7 +80,7 @@
                                     @onclick="() => OnHeaderClickAsync(col, sortable)">
                                     @if (CanResize(col))
                                     {
-                                        <span class="shiny-dg-resize-handle" title="Resize @col.HeaderText"
+                                        <span class="shiny-dg-resize-handle" title="@string.Format(CultureInfo.CurrentCulture, Strings.ResizeColumnText, col.HeaderText)"
                                               @onclick:stopPropagation="true"
                                               @onpointerdown:stopPropagation="true"
                                               @onpointerdown="e => OnResizeStartAsync(col, e)"></span>
@@ -105,7 +106,7 @@
                                         {
                                             <span class="shiny-dg-group-icon @(IsGroupedBy(col) ? "shiny-dg-group-active" : "")"
                                                   @onclick:stopPropagation="true" @onclick="() => ToggleGroupByAsync(col)"
-                                                  title="Group by @col.HeaderText">@GroupGlyph(col)</span>
+                                                  title="@string.Format(CultureInfo.CurrentCulture, Strings.GroupByText, col.HeaderText)">@GroupGlyph(col)</span>
                                         }
                                         @if (FilterMode == DataGridFilterMode.Menu && EffectiveFilterable(col))
                                         {
@@ -116,17 +117,17 @@
                                                 var def = GetOrCreateFilter(col);
                                                 var type = col.GetDataType();
                                                 <div class="shiny-dg-filter-menu" @onclick:stopPropagation="true">
-                                                    <select @onchange="e => def.Operator = Enum.Parse<DataGridFilterOperator>(e.Value!.ToString()!)">
+                                                    <select aria-label="@Strings.FilterOperatorTitle" @onchange="e => def.Operator = Enum.Parse<DataGridFilterOperator>(e.Value!.ToString()!)">
                                                         @foreach (var op in OperatorsFor(type))
                                                         {
                                                             <option value="@op" selected="@(op == def.Operator)">@OperatorLabel(op)</option>
                                                         }
                                                     </select>
-                                                    <input type="text" value="@(def.Value?.ToString())"
+                                                    <input type="text" placeholder="@Strings.FilterValuePlaceholder" value="@(def.Value?.ToString())"
                                                            @oninput="e => def.Value = e.Value?.ToString()" />
                                                     <div class="shiny-dg-filter-actions">
-                                                        <button type="button" @onclick="() => ApplyColumnFilterAsync(col, def.Operator, def.Value)">Apply</button>
-                                                        <button type="button" @onclick="() => ClearColumnFilterAsync(col)">Clear</button>
+                                                        <button type="button" @onclick="() => ApplyColumnFilterAsync(col, def.Operator, def.Value)">@Strings.ApplyText</button>
+                                                        <button type="button" @onclick="() => ClearColumnFilterAsync(col)">@Strings.ClearText</button>
                                                     </div>
                                                 </div>
                                             }
@@ -155,7 +156,7 @@
                                         @if (EffectiveFilterable(col))
                                         {
                                             var def = GetOrCreateFilter(col);
-                                            <input type="text" placeholder="Filter" value="@(def.Value?.ToString())"
+                                            <input type="text" placeholder="@Strings.FilterPlaceholder" value="@(def.Value?.ToString())"
                                                    @oninput="e => ApplyColumnFilterAsync(col, def.Operator, string.IsNullOrEmpty(e.Value?.ToString()) ? null : e.Value!.ToString())" />
                                         }
                                     </th>
@@ -181,7 +182,7 @@
                                         @if (IsRowDetailLoading(rowItem))
                                         {
                                             @* The caret is the button, so the progress belongs on it. *@
-                                            <span class="shiny-dg-busy" role="progressbar" aria-label="Loading"></span>
+                                            <span class="shiny-dg-busy" role="progressbar" aria-label="@Strings.LoadingText"></span>
                                         }
                                         else if (CanShowDetail(rowItem))
                                         {
@@ -212,13 +213,13 @@
                                         @onclick:stopPropagation="@(EditMode == DataGridEditMode.Cell && EffectiveEditable(col))">
                                         @if (col == treeColumn)
                                         {
-                                            <span class="shiny-dg-tree-indent" style="width:@(node.Level * TreeIndentSize)px"></span>
+                                            <span class="shiny-dg-tree-indent" style="@IndentStyle(node.Level * TreeIndentSize)"></span>
                                             <span class="shiny-dg-tree-caret@(node.HasChildren ? "" : " shiny-dg-tree-leaf")"
                                                   @onclick:stopPropagation="true"
                                                   @onclick="() => OnExpanderClickAsync(rowItem)">
                                                 @if (node.IsLoading)
                                                 {
-                                                    <span class="shiny-dg-busy" role="progressbar" aria-label="Loading"></span>
+                                                    <span class="shiny-dg-busy" role="progressbar" aria-label="@Strings.LoadingText"></span>
                                                 }
                                                 else
                                                 {
@@ -264,8 +265,8 @@
                                 {
                                     <tr class="shiny-dg-edit-actions">
                                         <td colspan="@ColSpan">
-                                            <button type="button" class="shiny-dg-edit-save" @onclick="CommitEditAsync">Save</button>
-                                            <button type="button" class="shiny-dg-edit-cancel" @onclick="CancelEditAsync">Cancel</button>
+                                            <button type="button" class="shiny-dg-edit-save" @onclick="CommitEditAsync">@Strings.SaveText</button>
+                                            <button type="button" class="shiny-dg-edit-cancel" @onclick="CancelEditAsync">@Strings.CancelText</button>
                                         </td>
                                     </tr>
                                 }
@@ -286,7 +287,7 @@
                                                     }
                                                     else
                                                     {
-                                                        <span class="shiny-dg-busy shiny-dg-busy-lg" role="progressbar" aria-label="Loading"></span>
+                                                        <span class="shiny-dg-busy shiny-dg-busy-lg" role="progressbar" aria-label="@Strings.LoadingText"></span>
                                                     }
                                                 }
                                                 else
@@ -334,7 +335,7 @@
                                 var info = node.Header;
                                 <tr class="shiny-dg-group-header" @onclick="() => ToggleGroupCollapse(info.Path)">
                                     <td colspan="@ColSpan">
-                                        <span class="shiny-dg-group-indent" style="width:@(info.Level * GroupIndentSize)px"></span>
+                                        <span class="shiny-dg-group-indent" style="@IndentStyle(info.Level * GroupIndentSize)"></span>
                                         <span class="shiny-dg-group-caret">@(info.IsExpanded ? "▾" : "▸")</span>
                                         @if (GroupHeaderTemplate is not null)
                                         {

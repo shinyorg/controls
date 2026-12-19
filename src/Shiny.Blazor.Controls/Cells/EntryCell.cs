@@ -72,7 +72,7 @@ public class EntryCell : CellBase
         var size = ResolveDouble(ValueTextFontSize, ParentTableView?.CellValueTextFontSize ?? -1, 14);
         var sb = new System.Text.StringBuilder();
         if (!string.IsNullOrEmpty(color)) sb.Append("color:").Append(color).Append(';');
-        sb.Append("font-size:").Append(size).Append("px;");
+        sb.Append("font-size:").Append(size.ToString(System.Globalization.CultureInfo.InvariantCulture)).Append("px;");
         sb.Append("text-align:").Append(TextAlignment).Append(';');
 
         builder.OpenElement(sequence, "input");

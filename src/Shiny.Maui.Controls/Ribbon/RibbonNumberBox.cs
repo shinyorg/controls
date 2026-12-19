@@ -21,6 +21,31 @@ public class RibbonNumberBox : RibbonContentItem
 {
     readonly Label caption;
     readonly Entry entry;
+    readonly Border increase;
+    readonly Border decrease;
+
+    public static readonly BindableProperty IncreaseTextProperty = BindableProperty.Create(
+        nameof(IncreaseText), typeof(string), typeof(RibbonNumberBox), "Increase",
+        propertyChanged: (b, _, _) => ((RibbonNumberBox)b).ApplySpinText());
+
+    /// <summary>What a screen reader says for the up arrow. English unless the app passes its own.</summary>
+    public string IncreaseText
+    {
+        get => (string)this.GetValue(IncreaseTextProperty);
+        set => this.SetValue(IncreaseTextProperty, value);
+    }
+
+    public static readonly BindableProperty DecreaseTextProperty = BindableProperty.Create(
+        nameof(DecreaseText), typeof(string), typeof(RibbonNumberBox), "Decrease",
+        propertyChanged: (b, _, _) => ((RibbonNumberBox)b).ApplySpinText());
+
+    /// <summary>What a screen reader says for the down arrow. English unless the app passes its own.</summary>
+    public string DecreaseText
+    {
+        get => (string)this.GetValue(DecreaseTextProperty);
+        set => this.SetValue(DecreaseTextProperty, value);
+    }
+
 
     public static readonly BindableProperty ValueProperty = BindableProperty.Create(
         nameof(Value), typeof(double), typeof(RibbonNumberBox), 0d, BindingMode.TwoWay,
@@ -70,8 +95,10 @@ public class RibbonNumberBox : RibbonContentItem
         this.entry.Unfocused += (_, _) => this.Commit(this.entry.Text);
 
         var spin = new Grid { RowDefinitions = { new(GridLength.Star), new(GridLength.Star) }, WidthRequest = 14 };
-        spin.Add(SpinButton(new PointCollection { new(0, 4), new(4, 0), new(8, 4) }, "Increase", () => this.StepBy(1)), 0, 0);
-        spin.Add(SpinButton(new PointCollection { new(0, 0), new(4, 4), new(8, 0) }, "Decrease", () => this.StepBy(-1)), 0, 1);
+        this.increase = SpinButton(new PointCollection { new(0, 4), new(4, 0), new(8, 4) }, this.IncreaseText, () => this.StepBy(1));
+        this.decrease = SpinButton(new PointCollection { new(0, 0), new(4, 4), new(8, 0) }, this.DecreaseText, () => this.StepBy(-1));
+        spin.Add(this.increase, 0, 0);
+        spin.Add(this.decrease, 0, 1);
 
         var fieldRow = new Grid { ColumnDefinitions = { new(GridLength.Star), new(GridLength.Auto) } };
         fieldRow.Add(this.entry, 0);
@@ -230,6 +257,14 @@ public class RibbonNumberBox : RibbonContentItem
     public static double Clamp(double value, double minimum, double maximum, int decimals)
         => Math.Round(Math.Clamp(value, minimum, Math.Max(minimum, maximum)), Math.Max(0, decimals));
 
+
+    void ApplySpinText()
+    {
+        if (this.increase is not null)
+            SemanticProperties.SetDescription(this.increase, this.IncreaseText);
+        if (this.decrease is not null)
+            SemanticProperties.SetDescription(this.decrease, this.DecreaseText);
+    }
 
     static Border SpinButton(PointCollection points, string hint, Action action)
     {

@@ -213,6 +213,56 @@ public class SchedulerCalendarView : ContentView
         set => SetValue(MaxEventsPerCellProperty, value);
     }
 
+    public static readonly BindableProperty LoadingTextProperty = BindableProperty.Create(
+        nameof(LoadingText), typeof(string), typeof(SchedulerCalendarView), "Loading…",
+        propertyChanged: (b, _, _) => StyleGuard.WhenReady(b, typeof(SchedulerCalendarView), () =>
+            {
+                ((SchedulerCalendarView)b).ResetLoader();
+            }));
+
+    /// <summary>The default loader's caption. Ignored by a <see cref="LoaderTemplate"/>.</summary>
+    public string LoadingText
+    {
+        get => (string)GetValue(LoadingTextProperty);
+        set => SetValue(LoadingTextProperty, value);
+    }
+
+    public static readonly BindableProperty MoreEventsTextProperty = BindableProperty.Create(
+        nameof(MoreEventsText), typeof(string), typeof(SchedulerCalendarView), "+{0} more",
+        propertyChanged: (b, _, _) => StyleGuard.WhenReady(b, typeof(SchedulerCalendarView), () =>
+            {
+                ((SchedulerCalendarView)b).ApplyCellOptions();
+            }));
+
+    /// <summary>The format of a cell's overflow line, given how many events did not fit ("+{0} more"). Ignored by an <see cref="OverflowItemTemplate"/>.</summary>
+    public string MoreEventsText
+    {
+        get => (string)GetValue(MoreEventsTextProperty);
+        set => SetValue(MoreEventsTextProperty, value);
+    }
+
+    public static readonly BindableProperty PreviousMonthTextProperty = BindableProperty.Create(
+        nameof(PreviousMonthText), typeof(string), typeof(SchedulerCalendarView), "Previous month",
+        propertyChanged: (b, _, n) => StyleGuard.WhenReady(b, typeof(SchedulerCalendarView), () => SemanticProperties.SetDescription(((SchedulerCalendarView)b).prevButton, (string)n)));
+
+    /// <summary>What a screen reader says for the previous-month arrow.</summary>
+    public string PreviousMonthText
+    {
+        get => (string)GetValue(PreviousMonthTextProperty);
+        set => SetValue(PreviousMonthTextProperty, value);
+    }
+
+    public static readonly BindableProperty NextMonthTextProperty = BindableProperty.Create(
+        nameof(NextMonthText), typeof(string), typeof(SchedulerCalendarView), "Next month",
+        propertyChanged: (b, _, n) => StyleGuard.WhenReady(b, typeof(SchedulerCalendarView), () => SemanticProperties.SetDescription(((SchedulerCalendarView)b).nextButton, (string)n)));
+
+    /// <summary>What a screen reader says for the next-month arrow.</summary>
+    public string NextMonthText
+    {
+        get => (string)GetValue(NextMonthTextProperty);
+        set => SetValue(NextMonthTextProperty, value);
+    }
+
     /// <summary>Leave unset to follow the active theme.</summary>
     public Color? CalendarCellColor
     {
@@ -309,6 +359,8 @@ public class SchedulerCalendarView : ContentView
         }.Neutralize();
         nextButton.SetDynamicResource(Button.TextColorProperty, ShinyThemeKeys.Color.Primary);
         nextButton.Clicked += (_, _) => NavigateMonth(1);
+        SemanticProperties.SetDescription(prevButton, PreviousMonthText);
+        SemanticProperties.SetDescription(nextButton, NextMonthText);
 
         headerGrid = new Grid
         {
@@ -456,7 +508,7 @@ public class SchedulerCalendarView : ContentView
     void RebuildCalendar()
     {
         var dm = DisplayMonth;
-        monthLabel.Text = new DateTime(dm.Year, dm.Month, 1).ToString("MMMM yyyy");
+        monthLabel.Text = new DateTime(dm.Year, dm.Month, 1).ToString("Y", System.Globalization.CultureInfo.CurrentCulture);
 
         BuildDayHeaders();
         BuildDayCells();
@@ -522,6 +574,7 @@ public class SchedulerCalendarView : ContentView
         cell.ShowCountOnly = ShowCalendarCellEventCountOnly;
         cell.EventTemplate = EventItemTemplate;
         cell.OverflowTemplate = OverflowItemTemplate;
+        cell.MoreEventsText = MoreEventsText;
         cell.CellColor = CalendarCellColor;
         cell.SelectedColor = CalendarCellSelectedColor;
         cell.CurrentDayColor = CurrentDayColor;
@@ -616,7 +669,7 @@ public class SchedulerCalendarView : ContentView
     {
         if (show && loaderOverlay.Content == null)
         {
-            var template = LoaderTemplate ?? DefaultTemplates.CreateLoaderTemplate();
+            var template = LoaderTemplate ?? DefaultTemplates.CreateLoaderTemplate(LoadingText);
             loaderOverlay.Content = (View)template.CreateContent();
         }
         loaderOverlay.IsVisible = show;

@@ -58,6 +58,12 @@ public partial class GamepadView : ComponentBase, IAsyncDisposable
     /// <summary>What is printed on the buttons. Null uses the layout's own.</summary>
     [Parameter] public GamepadFaceStyle? FaceStyle { get; set; }
 
+    /// <summary>
+    /// The label to print on a button in place of the face style's, or null to keep the style's: how the
+    /// word labels (View, Menu, Create, Options, SELECT, START, Pad) are put into another language.
+    /// </summary>
+    [Parameter] public Func<GamepadButton, string?>? ButtonLabels { get; set; }
+
     /// <summary>Anchored for an overlay, Uniform for an inline controller.</summary>
     [Parameter] public GamepadSizing Sizing { get; set; } = GamepadSizing.Anchored;
 
@@ -101,6 +107,7 @@ public partial class GamepadView : ComponentBase, IAsyncDisposable
     /// <summary>Stable id for <see cref="Gamepad"/>. Read once, when the component initialises.</summary>
     [Parameter] public string? GamepadId { get; set; }
 
+    /// <summary>What <see cref="IGamepad.Name"/> reports, and the controller's screen-reader name.</summary>
     [Parameter] public string GamepadName { get; set; } = "On-Screen Gamepad";
 
     // colours are CSS values; null leaves the stylesheet's --shiny-gamepad-* default
@@ -167,6 +174,9 @@ public partial class GamepadView : ComponentBase, IAsyncDisposable
 
         if (this.engine.FaceStyle != this.FaceStyle)
             this.engine.FaceStyle = this.FaceStyle;
+
+        if (!ReferenceEquals(this.engine.ButtonLabels, this.ButtonLabels))
+            this.engine.ButtonLabels = this.ButtonLabels;
 
         if (this.engine.Sizing != this.Sizing)
             this.engine.Sizing = this.Sizing;

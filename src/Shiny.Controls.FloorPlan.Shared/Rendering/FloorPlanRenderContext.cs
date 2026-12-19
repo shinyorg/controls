@@ -6,6 +6,10 @@ public class FloorPlanRenderContext
     public required FloorPlanCamera Camera { get; init; }
     public required FloorPlanEditorState State { get; init; }
     public required FloorPlanTheme Theme { get; init; }
+
+    /// <summary>The words the renderers draw. English unless the host set its own.</summary>
+    public FloorPlanStrings Strings { get; init; } = new();
+
     public float GridSize { get; init; }
     public bool IsSelected { get; init; }
     public bool IsHovered { get; init; }

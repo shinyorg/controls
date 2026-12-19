@@ -179,7 +179,9 @@ public partial class AvatarGroup : ContentView, IView
 
         this.SetValue(OverflowCountPropertyKey, Math.Max(0, overflow));
         SemanticProperties.SetDescription(this,
-            overflow > 0 ? $"{visibleCount} people and {overflow} more" : $"{visibleCount} people");
+            overflow > 0
+                ? String.Format(System.Globalization.CultureInfo.CurrentCulture, this.PeopleAndMoreText, visibleCount, overflow)
+                : String.Format(System.Globalization.CultureInfo.CurrentCulture, this.PeopleText, visibleCount));
     }
 
 

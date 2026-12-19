@@ -34,6 +34,8 @@
                                AllowDisabledDatesInRange="@AllowDisabledDatesInRange"
                                FirstDayOfWeek="@FirstDayOfWeek"
                                Months="1"
+                               PreviousMonthText="@PreviousMonthText"
+                               NextMonthText="@NextMonthText"
                                Culture="@Culture"
                                Today="@Today" />
 
@@ -42,7 +44,7 @@
                     <span class="shiny-datetimerange-label">@StartText</span>
                     <span class="shiny-datetimerange-date">@this.FormatDate(this.draftStartDate)</span>
                     <select class="shiny-datetimerange-select"
-                            aria-label="@($"{StartText} time")"
+                            aria-label="@string.Format(CultureInfo.CurrentCulture, TimeLabelFormat, StartText)"
                             value="@this.draftStartTime.ToString("HH:mm", CultureInfo.InvariantCulture)"
                             @onchange="OnStartTimeChanged">
                         @foreach (var slot in this.timeSlots)
@@ -62,7 +64,7 @@
                     *@
                     <select @key="@this.EndSlotsKey"
                             class="shiny-datetimerange-select"
-                            aria-label="@($"{EndText} time")"
+                            aria-label="@string.Format(CultureInfo.CurrentCulture, TimeLabelFormat, EndText)"
                             value="@this.draftEndTime.ToString("HH:mm", CultureInfo.InvariantCulture)"
                             @onchange="OnEndTimeChanged">
                         @foreach (var slot in this.EndTimeSlots)

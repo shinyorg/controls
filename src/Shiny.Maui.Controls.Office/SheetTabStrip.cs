@@ -255,72 +255,59 @@ public class SheetTabStrip : ContentView
             ? current.Workbook.Sheets.Where(x => !x.IsVisible).ToList()
             : [];
 
-        var options = new List<string>();
+        var s = current.Strings;
+
+        // Each choice carries what it does, so the comparison is against the words it was shown in,
+        // whatever language they are.
+        var actions = new List<(string Text, Func<Task> Run)>();
 
         if (this.AllowEditing)
         {
-            options.Add("Rename");
-            options.Add("Duplicate");
+            actions.Add((s.Rename, () => this.RenameAsync(sheet)));
+            actions.Add((s.Duplicate, () => Run(() => current.DuplicateSheet(sheet))));
 
             if (position > 0)
-                options.Add("Move left");
+                actions.Add((s.MoveLeft, () => Run(() => current.MoveSheet(sheet, position - 1))));
 
             if (position >= 0 && position < current.Workbook.Sheets.Count - 1)
-                options.Add("Move right");
+                actions.Add((s.MoveRight, () => Run(() => current.MoveSheet(sheet, position + 1))));
 
             if (removable)
-                options.Add("Hide");
+                actions.Add((s.Hide, () => Run(() => current.SetSheetVisible(sheet, false))));
         }
 
         // Last, and named, so a workbook with several hidden sheets reads as a list of them rather
         // than as more commands.
-        options.AddRange(hidden.Select(x => $"Show “{x.Name}”"));
+        actions.AddRange(hidden.Select(x => (OfficeStrings.Fill(s.ShowSheetOf, x.Name), (Func<Task>)(() => Run(() => current.SetSheetVisible(x, true))))));
 
-        if (options.Count == 0)
+        if (actions.Count == 0)
             return;
 
         var choice = await page.DisplayActionSheetAsync(
             sheet.Name,
-            "Cancel",
-            removable ? "Delete" : null,
-            [.. options]);
+            s.Cancel,
+            removable ? s.Delete : null,
+            [.. actions.Select(x => x.Text)]);
 
-        if (choice is null or "Cancel")
+        if (choice is null || choice == s.Cancel)
             return;
 
-        if (hidden.FirstOrDefault(x => choice == $"Show “{x.Name}”") is { } unhide)
+        if (removable && choice == s.Delete)
         {
-            this.Act(() => current.SetSheetVisible(unhide, true));
+            if (await page.DisplayAlertAsync(s.DeleteSheet, OfficeStrings.Fill(s.DeleteSheetConfirm, sheet.Name), s.Delete, s.Cancel))
+                this.Act(() => current.DeleteSheet(sheet));
+
             return;
         }
 
-        switch (choice)
+        var picked = actions.FirstOrDefault(x => x.Text == choice);
+        if (picked.Run is not null)
+            await picked.Run();
+
+        Task Run(Action action)
         {
-            case "Rename":
-                await this.RenameAsync(sheet);
-                break;
-
-            case "Duplicate":
-                this.Act(() => current.DuplicateSheet(sheet));
-                break;
-
-            case "Move left":
-                this.Act(() => current.MoveSheet(sheet, position - 1));
-                break;
-
-            case "Move right":
-                this.Act(() => current.MoveSheet(sheet, position + 1));
-                break;
-
-            case "Hide":
-                this.Act(() => current.SetSheetVisible(sheet, false));
-                break;
-
-            case "Delete":
-                if (await page.DisplayAlertAsync("Delete sheet", $"Delete “{sheet.Name}” and everything on it?", "Delete", "Cancel"))
-                    this.Act(() => current.DeleteSheet(sheet));
-
-                break;
+            this.Act(action);
+            return Task.CompletedTask;
         }
     }
 
@@ -329,11 +316,12 @@ public class SheetTabStrip : ContentView
         if (this.controller is not { } current || this.Page is not { } page)
             return;
 
+        var s = current.Strings;
         var typed = await page.DisplayPromptAsync(
-            "Rename sheet",
-            "Name",
-            "Rename",
-            "Cancel",
+            s.RenameSheet,
+            s.Name,
+            s.Rename,
+            s.Cancel,
             initialValue: sheet.Name,
             maxLength: SheetNames.MaxLength);
 
@@ -341,9 +329,9 @@ public class SheetTabStrip : ContentView
             return;
 
         // Checked before it is applied so the reason can be shown; the command would only throw.
-        if (!SheetNames.IsAvailable(typed.Trim(), current.Workbook.Sheets.Select(x => x.Name), sheet.Name, out var error))
+        if (!SheetNames.IsAvailable(typed.Trim(), current.Workbook.Sheets.Select(x => x.Name), sheet.Name, out var error, s))
         {
-            await page.DisplayAlertAsync("Rename sheet", error, "OK");
+            await page.DisplayAlertAsync(s.RenameSheet, error, s.Ok);
             await this.RenameAsync(sheet);
             return;
         }
@@ -360,7 +348,7 @@ public class SheetTabStrip : ContentView
         }
         catch (Exception ex) when (ex is ArgumentException or InvalidOperationException)
         {
-            _ = this.Page?.DisplayAlertAsync("Sheets", ex.Message, "OK");
+            _ = this.Page?.DisplayAlertAsync(this.controller?.Strings.Sheets ?? "Sheets", ex.Message, this.controller?.Strings.Ok ?? "OK");
             return;
         }
 

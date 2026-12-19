@@ -47,9 +47,11 @@ class SlideShowPage : ContentPage
         this.surface.Interacted += this.OnInteracted;
 
         this.previous = ChromeButton("‹", 22);
+        SemanticProperties.SetDescription(this.previous, owner.Strings.Previous);
         this.previous.Clicked += (_, _) => this.Navigate(forward: false);
 
         this.next = ChromeButton("›", 22);
+        SemanticProperties.SetDescription(this.next, owner.Strings.Next);
         this.next.Clicked += (_, _) => this.Navigate(forward: true);
 
         this.counter = new Label
@@ -61,11 +63,11 @@ class SlideShowPage : ContentPage
             WidthRequest = 72
         };
 
-        var notesButton = ChromeButton("Notes", 13);
+        var notesButton = ChromeButton(this.owner.Strings.Notes, 13);
         notesButton.Clicked += (_, _) => this.ToggleNotes();
         notesButton.IsVisible = owner.Deck?.Slides.Any(x => !string.IsNullOrWhiteSpace(x.Notes)) == true;
 
-        var exit = ChromeButton("Exit", 13);
+        var exit = ChromeButton(this.owner.Strings.Exit, 13);
         exit.Clicked += (_, _) => this.owner.StopPresenting();
 
         this.chrome = ChromePanel(22);
@@ -144,26 +146,28 @@ class SlideShowPage : ContentPage
         this.nextCanvas = new SKCanvasView { HeightRequest = 180 };
         this.nextCanvas.PaintSurface += this.OnPaintNext;
 
-        var pause = ChromeButton("Pause", 13);
+        var pause = ChromeButton(this.owner.Strings.Pause, 13);
         pause.Clicked += (_, _) =>
         {
             this.surface.Show?.TogglePause();
-            pause.Text = this.surface.Show?.IsPaused == true ? "Resume" : "Pause";
+            pause.Text = this.surface.Show?.IsPaused == true ? this.owner.Strings.Resume : this.owner.Strings.Pause;
         };
 
-        var black = ChromeButton("Black", 13);
+        var black = ChromeButton(this.owner.Strings.Black, 13);
         black.Clicked += (_, _) => this.surface.Show?.ToggleBlack();
 
-        var white = ChromeButton("White", 13);
+        var white = ChromeButton(this.owner.Strings.White, 13);
         white.Clicked += (_, _) => this.surface.Show?.ToggleWhite();
 
         var back = ChromeButton("‹", 22);
+        SemanticProperties.SetDescription(back, this.owner.Strings.PreviousSlide);
         back.Clicked += (_, _) => this.surface.Previous();
 
         var forward = ChromeButton("›", 22);
+        SemanticProperties.SetDescription(forward, this.owner.Strings.NextSlide);
         forward.Clicked += (_, _) => this.surface.Next();
 
-        var end = ChromeButton("End Show", 13);
+        var end = ChromeButton(this.owner.Strings.EndShow, 13);
         end.Clicked += (_, _) => this.owner.StopPresenting();
 
         var side = new Grid
@@ -377,9 +381,9 @@ class SlideShowPage : ContentPage
 
         // The show counts the slides it plays, hidden ones left out.
         var (position, count) = show?.Progress ?? ((controller?.Index ?? 0) + 1, controller?.Count ?? 0);
-        this.counter.Text = count == 0 ? string.Empty : $"{position} / {count}";
+        this.counter.Text = count == 0 ? string.Empty : this.owner.Strings.FormatSlideCounter(position, count);
         if (this.presenterCounter is not null)
-            this.presenterCounter.Text = count == 0 ? string.Empty : $"Slide {position} of {count}";
+            this.presenterCounter.Text = count == 0 ? string.Empty : this.owner.Strings.FormatSlideOfSlides(position, count);
 
         // Always live in a show: forward still has clicks to play, and past the last slide is the end
         // screen. The dim that goes with a disabled one is a visual state on the button itself.
@@ -387,14 +391,14 @@ class SlideShowPage : ContentPage
         this.next.IsEnabled = show is not null || controller?.CanGoNext == true;
 
         var notes = show?.Current?.Notes ?? controller?.Current?.Notes;
-        this.notesLabel.Text = string.IsNullOrWhiteSpace(notes) ? "No notes on this slide." : notes;
+        this.notesLabel.Text = string.IsNullOrWhiteSpace(notes) ? this.owner.Strings.NoNotesOnThisSlide : notes;
         this.notesPanel.IsVisible = this.notesShown && this.owner.ShowPresenterControls;
 
         if (this.presenterNotes is not null)
-            this.presenterNotes.Text = string.IsNullOrWhiteSpace(notes) ? "No notes on this slide." : notes;
+            this.presenterNotes.Text = string.IsNullOrWhiteSpace(notes) ? this.owner.Strings.NoNotesOnThisSlide : notes;
 
         if (this.nextLabel is not null)
-            this.nextLabel.Text = show?.NextSlideIndex is null ? "End of slide show" : "Next slide";
+            this.nextLabel.Text = show?.NextSlideIndex is null ? this.owner.Strings.EndOfSlideShow : this.owner.Strings.NextSlide;
 
         this.nextCanvas?.InvalidateSurface();
         this.UpdateClock();

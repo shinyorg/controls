@@ -36,6 +36,7 @@ A Netflix-style horizontal carousel with snap-to-center behavior, configurable s
 | `IsInfinite` | `bool` | `false` | Enable infinite loop scrolling |
 | `SnapCount` | `int` | `1` | Number of items to snap into view at once. Set to `0` for free-scroll (Netflix-style) with no snapping |
 | `PositionChangedCommand` | `ICommand` | `null` | Fires when position changes |
+| `GoToText` | `string` | `"Go to {0}"` | Blazor: each indicator dot's accessible name; `{0}` is the position |
 
 **Features:**
 - Snap-to-center with smooth deceleration (configurable via `SnapCount`)

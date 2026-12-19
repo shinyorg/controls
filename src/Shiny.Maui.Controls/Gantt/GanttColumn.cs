@@ -106,8 +106,8 @@ public class GanttColumn : BindableObject
 
 
     /// <summary>Renders this column's value for a task.</summary>
-    public string GetText(GanttTask task, CultureInfo culture) =>
-        GanttFields.TextOf(task, this.Field, this.Format, culture);
+    public string GetText(GanttTask task, CultureInfo culture, GanttStrings? strings = null) =>
+        GanttFields.TextOf(task, this.Field, this.Format, culture, strings);
 
 
     /// <summary>

@@ -201,6 +201,7 @@ sealed class KanbanCardView : Border
         this.badge.Text = card.Badge ?? String.Empty;
 
         this.locked.IsVisible = card.IsLocked && !this.badge.IsVisible;
+        SemanticProperties.SetDescription(this.locked, this.owner.LockedText);
 
         this.RefreshLabels();
         this.RefreshFooter();

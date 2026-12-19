@@ -41,9 +41,13 @@ function query(s) {
     s.readout = s.root.querySelector('.shiny-gauge-readout');
 }
 
+// Mirrors .NET's "F" format in the culture the server wrote the first readout in (the separators
+// come from .NET), rather than the browser's locale, so the text doesn't change under the needle.
 function formatReadout(s, value) {
-    const d = s.cfg.decimals;
-    return value.toLocaleString(undefined, { minimumFractionDigits: d, maximumFractionDigits: d, useGrouping: false });
+    const c = s.cfg;
+    let text = Math.abs(value).toFixed(c.decimals);
+    if (c.decimalSeparator && c.decimalSeparator !== '.') text = text.replace('.', c.decimalSeparator);
+    return value < 0 && Number(text.replace(/[^0-9]/g, '')) !== 0 ? (c.negativeSign || '-') + text : text;
 }
 
 function arcColor(s, position) {

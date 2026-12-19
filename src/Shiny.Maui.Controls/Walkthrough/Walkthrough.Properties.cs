@@ -256,6 +256,9 @@ public partial class Walkthrough
     public static readonly BindableProperty FinishTextProperty = BindableProperty.Create(
         nameof(FinishText), typeof(string), typeof(Walkthrough), "Done", propertyChanged: Restyle);
 
+    public static readonly BindableProperty StepCounterTextProperty = BindableProperty.Create(
+        nameof(StepCounterText), typeof(string), typeof(Walkthrough), "{0} of {1}", propertyChanged: Restyle);
+
     public static readonly BindableProperty AdvanceOnBackdropTapProperty = BindableProperty.Create(
         nameof(AdvanceOnBackdropTap), typeof(bool), typeof(Walkthrough), false);
 
@@ -329,6 +332,13 @@ public partial class Walkthrough
     {
         get => (string)this.GetValue(FinishTextProperty);
         set => this.SetValue(FinishTextProperty, value);
+    }
+
+    /// <summary>The format of the step counter, given the step's number and the number of steps ("{0} of {1}").</summary>
+    public string StepCounterText
+    {
+        get => (string)this.GetValue(StepCounterTextProperty);
+        set => this.SetValue(StepCounterTextProperty, value);
     }
 
     /// <summary>

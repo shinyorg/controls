@@ -25,6 +25,14 @@ public partial class GamepadView
         nameof(FaceStyle), typeof(GamepadFaceStyle?), typeof(GamepadView), null,
         propertyChanged: (b, _, n) => ((GamepadView)b).engine.FaceStyle = (GamepadFaceStyle?)n);
 
+    /// <summary>
+    /// The label to print on a button in place of the face style's, or null to keep the style's: how the
+    /// word labels (View, Menu, Create, Options, SELECT, START, Pad) are put into another language.
+    /// </summary>
+    public static readonly BindableProperty ButtonLabelsProperty = BindableProperty.Create(
+        nameof(ButtonLabels), typeof(Func<GamepadButton, string?>), typeof(GamepadView), null,
+        propertyChanged: (b, _, n) => ((GamepadView)b).engine.ButtonLabels = (Func<GamepadButton, string?>?)n);
+
     /// <summary>Anchored for an overlay, Uniform for an inline controller.</summary>
     public static readonly BindableProperty SizingProperty = BindableProperty.Create(
         nameof(Sizing), typeof(GamepadSizing), typeof(GamepadView), GamepadSizing.Anchored,
@@ -147,6 +155,12 @@ public partial class GamepadView
     {
         get => (GamepadFaceStyle?)this.GetValue(FaceStyleProperty);
         set => this.SetValue(FaceStyleProperty, value);
+    }
+
+    public Func<GamepadButton, string?>? ButtonLabels
+    {
+        get => (Func<GamepadButton, string?>?)this.GetValue(ButtonLabelsProperty);
+        set => this.SetValue(ButtonLabelsProperty, value);
     }
 
     public GamepadSizing Sizing

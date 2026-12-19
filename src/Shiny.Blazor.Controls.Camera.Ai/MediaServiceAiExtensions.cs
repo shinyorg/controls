@@ -20,6 +20,15 @@ public static class MediaServiceAiExtensions
     /// <summary>Shown over the preview while the model reads the captured page.</summary>
     public const string DefaultWorkingText = "Reading document…";
 
+    /// <summary>
+    /// Shown while the model reads the page in <see cref="ScanDocumentAsync{TDocument}"/> (which has no
+    /// <c>workingText</c> parameter). Default <see cref="DefaultWorkingText"/>.
+    /// </summary>
+    public static string WorkingText { get; set; } = DefaultWorkingText;
+
+    /// <summary>The modal's running caption for a page whose document type the model didn't name. Default "Document".</summary>
+    public static string DocumentText { get; set; } = "Document";
+
 
     /// <summary>
     /// Scan one document and return the schema-free <see cref="AiDocument"/> (type, summary, label/value fields),
@@ -54,7 +63,7 @@ public static class MediaServiceAiExtensions
         AiDocumentScanner<TDocument> scanner,
         MediaScanOptions? options = null,
         CancellationToken ct = default
-    ) => media.ScanDocumentsAsync(scanner, options, DefaultWorkingText, ct).FirstOrDefaultAsync(ct).AsTask();
+    ) => media.ScanDocumentsAsync(scanner, options, WorkingText, ct).FirstOrDefaultAsync(ct).AsTask();
 
 
     /// <summary>
@@ -91,7 +100,7 @@ public static class MediaServiceAiExtensions
                     // a page the model could not read is not a result — ask for the next one
                     return document is null ? [] : [document];
                 },
-                Describe = d => d is AiDocument ai ? ai.DocumentType ?? "Document" : "Document"
+                Describe = d => d is AiDocument ai ? ai.DocumentType ?? DocumentText : DocumentText
             },
             options,
             ct

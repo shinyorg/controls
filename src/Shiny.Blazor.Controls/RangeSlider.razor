@@ -8,7 +8,7 @@
 
     @if (ShowTooltip)
     {
-        <div class="shiny-rs-tooltip" style="left: clamp(0%, @(LowerPercentage)% , 100%); @TooltipTransform(LowerPercentage)">
+        <div class="shiny-rs-tooltip" style="left: clamp(0%, @(N(LowerPercentage))% , 100%); @TooltipTransform(LowerPercentage)">
             @if (TooltipTemplate is not null)
             {
                 @TooltipTemplate(LowerValue)
@@ -21,7 +21,7 @@
                 </div>
             }
         </div>
-        <div class="shiny-rs-tooltip" style="left: clamp(0%, @(UpperPercentage)% , 100%); @TooltipTransform(UpperPercentage)">
+        <div class="shiny-rs-tooltip" style="left: clamp(0%, @(N(UpperPercentage))% , 100%); @TooltipTransform(UpperPercentage)">
             @if (TooltipTemplate is not null)
             {
                 @TooltipTemplate(UpperValue)

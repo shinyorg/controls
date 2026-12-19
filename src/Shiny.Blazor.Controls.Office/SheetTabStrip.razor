@@ -16,7 +16,7 @@
 *@
 
 <div class="shiny-sheet-tabs @Class">
-    <div class="sheet-tab-scroll" role="tablist" aria-label="Sheets">
+    <div class="sheet-tab-scroll" role="tablist" aria-label="@S.Sheets">
         @foreach (var sheet in this.Sheets)
         {
             var current = ReferenceEquals(sheet, this.Controller!.Sheet);
@@ -28,7 +28,7 @@
                        value="@this.draft"
                        size="@Math.Max(4, this.draft.Length)"
                        title="@this.error"
-                       aria-label="Sheet name"
+                       aria-label="@S.SheetName"
                        @ref="this.renameBox"
                        @oninput="this.OnDraftInput"
                        @onkeydown="this.OnRenameKeyDown"
@@ -62,14 +62,15 @@
     <div class="sheet-tab-actions">
         @if (this.AllowEditing)
         {
-            <button type="button" class="sheet-action" title="Add a sheet" @onclick="this.AddSheet">＋</button>
+            <button type="button" class="sheet-action" title="@S.AddSheet" aria-label="@S.AddSheet" @onclick="this.AddSheet">＋</button>
         }
 
         @if (this.CanOpenMenu)
         {
             <button type="button"
                     class="sheet-action"
-                    title="Sheet actions"
+                    title="@S.SheetActions"
+                    aria-label="@S.SheetActions"
                     aria-haspopup="menu"
                     aria-expanded="@this.menuOpen"
                     @onclick="this.ToggleMenu">⋯</button>
@@ -93,28 +94,28 @@
                     *@
                     @if (this.confirming)
                     {
-                        <div class="sheet-menu-heading">Delete “@target.Name” and everything on it?</div>
-                        <button type="button" role="menuitem" class="sheet-menu-danger" @onclick="@(() => this.Delete(target))">Delete</button>
-                        <button type="button" role="menuitem" @onclick="@(() => this.confirming = false)">Cancel</button>
+                        <div class="sheet-menu-heading">@OfficeStrings.Fill(S.DeleteSheetConfirm, target.Name)</div>
+                        <button type="button" role="menuitem" class="sheet-menu-danger" @onclick="@(() => this.Delete(target))">@S.Delete</button>
+                        <button type="button" role="menuitem" @onclick="@(() => this.confirming = false)">@S.Cancel</button>
                     }
                     else
                     {
-                        <button type="button" role="menuitem" @onclick="@(() => this.Run(() => this.BeginRename(target)))">Rename “@target.Name”</button>
-                        <button type="button" role="menuitem" @onclick="@(() => this.Run(() => this.Controller!.DuplicateSheet(target)))">Duplicate</button>
-                        <button type="button" role="menuitem" disabled="@(!this.CanRemoveTarget)" @onclick="@(() => this.Run(() => this.Controller!.SetSheetVisible(target, false)))">Hide</button>
-                        <button type="button" role="menuitem" class="sheet-menu-danger" disabled="@(!this.CanRemoveTarget)" @onclick="@(() => this.confirming = true)">Delete</button>
+                        <button type="button" role="menuitem" @onclick="@(() => this.Run(() => this.BeginRename(target)))">@OfficeStrings.Fill(S.RenameSheetOf, target.Name)</button>
+                        <button type="button" role="menuitem" @onclick="@(() => this.Run(() => this.Controller!.DuplicateSheet(target)))">@S.Duplicate</button>
+                        <button type="button" role="menuitem" disabled="@(!this.CanRemoveTarget)" @onclick="@(() => this.Run(() => this.Controller!.SetSheetVisible(target, false)))">@S.Hide</button>
+                        <button type="button" role="menuitem" class="sheet-menu-danger" disabled="@(!this.CanRemoveTarget)" @onclick="@(() => this.confirming = true)">@S.Delete</button>
 
                         <div class="sheet-menu-rule"></div>
 
-                        <button type="button" role="menuitem" disabled="@(this.Position <= 0)" @onclick="@(() => this.Move(-1))">Move left</button>
-                        <button type="button" role="menuitem" disabled="@(this.Position < 0 || this.Position >= this.Controller!.Workbook.Sheets.Count - 1)" @onclick="@(() => this.Move(1))">Move right</button>
+                        <button type="button" role="menuitem" disabled="@(this.Position <= 0)" @onclick="@(() => this.Move(-1))">@S.MoveLeft</button>
+                        <button type="button" role="menuitem" disabled="@(this.Position < 0 || this.Position >= this.Controller!.Workbook.Sheets.Count - 1)" @onclick="@(() => this.Move(1))">@S.MoveRight</button>
                     }
                 }
 
                 @if (this.Hidden.Count > 0 && !this.confirming)
                 {
                     <div class="sheet-menu-rule"></div>
-                    <div class="sheet-menu-heading">Hidden</div>
+                    <div class="sheet-menu-heading">@S.HiddenSheets</div>
 
                     @foreach (var sheet in this.Hidden)
                     {
@@ -122,7 +123,7 @@
 
                         @if (this.AllowEditing)
                         {
-                            <button type="button" role="menuitem" @onclick="@(() => this.Run(() => this.Controller!.SetSheetVisible(hiddenSheet, true)))">Show “@hiddenSheet.Name”</button>
+                            <button type="button" role="menuitem" @onclick="@(() => this.Run(() => this.Controller!.SetSheetVisible(hiddenSheet, true)))">@OfficeStrings.Fill(S.ShowSheetOf, hiddenSheet.Name)</button>
                         }
                         else
                         {
@@ -178,6 +179,11 @@
     [Parameter] public EventCallback Changed { get; set; }
 
     [Parameter] public string? Class { get; set; }
+
+    /// <summary>The words the strip shows: the controller's, which the hosting view sets.</summary>
+    SpreadsheetStrings S => this.Controller?.Strings ?? DefaultStrings;
+
+    static readonly SpreadsheetStrings DefaultStrings = new();
 
     IReadOnlyList<Worksheet> Sheets => this.Controller?.VisibleSheets ?? [];
 
@@ -255,7 +261,7 @@
 
         // Say why a name will be refused while it is still being typed, rather than on commit.
         this.error = this.Controller is { } controller && this.renaming is { } current
-            ? SheetNames.IsAvailable(this.draft, controller.Workbook.Sheets.Select(x => x.Name), current, out var reason) ? null : reason
+            ? SheetNames.IsAvailable(this.draft, controller.Workbook.Sheets.Select(x => x.Name), current, out var reason, controller.Strings) ? null : reason
             : null;
     }
 

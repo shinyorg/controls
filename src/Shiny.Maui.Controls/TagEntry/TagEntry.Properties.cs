@@ -146,6 +146,16 @@ public partial class TagEntry
         set => this.SetValue(PlaceholderProperty, value);
     }
 
+    public static readonly BindableProperty RemoveTagTextProperty = BindableProperty.Create(
+        nameof(RemoveTagText), typeof(string), typeof(TagEntry), "Remove {0}",
+        propertyChanged: (b, _, _) => Ready(b, x => x.RebuildChips()));
+    /// <summary>What a screen reader says for a chip's remove button, given the tag ("Remove {0}").</summary>
+    public string RemoveTagText
+    {
+        get => (string)this.GetValue(RemoveTagTextProperty);
+        set => this.SetValue(RemoveTagTextProperty, value);
+    }
+
     public static readonly BindableProperty PlaceholderColorProperty = BindableProperty.Create(
         nameof(PlaceholderColor), typeof(Color), typeof(TagEntry), null,
         propertyChanged: (b, _, _) => Ready(b, x => x.ApplyEntryState()));

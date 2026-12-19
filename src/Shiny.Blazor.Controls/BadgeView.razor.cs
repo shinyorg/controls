@@ -65,6 +65,12 @@ public partial class BadgeView
     /// <summary>When greater than zero and <see cref="Text"/> parses as a number above this limit, the badge displays "{MaxCount}+".</summary>
     [Parameter] public int MaxCount { get; set; }
 
+    /// <summary>Format of the badge when the count passes <see cref="MaxCount"/>; <c>{0}</c> is <see cref="MaxCount"/>.</summary>
+    [Parameter] public string OverflowText { get; set; } = "{0}+";
+
+    /// <summary>What a screen reader says for the badge in dot mode.</summary>
+    [Parameter] public string DotText { get; set; } = "Indicator";
+
     /// <summary>When true, the badge scales in/out as it appears or disappears.</summary>
     [Parameter] public bool IsAnimated { get; set; } = true;
 
@@ -84,7 +90,7 @@ public partial class BadgeView
         {
             var text = Text ?? string.Empty;
             if (MaxCount > 0 && int.TryParse(text, NumberStyles.Integer, CultureInfo.InvariantCulture, out var n) && n > MaxCount)
-                return $"{MaxCount}+";
+                return string.Format(CultureInfo.CurrentCulture, OverflowText, MaxCount);
             return text;
         }
     }

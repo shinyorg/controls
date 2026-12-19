@@ -124,7 +124,7 @@ public sealed class SlideMasterController
         for (var m = 0; m < masters.Count; m++)
         {
             var master = masters[m];
-            this.pages.Add(new SlideMasterPage(masters.Count > 1 ? $"Slide Master {m + 1}" : "Slide Master", true, m) { Part = master, UsedBy = this.deck.Slides.Count });
+            this.pages.Add(new SlideMasterPage(masters.Count > 1 ? this.editor.Strings.Format(this.editor.Strings.SlideMasterNumbered, m + 1) : this.editor.Strings.SlideMaster, true, m) { Part = master, UsedBy = this.deck.Slides.Count });
 
             var ordered = master.SlideMaster?.SlideLayoutIdList?.Elements<SlideLayoutId>()
                 .Select(x => x.RelationshipId?.Value is { } id ? master.GetPartById(id) as SlideLayoutPart : null)
@@ -166,8 +166,8 @@ public sealed class SlideMasterController
 
         var model = this.pages.ElementAtOrDefault(index)?.Part switch
         {
-            SlideMasterPart master => new SlideReader(master, null, this.deck.Unsupported).ReadTemplate(index + 1),
-            SlideLayoutPart layout when layout.SlideMasterPart is { } master => new SlideReader(master, layout, this.deck.Unsupported).ReadTemplate(index + 1),
+            SlideMasterPart master => new SlideReader(master, null, this.deck.Unsupported, this.deck.Strings).ReadTemplate(index + 1),
+            SlideLayoutPart layout when layout.SlideMasterPart is { } master => new SlideReader(master, layout, this.deck.Unsupported, this.deck.Strings).ReadTemplate(index + 1),
             _ => null
         };
 
@@ -183,8 +183,8 @@ public sealed class SlideMasterController
 
         this.current = this.Page?.Part switch
         {
-            SlideMasterPart master => new SlideReader(master, null, this.deck.Unsupported).ReadTemplate(this.pageIndex + 1),
-            SlideLayoutPart layout when layout.SlideMasterPart is { } master => new SlideReader(master, layout, this.deck.Unsupported).ReadTemplate(this.pageIndex + 1),
+            SlideMasterPart master => new SlideReader(master, null, this.deck.Unsupported, this.deck.Strings).ReadTemplate(this.pageIndex + 1),
+            SlideLayoutPart layout when layout.SlideMasterPart is { } master => new SlideReader(master, layout, this.deck.Unsupported, this.deck.Strings).ReadTemplate(this.pageIndex + 1),
             _ => null
         };
 

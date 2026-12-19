@@ -12,6 +12,21 @@ namespace Shiny.Maui.Controls.Office;
 [ContentProperty(nameof(PaneContent))]
 public class OfficeSidePane : ContentView
 {
+    /// <summary>The words this shows. English by default; the editor hosting it passes its own <c>Strings</c>.</summary>
+    public static readonly BindableProperty StringsProperty = BindableProperty.Create(
+        nameof(Strings),
+        typeof(OfficeStrings),
+        typeof(OfficeSidePane),
+        defaultValueCreator: _ => new OfficeStrings(),
+        propertyChanged: (b, _, _) => ((OfficeSidePane)b).ApplyStrings());
+
+    /// <inheritdoc cref="StringsProperty"/>
+    public OfficeStrings Strings
+    {
+        get => (OfficeStrings)this.GetValue(StringsProperty);
+        set => this.SetValue(StringsProperty, value);
+    }
+
     readonly Label title;
     readonly ContentView body;
     readonly ContentView header;
@@ -37,13 +52,20 @@ public class OfficeSidePane : ContentView
         nameof(CloseCommand), typeof(ICommand), typeof(OfficeSidePane));
 
 
+    void ApplyStrings()
+    {
+        if (this.close is not null)
+            ShellChrome.Hint(this.close, this.Strings.Close);
+    }
+
+
     public OfficeSidePane()
     {
         this.SetDynamicResource(BackgroundColorProperty, ShinyThemeKeys.Color.SurfaceContainerLow);
 
         this.title = ShellChrome.Text(null, 15, attributes: FontAttributes.Bold);
         this.header = new ContentView { VerticalOptions = LayoutOptions.Center };
-        this.close = ShellChrome.IconButton(OfficeShellIcon.Close, "Close", this.Close, size: 14);
+        this.close = ShellChrome.IconButton(OfficeShellIcon.Close, this.Strings.Close, this.Close, size: 14);
         this.body = new ContentView();
 
         var top = new Grid

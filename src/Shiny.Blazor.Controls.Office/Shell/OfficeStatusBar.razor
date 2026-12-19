@@ -32,16 +32,16 @@
         {
             <button type="button"
                     class="office-status__btn office-status__focus"
-                    title="Focus"
+                    title="@this.Strings.Focus"
                     @onclick="this.FocusAsync">
                 <OfficeShellGlyph Icon="OfficeShellIcon.Focus" Size="14" />
-                <span>Focus</span>
+                <span>@this.Strings.Focus</span>
             </button>
         }
 
         @if (this.ShowViewModes && !this.IsCompact && this.EffectiveViewModes.Count > 0)
         {
-            <span class="office-status__views" role="radiogroup" aria-label="Views">
+            <span class="office-status__views" role="radiogroup" aria-label="@this.Strings.Views">
                 @foreach (var mode in this.EffectiveViewModes)
                 {
                     var m = mode;
@@ -51,8 +51,8 @@
                             role="radio"
                             aria-checked="@(on ? "true" : "false")"
                             class="@(on ? "office-status__btn is-on" : "office-status__btn")"
-                            title="@m.Text"
-                            aria-label="@m.Text"
+                            title="@this.Strings.ViewModeTextFor(m)"
+                            aria-label="@this.Strings.ViewModeTextFor(m)"
                             @onclick="() => this.SelectViewModeAsync(m.Id)">
                         <OfficeShellGlyph Icon="m.Icon" Size="14" />
                     </button>
@@ -63,7 +63,7 @@
         @if (this.ShowZoom)
         {
             <span class="office-status__zoom">
-                <button type="button" class="office-status__btn" title="Zoom Out" aria-label="Zoom Out" @onclick="this.ZoomOutAsync">
+                <button type="button" class="office-status__btn" title="@this.Strings.ZoomOut" aria-label="@this.Strings.ZoomOut" @onclick="this.ZoomOutAsync">
                     <OfficeShellGlyph Icon="OfficeShellIcon.Minus" Size="12" />
                 </button>
 
@@ -74,25 +74,25 @@
                                min="0"
                                max="1000"
                                step="1"
-                               aria-label="Zoom"
+                               aria-label="@this.Strings.Zoom"
                                value="@this.SliderValue"
                                @oninput="this.OnSliderAsync" />
                         <span class="office-status__tick" style="@this.TickStyle" aria-hidden="true"></span>
                     </span>
                 }
 
-                <button type="button" class="office-status__btn" title="Zoom In" aria-label="Zoom In" @onclick="this.ZoomInAsync">
+                <button type="button" class="office-status__btn" title="@this.Strings.ZoomIn" aria-label="@this.Strings.ZoomIn" @onclick="this.ZoomInAsync">
                     <OfficeShellGlyph Icon="OfficeShellIcon.Plus" Size="12" />
                 </button>
 
-                <button type="button" class="office-status__percent" title="Zoom" @onclick="this.OpenZoomDialog">@OfficeZoomModel.Format(this.Zoom)</button>
+                <button type="button" class="office-status__percent" title="@this.Strings.Zoom" aria-label="@this.Strings.ZoomLevel" @onclick="this.OpenZoomDialog">@OfficeZoomModel.Format(this.Zoom)</button>
 
                 @if (this.ShowFitToWindow)
                 {
                     <button type="button"
                             class="@(this.IsFitted ? "office-status__btn office-status__fit is-on" : "office-status__btn office-status__fit")"
-                            title="@this.FitToWindowText"
-                            aria-label="@this.FitToWindowText"
+                            title="@(this.FitToWindowText ?? this.Strings.FitSlideToWindow)"
+                            aria-label="@(this.FitToWindowText ?? this.Strings.FitSlideToWindow)"
                             aria-pressed="@(this.IsFitted ? "true" : "false")"
                             @onclick="this.FitToWindowAsync">
                         <OfficeShellGlyph Icon="OfficeShellIcon.FitToWindow" Size="14" />
@@ -104,6 +104,7 @@
 </footer>
 
 <OfficeZoomDialog @bind-IsOpen="this.zoomDialogOpen"
+                  Strings="this.Strings"
                   Zoom="this.Zoom"
                   ZoomModel="this.Model"
                   PageWidth="this.PageWidth"

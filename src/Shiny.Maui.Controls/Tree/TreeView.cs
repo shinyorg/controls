@@ -148,7 +148,7 @@ public partial class TreeView : ContentView
         catch (Exception ex)
         {
             rootLoadError = ex;
-            rootErrorLabel.Text = $"Failed to load: {ex.Message}\nTap to retry.";
+            RefreshRootError();
             rootErrorLabel.IsVisible = true;
             var tap = new TapGestureRecognizer();
             tap.Tapped += async (_, _) =>
@@ -361,6 +361,12 @@ public partial class TreeView : ContentView
             foreach (var c in node.Children)
                 Flatten(c);
         }
+    }
+
+    void RefreshRootError()
+    {
+        if (rootLoadError is { } ex)
+            rootErrorLabel.Text = string.Format(System.Globalization.CultureInfo.CurrentCulture, LoadErrorText, ex.Message) + "\n" + RetryText;
     }
 
     internal void RefreshChevrons()

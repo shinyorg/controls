@@ -27,7 +27,7 @@
         {
             @if (loadingOlder)
             {
-                <div class="shiny-chat-loadmore" role="status">Loading earlier messages…</div>
+                <div class="shiny-chat-loadmore" role="status">@Strings.LoadingEarlierText</div>
             }
 
             @for (var i = 0; i < messages.Count; i++)
@@ -77,7 +77,7 @@
                                     @ChatGroupHelper.GetInitials(user?.DisplayName)
                                 }
                             </div>
-                            <span class="shiny-chat-name">@(user?.DisplayName ?? "Unknown")</span>
+                            <span class="shiny-chat-name">@(user?.DisplayName ?? Strings.UnknownText)</span>
                         </div>
                     }
 
@@ -86,8 +86,8 @@
                         <div class="shiny-chat-edit">
                             <textarea class="shiny-chat-input" @bind="editText" @bind:event="oninput" rows="2"></textarea>
                             <div class="shiny-chat-edit-actions">
-                                <button type="button" class="shiny-chat-linkbtn" @onclick="CancelEdit">Cancel</button>
-                                <button type="button" class="shiny-chat-send" @onclick="() => SaveEditAsync(tapMsg)">Save</button>
+                                <button type="button" class="shiny-chat-linkbtn" @onclick="CancelEdit">@Strings.CancelText</button>
+                                <button type="button" class="shiny-chat-send" @onclick="() => SaveEditAsync(tapMsg)">@Strings.SaveText</button>
                             </div>
                         </div>
                     }
@@ -97,7 +97,7 @@
                              style="@(bubbleStyle + inkStyle)">
                             @if (msg.ImageUrl is not null)
                             {
-                                <img class="shiny-chat-image" src="@msg.ImageUrl" alt="Image"
+                                <img class="shiny-chat-image" src="@msg.ImageUrl" alt="@Strings.ImageText"
                                      style="cursor:@(OpenImagesInViewer ? "zoom-in" : "default");"
                                      @onclick="() => OnImageTap(tapMsg)" />
                             }
@@ -108,7 +108,7 @@
 
                             @if (HasAnyAction(msg))
                             {
-                                <button type="button" class="shiny-chat-actions-btn" @onclick="() => ToggleActions(tapMsg)">⋯</button>
+                                <button type="button" class="shiny-chat-actions-btn" aria-label="@Strings.MoreActionsText" title="@Strings.MoreActionsText" @onclick="() => ToggleActions(tapMsg)">⋯</button>
                             }
                         </div>
 
@@ -117,19 +117,19 @@
                             <div class="shiny-chat-actions-menu">
                                 @if (CanReact && ReactionEmojis.Length > 0)
                                 {
-                                    <button type="button" @onclick="() => OpenReactionPicker(tapMsg)">React</button>
+                                    <button type="button" @onclick="() => OpenReactionPicker(tapMsg)">@Strings.ReactText</button>
                                 }
                                 @if (msg.Body is not null)
                                 {
-                                    <button type="button" @onclick="() => CopyAsync(tapMsg)">Copy</button>
+                                    <button type="button" @onclick="() => CopyAsync(tapMsg)">@Strings.CopyText</button>
                                 }
                                 @if (CanEdit && IsMine(msg) && msg.ImageUrl is null)
                                 {
-                                    <button type="button" @onclick="() => BeginEdit(tapMsg)">Edit</button>
+                                    <button type="button" @onclick="() => BeginEdit(tapMsg)">@Strings.EditText</button>
                                 }
                                 @if (CanDelete && IsMine(msg))
                                 {
-                                    <button type="button" class="is-destructive" @onclick="() => DeleteAsync(tapMsg)">Delete</button>
+                                    <button type="button" class="is-destructive" @onclick="() => DeleteAsync(tapMsg)">@Strings.DeleteText</button>
                                 }
                             </div>
                         }
@@ -168,22 +168,24 @@
                     @if (mine && (msg.Status == MessageStatus.Failed || msg.Status == MessageStatus.Rejected))
                     {
                         <div class="shiny-chat-status is-error">
-                            <span>@(msg.StatusReason ?? (msg.Status == MessageStatus.Rejected ? "Message rejected" : "Failed to send"))</span>
+                            <span>@(msg.StatusReason ?? (msg.Status == MessageStatus.Rejected ? Strings.RejectedText : Strings.FailedText))</span>
                             @if (msg.Status == MessageStatus.Failed)
                             {
-                                <button type="button" class="shiny-chat-linkbtn" @onclick="() => ResendAsync(tapMsg)">Retry</button>
+                                <button type="button" class="shiny-chat-linkbtn" @onclick="() => ResendAsync(tapMsg)">@Strings.RetryText</button>
                             }
                         </div>
                     }
                     else if (mine && msg.Status == MessageStatus.Sending)
                     {
-                        <div class="shiny-chat-status">Sending…</div>
+                        <div class="shiny-chat-status">@Strings.SendingText</div>
                     }
 
                     @if (isLast && msg.Status != MessageStatus.Sending)
                     {
                         <div class="shiny-chat-time">
-                            @ChatGroupHelper.FormatTimestamp(msg.Timestamp, time)@(msg.EditedTimestamp is not null ? " · edited" : "")
+                            @(msg.EditedTimestamp is not null
+                                ? Strings.FormatEdited(ChatGroupHelper.FormatTimestamp(msg.Timestamp, time, Strings))
+                                : ChatGroupHelper.FormatTimestamp(msg.Timestamp, time, Strings))
                         </div>
                     }
                 </div>
@@ -195,7 +197,7 @@
     @if (unreadCount > 0)
     {
         <button type="button" class="shiny-chat-newmessages" aria-live="polite" @onclick="OnNewMessagesClicked">
-            @(unreadCount == 1 ? "1 New Message" : $"{unreadCount} New Messages")
+            @Strings.FormatNewMessages(unreadCount)
         </button>
     }
     </div>
@@ -219,6 +221,7 @@
             <ChatEntry @bind-Text="inputText"
                        Placeholder="@PlaceholderText"
                        SendButtonText="@SendButtonText"
+                       Strings="@Strings"
                        IsEnabled="CanSend"
                        ShowAttach="CanSendImages"
                        BodyPermissions="BodyPermissions"

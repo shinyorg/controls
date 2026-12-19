@@ -25,7 +25,7 @@
         }
         else
         {
-            <button type="button" class="shiny-imgviewer-close" @onclick="OnCloseClick" aria-label="Close">
+            <button type="button" class="shiny-imgviewer-close" @onclick="OnCloseClick" aria-label="@CloseText">
                 @if (!String.IsNullOrWhiteSpace(CloseButtonImage))
                 {
                     <img class="shiny-imgviewer-close-img" src="@CloseButtonImage" alt="" draggable="false" />
@@ -64,6 +64,9 @@
 
     /// <summary>A url for artwork inside the built-in close button, in place of <see cref="CloseButtonText"/>. Ignored once <see cref="CloseButtonTemplate"/> is set.</summary>
     [Parameter] public string? CloseButtonImage { get; set; }
+
+    /// <summary>What a screen reader says for the built-in close button.</summary>
+    [Parameter] public string CloseText { get; set; } = "Close";
     [Parameter] public RenderFragment? HeaderTemplate { get; set; }
     [Parameter] public RenderFragment? FooterTemplate { get; set; }
 

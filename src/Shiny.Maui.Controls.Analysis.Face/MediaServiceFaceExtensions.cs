@@ -14,6 +14,12 @@ namespace Shiny.Maui.Controls.Analysis.Face;
 /// </remarks>
 public static class MediaServiceFaceExtensions
 {
+    /// <summary>The modal's running caption for a frame with one face. Default "1 face".</summary>
+    public static string OneFaceText { get; set; } = "1 face";
+
+    /// <summary>The modal's running caption for a frame with several faces; {0} is the count. Default "{0} faces".</summary>
+    public static string FaceCountFormat { get; set; } = "{0} faces";
+
     /// <summary>
     /// Open the camera and return the faces in the first frame that has any, or <c>null</c> if the user
     /// backs out. Defaults to the front lens, which is what a "point it at yourself" flow needs.
@@ -57,8 +63,8 @@ public static class MediaServiceFaceExtensions
                     emit(args.Faces);
                     return Task.FromResult(true);
                 },
-                DuplicateKey = faces => faces.Count.ToString(),
-                Describe = faces => faces.Count == 1 ? "1 face" : $"{faces.Count} faces"
+                DuplicateKey = faces => faces.Count.ToString(System.Globalization.CultureInfo.InvariantCulture),
+                Describe = faces => faces.Count == 1 ? OneFaceText : string.Format(System.Globalization.CultureInfo.CurrentCulture, FaceCountFormat, faces.Count)
             },
             resolved,
             ct

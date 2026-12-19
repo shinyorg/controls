@@ -151,7 +151,8 @@ rests near an edge and is clamped to the board.
 Switches (both hosts): `ShowLabels`, `ShowAssignee`, `ShowDueDate`, `DescriptionLineLimit` (0 hides),
 `ColumnCountDisplay` (`None`/`Count`/`CountAndLimit`), `DueSoonWindow`, `DueDateFormat`,
 `EmptyColumnText`, `Culture`, `IsReadOnly`, `AllowDragDrop`, `AllowColumnCollapse`,
-`AllowSwimlaneCollapse`.
+`AllowSwimlaneCollapse`. Words (English defaults): `AddCardText` ("Add card"), `AddCardPlaceholderText`
+("Card title"), `ExpandText` / `CollapseText` (chevrons), `LockedText` (padlock); Blazor also `EmptyBoardText`.
 
 Layout: `ColumnWidth` (280), `CollapsedColumnWidth` (52), `ColumnSpacing` (12), `CardSpacing` (8),
 `MinColumnHeight` (120), and MAUI-only `ColumnPadding`.

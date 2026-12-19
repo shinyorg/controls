@@ -98,9 +98,14 @@ public partial class DateRangeCalendar
     /// <summary>Overrides today - for tests, or a host showing another time zone's day.</summary>
     [Parameter] public DateOnly? Today { get; set; }
 
+    /// <summary>Screen-reader name of the previous-month button. English unless the app passes its own.</summary>
     [Parameter] public string PreviousMonthText { get; set; } = "Previous month";
 
+    /// <summary>Screen-reader name of the next-month button. English unless the app passes its own.</summary>
     [Parameter] public string NextMonthText { get; set; } = "Next month";
+
+    /// <summary>Screen-reader name of the row of preset buttons. English unless the app passes its own.</summary>
+    [Parameter] public string PresetsText { get; set; } = "Presets";
 
     [Parameter] public string? Class { get; set; }
 

@@ -78,6 +78,23 @@ public class FontSizePicker : ContentView
         set => SetValue(PreviewTextProperty, value);
     }
 
+    public static readonly BindableProperty PointsTextProperty = BindableProperty.Create(
+        nameof(PointsText),
+        typeof(string),
+        typeof(FontSizePicker),
+        "{0} pt",
+        propertyChanged: (b, _, _) => StyleGuard.WhenReady(b, typeof(FontSizePicker), () =>
+            {
+                ((FontSizePicker)b).Rebuild();
+            }));
+
+    /// <summary>How a size is written; <c>{0}</c> is the number, in the current culture.</summary>
+    public string PointsText
+    {
+        get => (string)GetValue(PointsTextProperty);
+        set => SetValue(PointsTextProperty, value);
+    }
+
     public event EventHandler<double>? FontSizeChanged;
 
     IDisposable? listSubscription;
@@ -108,7 +125,9 @@ public class FontSizePicker : ContentView
         {
             var label = new Label
             {
-                Text = $"{size.ToString(CultureInfo.InvariantCulture)} pt — {PreviewText}",
+                Text = string.IsNullOrEmpty(PreviewText)
+                    ? string.Format(CultureInfo.CurrentCulture, PointsText, size)
+                    : string.Format(CultureInfo.CurrentCulture, PointsText, size) + " — " + PreviewText,
                 FontSize = size,
                 Padding = new Thickness(12, 8),
                 VerticalTextAlignment = TextAlignment.Center

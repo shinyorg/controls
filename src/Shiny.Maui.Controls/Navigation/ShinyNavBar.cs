@@ -794,6 +794,7 @@ public partial class ShinyNavBar : Grid
         }
 
         var button = this.WrapAsButton(content, AutomationIds.For(this, BackAutomationIdSuffix) ?? "nav-back", () => this.RaiseBack());
+        SemanticProperties.SetDescription(button, this.BackButtonText is { Length: > 0 } title ? title : this.BackText);
         this.backButton = button;
         this.leadingHost.Children.Insert(0, button);
     }

@@ -63,29 +63,32 @@
             var sb = new System.Text.StringBuilder();
             sb.Append(StyleDefaults.Override("background-color", FabBackgroundColor, DefaultFabBackgroundColor));
             sb.Append(StyleDefaults.Override("color", TextColor, DefaultTextColor));
-            sb.Append("font-size:").Append(FontSize).Append("px;");
-            sb.Append("height:").Append(Size).Append("px;");
-            sb.Append("border-radius:").Append(Size / 2).Append("px;");
+            sb.Append("font-size:").Append(Num(FontSize)).Append("px;");
+            sb.Append("height:").Append(Num(Size)).Append("px;");
+            sb.Append("border-radius:").Append(Num(Size / 2)).Append("px;");
             if (string.IsNullOrEmpty(Text))
             {
-                sb.Append("width:").Append(Size).Append("px;");
+                sb.Append("width:").Append(Num(Size)).Append("px;");
                 sb.Append("padding:0;");
             }
             else
             {
                 // Keeps a short label (a "+", a count) circular instead of a slightly-too-wide pill.
-                sb.Append("min-width:").Append(Size).Append("px;");
+                sb.Append("min-width:").Append(Num(Size)).Append("px;");
                 if (string.IsNullOrEmpty(Icon))
                     sb.Append("padding:0 16px;");
             }
             if (BorderThickness > 0 && !string.IsNullOrEmpty(BorderColor))
-                sb.Append("border:").Append(BorderThickness).Append("px solid ").Append(BorderColor).Append(';');
+                sb.Append("border:").Append(Num(BorderThickness)).Append("px solid ").Append(BorderColor).Append(';');
             return sb.ToString();
         }
     }
 
     // A glyph or emoji icon ("+", "📝") is text, so it takes the icon box's size rather than the label's.
-    string IconStyle => $"width:{IconSize}px;height:{IconSize}px;font-size:{IconSize}px;";
+    string IconStyle => $"width:{Num(IconSize)}px;height:{Num(IconSize)}px;font-size:{Num(IconSize)}px;";
+
+    // CSS wants a dot for the decimal point whatever the page's culture ("28,5px" is dropped).
+    static string Num(double value) => value.ToString(System.Globalization.CultureInfo.InvariantCulture);
 
     async Task HandleClick(MouseEventArgs e)
     {

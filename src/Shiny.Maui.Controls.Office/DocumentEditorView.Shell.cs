@@ -44,12 +44,72 @@ public partial class DocumentEditorView
     readonly OfficeBackstage backstage = new();
     readonly OfficeStyleGallery styleGallery = new() { Columns = 5 };
     readonly Image printPreview = new() { Aspect = Aspect.AspectFit, HeightRequest = 520 };
-    readonly OfficeStatusItem pageItem = new("page", "Page 1 of 1") { IsClickable = true, Tooltip = "Open the navigation pane" };
-    readonly OfficeStatusItem wordsItem = new("words", "0 words") { IsClickable = true, Tooltip = "Word count" };
+    readonly OfficeStatusItem pageItem = new("page", "Page 1 of 1") { IsClickable = true };
+    readonly OfficeStatusItem wordsItem = new("words", "0 words") { IsClickable = true };
     readonly OfficeStatusItem languageItem = new("language", WordShell.LanguageText());
 
     string headingSignature = string.Empty;
     string commentSignature = string.Empty;
+    Label newCommentLabel = null!;
+
+    /// <summary>
+    /// The words the editor shows — its ribbon, menus, dialogs, panes, status bar and the text it writes
+    /// into a document. English by default; set a new instance to show it in another language.
+    /// </summary>
+    public static readonly BindableProperty StringsProperty = BindableProperty.Create(
+        nameof(Strings),
+        typeof(DocumentEditorStrings),
+        typeof(DocumentEditorView),
+        defaultValueCreator: _ => new DocumentEditorStrings(),
+        propertyChanged: (b, _, _) => ((DocumentEditorView)b).ApplyStrings(rebuild: true));
+
+    /// <inheritdoc cref="StringsProperty"/>
+    public DocumentEditorStrings Strings
+    {
+        get => (DocumentEditorStrings)this.GetValue(StringsProperty);
+        set => this.SetValue(StringsProperty, value);
+    }
+
+    void ApplyTemplates()
+        => this.backstage.Templates = WordTemplates.Localize(this.Templates ?? TemplateThumbnailCache.WordReady ?? WordTemplates.All, this.Strings);
+
+    /// <summary>Hands <see cref="Strings"/> to every part and rebuilds what was built from the old words.</summary>
+    void ApplyStrings(bool rebuild)
+    {
+        var s = this.Strings;
+        this.editor.Strings = s;
+        this.shell.Strings = s;
+        this.titleBar.Strings = s;
+        this.ribbonActions.Strings = s;
+        this.ruler.Strings = s;
+        this.navigationPaneView.Strings = s;
+        this.commentsPane.Strings = s;
+        this.statusBar.Strings = s;
+        this.backstage.Strings = s;
+        this.styleGallery.Strings = s;
+        this.findBar.Strings = s;
+
+        this.commentsPane.Title = s.Comments;
+        this.pageItem.Tooltip = s.PageItemTooltip;
+        this.wordsItem.Tooltip = s.WordCountCommand;
+        this.languageItem.Tooltip = s.ProofingLanguage;
+
+        if (this.newCommentLabel is not null)
+            this.newCommentLabel.Text = s.New;
+
+        if (rebuild)
+        {
+            this.BuildBar();
+            this.ApplyTemplates();
+        }
+
+        this.headingSignature = string.Empty;
+        this.commentSignature = string.Empty;
+        this.navigationSignature = string.Empty;
+
+        if (this.shellBuilt)
+            this.RefreshShell();
+    }
     bool syncingShell;
     bool shellBuilt;
     OfficeIndents? pendingIndents;
@@ -162,7 +222,7 @@ public partial class DocumentEditorView
     /// <summary>The backstage's templates. Null (the default) is <see cref="WordTemplates.All"/>: Blank, Report, Letter.</summary>
     public static readonly BindableProperty TemplatesProperty = BindableProperty.Create(
         nameof(Templates), typeof(IEnumerable<OfficeTemplate>), typeof(DocumentEditorView), null,
-        propertyChanged: (b, _, n) => ((DocumentEditorView)b).backstage.Templates = (IEnumerable<OfficeTemplate>?)n ?? TemplateThumbnailCache.WordReady ?? WordTemplates.All);
+        propertyChanged: (b, _, n) => ((DocumentEditorView)b).ApplyTemplates());
 
     /// <summary>The backstage's recent files — the host's list.</summary>
 
@@ -306,11 +366,11 @@ public partial class DocumentEditorView
         this.navigationPaneView.ResultSelected += (_, result) => WordShell.GoTo(this.editor.Controller, result);
 
         // Comments pane
-        var newComment = ShellChrome.TextButton("New", () =>
+        var newComment = ShellChrome.TextButton(S.New, () =>
         {
             if (this.editor.Controller is { } controller)
                 _ = this.NewCommentAsync(controller);
-        }, Shiny.Controls.Office.Icons.OfficeShellIcon.Comments, null, out _);
+        }, Shiny.Controls.Office.Icons.OfficeShellIcon.Comments, null, out this.newCommentLabel);
         this.commentsPane.HeaderContent = newComment;
         this.commentsPane.PaneContent = new ScrollView { Content = this.commentsList };
 
@@ -324,7 +384,7 @@ public partial class DocumentEditorView
         this.statusBar.PropertyChanged += this.OnStatusBarPropertyChanged;
 
         // Backstage
-        this.backstage.Templates = this.Templates ?? TemplateThumbnailCache.WordReady ?? WordTemplates.All;
+        this.ApplyTemplates();
         this.backstage.DocumentName = this.DocumentName;
         this.backstage.PrintPreview = this.printPreview;
         this.backstage.PropertyChanged += this.OnBackstagePropertyChanged;
@@ -364,35 +424,35 @@ public partial class DocumentEditorView
         this.CommandIndex.Clear();
         this.CommandIndex.AddRibbon(this.ribbon);
 
-        this.CommandIndex.Add(new OfficeCommand("Navigation Pane", () => this.ShowNavigationPane = true)
+        this.CommandIndex.Add(new OfficeCommand(S.NavigationPane, () => this.ShowNavigationPane = true)
         {
-            Category = "View › Show",
+            Category = Fmt(S.CommandCategory, S.View, S.Show),
             Keywords = ["go to", "headings", "outline", "jump"]
         });
-        this.CommandIndex.Add(new OfficeCommand("Comments", () => this.ShowCommentsPane = true)
+        this.CommandIndex.Add(new OfficeCommand(S.Comments, () => this.ShowCommentsPane = true)
         {
-            Category = "Review › Comments",
+            Category = Fmt(S.CommandCategory, S.Review, S.Comments),
             Keywords = ["comment", "pane", "review"]
         });
-        this.CommandIndex.Add(new OfficeCommand("Word Count", () =>
+        this.CommandIndex.Add(new OfficeCommand(S.WordCountCommand, () =>
         {
             if (this.editor.Controller is { } controller)
                 _ = this.ShowWordCountAsync(controller);
         })
         {
-            Category = "Review › Proofing",
+            Category = Fmt(S.CommandCategory, S.Review, S.Proofing),
             Shortcut = "Ctrl+Shift+G",
             Keywords = ["statistics", "count", "characters"]
         });
-        this.CommandIndex.Add(new OfficeCommand("Export to PDF", () => this.ExportAsync(OfficeFileFormats.Pdf))
+        this.CommandIndex.Add(new OfficeCommand(S.ExportToPdf, () => this.ExportAsync(OfficeFileFormats.Pdf))
         {
-            Category = "File › Export",
+            Category = Fmt(S.CommandCategory, S.File, S.Export),
             IsAvailable = () => this.ShowFileCommands,
             Keywords = ["pdf", "save as", "print"]
         });
-        this.CommandIndex.Add(new OfficeCommand("Print", this.PrintAsync)
+        this.CommandIndex.Add(new OfficeCommand(S.Print, this.PrintAsync)
         {
-            Category = "File",
+            Category = S.File,
             Shortcut = "Ctrl+P",
             IsAvailable = () => this.ShowFileCommands
         });
@@ -540,7 +600,7 @@ public partial class DocumentEditorView
 
         if (this.editor.Controller is { } controller)
         {
-            this.styleGallery.Styles = WordShell.Styles(controller);
+            this.styleGallery.Styles = WordShell.Styles(controller, S);
             this.styleGallery.SelectedStyleId = controller.CurrentStyleId;
         }
     }
@@ -564,8 +624,8 @@ public partial class DocumentEditorView
         var controller = this.editor.Controller;
         var statistics = controller?.Statistics ?? DocumentStatistics.Empty;
 
-        this.pageItem.Text = WordShell.PageText(statistics);
-        this.wordsItem.Text = WordShell.WordsText(statistics);
+        this.pageItem.Text = WordShell.PageText(statistics, S);
+        this.wordsItem.Text = WordShell.WordsText(statistics, S);
         this.pageItem.IsVisible = this.editor.PageLayout == DocumentPageLayout.Print && !this.ReadMode;
 
         this.syncingShell = true;
@@ -656,7 +716,7 @@ public partial class DocumentEditorView
 
         if (controller is null || comments.Count == 0)
         {
-            var empty = ShellChrome.Text("No comments yet. Select some text and choose New to add one.", 13);
+            var empty = ShellChrome.Text(S.NoComments, 13);
             empty.LineBreakMode = LineBreakMode.WordWrap;
             empty.Opacity = 0.75;
             this.commentsList.Children.Add(empty);
@@ -672,7 +732,7 @@ public partial class DocumentEditorView
     {
         var id = comment.Id;
         var author = ShellChrome.Text(comment.Author, 13, attributes: FontAttributes.Bold);
-        var date = ShellChrome.Text(WordShell.CommentDate(comment, now), 11);
+        var date = ShellChrome.Text(WordShell.CommentDate(comment, now, null, S), 11);
         date.Opacity = 0.7;
 
         var quote = ShellChrome.Text(controller.CommentedText(comment), 12);
@@ -684,7 +744,7 @@ public partial class DocumentEditorView
         var text = ShellChrome.Text(comment.Text, 13);
         text.LineBreakMode = LineBreakMode.WordWrap;
 
-        var delete = ShellChrome.IconButton(Shiny.Controls.Office.Icons.OfficeShellIcon.Close, "Delete comment", () =>
+        var delete = ShellChrome.IconButton(Shiny.Controls.Office.Icons.OfficeShellIcon.Close, S.DeleteThisComment, () =>
         {
             if (this.IsReadOnly || this.ReadMode || this.editor.Controller is not { } c)
                 return;
@@ -901,7 +961,7 @@ public partial class DocumentEditorView
         try
         {
             var document = await WordTemplates.OpenAsync(template, time: ShinyTime.For(this));
-            this.ReplaceDocument(document, template.IsBlank ? "Document1" : template.Name, null);
+            this.ReplaceDocument(document, template.IsBlank ? S.NewDocumentName : template.Name, null);
         }
         catch (Exception ex)
         {
@@ -982,7 +1042,7 @@ public partial class DocumentEditorView
                     break;
                 }
 
-                this.backstage.DocumentInfo = WordShell.DocumentInfo(this.editor.Controller, this.DocumentName, this.DocumentLocation);
+                this.backstage.DocumentInfo = WordShell.DocumentInfo(this.editor.Controller, this.DocumentName, this.DocumentLocation, strings: S);
                 break;
         }
     }

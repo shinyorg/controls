@@ -124,7 +124,7 @@ static class A2UIShinyRenderers
             // sized to its rows (plus the header) so it never scrolls vertically inside the surface
             inline.HeightRequest = (shown.Count + 1) * GridRowHeight + 12;
             more.IsVisible = all.Count > MaxInlineRows;
-            more.Text = $"Show all {all.Count} rows";
+            more.Text = AgentStrings.Format(ctx.Strings.ShowAllRowsFormat, all.Count);
         });
 
         more.Clicked += async (_, _) =>
@@ -134,7 +134,7 @@ static class A2UIShinyRenderers
             SizeColumns(full, specs, all.Take(MaxInlineRows * 4).ToList(), culture);
             full.ItemsSource = all;
             ContentPage? page = null;
-            var close = AgentTheme.LinkButton("Done");
+            var close = AgentTheme.LinkButton(ctx.Strings.DoneText);
             close.HorizontalOptions = LayoutOptions.End;
             page = new ContentPage
             {

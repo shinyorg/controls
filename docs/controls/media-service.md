@@ -73,6 +73,16 @@ the `Title` and `Instructions` your app supplies, already localized.
 A scan modal has **no capture button at all** — not merely hidden. The camera is simply on and streaming
 results, and a shutter would invite a tap with nothing for a still to be the result of.
 
+Every button is a drawn icon, so the chrome's only words are what a screen reader says (and, on Blazor, the
+tooltips). They're English unless the options say otherwise: `CloseText`, `SwitchCameraText`, `TorchText` and
+`FlashText` (MAUI), `TakePhotoText`, `StartRecordingText`, `StopRecordingText`, `RetakeText`, `UsePhotoText`,
+`CapturedPhotoText`, `DoneText`, `LooksText`, `DialogTitleText` (the modal's name when `Title` is null; each kind
+sets its own) and `ResultCountFormat` (`"{0} found"`, the running scan count). Set them once for every modal in
+`ConfigureDefaults` (Blazor) or per call. On Blazor, `MediaServiceOptions.UnnamedCameraFormat` (`"Camera {0}"`)
+names a camera the browser hasn't labelled yet, and the extensions' running captions are static properties:
+`MediaServiceDocumentExtensions.PageCapturedText`, `MediaServiceAiExtensions.WorkingText` / `DocumentText`; on
+MAUI, `MediaServiceFaceExtensions.OneFaceText` / `FaceCountFormat`.
+
 ## Zoom
 
 `Zoom` sets the opening factor, `MaxZoom` caps how far the user can get, and `AllowZoom = false` turns it

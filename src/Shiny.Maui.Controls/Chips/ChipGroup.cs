@@ -288,6 +288,8 @@ public partial class ChipGroup : ContentView
             chip.IsSelected = chip.Item is not null && this.IndexIn(this.selection, chip.Item) >= 0;
             chip.ShowCheck = this.ShowSelectionCheck && this.SelectionMode != ChipSelectionMode.None;
             chip.CanRemove = this.AllowRemove && !this.IsReadOnly;
+            chip.RemoveText = this.RemoveText;
+            chip.SelectedText = this.SelectedText;
 
             chip.ChipBackgroundColor = this.ChipBackgroundColor;
             chip.ChipTextColor = this.ChipTextColor;

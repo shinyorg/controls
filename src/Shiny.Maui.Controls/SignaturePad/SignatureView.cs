@@ -48,7 +48,7 @@ public partial class SignatureView : ContentView
             HorizontalOptions = LayoutOptions.Fill,
             VerticalOptions = LayoutOptions.Fill
         };
-        SemanticProperties.SetDescription(this.surface, "Signature");
+        SemanticProperties.SetDescription(this.surface, this.AriaLabel);
         this.surface.StartInteraction += this.OnStartInteraction;
         this.surface.DragInteraction += this.OnDragInteraction;
         this.surface.EndInteraction += this.OnEndInteraction;
@@ -71,7 +71,7 @@ public partial class SignatureView : ContentView
 
         this.clearButton = new Button
         {
-            Text = "Clear",
+            Text = this.ClearButtonText,
             BackgroundColor = Colors.Transparent,
             HorizontalOptions = LayoutOptions.End,
             VerticalOptions = LayoutOptions.Start,

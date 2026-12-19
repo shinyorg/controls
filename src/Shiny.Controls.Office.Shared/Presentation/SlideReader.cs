@@ -21,6 +21,7 @@ sealed class SlideReader
     readonly SlideMasterPart? master;
     readonly ThemeFonts fonts;
     readonly ThemeColors colors;
+    readonly SlideViewStrings strings;
     int number;
 
     /// <summary>
@@ -30,8 +31,9 @@ sealed class SlideReader
     /// </summary>
     OpenXmlPart owner;
 
-    public SlideReader(SlidePart part, IUnsupportedFeatureSink unsupported)
+    public SlideReader(SlidePart part, IUnsupportedFeatureSink unsupported, SlideViewStrings? strings = null)
     {
+        this.strings = strings ?? new SlideViewStrings();
         this.part = part;
         this.owner = part;
         this.unsupported = unsupported;
@@ -45,8 +47,9 @@ sealed class SlideReader
     }
 
     /// <summary>A reader for a master, or a layout of it, as the Slide Master view shows them.</summary>
-    public SlideReader(SlideMasterPart master, SlideLayoutPart? layout, IUnsupportedFeatureSink unsupported)
+    public SlideReader(SlideMasterPart master, SlideLayoutPart? layout, IUnsupportedFeatureSink unsupported, SlideViewStrings? strings = null)
     {
+        this.strings = strings ?? new SlideViewStrings();
         this.part = null;
         this.owner = (OpenXmlPart?)layout ?? master;
         this.unsupported = unsupported;
@@ -110,7 +113,7 @@ sealed class SlideReader
             OwnBackground = this.layout is null
                 ? this.master?.SlideMaster?.CommonSlideData?.Background is { } m ? this.ReadBackgroundElement(m, this.master) : null
                 : this.layout.SlideLayout?.CommonSlideData?.Background is { } l ? this.ReadBackgroundElement(l, this.layout) : null,
-            Title = this.layout?.SlideLayout?.CommonSlideData?.Name?.Value ?? "Slide Master"
+            Title = this.layout?.SlideLayout?.CommonSlideData?.Name?.Value ?? this.strings.SlideMaster
         };
     }
 
@@ -473,9 +476,9 @@ sealed class SlideReader
 
         var type = placeholder.Type?.Value;
         var prompt = !string.IsNullOrWhiteSpace(custom) ? custom
-            : type == PlaceholderValues.Title || type == PlaceholderValues.CenteredTitle ? "Click to add title"
-            : type == PlaceholderValues.SubTitle ? "Click to add subtitle"
-            : type is null || type == PlaceholderValues.Body || type == PlaceholderValues.Object ? "Click to add text"
+            : type == PlaceholderValues.Title || type == PlaceholderValues.CenteredTitle ? this.strings.ClickToAddTitle
+            : type == PlaceholderValues.SubTitle ? this.strings.ClickToAddSubtitle
+            : type is null || type == PlaceholderValues.Body || type == PlaceholderValues.Object ? this.strings.ClickToAddText
             : null;
 
         if (prompt is null || body.Elements<D.Paragraph>().FirstOrDefault() is not { } first)

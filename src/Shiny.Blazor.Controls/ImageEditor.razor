@@ -14,6 +14,7 @@
                    @bind:event="oninput"
                    @onkeydown="OnTextInputKeyDown"
                    @onblur="CommitTextInput"
+                   placeholder="@Strings.TextPlaceholder"
                    style="left:@(textInputLeft.ToString(Culture))px;top:@(textInputTop.ToString(Culture))px;font-size:@((TextFontSize * textInputScale).ToString(Culture))px;color:@(activeColor);font-family:@(TextFontFamily);" />
         }
     </div>
@@ -31,7 +32,7 @@
             <div class="shiny-imgeditor-bar shiny-imgeditor-bar--crop">
                 <button class="shiny-imgeditor-pill shiny-imgeditor-pill--ghost"
                         @onclick="CancelCrop">@CropCancelText</button>
-                <span class="shiny-imgeditor-hint">Drag the edges to crop</span>
+                <span class="shiny-imgeditor-hint">@Strings.CropHintText</span>
                 <button class="shiny-imgeditor-pill shiny-imgeditor-pill--accent"
                         @onclick="ApplyCrop">@CropApplyText</button>
             </div>
@@ -58,71 +59,71 @@
                 <QuickAccess>
                     @* Undo, redo and reset apply to every tool, so they sit outside the tabs and never
                        move or disappear when the tab does. *@
-                    <RibbonButton Size="RibbonItemSize.Small" Tooltip="Undo" Icon="@ImageEditorIcons.Undo.Value"
+                    <RibbonButton Size="RibbonItemSize.Small" Tooltip="@Strings.UndoText" Icon="@ImageEditorIcons.Undo.Value"
                                   Disabled="@(!canUndo)" Clicked="Undo" />
-                    <RibbonButton Size="RibbonItemSize.Small" Tooltip="Redo" Icon="@ImageEditorIcons.Redo.Value"
+                    <RibbonButton Size="RibbonItemSize.Small" Tooltip="@Strings.RedoText" Icon="@ImageEditorIcons.Redo.Value"
                                   Disabled="@(!canRedo)" Clicked="Redo" />
-                    <RibbonButton Size="RibbonItemSize.Small" Tooltip="Reset" Icon="@ImageEditorIcons.Reset.Value"
+                    <RibbonButton Size="RibbonItemSize.Small" Tooltip="@Strings.ResetText" Icon="@ImageEditorIcons.Reset.Value"
                                   Disabled="@(!canUndo)" Clicked="Reset" />
                 </QuickAccess>
 
                 <ChildContent>
-                <RibbonTab Title="Home" Key="home">
-                    <RibbonGroup Title="Tools" Priority="100">
+                <RibbonTab Title="@Strings.HomeTabText" Key="home">
+                    <RibbonGroup Title="@Strings.ToolsGroupText" Priority="100">
                         @if (AllowZoom)
                         {
-                            <RibbonToggleButton Size="RibbonItemSize.Small" Text="Move" Tooltip="Move"
+                            <RibbonToggleButton Size="RibbonItemSize.Small" Text="@Strings.MoveText" Tooltip="@Strings.MoveText"
                                                 Icon="@ImageEditorIcons.Move.Value"
                                                 Checked="@(currentMode == "none")" Clicked="_ => SelectMoveTool()" />
                         }
                         @if (AllowCrop)
                         {
-                            <RibbonToggleButton Size="RibbonItemSize.Small" Text="Crop" Tooltip="Crop"
+                            <RibbonToggleButton Size="RibbonItemSize.Small" Text="@Strings.CropText" Tooltip="@Strings.CropText"
                                                 Icon="@ImageEditorIcons.Crop.Value"
                                                 Checked="@(currentMode == "crop")" Clicked="_ => ToggleCrop()" />
                         }
                         @if (AllowDraw)
                         {
-                            <RibbonToggleButton Size="RibbonItemSize.Small" Text="Draw" Tooltip="Draw"
+                            <RibbonToggleButton Size="RibbonItemSize.Small" Text="@Strings.DrawText" Tooltip="@Strings.DrawText"
                                                 Icon="@ImageEditorIcons.Draw.Value"
                                                 Checked="@(currentMode == "draw")" Clicked="_ => ToggleDraw()" />
                         }
                         @if (AllowTextAnnotation)
                         {
-                            <RibbonToggleButton Size="RibbonItemSize.Small" Text="Text" Tooltip="Text"
+                            <RibbonToggleButton Size="RibbonItemSize.Small" Text="@Strings.TextToolText" Tooltip="@Strings.TextToolText"
                                                 Icon="@ImageEditorIcons.Text.Value"
                                                 Checked="@(currentMode == "text")" Clicked="_ => ToggleText()" />
                         }
                     </RibbonGroup>
 
-                    <RibbonGroup Title="Shapes" Priority="60">
+                    <RibbonGroup Title="@Strings.ShapesGroupText" Priority="60">
                         @if (AllowLine)
                         {
-                            <RibbonToggleButton Size="RibbonItemSize.Small" Text="Line" Tooltip="Line"
+                            <RibbonToggleButton Size="RibbonItemSize.Small" Text="@Strings.LineText" Tooltip="@Strings.LineText"
                                                 Icon="@ImageEditorIcons.Line.Value"
                                                 Checked="@(currentMode == "line")" Clicked="_ => ToggleLine()" />
                         }
                         @if (AllowArrow)
                         {
-                            <RibbonToggleButton Size="RibbonItemSize.Small" Text="Arrow" Tooltip="Arrow"
+                            <RibbonToggleButton Size="RibbonItemSize.Small" Text="@Strings.ArrowText" Tooltip="@Strings.ArrowText"
                                                 Icon="@ImageEditorIcons.Arrow.Value"
                                                 Checked="@(currentMode == "arrow")" Clicked="_ => ToggleArrow()" />
                         }
                         @if (AllowRectangle)
                         {
-                            <RibbonToggleButton Size="RibbonItemSize.Small" Text="Rectangle" Tooltip="Rectangle"
+                            <RibbonToggleButton Size="RibbonItemSize.Small" Text="@Strings.RectangleText" Tooltip="@Strings.RectangleText"
                                                 Icon="@ImageEditorIcons.Rectangle.Value"
                                                 Checked="@(currentMode == "rect")" Clicked="_ => ToggleRectangle()" />
                         }
                         @if (AllowEllipse)
                         {
-                            <RibbonToggleButton Size="RibbonItemSize.Small" Text="Ellipse" Tooltip="Ellipse"
+                            <RibbonToggleButton Size="RibbonItemSize.Small" Text="@Strings.EllipseText" Tooltip="@Strings.EllipseText"
                                                 Icon="@ImageEditorIcons.Ellipse.Value"
                                                 Checked="@(currentMode == "ellipse")" Clicked="_ => ToggleEllipse()" />
                         }
                         @if (AllowCircle)
                         {
-                            <RibbonToggleButton Size="RibbonItemSize.Small" Text="Circle" Tooltip="Circle"
+                            <RibbonToggleButton Size="RibbonItemSize.Small" Text="@Strings.CircleText" Tooltip="@Strings.CircleText"
                                                 Icon="@ImageEditorIcons.Circle.Value"
                                                 Checked="@(currentMode == "circle")" Clicked="_ => ToggleCircle()" />
                         }
@@ -135,10 +136,10 @@
                            spent more width on chrome than on commands. CanCollapse is off because the
                            host's actions are in here - whatever they are, they are the reason the
                            editor is open, and they must never fold into an overflow button. *@
-                        <RibbonGroup Title="Image" Priority="200" CanCollapse="false">
+                        <RibbonGroup Title="@Strings.ImageGroupText" Priority="200" CanCollapse="false">
                             @if (AllowRotate)
                             {
-                                <RibbonButton Size="RibbonItemSize.Small" Text="Rotate" Tooltip="Rotate"
+                                <RibbonButton Size="RibbonItemSize.Small" Text="@Strings.RotateText" Tooltip="@Strings.RotateText"
                                               Icon="@ImageEditorIcons.Rotate.Value" Clicked="RotateClockwise" />
                             }
                             @if (ToolbarActions != null)
@@ -151,17 +152,17 @@
 
                 @if (AllowZoom && ShowZoomControls)
                 {
-                    <RibbonTab Title="View" Key="view">
-                        <RibbonGroup Title="Zoom">
-                            <RibbonButton Size="RibbonItemSize.Small" Text="Out" Tooltip="Zoom out"
+                    <RibbonTab Title="@Strings.ViewTabText" Key="view">
+                        <RibbonGroup Title="@Strings.ZoomGroupText">
+                            <RibbonButton Size="RibbonItemSize.Small" Text="@Strings.ZoomOutShortText" Tooltip="@Strings.ZoomOutText"
                                           Icon="@ImageEditorIcons.ZoomOut.Value" Clicked="ZoomOut" />
-                            <RibbonButton Size="RibbonItemSize.Small" Text="In" Tooltip="Zoom in"
+                            <RibbonButton Size="RibbonItemSize.Small" Text="@Strings.ZoomInShortText" Tooltip="@Strings.ZoomInText"
                                           Icon="@ImageEditorIcons.ZoomIn.Value" Clicked="ZoomIn" />
-                            <RibbonButton Size="RibbonItemSize.Small" Text="Fit" Tooltip="Fit to view"
+                            <RibbonButton Size="RibbonItemSize.Small" Text="@Strings.FitText" Tooltip="@Strings.FitToViewText"
                                           Icon="@ImageEditorIcons.ZoomFit.Value" Clicked="ZoomToFit" />
                             <RibbonContent>
                                 @* A value, not a command, so it is hosted rather than made a button. *@
-                                <button class="shiny-imgeditor-zoomvalue" @onclick="ZoomToFit" title="Reset zoom">@ZoomText</button>
+                                <button class="shiny-imgeditor-zoomvalue" @onclick="ZoomToFit" title="@Strings.ResetZoomText">@ZoomText</button>
                             </RibbonContent>
                         </RibbonGroup>
                     </RibbonTab>
@@ -172,13 +173,13 @@
                     @* Contextual: the band above the strip is what says these options belong to the
                        tool you just picked rather than to the picture. *@
                     <RibbonTab Key="tool"
-                               Title="@(currentMode == "text" ? "Text" : IsShapeMode ? "Shape" : "Draw")"
-                               ContextTitle="@(currentMode == "text" ? "Text Tools" : IsShapeMode ? "Shape Tools" : "Drawing Tools")">
+                               Title="@(currentMode == "text" ? Strings.TextToolText : IsShapeMode ? Strings.ShapeTabText : Strings.DrawText)"
+                               ContextTitle="@(currentMode == "text" ? Strings.TextToolsText : IsShapeMode ? Strings.ShapeToolsText : Strings.DrawingToolsText)">
 
-                        <RibbonGroup Title="@(IsShapeMode ? "Border" : "Colour")" Priority="100">
+                        <RibbonGroup Title="@(IsShapeMode ? Strings.BorderGroupText : Strings.ColourText)" Priority="100">
                             <RibbonContent>
                                 <input type="color" class="shiny-imgeditor-color" value="@activeColor"
-                                       @onchange="OnColorChanged" title="Colour" />
+                                       @onchange="OnColorChanged" title="@Strings.ColourText" />
                             </RibbonContent>
                             @if ((IsInkMode || IsShapeMode) && ShowStrokeWidthPicker)
                             {
@@ -187,7 +188,7 @@
                                     {
                                         var w = width;
                                         <button class="shiny-imgeditor-weight @(IsSelectedWidth(w) ? "active" : "")"
-                                                @onclick="() => SetStrokeWidthAsync(w)" title="@($"{w}px")">
+                                                @onclick="() => SetStrokeWidthAsync(w)" title="@string.Format(System.Globalization.CultureInfo.CurrentCulture, Strings.StrokeWidthText, w)">
                                             <span style="width:@((6 + w * 1.6).ToString(Culture))px;height:@((6 + w * 1.6).ToString(Culture))px"></span>
                                         </button>
                                     }
@@ -197,17 +198,17 @@
 
                         @if (IsShapeMode && ShowShapeFillPicker)
                         {
-                            <RibbonGroup Title="Fill" Priority="80">
+                            <RibbonGroup Title="@Strings.FillText" Priority="80">
                                 <RibbonContent>
                                     <input type="color" class="shiny-imgeditor-color" value="@shapeFillHex"
-                                           @onchange="OnFillColorChanged" title="Fill colour" />
+                                           @onchange="OnFillColorChanged" title="@Strings.FillColourText" />
                                     <input type="range" class="shiny-imgeditor-range" min="0" max="100" step="1"
                                            value="@FillOpacityPercent" @onchange="OnFillOpacityChanged"
-                                           title="Fill opacity" aria-label="Fill opacity" />
+                                           title="@Strings.FillOpacityText" aria-label="@Strings.FillOpacityText" />
                                 </RibbonContent>
                                 <RibbonToggleButton Size="RibbonItemSize.Small"
-                                                    Text="@(shapeFill == null ? "No fill" : "Fill")"
-                                                    Tooltip="@(shapeFill == null ? "No fill" : "Fill")"
+                                                    Text="@(shapeFill == null ? Strings.NoFillText : Strings.FillText)"
+                                                    Tooltip="@(shapeFill == null ? Strings.NoFillText : Strings.FillText)"
                                                     Icon="@((shapeFill == null ? ImageEditorIcons.NoFill : ImageEditorIcons.Fill).Value)"
                                                     Checked="@(shapeFill != null)" Clicked="_ => ToggleShapeFill()" />
                             </RibbonGroup>
@@ -215,11 +216,11 @@
 
                         @if (currentMode == "text" && ((AllowFontSelection && AvailableFonts != null) || (AllowFontSizeSelection && AvailableFontSizes != null)))
                         {
-                            <RibbonGroup Title="Font" Priority="80">
+                            <RibbonGroup Title="@Strings.FontText" Priority="80">
                                 <RibbonContent>
                                     @if (AllowFontSelection && AvailableFonts != null)
                                     {
-                                        <select class="shiny-imgeditor-select" @onchange="OnFontFamilySelected" title="Font">
+                                        <select class="shiny-imgeditor-select" @onchange="OnFontFamilySelected" title="@Strings.FontText">
                                             @foreach (var font in AvailableFonts)
                                             {
                                                 <option value="@font" selected="@(font == TextFontFamily)" style="font-family:@font">@font</option>
@@ -228,11 +229,11 @@
                                     }
                                     @if (AllowFontSizeSelection && AvailableFontSizes != null)
                                     {
-                                        <select class="shiny-imgeditor-select" @onchange="OnFontSizeSelected" title="Font size">
+                                        <select class="shiny-imgeditor-select" @onchange="OnFontSizeSelected" title="@Strings.FontSizeText">
                                             @foreach (var size in AvailableFontSizes)
                                             {
                                                 <option value="@size.ToString(Culture)"
-                                                        selected="@(System.Math.Abs(size - TextFontSize) < 0.001)">@size pt</option>
+                                                        selected="@(System.Math.Abs(size - TextFontSize) < 0.001)">@string.Format(System.Globalization.CultureInfo.CurrentCulture, Strings.PointsText, size)</option>
                                             }
                                         </select>
                                     }

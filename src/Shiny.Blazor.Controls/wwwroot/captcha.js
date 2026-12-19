@@ -117,7 +117,8 @@ export async function renderRemote(el, dotnetRef, opts) {
             size: resolveSize(opts.size, opts.supportedSizes),
             callback: token => dotnetRef.invokeMethodAsync('OnSolvedFromJs', token || ''),
             'expired-callback': () => dotnetRef.invokeMethodAsync('OnExpiredFromJs'),
-            'error-callback': () => dotnetRef.invokeMethodAsync('OnErrorFromJs', 'The captcha widget reported an error.')
+            // empty: the component shows its own ErrorText, in the page's language
+            'error-callback': () => dotnetRef.invokeMethodAsync('OnErrorFromJs', '')
         };
 
         if (opts.supportsBadge && params.size === 'invisible' && opts.badge)

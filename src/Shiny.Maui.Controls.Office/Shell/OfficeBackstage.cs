@@ -29,7 +29,25 @@ namespace Shiny.Maui.Controls.Office;
 /// </remarks>
 public class OfficeBackstage : ContentView
 {
+    /// <summary>The words this shows. English by default; the editor hosting it passes its own <c>Strings</c>.</summary>
+    public static readonly BindableProperty StringsProperty = BindableProperty.Create(
+        nameof(Strings),
+        typeof(OfficeStrings),
+        typeof(OfficeBackstage),
+        defaultValueCreator: _ => new OfficeStrings(),
+        propertyChanged: (b, _, _) => ((OfficeBackstage)b).ApplyStrings());
+
+    /// <inheritdoc cref="StringsProperty"/>
+    public OfficeStrings Strings
+    {
+        get => (OfficeStrings)this.GetValue(StringsProperty);
+        set => this.SetValue(StringsProperty, value);
+    }
+
     const int HomeTemplateCount = 6;
+
+    /// <summary>Re-applies a piece of fixed text when <see cref="Strings"/> or the app changes.</summary>
+    readonly List<Action> stringAppliers = [];
 
     readonly Grid root;
     readonly VerticalStackLayout railTop;
@@ -77,7 +95,7 @@ public class OfficeBackstage : ContentView
     public static readonly BindableProperty SaveAsFormatsProperty = Prop(nameof(SaveAsFormats), typeof(IReadOnlyList<OfficeFileFormat>), null, b => b.BuildFormats());
     public static readonly BindableProperty ExportFormatsProperty = Prop(nameof(ExportFormats), typeof(IReadOnlyList<OfficeFileFormat>), null, b => b.BuildFormats());
     public static readonly BindableProperty PrintPreviewProperty = Prop(nameof(PrintPreview), typeof(View), null, b => b.ApplyPrintPreview());
-    public static readonly BindableProperty HistoryContentProperty = Prop(nameof(HistoryContent), typeof(View), null, b => b.historyHost.Content = b.HistoryContent ?? ShellChrome.Text("No version history.", 14, ShinyThemeKeys.Color.OnSurfaceVariant));
+    public static readonly BindableProperty HistoryContentProperty = Prop(nameof(HistoryContent), typeof(View), null, b => b.ApplyHistory());
     public static readonly BindableProperty OptionsProperty = Prop(nameof(Options), typeof(OfficeShellOptions), null, b => b.OnOptionsChanged());
 
 
@@ -99,48 +117,50 @@ public class OfficeBackstage : ContentView
         this.headline = ShellChrome.Text(null, 26, attributes: FontAttributes.Bold);
         this.homeTemplates = Tiles();
         this.homeRecents = new VerticalStackLayout { Spacing = 2 };
-        var moreTemplates = ShellChrome.TextButton("More templates", () => this.SelectPage(OfficeBackstagePage.New), OfficeShellIcon.ChevronRight, null, out _);
+        var moreTemplates = ShellChrome.TextButton(string.Empty, () => this.SelectPage(OfficeBackstagePage.New), OfficeShellIcon.ChevronRight, null, out var moreLabel);
+        this.Localize(() => ShellChrome.Relabel(moreTemplates, moreLabel, this.Strings.MoreTemplates));
         moreTemplates.HorizontalOptions = LayoutOptions.End;
-        this.AddPage(OfficeBackstagePage.Home, this.greeting, this.headline, this.homeTemplates, moreTemplates, Heading("Recent"), this.homeRecents);
+        this.AddPage(OfficeBackstagePage.Home, this.greeting, this.headline, this.homeTemplates, moreTemplates, this.Heading(s => s.Recent), this.homeRecents);
 
         this.newTemplates = Tiles();
-        this.AddPage(OfficeBackstagePage.New, Heading("New", 26), this.newTemplates);
+        this.AddPage(OfficeBackstagePage.New, this.Heading(s => s.New, 26), this.newTemplates);
 
-        var browse = ShellChrome.Card(Row(OfficeShellIcon.Open, "Browse", "Open a file from this device"), 14);
+        var browse = ShellChrome.Card(this.Row(OfficeShellIcon.Open, s => s.Browse, s => OfficeStrings.Fill(s.BrowseDescription, this.Noun)), 14);
         browse.HorizontalOptions = LayoutOptions.Start;
         browse.WidthRequest = 320;
         ShellChrome.OnTap(browse, this.Open);
         this.openRecents = new VerticalStackLayout { Spacing = 2 };
-        this.AddPage(OfficeBackstagePage.Open, Heading("Open", 26), browse, Heading("Recent"), this.openRecents);
+        this.AddPage(OfficeBackstagePage.Open, this.Heading(s => s.Open, 26), browse, this.Heading(s => s.Recent), this.openRecents);
 
         this.infoTitle = ShellChrome.Text(null, 16, ShinyThemeKeys.Color.OnSurfaceVariant);
-        var protect = ShellChrome.Card(Row(OfficeShellIcon.Protect, "Protect Document", "Control what types of changes people can make to this document."), 14);
+        var protect = ShellChrome.Card(this.Row(OfficeShellIcon.Protect, s => OfficeStrings.Fill(s.ProtectTitle, s.TitleNounFor(this.EffectiveApp)), s => OfficeStrings.Fill(s.ProtectDescription, this.Noun)), 14);
         ShellChrome.OnTap(protect, () => this.ProtectRequested?.Invoke(this, EventArgs.Empty));
-        var inspect = ShellChrome.Card(Row(OfficeShellIcon.Inspect, "Inspect Document", "Check the document for hidden properties or personal information."), 14);
+        var inspect = ShellChrome.Card(this.Row(OfficeShellIcon.Inspect, s => OfficeStrings.Fill(s.InspectTitle, s.TitleNounFor(this.EffectiveApp)), s => s.InspectDescription), 14);
         ShellChrome.OnTap(inspect, () => this.InspectRequested?.Invoke(this, EventArgs.Empty));
         var actions = new VerticalStackLayout { Spacing = 10 };
         actions.Children.Add(protect);
         actions.Children.Add(inspect);
         this.infoProperties = new VerticalStackLayout { Spacing = 6 };
         var props = new VerticalStackLayout { Spacing = 8 };
-        props.Children.Add(Heading("Properties"));
+        props.Children.Add(this.Heading(s => s.Properties));
         props.Children.Add(this.infoProperties);
         var infoGrid = new Grid { ColumnDefinitions = { new(GridLength.Star), new(new GridLength(280)) }, ColumnSpacing = 24 };
         infoGrid.Add(actions, 0);
         infoGrid.Add(props, 1);
-        this.AddPage(OfficeBackstagePage.Info, Heading("Info", 26), this.infoTitle, infoGrid);
+        this.AddPage(OfficeBackstagePage.Info, this.Heading(s => s.Info, 26), this.infoTitle, infoGrid);
 
         this.saveAsFormats = new VerticalStackLayout { Spacing = 8 };
-        this.AddPage(OfficeBackstagePage.SaveAs, Heading("Save As", 26), this.saveAsFormats);
+        this.AddPage(OfficeBackstagePage.SaveAs, this.Heading(s => s.SaveAs, 26), this.saveAsFormats);
 
         this.exportFormats = new VerticalStackLayout { Spacing = 8 };
-        this.AddPage(OfficeBackstagePage.Export, Heading("Export", 26), this.exportFormats);
+        this.AddPage(OfficeBackstagePage.Export, this.Heading(s => s.Export, 26), this.exportFormats);
 
-        var printButton = ShellChrome.Card(Row(OfficeShellIcon.Print, "Print", "Send the document to a printer"), 14);
+        var printButton = ShellChrome.Card(this.Row(OfficeShellIcon.Print, s => s.Print, s => OfficeStrings.Fill(s.PrintDescription, this.Noun)), 14);
         printButton.WidthRequest = 240;
         printButton.VerticalOptions = LayoutOptions.Start;
         ShellChrome.OnTap(printButton, this.Print);
-        this.printPlaceholder = ShellChrome.Text("No preview available", 14, ShinyThemeKeys.Color.OnSurfaceVariant);
+        this.printPlaceholder = ShellChrome.Text(null, 14, ShinyThemeKeys.Color.OnSurfaceVariant);
+        this.Localize(() => this.printPlaceholder.Text = this.Strings.NoPreview);
         this.printPlaceholder.HorizontalOptions = LayoutOptions.Center;
         this.printPreviewHost = new ContentView { MinimumHeightRequest = 400 };
         var previewFrame = new Grid();
@@ -150,15 +170,16 @@ public class OfficeBackstage : ContentView
         var printGrid = new Grid { ColumnDefinitions = { new(GridLength.Auto), new(GridLength.Star) }, ColumnSpacing = 24 };
         printGrid.Add(printButton, 0);
         printGrid.Add(previewFrame, 1);
-        this.AddPage(OfficeBackstagePage.Print, Heading("Print", 26), printGrid);
+        this.AddPage(OfficeBackstagePage.Print, this.Heading(s => s.Print, 26), printGrid);
 
-        this.historyHost = new ContentView { Content = ShellChrome.Text("No version history.", 14, ShinyThemeKeys.Color.OnSurfaceVariant) };
-        this.AddPage(OfficeBackstagePage.History, Heading("History", 26), this.historyHost);
+        this.historyHost = new ContentView();
+        this.ApplyHistory();
+        this.AddPage(OfficeBackstagePage.History, this.Heading(s => s.History, 26), this.historyHost);
 
-        this.optionsName = new Entry { Placeholder = "Your name", WidthRequest = 280, HorizontalOptions = LayoutOptions.Start };
+        this.optionsName = new Entry { WidthRequest = 280, HorizontalOptions = LayoutOptions.Start };
         this.optionsName.SetDynamicResource(Entry.TextColorProperty, ShinyThemeKeys.Color.OnSurface);
         this.optionsName.TextChanged += (_, e) => this.EditOptions(o => o.UserName = e.NewTextValue);
-        this.optionsInitials = new Entry { Placeholder = "Initials", WidthRequest = 100, MaxLength = 4, HorizontalOptions = LayoutOptions.Start };
+        this.optionsInitials = new Entry { WidthRequest = 100, MaxLength = 4, HorizontalOptions = LayoutOptions.Start };
         this.optionsInitials.SetDynamicResource(Entry.TextColorProperty, ShinyThemeKeys.Color.OnSurface);
         this.optionsInitials.TextChanged += (_, e) => this.EditOptions(o => o.Initials = string.IsNullOrWhiteSpace(e.NewTextValue) ? null : e.NewTextValue);
         var themeRow = new HorizontalStackLayout { Spacing = 12 };
@@ -166,7 +187,8 @@ public class OfficeBackstage : ContentView
         foreach (var choice in new[] { OfficeThemeChoice.System, OfficeThemeChoice.Light, OfficeThemeChoice.Dark })
         {
             var c = choice;
-            var radio = new RadioButton { Content = choice == OfficeThemeChoice.System ? "Use system setting" : choice.ToString(), GroupName = group };
+            var radio = new RadioButton { GroupName = group };
+            this.Localize(() => radio.Content = c switch { OfficeThemeChoice.System => this.Strings.UseSystemSetting, OfficeThemeChoice.Dark => this.Strings.DarkTheme, _ => this.Strings.LightTheme });
             radio.SetDynamicResource(RadioButton.TextColorProperty, ShinyThemeKeys.Color.OnSurface);
             radio.CheckedChanged += (_, e) => { if (e.Value) this.EditOptions(o => o.Theme = c); };
             this.themeRadios.Add((choice, radio));
@@ -176,13 +198,18 @@ public class OfficeBackstage : ContentView
         this.optionsAutoSave.Toggled += (_, e) => this.EditOptions(o => o.AutoSave = e.Value);
         var autoSaveRow = new HorizontalStackLayout { Spacing = 8 };
         autoSaveRow.Children.Add(this.optionsAutoSave);
-        autoSaveRow.Children.Add(ShellChrome.Text("AutoSave files by default"));
-        this.AddPage(OfficeBackstagePage.Options, Heading("Options", 26),
-            Heading("Personalize your copy of Office"),
-            ShellChrome.Text("User name", 12, ShinyThemeKeys.Color.OnSurfaceVariant), this.optionsName,
-            ShellChrome.Text("Initials", 12, ShinyThemeKeys.Color.OnSurfaceVariant), this.optionsInitials,
-            Heading("Office Theme"), themeRow,
-            Heading("Save"), autoSaveRow);
+        autoSaveRow.Children.Add(this.Caption(s => s.AutoSaveByDefault, 13, ShinyThemeKeys.Color.OnSurface));
+        this.Localize(() =>
+        {
+            this.optionsName.Placeholder = this.Strings.YourName;
+            this.optionsInitials.Placeholder = this.Strings.Initials;
+        });
+        this.AddPage(OfficeBackstagePage.Options, this.Heading(s => s.Options, 26),
+            this.Heading(s => s.PersonalizeOffice),
+            this.Caption(s => s.UserName), this.optionsName,
+            this.Caption(s => s.Initials), this.optionsInitials,
+            this.Heading(s => s.OfficeTheme), themeRow,
+            this.Heading(s => s.Save), autoSaveRow);
 
         var pageStack = new Grid();
         foreach (var page in this.pages.Values)
@@ -333,9 +360,9 @@ public class OfficeBackstage : ContentView
         this.railLabels.Clear();
         this.railIcons.Clear();
 
-        this.railTop.Children.Add(this.RailButton(OfficeShellIcon.Back, "Back", this.Close, out _, out _));
+        this.railTop.Children.Add(this.RailButton(OfficeShellIcon.Back, this.Strings.Back, this.Close, out _, out _));
 
-        foreach (var entry in OfficeBackstageText.Entries(this.ShowHistory))
+        foreach (var entry in OfficeBackstageText.Entries(this.ShowHistory, this.Strings))
         {
             var e = entry;
             var view = this.RailButton(entry.Icon, entry.Text, () => this.SelectPage(e.Page), out var label, out var icon);
@@ -379,8 +406,13 @@ public class OfficeBackstage : ContentView
         foreach (var icon in this.railIcons)
             icon.Color = ink;
 
-        this.headline.Text = OfficeBackstageText.Headline(this.EffectiveApp);
-        this.greeting.Text = OfficeBackstageText.Greeting(ShinyTime.For(this).LocalNow());
+        this.headline.Text = this.Strings.HeadlineFor(this.EffectiveApp);
+        this.greeting.Text = this.Strings.GreetingFor(ShinyTime.For(this).LocalNow());
+        foreach (var apply in this.stringAppliers)
+            apply();
+
+        this.ApplyHistory();
+        this.BuildInfo();
         this.ApplyPage();
         this.BuildFormats();
         this.OnTemplatesChanged();
@@ -406,7 +438,7 @@ public class OfficeBackstage : ContentView
         this.IsVisible = this.IsOpen;
 
         if (this.IsOpen)
-            this.greeting.Text = OfficeBackstageText.Greeting(ShinyTime.For(this).LocalNow());
+            this.greeting.Text = this.Strings.GreetingFor(ShinyTime.For(this).LocalNow());
         else
             this.Closed?.Invoke(this, EventArgs.Empty);
     }
@@ -429,7 +461,7 @@ public class OfficeBackstage : ContentView
         if (this.homeTemplates is null)
             return;
 
-        var all = OfficeBackstageText.WithBlank(this.EffectiveApp, this.Templates);
+        var all = OfficeBackstageText.WithBlank(this.EffectiveApp, this.Templates, this.Strings);
         this.homeTemplates.Children.Clear();
         this.newTemplates.Children.Clear();
 
@@ -529,8 +561,8 @@ public class OfficeBackstage : ContentView
         var files = OfficeBackstageText.Order(this.RecentFiles);
         if (files.Count == 0)
         {
-            this.homeRecents.Children.Add(ShellChrome.Text("No recent files.", 13, ShinyThemeKeys.Color.OnSurfaceVariant));
-            this.openRecents.Children.Add(ShellChrome.Text("No recent files.", 13, ShinyThemeKeys.Color.OnSurfaceVariant));
+            this.homeRecents.Children.Add(ShellChrome.Text(this.Strings.NoRecentFiles, 13, ShinyThemeKeys.Color.OnSurfaceVariant));
+            this.openRecents.Children.Add(ShellChrome.Text(this.Strings.NoRecentFiles, 13, ShinyThemeKeys.Color.OnSurfaceVariant));
             return;
         }
 
@@ -552,7 +584,7 @@ public class OfficeBackstage : ContentView
         if (!string.IsNullOrWhiteSpace(file.Location))
             texts.Children.Add(ShellChrome.Text(file.Location, 11, ShinyThemeKeys.Color.OnSurfaceVariant));
 
-        var when = ShellChrome.Text(OfficeBackstageText.Relative(file.LastOpened, ShinyTime.For(this).GetLocalNow()), 12, ShinyThemeKeys.Color.OnSurfaceVariant);
+        var when = ShellChrome.Text(OfficeBackstageText.Relative(file.LastOpened, ShinyTime.For(this).GetLocalNow(), strings: this.Strings), 12, ShinyThemeKeys.Color.OnSurfaceVariant);
 
         var grid = new Grid { ColumnDefinitions = { new(GridLength.Auto), new(GridLength.Star), new(GridLength.Auto) }, ColumnSpacing = 12, Padding = new Thickness(10, 6) };
         grid.Add(icon, 0);
@@ -570,13 +602,13 @@ public class OfficeBackstage : ContentView
         if (this.infoProperties is null)
             return;
 
-        this.infoTitle.Text = this.DocumentName ?? this.DocumentInfo?.Title ?? OfficeAppInfo.For(this.EffectiveApp).DefaultDocumentName;
+        this.infoTitle.Text = this.DocumentName ?? this.DocumentInfo?.Title ?? this.Strings.DefaultDocumentNameFor(this.EffectiveApp);
         this.infoProperties.Children.Clear();
 
-        var properties = this.DocumentInfo?.Properties() ?? [];
+        var properties = this.DocumentInfo?.Properties(strings: this.Strings) ?? [];
         if (properties.Count == 0)
         {
-            this.infoProperties.Children.Add(ShellChrome.Text("No properties.", 13, ShinyThemeKeys.Color.OnSurfaceVariant));
+            this.infoProperties.Children.Add(ShellChrome.Text(this.Strings.NoProperties, 13, ShinyThemeKeys.Color.OnSurfaceVariant));
             return;
         }
 
@@ -598,16 +630,17 @@ public class OfficeBackstage : ContentView
             return;
 
         var info = OfficeAppInfo.For(this.EffectiveApp);
+        var strings = this.Strings;
         Fill(this.saveAsFormats, this.SaveAsFormats ?? info.SaveAsFormats, this.ChooseSaveAs);
         Fill(this.exportFormats, this.ExportFormats ?? info.ExportFormats, this.ChooseExport);
 
-        static void Fill(VerticalStackLayout host, IReadOnlyList<OfficeFileFormat> formats, Action<OfficeFileFormat> choose)
+        void Fill(VerticalStackLayout host, IReadOnlyList<OfficeFileFormat> formats, Action<OfficeFileFormat> choose)
         {
             host.Children.Clear();
             foreach (var format in formats)
             {
                 var f = format;
-                var card = ShellChrome.Card(Row(format.IsNative ? OfficeShellIcon.Save : OfficeShellIcon.Export, $"{format.Name} ({format.Extension})", format.Description), 12);
+                var card = ShellChrome.Card(Row(format.IsNative ? OfficeShellIcon.Save : OfficeShellIcon.Export, $"{strings.FileFormatNameFor(format)} ({format.Extension})", strings.FileFormatDescriptionFor(format)), 12);
                 card.WidthRequest = 460;
                 card.HorizontalOptions = LayoutOptions.Start;
                 ShellChrome.OnTap(card, () => choose(f));
@@ -685,7 +718,77 @@ public class OfficeBackstage : ContentView
     }
 
 
-    static Label Heading(string text, double size = 16) => ShellChrome.Text(text, size, attributes: FontAttributes.Bold);
+    /// <summary>Runs <paramref name="apply"/> now and again whenever <see cref="Strings"/> or the app changes.</summary>
+    void Localize(Action apply)
+    {
+        this.stringAppliers.Add(apply);
+        apply();
+    }
+
+
+    /// <summary>"document", "workbook" — the app's noun inside the backstage's sentences.</summary>
+    string Noun => this.Strings.DocumentNounFor(this.EffectiveApp);
+
+
+    void ApplyStrings()
+    {
+        if (this.root is null)
+            return;
+
+        this.BuildRail();
+        this.OnTemplatesChanged();
+        this.OnRecentsChanged();
+    }
+
+
+    void ApplyHistory()
+    {
+        if (this.historyHost is null)
+            return;
+
+        this.historyHost.Content = this.HistoryContent ?? ShellChrome.Text(OfficeStrings.Fill(this.Strings.NoHistory, this.Noun), 14, ShinyThemeKeys.Color.OnSurfaceVariant);
+    }
+
+
+    Label Heading(Func<OfficeStrings, string> text, double size = 16)
+    {
+        var label = ShellChrome.Text(null, size, attributes: FontAttributes.Bold);
+        this.Localize(() => label.Text = text(this.Strings));
+        return label;
+    }
+
+
+    Label Caption(Func<OfficeStrings, string> text, double size = 12, string colorKey = ShinyThemeKeys.Color.OnSurfaceVariant)
+    {
+        var label = ShellChrome.Text(null, size, colorKey);
+        this.Localize(() => label.Text = text(this.Strings));
+        return label;
+    }
+
+
+    View Row(OfficeShellIcon icon, Func<OfficeStrings, string> title, Func<OfficeStrings, string> description)
+    {
+        // Both labels always exist here (the static Row drops an empty description), so the
+        // localized text can be written into them whenever the strings change.
+        var titleLabel = ShellChrome.Text(null, 14, attributes: FontAttributes.Bold);
+        var descriptionLabel = ShellChrome.Text(null, 12, ShinyThemeKeys.Color.OnSurfaceVariant);
+        descriptionLabel.LineBreakMode = LineBreakMode.WordWrap;
+        this.Localize(() =>
+        {
+            titleLabel.Text = title(this.Strings);
+            descriptionLabel.Text = description(this.Strings);
+        });
+
+        var glyph = new OfficeShellIconView { Icon = icon, WidthRequest = 28, HeightRequest = 28, VerticalOptions = LayoutOptions.Start };
+        var texts = new VerticalStackLayout { Spacing = 2 };
+        texts.Children.Add(titleLabel);
+        texts.Children.Add(descriptionLabel);
+
+        var grid = new Grid { ColumnDefinitions = { new(GridLength.Auto), new(GridLength.Star) }, ColumnSpacing = 12 };
+        grid.Add(glyph, 0);
+        grid.Add(texts, 1);
+        return grid;
+    }
 
 
     static View Row(OfficeShellIcon icon, string title, string? description)

@@ -38,10 +38,10 @@ static unsafe class NotchWindowPlatform
     public static NotchGeometry GetGeometry(string? displayId) => NotchGeometry.None;
 
     /// <summary>Every monitor, the primary first, by device name (<c>\\.\DISPLAY1</c>) and the monitor's own name.</summary>
-    public static IReadOnlyList<NotchDisplay> GetDisplays()
+    public static IReadOnlyList<NotchDisplay> GetDisplays(string unnamedText)
     {
         var displays = Monitors()
-            .Select((m, i) => new NotchDisplay(m.Device, MonitorName(m.Device, i), m.IsPrimary, Size.Zero))
+            .Select((m, i) => new NotchDisplay(m.Device, MonitorName(m.Device, i, unnamedText), m.IsPrimary, Size.Zero))
             .OrderByDescending(d => d.IsPrimary)
             .ToList();
         return displays;
@@ -367,12 +367,12 @@ static unsafe class NotchWindowPlatform
         return 1;
     }
 
-    /// <summary>The monitor's own name ("DELL U2720Q"), or "Display n" when Windows only knows it as generic.</summary>
-    static string MonitorName(string device, int index)
+    /// <summary>The monitor's own name ("DELL U2720Q"), or <see cref="NotchWindowOptions.UnnamedDisplayText"/> ("Display n") when Windows only knows it as generic.</summary>
+    static string MonitorName(string device, int index, string unnamedText)
     {
         var info = new NotchInterop.DISPLAY_DEVICE { cb = (uint)sizeof(NotchInterop.DISPLAY_DEVICE) };
         var name = NotchInterop.EnumDisplayDevices(device, 0, ref info, 0) ? new string(info.DeviceString).TrimEnd('\0') : "";
-        return string.IsNullOrWhiteSpace(name) ? $"Display {index + 1}" : name;
+        return string.IsNullOrWhiteSpace(name) ? string.Format(System.Globalization.CultureInfo.CurrentCulture, unnamedText, index + 1) : name;
     }
 
     internal static AppWindow? GetAppWindow(WinUIWindow window, IntPtr hwnd)

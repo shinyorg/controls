@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Text.Json.Nodes;
 using Microsoft.AspNetCore.Components;
+using Shiny.Controls.AgentUI;
 using Shiny.Controls.AgentUI.A2UI;
 
 namespace Shiny.Blazor.Controls.Agents;
@@ -45,6 +46,9 @@ public sealed class A2UIRenderContext
 
     /// <summary>True for the surface's root component (an outermost Card honours <see cref="A2UISurfaceView.ShowBorder"/>).</summary>
     public bool IsRoot => Parent is null;
+
+    /// <summary>The words renderers put on screen themselves (the view's <see cref="A2UISurfaceView.Strings"/>).</summary>
+    public AgentStrings Strings => View.Strings;
 
     /// <summary>The culture numbers and dates are shown in (the surface host's culture).</summary>
     public CultureInfo Culture => Scope.Surface.Host.Culture;

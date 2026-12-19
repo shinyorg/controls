@@ -68,7 +68,7 @@
                                     @if (row.HasChildren)
                                     {
                                         <button type="button" class="shiny-gantt-chevron"
-                                                aria-label="@(row.IsExpanded ? "Collapse" : "Expand") @task.Name"
+                                                aria-label="@string.Format(this.EffectiveCulture, row.IsExpanded ? this.Strings.CollapseText : this.Strings.ExpandText, task.Name)"
                                                 aria-expanded="@(row.IsExpanded ? "true" : "false")"
                                                 @onclick="() => this.ToggleExpand(task)"
                                                 @onclick:stopPropagation="true">@(row.IsExpanded ? "▾" : "▸")</button>
@@ -84,7 +84,7 @@
                                 }
                                 else
                                 {
-                                    <span class="shiny-gantt-celltext">@column.TextFor(task, this.EffectiveCulture)</span>
+                                    <span class="shiny-gantt-celltext">@column.TextFor(task, this.EffectiveCulture, this.Strings)</span>
                                 }
                             </div>
                         }
@@ -212,7 +212,7 @@
                     {
                         <div class="shiny-gantt-deadline @(task.IsOverdue ? "is-missed" : "")"
                              style="left:@(Css(this.XOf(deadline) - 6))px;top:@(Css(visual.Rect.CenterY - 6))px"
-                             title="Deadline @deadline.ToString("d", this.EffectiveCulture)"></div>
+                             title="@string.Format(this.EffectiveCulture, this.Strings.DeadlineText, deadline.ToString("d", this.EffectiveCulture))"></div>
                     }
 
                     @if (this.BarLabel is GanttBarLabel.Right or GanttBarLabel.Left ||

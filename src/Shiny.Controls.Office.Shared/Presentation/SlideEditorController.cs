@@ -75,6 +75,23 @@ public sealed partial class SlideEditorController : SlideController
             this, deck, static (c, e) => c.OnSlidesChanged(e.Focus), static (d, h) => d.SlidesChanged -= h);
     }
 
+    SlideEditorStrings strings = new();
+
+    /// <summary>
+    /// The words the editor writes and its views show — master page names, a new section's, chart's or
+    /// placeholder's text. Setting it also hands the deck the words it reads placeholders with.
+    /// </summary>
+    public SlideEditorStrings Strings
+    {
+        get => this.strings;
+        set
+        {
+            this.strings = value ?? new SlideEditorStrings();
+            this.deck.Strings = this.strings;
+            this.RaiseChanged();
+        }
+    }
+
     /// <summary>
     /// The clock date fields (Insert ▸ Date &amp; Time, Header &amp; Footer) are stamped from.
     /// </summary>

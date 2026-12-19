@@ -170,7 +170,7 @@ public partial class TextEntry : IDisposable
             var color = CurrentBorderColor;
             var thickness = IsFocused ? FocusedBorderThickness : BorderThickness;
             var width = thickness >= 0
-                ? $"{thickness}px"
+                ? FormattableString.Invariant($"{thickness}px")
                 : IsFocused ? "var(--shiny-border-medium, 2px)" : "var(--shiny-border-thin, 1px)";
             return $"border: {width} solid {color};"
                 + StyleDefaults.Override("border-radius", CornerRadius, DefaultCornerRadius)
@@ -194,7 +194,7 @@ public partial class TextEntry : IDisposable
     }
 
     string InputStyle
-        => $"font-size: {(FontSize >= 0 ? $"{FontSize}px" : "calc(15px * var(--shiny-type-scale, 1))")};"
+        => $"font-size: {(FontSize >= 0 ? FormattableString.Invariant($"{FontSize}px") : "calc(15px * var(--shiny-type-scale, 1))")};"
          + StyleDefaults.Override(" font-family", FontFamily, DefaultFontFamily)
          + $" color: {TextColorValue};";
 

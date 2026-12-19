@@ -95,6 +95,28 @@ public partial class DocumentEditor : ContentView, IDisposable
         this.FollowAppTheme(static v => v.Invalidate());
     }
 
+    /// <summary>
+    /// The words the editor shows (its spelling menu) and writes into the document (a page number's
+    /// "Page 1 of 3", a table of contents' heading). English by default.
+    /// </summary>
+    public static readonly BindableProperty StringsProperty = BindableProperty.Create(
+        nameof(Strings),
+        typeof(DocumentEditorStrings),
+        typeof(DocumentEditor),
+        defaultValueCreator: _ => new DocumentEditorStrings(),
+        propertyChanged: (b, _, value) =>
+        {
+            if (((DocumentEditor)b).controller is { } controller)
+                controller.Strings = (DocumentEditorStrings)value;
+        });
+
+    /// <inheritdoc cref="StringsProperty"/>
+    public DocumentEditorStrings Strings
+    {
+        get => (DocumentEditorStrings)this.GetValue(StringsProperty);
+        set => this.SetValue(StringsProperty, value);
+    }
+
     public static readonly BindableProperty DocumentProperty = BindableProperty.Create(
         nameof(Document),
         typeof(WordDocument),
@@ -265,7 +287,8 @@ public partial class DocumentEditor : ContentView, IDisposable
             Zoom = this.Zoom,
             PageLayout = this.PageLayout,
             IsSpellCheckEnabled = this.IsSpellCheckEnabled,
-            Time = ShinyTime.For(this)
+            Time = ShinyTime.For(this),
+            Strings = this.Strings
         };
         this.controller.Changed += this.OnControllerChanged;
         this.controller.LinkActivated += this.OnLinkActivated;
@@ -734,7 +757,7 @@ public partial class DocumentEditor : ContentView, IDisposable
         {
             var empty = new Label
             {
-                Text = "No suggestions",
+                Text = this.Strings.NoSuggestions,
                 FontSize = 13,
                 FontAttributes = FontAttributes.Italic,
                 Opacity = 0.6,
@@ -762,8 +785,8 @@ public partial class DocumentEditor : ContentView, IDisposable
         // BoxView.Color, not Background: on macOS AppKit a solid Background renders transparent.
         separator.SetDynamicResource(BoxView.ColorProperty, ShinyThemeKeys.Color.OutlineVariant);
         items.Add(separator);
-        items.Add(MenuItem("Ignore", () => { this.controller?.IgnoreSpelling(word); this.CloseSpellingMenu(); }, secondary: true));
-        items.Add(MenuItem("Add to dictionary", () => { this.controller?.LearnSpelling(word); this.CloseSpellingMenu(); }, secondary: true));
+        items.Add(MenuItem(this.Strings.Ignore, () => { this.controller?.IgnoreSpelling(word); this.CloseSpellingMenu(); }, secondary: true));
+        items.Add(MenuItem(this.Strings.AddToDictionary, () => { this.controller?.LearnSpelling(word); this.CloseSpellingMenu(); }, secondary: true));
 
         // Stroke is a Brush, so it takes the brush twin of the token. A colour token on the brush itself
         // never resolves - the brush is not in the tree - and left the menu outlined in grey.

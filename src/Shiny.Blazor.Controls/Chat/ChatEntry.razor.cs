@@ -33,6 +33,9 @@ public partial class ChatEntry : IAsyncDisposable
     [Parameter] public string Placeholder { get; set; } = "Type a message...";
     [Parameter] public string SendButtonText { get; set; } = "Send";
 
+    /// <summary>The formatting buttons' tooltips, the words they insert, the attach tooltip and the link prompts. English by default.</summary>
+    [Parameter] public ChatStrings Strings { get; set; } = new();
+
     /// <summary>When false the entry, attach and send controls are all disabled.</summary>
     [Parameter] public bool IsEnabled { get; set; } = true;
 
@@ -154,7 +157,7 @@ public partial class ChatEntry : IAsyncDisposable
         if (module is null)
             return;
 
-        Text = await module.InvokeAsync<string>("insertLink", inputEl);
+        Text = await module.InvokeAsync<string>("insertLink", inputEl, Strings.LinkUrlText, Strings.LinkDisplayText);
         await TextChanged.InvokeAsync(Text);
         await module.InvokeVoidAsync("autoGrow", inputEl, MaxRows);
     }

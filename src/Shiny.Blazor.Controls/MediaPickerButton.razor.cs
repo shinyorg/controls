@@ -73,6 +73,30 @@ public partial class MediaPickerButton : IAsyncDisposable
     /// <summary>The button that dismisses the Gallery / Camera menu without picking. Default "Cancel".</summary>
     [Parameter] public string CancelActionText { get; set; } = "Cancel";
 
+    /// <summary>What the empty state says when there are no photos and no <see cref="NoImagesTemplate"/>. English unless the app passes its own.</summary>
+    [Parameter] public string NoPhotosText { get; set; } = "No photos yet";
+
+    /// <summary>Tooltip and screen-reader name of a photo's remove (✕) button. English unless the app passes its own.</summary>
+    [Parameter] public string RemoveText { get; set; } = "Remove photo";
+
+    /// <summary>Tooltip and screen-reader name of the viewer's previous-photo button. English unless the app passes its own.</summary>
+    [Parameter] public string PreviousText { get; set; } = "Previous photo";
+
+    /// <summary>Tooltip and screen-reader name of the viewer's next-photo button. English unless the app passes its own.</summary>
+    [Parameter] public string NextText { get; set; } = "Next photo";
+
+    /// <summary>The viewer's position label, <c>{0}</c> the photo's number and <c>{1}</c> the count.</summary>
+    [Parameter] public string PositionText { get; set; } = "{0} / {1}";
+
+    /// <summary>The viewer's edit button, after its ✎. English unless the app passes its own.</summary>
+    [Parameter] public string EditText { get; set; } = "Edit";
+
+    /// <summary>The editor's save button, after its ✓. English unless the app passes its own.</summary>
+    [Parameter] public string SaveText { get; set; } = "Save";
+
+    /// <summary>The editor's cancel button, after its ✕. English unless the app passes its own.</summary>
+    [Parameter] public string EditorCancelText { get; set; } = "Cancel";
+
     /// <summary>
     /// Where each photo is posted as multipart form data, by the browser itself. Set it and the bytes
     /// never enter .NET at all — which is what a Blazor Server app wants, since a photo carried over

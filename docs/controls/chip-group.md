@@ -41,6 +41,8 @@ A button group's `SelectedIndex` is the right shape for `Day / Week / Month` and
 | `MaxSelectionCount` | `int` | `0` | Cap in multiple mode, or 0 for no limit |
 | `ShowSelectionCheck` | `bool` | `true` | A selected chip draws a leading check |
 | `AllowRemove` | `bool` | `false` | Every chip carries a ✕ |
+| `RemoveText` | `string` | `"Remove {0}"` | The ✕'s accessible name; `{0}` is the chip's text |
+| `SelectedText` | `string` | `"Selected"` | MAUI: the hint a screen reader gives a selected chip |
 | `IsReadOnly` / `ReadOnly` | `bool` | `false` | Chips stay crisp, selection and removal are blocked |
 | `Wrap` | `bool` | `true` | Chips flow onto as many lines as they need |
 | `ItemTemplate` / `ChipContent` | `DataTemplate` / `RenderFragment<TItem>` | `null` | Replaces a chip's label |

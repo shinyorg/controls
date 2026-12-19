@@ -10,7 +10,7 @@
         @this.HeaderContent
         @if (this.ShowClose)
         {
-            <button type="button" class="office-pane__close" title="Close" aria-label="Close" @onclick="this.CloseAsync">
+            <button type="button" class="office-pane__close" title="@this.Strings.Close" aria-label="@this.Strings.Close" @onclick="this.CloseAsync">
                 <OfficeShellGlyph Icon="OfficeShellIcon.Close" Size="14" />
             </button>
         }
@@ -19,6 +19,9 @@
 </section>
 
 @code {
+    /// <summary>The words this shows. English by default; the editor hosting it passes its own <c>Strings</c>.</summary>
+    [Parameter] public OfficeStrings Strings { get; set; } = new();
+
     [CascadingParameter] public OfficeShell? Shell { get; set; }
 
     [Parameter] public string? Title { get; set; }

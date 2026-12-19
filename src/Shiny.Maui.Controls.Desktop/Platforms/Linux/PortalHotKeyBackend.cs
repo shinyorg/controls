@@ -34,7 +34,7 @@ sealed unsafe class PortalHotKeyBackend : ILinuxHotKeyBackend, IDisposable
     readonly IntPtr connection;
     string sessionHandle = String.Empty;
     readonly Dictionary<string, Action> handlers = new();
-    readonly List<(string Id, string Trigger)> bound = new();
+    readonly List<(string Id, string Trigger, string Description)> bound = new();
     readonly object gate = new();
 
     uint activatedSubscription;
@@ -97,7 +97,7 @@ sealed unsafe class PortalHotKeyBackend : ILinuxHotKeyBackend, IDisposable
         }
     }
 
-    public IDisposable? Register(TrayAccelerator accelerator, Action pressed)
+    public IDisposable? Register(TrayAccelerator accelerator, Action pressed, string description)
     {
         var trigger = BuildTrigger(accelerator);
         if (trigger == null)
@@ -108,7 +108,7 @@ sealed unsafe class PortalHotKeyBackend : ILinuxHotKeyBackend, IDisposable
         lock (this.gate)
         {
             this.handlers[id] = pressed;
-            this.bound.Add((id, trigger));
+            this.bound.Add((id, trigger, description));
         }
 
         if (!this.BindShortcuts())
@@ -163,7 +163,7 @@ sealed unsafe class PortalHotKeyBackend : ILinuxHotKeyBackend, IDisposable
 
     bool BindShortcuts()
     {
-        (string Id, string Trigger)[] shortcuts;
+        (string Id, string Trigger, string Description)[] shortcuts;
         lock (this.gate)
             shortcuts = this.bound.ToArray();
 
@@ -171,10 +171,10 @@ sealed unsafe class PortalHotKeyBackend : ILinuxHotKeyBackend, IDisposable
         var builder = GioInterop.VariantBuilderNew(listType);
         GioInterop.VariantTypeFree(listType);
 
-        foreach (var (id, trigger) in shortcuts)
+        foreach (var (id, trigger, description) in shortcuts)
         {
             var options = BuildDictionary(
-                ("description", GioInterop.VariantNewString("Open the quick entry popup")),
+                ("description", GioInterop.VariantNewString(description)),
                 ("preferred_trigger", GioInterop.VariantNewString(trigger))
             );
             var entry = GioInterop.VariantNewTuple(new[] { GioInterop.VariantNewString(id), options }, 2);

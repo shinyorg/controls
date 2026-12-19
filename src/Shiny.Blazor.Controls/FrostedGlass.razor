@@ -21,11 +21,14 @@
     string ComputedStyle => string.Join(";",
         new[]
         {
-            $"backdrop-filter: blur({BlurRadius}px)",
-            $"-webkit-backdrop-filter: blur({BlurRadius}px)",
+            $"backdrop-filter: blur({Num(BlurRadius)}px)",
+            $"-webkit-backdrop-filter: blur({Num(BlurRadius)}px)",
             TintColor == DefaultTintColor ? null : $"background-color: {TintColor}",
-            CornerRadius > 0 ? $"border-radius: {CornerRadius}px" : null,
+            CornerRadius > 0 ? $"border-radius: {Num(CornerRadius)}px" : null,
             "overflow: hidden",
             Style
         }.Where(s => !string.IsNullOrEmpty(s)));
+
+    // CSS wants a dot for the decimal point whatever the page's culture ("12,5px" is dropped).
+    static string Num(double value) => value.ToString(System.Globalization.CultureInfo.InvariantCulture);
 }

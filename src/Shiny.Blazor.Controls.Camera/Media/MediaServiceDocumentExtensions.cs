@@ -8,6 +8,9 @@ namespace Shiny.Blazor.Controls.Camera.Media;
 /// </summary>
 public static class MediaServiceDocumentExtensions
 {
+    /// <summary>The modal's running caption for each page <see cref="ScanDocumentImagesAsync"/> captures. Default "Page captured".</summary>
+    public static string PageCapturedText { get; set; } = "Page captured";
+
     /// <summary>
     /// Open the camera and return the cropped JPEG of the first document held steady in view, or <c>null</c> if
     /// the user backs out.
@@ -37,7 +40,7 @@ public static class MediaServiceDocumentExtensions
             Analyzer = new DocumentAnalyzer(),
             // requireNewDocument: the page just captured has to leave the frame before the next one counts
             Next = async (ctx, token) => [await ctx.Camera.RequestDocumentImageAsync(true, token)],
-            Describe = _ => "Page captured"
+            Describe = _ => PageCapturedText
         },
         options,
         ct

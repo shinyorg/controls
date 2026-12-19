@@ -18,6 +18,7 @@
         hostId: 'shiny-splash',
         title: null,
         subtitle: null,
+        loadingText: 'Loading',     // the screen-reader name when there is no title
         logo: null,
         logoAlt: '',
         spinner: 'ring',            // ring | dots | bar | pulse | none
@@ -215,7 +216,7 @@
         host.setAttribute('role', 'progressbar');
         host.setAttribute('aria-live', 'polite');
         host.setAttribute('aria-busy', 'true');
-        host.setAttribute('aria-label', opts.title || 'Loading');
+        host.setAttribute('aria-label', opts.title || opts.loadingText || 'Loading');
 
         setVar(host, '--shiny-splash-bg', opts.background);
         setVar(host, '--shiny-splash-fg', opts.foreground);
@@ -305,6 +306,7 @@
             hostId: host.id || 'shiny-splash',
             title: d.title || null,
             subtitle: d.subtitle || null,
+            loadingText: d.loadingText || DEFAULTS.loadingText,
             logo: d.logo || null,
             logoAlt: d.logoAlt || '',
             spinner: d.spinner || DEFAULTS.spinner,

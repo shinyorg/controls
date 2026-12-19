@@ -61,6 +61,7 @@ A full-screen image overlay with pinch-to-zoom, pan, double-tap zoom, and animat
 | State / Progress / IsLoading / LoadError | — | Read-only load state, mirrored from the thumbnail |
 | ImageLoaded / ImageFailed | event | Raised once per load (thumbnail only, so one image is not announced twice) |
 | CloseButtonTemplate | DataTemplate? | Custom close button (tapping closes viewer) |
+| CloseText | string | What a screen reader says for the built-in close button (default "Close", both hosts) |
 | HeaderTemplate | DataTemplate? | Custom header overlay |
 | FooterTemplate | DataTemplate? | Custom footer overlay |
 | OpenViewerOnTap | bool | Whether tapping the thumbnail opens the overlay (default: true) |

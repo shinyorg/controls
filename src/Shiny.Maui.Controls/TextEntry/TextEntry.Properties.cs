@@ -373,6 +373,24 @@ public partial class TextEntry
             }));
     public KeyboardAccessoryPreset AccessoryPreset { get => (KeyboardAccessoryPreset)GetValue(AccessoryPresetProperty); set => SetValue(AccessoryPresetProperty, value); }
 
+    /// <summary>The Done button's word on the <see cref="AccessoryPreset"/> bar. English unless the app passes its own.</summary>
+    public static readonly BindableProperty AccessoryDoneTextProperty = BindableProperty.Create(
+        nameof(AccessoryDoneText), typeof(string), typeof(TextEntry), "Done",
+        propertyChanged: (b, _, _) => ((TextEntry)b).ApplyPresetAccessoryText());
+    public string AccessoryDoneText { get => (string)GetValue(AccessoryDoneTextProperty); set => SetValue(AccessoryDoneTextProperty, value); }
+
+    /// <summary>What a screen reader says for the <see cref="AccessoryPreset"/> bar's previous-field arrow. English unless the app passes its own.</summary>
+    public static readonly BindableProperty AccessoryPreviousFieldTextProperty = BindableProperty.Create(
+        nameof(AccessoryPreviousFieldText), typeof(string), typeof(TextEntry), "Previous field",
+        propertyChanged: (b, _, _) => ((TextEntry)b).ApplyPresetAccessoryText());
+    public string AccessoryPreviousFieldText { get => (string)GetValue(AccessoryPreviousFieldTextProperty); set => SetValue(AccessoryPreviousFieldTextProperty, value); }
+
+    /// <summary>What a screen reader says for the <see cref="AccessoryPreset"/> bar's next-field arrow. English unless the app passes its own.</summary>
+    public static readonly BindableProperty AccessoryNextFieldTextProperty = BindableProperty.Create(
+        nameof(AccessoryNextFieldText), typeof(string), typeof(TextEntry), "Next field",
+        propertyChanged: (b, _, _) => ((TextEntry)b).ApplyPresetAccessoryText());
+    public string AccessoryNextFieldText { get => (string)GetValue(AccessoryNextFieldTextProperty); set => SetValue(AccessoryNextFieldTextProperty, value); }
+
     /// <summary>
     /// Groups fields for accessory prev/next navigation. Fields with the same group navigate to each
     /// other; ungrouped fields navigate across the whole page.

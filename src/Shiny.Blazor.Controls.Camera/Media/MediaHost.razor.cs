@@ -74,20 +74,12 @@ public partial class MediaHost : IDisposable
     static bool IsReady(MediaSession session) => session.CameraReady.Task.IsCompletedSuccessfully;
 
 
-    static string DefaultLabel(MediaSession session) => session.Kind switch
-    {
-        MediaSessionKind.Photo => "Take a photo",
-        MediaSessionKind.Video => "Record a video",
-        _ => "Scan"
-    };
-
-
     string FormatElapsed(DateTimeOffset started)
     {
         var elapsed = this.Media.Time.GetUtcNow() - started;
         return elapsed.TotalHours >= 1
-            ? elapsed.ToString(@"h\:mm\:ss")
-            : elapsed.ToString(@"m\:ss");
+            ? elapsed.ToString(@"h\:mm\:ss", System.Globalization.CultureInfo.InvariantCulture)
+            : elapsed.ToString(@"m\:ss", System.Globalization.CultureInfo.InvariantCulture);
     }
 
 

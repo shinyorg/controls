@@ -629,6 +629,7 @@ public partial class Ribbon : ContentView
             : new PointCollection { new(0, 0), new(5, 5), new(10, 0) };
 
         this.collapseToggle.IsVisible = this.AllowCollapse;
+        SemanticProperties.SetDescription(this.collapseToggle, pointsUp ? this.CollapseText : this.ExpandText);
     }
 
 

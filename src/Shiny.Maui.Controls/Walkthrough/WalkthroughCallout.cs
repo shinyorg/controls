@@ -18,7 +18,8 @@ sealed record WalkthroughCalloutStyle(
     string NextText,
     string BackText,
     string SkipText,
-    string FinishText
+    string FinishText,
+    string StepCounterText = "{0} of {1}"
 )
 {
     /// <summary>
@@ -200,7 +201,7 @@ sealed class WalkthroughCallout
         var muted = carded ? ShinyThemeKeys.Color.OnSurfaceVariant : ShinyThemeKeys.Color.InverseOnSurface;
         var accent = carded ? ShinyThemeKeys.Color.Primary : ShinyThemeKeys.Color.InversePrimary;
 
-        this.counterLabel.Text = $"{index + 1} of {count}";
+        this.counterLabel.Text = string.Format(System.Globalization.CultureInfo.CurrentCulture, style.StepCounterText, index + 1, count);
         this.counterLabel.IsVisible = style.ShowStepCounter && count > 1;
         this.counterLabel.SetDynamicResource(Label.TextColorProperty, muted);
         this.counterLabel.Opacity = carded ? 1 : 0.75;

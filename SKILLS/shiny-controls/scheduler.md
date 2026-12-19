@@ -170,6 +170,10 @@ Monthly calendar grid with swipe navigation, event display per cell, and pinch-t
 | `OverflowItemTemplate` | `DataTemplate?` | `null` |
 | `LoaderTemplate` | `DataTemplate?` | `null` |
 | `MaxEventsPerCell` | `int` | `3` |
+| `LoadingText` | `string` | `"Loading…"` (default loader's caption) |
+| `MoreEventsText` | `string` | `"+{0} more"` (overflow line format) |
+| `OneEventText` / `EventCountText` | `string` | `"1 event"` / `"{0} events"` (Blazor, count-only cells) |
+| `PreviousMonthText` / `NextMonthText` | `string` | `"Previous month"` / `"Next month"` (arrows' screen-reader names) |
 | `CalendarCellColor` | `Color` | `White` |
 | `CalendarCellSelectedColor` | `Color` | `LightBlue` |
 | `CurrentDayColor` | `Color` | `DodgerBlue` |
@@ -209,6 +213,10 @@ Day/multi-day timeline with overlap detection, Apple Calendar-style date picker,
 | `EventItemTemplate` | `DataTemplate?` | `null` |
 | `LoaderTemplate` | `DataTemplate?` | `null` |
 | `DayPickerItemTemplate` | `DataTemplate?` | `null` |
+| `LoadingText` | `string` | `"Loading…"` |
+| `LockedText` | `string` | `"Locked"` (lock glyph's screen-reader name) |
+| `PreviousMonthText` / `NextMonthText` | `string` | `"Previous month"` / `"Next month"` (calendar picker arrows) |
+| `AllDayText` | `string` | `"All-day"` (Blazor, the all-day band's label) |
 | `CurrentTimeMarkerColor` | `Color` | `Red` |
 | `TimezoneColor` | `Color` | `Gray` |
 | `SeparatorColor` | `Color` | Light gray |
@@ -388,6 +396,10 @@ Vertically scrolling event list grouped by day with infinite scroll forward/back
 | `DayHeaderTemplate` | `DataTemplate?` | `null` |
 | `LoaderTemplate` | `DataTemplate?` | `null` |
 | `DaysPerPage` | `int` | `30` |
+| `LoadingText` | `string` | `"Loading…"` |
+| `AllDayText` | `string` | `"All day"` (default event row) |
+| `OneEventText` / `EventCountText` | `string` | `"1 event"` / `"{0} events"` (day heading count) |
+| `NoEventsText` | `string` | `"No events"` (Blazor) |
 | `DefaultEventColor` | `Color` | `CornflowerBlue` |
 | `DayHeaderBackgroundColor` | `Color` | `Transparent` |
 | `DayHeaderTextColor` | `Color` | `Black` |
@@ -657,3 +669,5 @@ Set `AutomationId` on the control and its parts are named after it, for UI tests
 | Calendar list view: the list | `<id>_List` |
 
 Days are keyed by date and events by `Identifier` (set it to something stable in tests; it defaults to a new GUID). The calendar list view's rows are recycled template rows, so they carry whatever id your `EventItemTemplate` gives them.
+
+Day/month names, month titles and the list's dates and times follow the current culture; with no `DayHeaderFormat` the agenda's headings use the culture's long date (one day) or `ddd, ` plus its month-and-day pattern (several days).

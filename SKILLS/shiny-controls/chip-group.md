@@ -48,7 +48,7 @@ set).
 (TwoWay), `SelectedItems` (`IList`, TwoWay), `AllowDeselect` (false), `MaxSelectionCount` (0 =
 unlimited), `ShowSelectionCheck` (true).
 
-**Behaviour** — `AllowRemove` (false), `IsReadOnly` (false).
+**Behaviour** — `AllowRemove` (false), `IsReadOnly` (false), `RemoveText` ("Remove {0}", the ✕'s accessible name), `SelectedText` ("Selected", MAUI screen-reader hint).
 
 **Layout** — `Wrap` (true), `HorizontalSpacing` (8), `VerticalSpacing` (8).
 

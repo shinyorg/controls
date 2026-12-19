@@ -8,7 +8,7 @@
     the stylesheet so a 72 does not push the list off the screen.
 *@
 
-<div class="shiny-fontsizepicker @Class" style="@Style" role="listbox" aria-label="Font size">
+<div class="shiny-fontsizepicker @Class" style="@Style" role="listbox" aria-label="@LabelText">
     @foreach (var size in this.Sizes)
     {
         var selected = Math.Abs(size - this.SelectedFontSize) < 0.51;
@@ -18,7 +18,7 @@
                 aria-selected="@selected"
                 class="@(selected ? "shiny-fontsizepicker-item shiny-fontsizepicker-item-on" : "shiny-fontsizepicker-item")"
                 @onclick="@(() => this.Select(size))">
-            <span class="shiny-fontsizepicker-value">@Css(size)</span>
+            <span class="shiny-fontsizepicker-value">@Display(size)</span>
 
             @if (!string.IsNullOrEmpty(this.PreviewText))
             {
@@ -42,6 +42,9 @@
     /// <summary>The specimen shown beside each number. Empty leaves the numbers on their own.</summary>
     [Parameter] public string PreviewText { get; set; } = "Aa";
 
+    /// <summary>What a screen reader calls the list.</summary>
+    [Parameter] public string LabelText { get; set; } = "Font size";
+
     [Parameter] public string? Class { get; set; }
 
     [Parameter] public string? Style { get; set; }
@@ -64,6 +67,9 @@
         if (this.FontSizeChanged.HasDelegate)
             await this.FontSizeChanged.InvokeAsync(size);
     }
+
+    // Shown to the user, so in their own decimal separator; Css is for the style attribute.
+    static string Display(double value) => value.ToString("0.##", System.Globalization.CultureInfo.CurrentCulture);
 
     static string Css(double value) => value.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture);
 }

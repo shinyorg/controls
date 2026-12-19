@@ -35,7 +35,9 @@
             @foreach (var _ in Items)
             {
                 var localIdx = idx;
-                <button class="shiny-carousel-dot @(localIdx == CurrentPosition ? "active" : "")"
+                <button type="button"
+                        class="shiny-carousel-dot @(localIdx == CurrentPosition ? "active" : "")"
+                        aria-label="@GoToLabel(localIdx)"
                         @onclick="() => ScrollToPosition(localIdx)"></button>
                 idx++;
             }

@@ -88,6 +88,17 @@ public class ResizableHandle : ContentView
 
     internal ResizablePanelGroup? Group { get; set; }
 
+    public static readonly BindableProperty ResizeTextProperty = BindableProperty.Create(
+        nameof(ResizeText), typeof(string), typeof(ResizableHandle), "Resize",
+        propertyChanged: (b, _, n) => SemanticProperties.SetDescription(b, (string?)n));
+
+    /// <summary>What a screen reader says for the handle. English unless the app passes its own (Blazor: <c>AriaLabel</c>).</summary>
+    public string ResizeText
+    {
+        get => (string)this.GetValue(ResizeTextProperty);
+        set => this.SetValue(ResizeTextProperty, value);
+    }
+
     public static readonly BindableProperty WithHandleProperty = BindableProperty.Create(
         nameof(WithHandle), typeof(bool), typeof(ResizableHandle), false,
         propertyChanged: (b, _, n) => StyleGuard.WhenReady<ResizableHandle>(b, ctrl => ctrl.grip.IsVisible = (bool)n));

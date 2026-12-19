@@ -33,6 +33,7 @@ public partial class SlideView
         this.SetValue(IsPresentingProperty, true);
 
         this.Watermark = owner.Watermark;
+        this.Strings = owner.Strings;
         this.Deck = owner.Deck;
         this.SlideIndex = owner.SlideIndex;
 
@@ -129,7 +130,7 @@ public partial class SlideView
 
             if (running.MediaAt(slideX, slideY) is { Media: { } media })
             {
-                _ = PlayMediaAsync(media);
+                _ = PlayMediaAsync(media, this.Strings.Play);
                 return;
             }
 
@@ -164,7 +165,7 @@ public partial class SlideView
     /// Plays an embedded clip in the platform's own player: written to the cache and handed to the
     /// launcher. The show stays where it was underneath.
     /// </summary>
-    static async Task PlayMediaAsync(SlideMedia media)
+    static async Task PlayMediaAsync(SlideMedia media, string title)
     {
         try
         {
@@ -183,7 +184,7 @@ public partial class SlideView
 
             var path = Path.Combine(FileSystem.CacheDirectory, $"shiny-slide-media-{Guid.NewGuid():N}{extension}");
             await File.WriteAllBytesAsync(path, bytes);
-            await Launcher.Default.OpenAsync(new OpenFileRequest("Play", new ReadOnlyFile(path, media.ContentType)));
+            await Launcher.Default.OpenAsync(new OpenFileRequest(title, new ReadOnlyFile(path, media.ContentType)));
         }
         catch (Exception)
         {

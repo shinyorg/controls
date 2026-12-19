@@ -15,7 +15,7 @@
      @onpointerup="this.OnPointerUpAsync"
      @onpointercancel="this.OnPointerUpAsync"
      role="slider"
-     aria-label="@(this.IsVertical ? "Vertical ruler" : "Ruler")"
+     aria-label="@(this.IsVertical ? this.Strings.VerticalRuler : this.Strings.Ruler)"
      aria-valuetext="@this.ValueText">
     <svg class="office-ruler__svg" aria-hidden="true">
         @{
@@ -67,8 +67,8 @@
     {
         <button type="button"
                 class="office-ruler__selector"
-                title="@($"{this.TabAlignment} Tab — click to change")"
-                aria-label="@($"{this.TabAlignment} tab")"
+                title="@OfficeStrings.Fill(this.Strings.ClickToChange, this.Strings.TabStopNameFor(this.TabAlignment))"
+                aria-label="@this.Strings.TabStopNameFor(this.TabAlignment)"
                 @onpointerdown:stopPropagation="true"
                 @onclick="this.CycleTabAlignmentAsync">
             <svg viewBox="0 0 12 12" aria-hidden="true"><path d="@TabPath(6, this.TabAlignment, 2)" /></svg>

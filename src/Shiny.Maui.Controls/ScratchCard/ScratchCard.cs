@@ -69,7 +69,7 @@ public class ScratchCard : ContentView
             HorizontalOptions = LayoutOptions.Fill,
             VerticalOptions = LayoutOptions.Fill
         };
-        SemanticProperties.SetHint(this.surface, "Scratch to reveal");
+        SemanticProperties.SetHint(this.surface, this.ScratchHintText);
 
         this.surface.StartInteraction += this.OnStartInteraction;
         this.surface.DragInteraction += this.OnDragInteraction;
@@ -138,6 +138,32 @@ public class ScratchCard : ContentView
     {
         get => (View?)this.GetValue(CoverProperty);
         set => this.SetValue(CoverProperty, value);
+    }
+
+    public static readonly BindableProperty ScratchHintTextProperty = BindableProperty.Create(
+        nameof(ScratchHintText), typeof(string), typeof(ScratchCard), "Scratch to reveal",
+        propertyChanged: (b, _, n) => StyleGuard.WhenReady(b, typeof(ScratchCard), () => SemanticProperties.SetHint(((ScratchCard)b).surface, (string)n)));
+
+    /// <summary>What a screen reader says the cover is for.</summary>
+    public string ScratchHintText
+    {
+        get => (string)this.GetValue(ScratchHintTextProperty);
+        set => this.SetValue(ScratchHintTextProperty, value);
+    }
+
+    public static readonly BindableProperty CoverTextProperty = BindableProperty.Create(
+        nameof(CoverText), typeof(string), typeof(ScratchCard), "Scratch here",
+        propertyChanged: (b, _, n) =>
+        {
+            if (((ScratchCard)b).defaultCoverLabel is { } label)
+                label.Text = (string)n;
+        });
+
+    /// <summary>The words on the default silver foil. Ignored by a <see cref="Cover"/>.</summary>
+    public string CoverText
+    {
+        get => (string)this.GetValue(CoverTextProperty);
+        set => this.SetValue(CoverTextProperty, value);
     }
 
     /// <summary>The default <see cref="StrokeWidth"/>: about a fingertip, the same 44 units as a minimum touch target.</summary>
@@ -474,7 +500,7 @@ public class ScratchCard : ContentView
             return;
         }
 
-        this.defaultCover ??= CreateDefaultCover();
+        this.defaultCover ??= this.CreateDefaultCover();
         this.coverHost.Content = this.defaultCover;
     }
 
@@ -549,29 +575,32 @@ public class ScratchCard : ContentView
     }
 
 
-    static View CreateDefaultCover() => new Grid
+    Label? defaultCoverLabel;
+
+    View CreateDefaultCover()
     {
-        Background = new LinearGradientBrush(
-            [
-                new GradientStop(Color.FromArgb("#D7DBE0"), 0f),
-                new GradientStop(Color.FromArgb("#AEB4BC"), 0.45f),
-                new GradientStop(Color.FromArgb("#E9ECEF"), 0.55f),
-                new GradientStop(Color.FromArgb("#9EA5AE"), 1f)
-            ],
-            new Point(0, 0),
-            new Point(1, 1)),
-        Children =
+        this.defaultCoverLabel = new Label
         {
-            new Label
-            {
-                Text = "Scratch here",
-                TextColor = Color.FromArgb("#4B5563"),
-                FontAttributes = FontAttributes.Bold,
-                HorizontalOptions = LayoutOptions.Center,
-                VerticalOptions = LayoutOptions.Center
-            }
-        }
-    };
+            Text = this.CoverText,
+            TextColor = Color.FromArgb("#4B5563"),
+            FontAttributes = FontAttributes.Bold,
+            HorizontalOptions = LayoutOptions.Center,
+            VerticalOptions = LayoutOptions.Center
+        };
+        return new Grid
+        {
+            Background = new LinearGradientBrush(
+                [
+                    new GradientStop(Color.FromArgb("#D7DBE0"), 0f),
+                    new GradientStop(Color.FromArgb("#AEB4BC"), 0.45f),
+                    new GradientStop(Color.FromArgb("#E9ECEF"), 0.55f),
+                    new GradientStop(Color.FromArgb("#9EA5AE"), 1f)
+                ],
+                new Point(0, 0),
+                new Point(1, 1)),
+            Children = { this.defaultCoverLabel }
+        };
+    }
 
 
     sealed class NothingDrawable : IDrawable

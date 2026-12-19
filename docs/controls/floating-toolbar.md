@@ -62,6 +62,7 @@ On Blazor the exit is a real animation rather than a removal: the bar is put bac
 | `IsOpen` | `bool` | `false` | Two-way bindable |
 | `ShowLabels` | `bool` | `false` | Draw each item's text beside its icon |
 | `OverflowEnabled` | `bool` | `true` | Fold what does not fit into a `⋯` dropdown |
+| `MoreActionsText` / `MoreText` | `string` | "More actions" / "More" | The overflow button's tooltip and screen-reader name; Blazor also labels it with `MoreText` when `ShowLabels` is on. Blazor's `AriaLabel` ("Actions") names the bar |
 | `MaxVisibleItems` | `int` | `0` | Zero measures what actually fits. **The cap counts the overflow button** |
 | `ShowDelay` / `HideDelay` | `int` | `0` / `250` | Milliseconds. `HideDelay` is the grace period described above |
 | `LongPressDelay` | `int` | `450` | Milliseconds |

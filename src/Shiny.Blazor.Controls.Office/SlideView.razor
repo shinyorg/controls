@@ -29,28 +29,28 @@
         *@
         <aside class="shiny-slides-presenter-side" @onclick:stopPropagation="true">
             <div class="shiny-slides-presenter-top">
-                <span class="shiny-slides-timer" aria-label="Elapsed time">@FormatTime(presenter.Elapsed)</span>
-                <button type="button" class="shiny-slides-btn shiny-slides-btn-text" @onclick="TogglePause">@(presenter.IsPaused ? "Resume" : "Pause")</button>
-                <span class="shiny-slides-counter">Slide @presenter.Progress.Position of @presenter.Progress.Count</span>
+                <span class="shiny-slides-timer" aria-label="@Strings.ElapsedTime">@FormatTime(presenter.Elapsed)</span>
+                <button type="button" class="shiny-slides-btn shiny-slides-btn-text" @onclick="TogglePause">@(presenter.IsPaused ? Strings.Resume : Strings.Pause)</button>
+                <span class="shiny-slides-counter">@Strings.FormatSlideOfSlides(presenter.Progress.Position, presenter.Progress.Count)</span>
             </div>
 
-            <div class="shiny-slides-next-label">@(presenter.NextSlideIndex is null ? "End of slide show" : "Next slide")</div>
+            <div class="shiny-slides-next-label">@(presenter.NextSlideIndex is null ? Strings.EndOfSlideShow : Strings.NextSlide)</div>
             <div class="shiny-slides-next">
                 <SKCanvasView @ref="nextCanvas" IgnorePixelScaling="false" OnPaintSurface="OnPaintNext" />
             </div>
 
-            <div class="shiny-slides-presenter-notes" style="font-size:@(notesSize)px">
-                @(string.IsNullOrWhiteSpace(CurrentNotes) ? "No notes on this slide." : CurrentNotes)
+            <div class="shiny-slides-presenter-notes" style="font-size:@(notesSize.ToString(System.Globalization.CultureInfo.InvariantCulture))px">
+                @(string.IsNullOrWhiteSpace(CurrentNotes) ? Strings.NoNotesOnThisSlide : CurrentNotes)
             </div>
 
             <div class="shiny-slides-presenter-bar">
-                <button type="button" class="shiny-slides-btn" aria-label="Previous" @onclick="Previous">&lsaquo;</button>
-                <button type="button" class="shiny-slides-btn" aria-label="Next" @onclick="Next">&rsaquo;</button>
-                <button type="button" class="shiny-slides-btn shiny-slides-btn-text" aria-pressed="@(presenter.Screen == SlideShowScreen.Black)" @onclick="ToggleBlack">Black</button>
-                <button type="button" class="shiny-slides-btn shiny-slides-btn-text" aria-pressed="@(presenter.Screen == SlideShowScreen.White)" @onclick="ToggleWhite">White</button>
-                <button type="button" class="shiny-slides-btn shiny-slides-btn-text" aria-label="Smaller notes" @onclick="() => notesSize = Math.Max(10, notesSize - 2)">A&minus;</button>
-                <button type="button" class="shiny-slides-btn shiny-slides-btn-text" aria-label="Larger notes" @onclick="() => notesSize = Math.Min(40, notesSize + 2)">A+</button>
-                <button type="button" class="shiny-slides-btn shiny-slides-btn-text" @onclick="StopPresentingAsync">End Show</button>
+                <button type="button" class="shiny-slides-btn" aria-label="@Strings.Previous" @onclick="Previous">&lsaquo;</button>
+                <button type="button" class="shiny-slides-btn" aria-label="@Strings.Next" @onclick="Next">&rsaquo;</button>
+                <button type="button" class="shiny-slides-btn shiny-slides-btn-text" aria-pressed="@(presenter.Screen == SlideShowScreen.Black)" @onclick="ToggleBlack">@Strings.Black</button>
+                <button type="button" class="shiny-slides-btn shiny-slides-btn-text" aria-pressed="@(presenter.Screen == SlideShowScreen.White)" @onclick="ToggleWhite">@Strings.White</button>
+                <button type="button" class="shiny-slides-btn shiny-slides-btn-text" aria-label="@Strings.SmallerNotes" @onclick="() => notesSize = Math.Max(10, notesSize - 2)">A&minus;</button>
+                <button type="button" class="shiny-slides-btn shiny-slides-btn-text" aria-label="@Strings.LargerNotes" @onclick="() => notesSize = Math.Min(40, notesSize + 2)">A+</button>
+                <button type="button" class="shiny-slides-btn shiny-slides-btn-text" @onclick="StopPresentingAsync">@Strings.EndShow</button>
             </div>
         </aside>
     }
@@ -58,24 +58,24 @@
     {
         @if (notesShown)
         {
-            <div class="shiny-slides-notes">@(string.IsNullOrWhiteSpace(CurrentNotes) ? "No notes on this slide." : CurrentNotes)</div>
+            <div class="shiny-slides-notes">@(string.IsNullOrWhiteSpace(CurrentNotes) ? Strings.NoNotesOnThisSlide : CurrentNotes)</div>
         }
 
         <div class="shiny-slides-chrome" @onclick:stopPropagation="true">
-            <button type="button" class="shiny-slides-btn" aria-label="Previous slide" @onclick="Previous">&lsaquo;</button>
+            <button type="button" class="shiny-slides-btn" aria-label="@Strings.PreviousSlide" @onclick="Previous">&lsaquo;</button>
 
-            <span class="shiny-slides-counter">@(show is { } running ? $"{running.Progress.Position} / {running.Progress.Count}" : $"{SlideIndex + 1} / {controller?.Count ?? 0}")</span>
+            <span class="shiny-slides-counter">@(show is { } running ? Strings.FormatSlideCounter(running.Progress.Position, running.Progress.Count) : Strings.FormatSlideCounter(SlideIndex + 1, controller?.Count ?? 0))</span>
 
-            <button type="button" class="shiny-slides-btn" aria-label="Next slide" @onclick="Next">&rsaquo;</button>
+            <button type="button" class="shiny-slides-btn" aria-label="@Strings.NextSlide" @onclick="Next">&rsaquo;</button>
 
             @if (DeckHasNotes)
             {
                 <button type="button" class="shiny-slides-btn shiny-slides-btn-text"
-                        aria-pressed="@notesShown" @onclick="ToggleNotes">Notes</button>
+                        aria-pressed="@notesShown" @onclick="ToggleNotes">@Strings.Notes</button>
             }
 
             <button type="button" class="shiny-slides-btn shiny-slides-btn-text"
-                    @onclick="StopPresentingAsync">Exit</button>
+                    @onclick="StopPresentingAsync">@Strings.Exit</button>
         </div>
     }
 </div>
@@ -312,6 +312,9 @@
     /// grid stayed frozen at whatever the element measured on its very first frame.
     /// </remarks>
     double dpr = 1;
+
+    /// <summary>The words the slide show shows — its controls, counters and end screen. English by default.</summary>
+    [Parameter] public SlideViewStrings Strings { get; set; } = new();
 
     [Parameter] public SlideDeck? Deck { get; set; }
 
@@ -587,6 +590,7 @@
         if (this.show is { } running && this.Deck is { } deck)
         {
             this.showPainter ??= new SlideShowPainter(this.painter);
+            this.showPainter.EndText = this.Strings.EndOfShowClickToExit;
             this.showPainter.Paint(surface, running.Frame(), deck, width, height, scale, this.Watermark);
 
             if (running.IsAnimating)

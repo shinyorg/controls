@@ -33,3 +33,6 @@ xmlns:diagram="http://shiny.net/maui/diagrams"
 - 4 built-in themes: Default, Dark, Forest, Neutral
 - Pan and pinch-to-zoom gestures
 - Sugiyama layered graph layout algorithm
+
+Blazor's `<MermaidDiagram>` (rendered by mermaid.js) takes `Diagram`, `Theme` and `RenderFailedText` (default
+`"Mermaid render failed"`), shown in place of the diagram when a render fails without a message of its own.

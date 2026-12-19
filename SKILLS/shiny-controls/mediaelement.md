@@ -109,7 +109,8 @@ across every target, themed from the active Shiny theme pack.
 | `ShowTimeLabels` | true | the elapsed / total labels |
 | `ShowPictureInPictureButton` | false | the PiP button (opt-in; needs an app manifest entry) |
 | `ShowCastButton` | false | the AirPlay / cast button (opt-in; see "AirPlay and casting") |
-| `PlayText`, `PauseText`, `MuteText`, `UnmuteText`, `FullScreenText`, `ExitFullScreenText`, `SeekText`, `VolumeText`, `PictureInPictureText`, `CastText`, `PlayingElsewhereText` | English | Blazor: the transport bar's tooltips and screen-reader names, for a page in another language |
+| `PlayText`, `PauseText`, `MuteText`, `UnmuteText`, `FullScreenText`, `ExitFullScreenText`, `SeekText`, `VolumeText`, `PictureInPictureText`, `CastText`, `PlayingElsewhereText` | English | Both hosts: the transport bar's screen-reader names (Blazor: tooltips too), for a page in another language |
+| `StopCastingText`, `PlayingOnFormat` | `"Stop casting"`, `"Playing on {0}"` | MAUI: the Windows cast button while casting, and the note over the picture when the device has a name |
 
 `AutoHideTransportBar` (default true) fades the bar after `TransportBarAutoHideDelay` (3s) **while playing
 only** — a paused frame or an audio-only track keeps its controls, which is both conventional and what

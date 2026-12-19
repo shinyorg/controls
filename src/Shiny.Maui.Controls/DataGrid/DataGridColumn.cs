@@ -453,8 +453,12 @@ public class DataGridColumn : BindableObject
         Suffix = this.Suffix,
         TrueText = this.TrueText,
         FalseText = this.FalseText,
-        Culture = this.Culture
+        Culture = this.Culture,
+        SizeUnits = this.Owner?.Strings.FileSizeUnits
     };
+
+    /// <summary>The grid this column is in, set by the grid - what its file-size units come from.</summary>
+    internal DataGrid? Owner { get; set; }
 
     /// <summary>
     /// The CLR type of the column's values - what picks the filter operators and the <c>Auto</c>

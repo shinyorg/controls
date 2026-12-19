@@ -18,11 +18,11 @@
                ExpandedColumns="this.ExpandedColumns"
                ItemWidth="@this.ItemWidth"
                ItemHeight="@this.ItemHeight"
-               Text="@this.Text"
-               Tooltip="@this.Text"
+               Text="@(this.Text ?? this.Strings.Styles)"
+               Tooltip="@(this.Text ?? this.Strings.Styles)"
                Disabled="this.Disabled"
                PanelFooter="this.PanelFooter"
-               MoreText="More styles"
+               MoreText="@this.Strings.MoreStyles"
                CssClass="office-style-gallery">
     <ItemTemplate>
         <span class="office-style-gallery__sample" style="@SampleStyle(context)">@context.Sample</span>
@@ -31,6 +31,9 @@
 </RibbonGallery>
 
 @code {
+    /// <summary>The words this shows. English by default; the editor hosting it passes its own <c>Strings</c>.</summary>
+    [Parameter] public OfficeStrings Strings { get; set; } = new();
+
     /// <summary>The styles. Null shows Word's built-in quick styles.</summary>
     [Parameter] public IReadOnlyList<OfficeStyleDescriptor>? Styles { get; set; }
 
@@ -52,15 +55,34 @@
 
     [Parameter] public string? ItemHeight { get; set; }
 
-    /// <summary>The gallery's name — its tooltip and the command search's prefix. Default "Styles".</summary>
-    [Parameter] public string Text { get; set; } = "Styles";
+    /// <summary>The gallery's name — its tooltip and the command search's prefix. Null takes <see cref="OfficeStrings.Styles"/>.</summary>
+    [Parameter] public string? Text { get; set; }
 
     [Parameter] public bool Disabled { get; set; }
 
     /// <summary>Under the expanded grid — "Create a Style", "Clear Formatting", "Apply Styles…".</summary>
     [Parameter] public RenderFragment? PanelFooter { get; set; }
 
-    IReadOnlyList<OfficeStyleDescriptor> EffectiveStyles => this.Styles ?? OfficeStyleDescriptors.Word;
+    IReadOnlyList<OfficeStyleDescriptor>? localizedFrom;
+    OfficeStrings? localizedWith;
+    IReadOnlyList<OfficeStyleDescriptor> localized = [];
+
+    /// <summary>The styles with the built-in quick styles' captions in <see cref="Strings"/>, rebuilt only when either changes.</summary>
+    IReadOnlyList<OfficeStyleDescriptor> EffectiveStyles
+    {
+        get
+        {
+            var source = this.Styles ?? OfficeStyleDescriptors.Word;
+            if (!ReferenceEquals(source, this.localizedFrom) || !ReferenceEquals(this.Strings, this.localizedWith))
+            {
+                this.localized = OfficeStyleDescriptors.Localize(source, this.Strings);
+                this.localizedFrom = source;
+                this.localizedWith = this.Strings;
+            }
+
+            return this.localized;
+        }
+    }
 
     OfficeStyleDescriptor? Selected
     {

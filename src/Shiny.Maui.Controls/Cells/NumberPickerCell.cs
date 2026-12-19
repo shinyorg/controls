@@ -45,6 +45,36 @@ public class NumberPickerCell : CellBase
     public static readonly BindableProperty PickerTitleProperty = BindableProperty.Create(
         nameof(PickerTitle), typeof(string), typeof(NumberPickerCell), "Enter a number");
 
+    public static readonly BindableProperty PromptTextProperty = BindableProperty.Create(
+        nameof(PromptText), typeof(string), typeof(NumberPickerCell), "Enter a number between {0} and {1}");
+
+    public static readonly BindableProperty AcceptTextProperty = BindableProperty.Create(
+        nameof(AcceptText), typeof(string), typeof(NumberPickerCell), "OK");
+
+    public static readonly BindableProperty CancelTextProperty = BindableProperty.Create(
+        nameof(CancelText), typeof(string), typeof(NumberPickerCell), "Cancel");
+
+    /// <summary>The message in the number prompt; <c>{0}</c> is <see cref="Min"/>, <c>{1}</c> is <see cref="Max"/>.</summary>
+    public string PromptText
+    {
+        get => (string)GetValue(PromptTextProperty);
+        set => SetValue(PromptTextProperty, value);
+    }
+
+    /// <summary>The number prompt's accept button.</summary>
+    public string AcceptText
+    {
+        get => (string)GetValue(AcceptTextProperty);
+        set => SetValue(AcceptTextProperty, value);
+    }
+
+    /// <summary>The number prompt's cancel button.</summary>
+    public string CancelText
+    {
+        get => (string)GetValue(CancelTextProperty);
+        set => SetValue(CancelTextProperty, value);
+    }
+
     public static readonly BindableProperty SelectedCommandProperty = BindableProperty.Create(
         nameof(SelectedCommand), typeof(ICommand), typeof(NumberPickerCell), null);
 
@@ -138,7 +168,9 @@ public class NumberPickerCell : CellBase
 
         var result = await page.DisplayPromptAsync(
             PickerTitle,
-            $"Enter a number between {Min} and {Max}",
+            string.Format(System.Globalization.CultureInfo.CurrentCulture, PromptText, Min, Max),
+            accept: AcceptText,
+            cancel: CancelText,
             keyboard: Keyboard.Numeric,
             initialValue: Number?.ToString() ?? string.Empty);
 

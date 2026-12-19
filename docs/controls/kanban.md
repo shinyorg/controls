@@ -223,6 +223,7 @@ whatever the template produces — a custom card neither needs nor gets its own 
 | `ColumnSpacing` / `CardSpacing` | Gaps between columns and between cards. Default 12 / 8. |
 | `MinColumnHeight` | How tall an empty column stays. Default 120 — a well with no height is a drop target nobody can hit. |
 | `IsReadOnly` | Nothing drags, collapses or adds. Wins over every other permission. |
+| `AddCardText` / `AddCardPlaceholderText` / `ExpandText` / `CollapseText` / `LockedText` | The add button, the new-card placeholder, the chevrons' and the padlock's screen-reader names. English ("Add card", "Card title", "Expand", "Collapse", "Locked") unless set, for a board in another language |
 
 Styling follows the theme pack on both hosts — `SetDynamicResource` against `ShinyThemeKeys` on
 MAUI, `var(--shiny-color-*)` on Blazor. See [styling](styling.md).

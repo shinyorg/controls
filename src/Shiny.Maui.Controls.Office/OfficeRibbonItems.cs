@@ -115,19 +115,22 @@ static class OfficeRibbonItems
     /// document it is about to draw on, and it has to be dismissed before the result can be seen. On a
     /// tab they are simply there, and the tab strip already says what the alternative is.
     /// </remarks>
-    public static RibbonTab ShapesTab(Action<ShapeGeometry> insert)
+    /// <param name="insert">Inserts the picked shape.</param>
+    /// <param name="strings">The words to label it with; null is English.</param>
+    public static RibbonTab ShapesTab(Action<ShapeGeometry> insert, OfficeStrings? strings = null)
     {
-        var tab = new RibbonTab { Title = "Shapes", Key = "shapes" };
+        strings ??= new OfficeStrings();
+        var tab = new RibbonTab { Title = strings.Shapes, Key = "shapes" };
 
         // Grouped the way the shapes themselves divide, so the gallery can be scanned rather than read:
         // things with corners, things without, and the arrows - which are what most of a diagram is.
-        Add("Rectangles", 100,
+        Add(strings.ShapeGroupRectangles, 100,
             ShapeGeometry.Rectangle,
             ShapeGeometry.RoundedRectangle,
             ShapeGeometry.Parallelogram,
             ShapeGeometry.Trapezoid);
 
-        Add("Basic", 90,
+        Add(strings.ShapeGroupBasic, 90,
             ShapeGeometry.Ellipse,
             ShapeGeometry.Triangle,
             ShapeGeometry.RightTriangle,
@@ -140,7 +143,7 @@ static class OfficeRibbonItems
             ShapeGeometry.Cloud,
             ShapeGeometry.Line);
 
-        Add("Arrows", 80,
+        Add(strings.ShapeGroupArrows, 80,
             ShapeGeometry.RightArrow,
             ShapeGeometry.LeftArrow,
             ShapeGeometry.UpArrow,
@@ -155,7 +158,7 @@ static class OfficeRibbonItems
 
             foreach (var geometry in geometries)
             {
-                var name = OfficeMenus.Shapes.FirstOrDefault(x => x.Geometry == geometry).Name ?? geometry.ToString();
+                var name = strings.ShapeNameFor(geometry);
                 group.Items.Add(OfficeRibbonItems.Shape(geometry, name, () => insert(geometry)));
             }
 

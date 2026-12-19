@@ -127,6 +127,26 @@ public class CountryPicker : ContentView
         set => SetValue(PlaceholderProperty, value);
     }
 
+    public static readonly BindableProperty CountryNameProviderProperty = BindableProperty.Create(
+        nameof(CountryNameProvider),
+        typeof(Func<Country, string>),
+        typeof(CountryPicker),
+        null,
+        propertyChanged: (b, _, _) => StyleGuard.WhenReady(b, typeof(CountryPicker), () =>
+            {
+                ((CountryPicker)b).ApplyCountryNames();
+            }));
+    /// <summary>
+    /// Names the countries in the app's language instead of the built-in English names - e.g.
+    /// <see cref="CountryData.RegionName"/>, or a lookup into your own resources. The list is sorted by
+    /// the new names, and the <see cref="Country"/> handed back carries the name shown.
+    /// </summary>
+    public Func<Country, string>? CountryNameProvider
+    {
+        get => (Func<Country, string>?)GetValue(CountryNameProviderProperty);
+        set => SetValue(CountryNameProviderProperty, value);
+    }
+
     public static readonly BindableProperty TextColorProperty = BindableProperty.Create(
         nameof(TextColor),
         typeof(Color),
@@ -267,8 +287,22 @@ public class CountryPicker : ContentView
         }
     }
 
+    IReadOnlyList<Country> countries = CountryData.All;
+
+    void ApplyCountryNames()
+    {
+        var provider = this.CountryNameProvider;
+        countries = provider is null ? CountryData.All : CountryData.Localize(provider);
+        autoComplete.ItemsSource = countries.ToList();
+        OnSelectedCountryChanged(SelectedCountry);
+    }
+
     void OnSelectedCountryChanged(Country? country)
     {
+        // Shown from the current list, so a country set in English reads in the list's language.
+        if (country != null)
+            country = countries.FirstOrDefault(c => c.Code2 == country.Code2) ?? country;
+
         if (country != null)
         {
             autoComplete.Text = country.Name;

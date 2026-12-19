@@ -46,6 +46,9 @@ sealed record WalkthroughScrimStyle(Color? OverlayColor, double OverlayOpacity, 
 /// </remarks>
 interface IWalkthroughOverlay
 {
+    /// <summary>The overlay window's title, which a screen reader or window switcher may show. Set before <see cref="OpenAsync"/>.</summary>
+    string WindowTitle { get; set; }
+
     /// <summary>Builds the windows, hidden. False when they couldn't be made.</summary>
     Task<bool> OpenAsync(WalkthroughCallout callout, WalkthroughScrimStyle style, Action backdropTapped, Action<WalkthroughKey> keyPressed);
 

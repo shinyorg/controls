@@ -13,10 +13,10 @@
     </span>
     <span class="shiny-dg-pager-range">@RangeText</span>
     <span class="shiny-dg-pager-nav">
-        <button type="button" disabled="@(Grid.CurrentPage <= 0)" @onclick="() => Grid.SetPageAsync(0)" aria-label="First">«</button>
-        <button type="button" disabled="@(Grid.CurrentPage <= 0)" @onclick="() => Grid.SetPageAsync(Grid.CurrentPage - 1)" aria-label="Previous">‹</button>
-        <button type="button" disabled="@(Grid.CurrentPage >= Grid.TotalPages - 1)" @onclick="() => Grid.SetPageAsync(Grid.CurrentPage + 1)" aria-label="Next">›</button>
-        <button type="button" disabled="@(Grid.CurrentPage >= Grid.TotalPages - 1)" @onclick="() => Grid.SetPageAsync(Grid.TotalPages - 1)" aria-label="Last">»</button>
+        <button type="button" disabled="@(Grid.CurrentPage <= 0)" @onclick="() => Grid.SetPageAsync(0)" aria-label="@Grid.Strings.FirstPageText">«</button>
+        <button type="button" disabled="@(Grid.CurrentPage <= 0)" @onclick="() => Grid.SetPageAsync(Grid.CurrentPage - 1)" aria-label="@Grid.Strings.PreviousPageText">‹</button>
+        <button type="button" disabled="@(Grid.CurrentPage >= Grid.TotalPages - 1)" @onclick="() => Grid.SetPageAsync(Grid.CurrentPage + 1)" aria-label="@Grid.Strings.NextPageText">›</button>
+        <button type="button" disabled="@(Grid.CurrentPage >= Grid.TotalPages - 1)" @onclick="() => Grid.SetPageAsync(Grid.TotalPages - 1)" aria-label="@Grid.Strings.LastPageText">»</button>
     </span>
 </div>
 
@@ -35,7 +35,7 @@
                 return "0";
             var start = Grid.CurrentPage * Grid.RowsPerPage + 1;
             var end = Math.Min(start + Grid.RowsPerPage - 1, total);
-            return $"{start}-{end} of {total}";
+            return string.Format(System.Globalization.CultureInfo.CurrentCulture, Grid.Strings.PageRangeText, start, end, total);
         }
     }
 

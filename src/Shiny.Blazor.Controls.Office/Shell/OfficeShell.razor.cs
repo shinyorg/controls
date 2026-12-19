@@ -1,3 +1,4 @@
+using Shiny.Controls.Office;
 using Shiny.Controls.Office.Icons;
 using Shiny.Controls.Office.Shell;
 using Microsoft.AspNetCore.Components;
@@ -47,6 +48,9 @@ public partial class OfficeShell : ComponentBase, IAsyncDisposable
 
     /// <summary>Which app the shell is dressed as: accent, formats, view modes.</summary>
     [Parameter] public OfficeApp App { get; set; } = OfficeApp.Word;
+
+    /// <summary>The words this shows. English by default; the editor hosting it passes its own <c>Strings</c>.</summary>
+    [Parameter] public OfficeStrings Strings { get; set; } = new();
 
     /// <summary>Overrides the app's accent. Any CSS colour.</summary>
     [Parameter] public string? AccentColor { get; set; }

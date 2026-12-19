@@ -147,6 +147,24 @@ public partial class BadgeView
     /// <summary>When greater than zero and <see cref="Text"/> parses as a number above this limit, the badge displays "{MaxCount}+".</summary>
     public int MaxCount { get => (int)GetValue(MaxCountProperty); set => SetValue(MaxCountProperty, value); }
 
+    public static readonly BindableProperty OverflowTextProperty = BindableProperty.Create(
+        nameof(OverflowText), typeof(string), typeof(BadgeView), "{0}+",
+        propertyChanged: (b, _, _) => StyleGuard.WhenReady(b, typeof(BadgeView), () =>
+            {
+                ((BadgeView)b).OnBadgeVisualChanged();
+            }));
+    /// <summary>Format of the badge when the count passes <see cref="MaxCount"/>; <c>{0}</c> is <see cref="MaxCount"/>.</summary>
+    public string OverflowText { get => (string)GetValue(OverflowTextProperty); set => SetValue(OverflowTextProperty, value); }
+
+    public static readonly BindableProperty DotTextProperty = BindableProperty.Create(
+        nameof(DotText), typeof(string), typeof(BadgeView), "Indicator",
+        propertyChanged: (b, _, _) => StyleGuard.WhenReady(b, typeof(BadgeView), () =>
+            {
+                ((BadgeView)b).OnBadgeVisualChanged();
+            }));
+    /// <summary>What a screen reader says for the badge in dot mode.</summary>
+    public string DotText { get => (string)GetValue(DotTextProperty); set => SetValue(DotTextProperty, value); }
+
     public static readonly BindableProperty IsAnimatedProperty = BindableProperty.Create(
         nameof(IsAnimated), typeof(bool), typeof(BadgeView), true);
     /// <summary>When true, the badge scales in/out as it appears or disappears.</summary>

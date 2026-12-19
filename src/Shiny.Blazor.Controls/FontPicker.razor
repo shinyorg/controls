@@ -12,7 +12,7 @@
     on purpose, so a page ported between them changes its markup and nothing else.
 *@
 
-<div class="shiny-fontpicker @Class" style="@Style" role="listbox" aria-label="Font">
+<div class="shiny-fontpicker @Class" style="@Style" role="listbox" aria-label="@LabelText">
     @foreach (var font in this.Fonts)
     {
         var selected = string.Equals(font, this.SelectedFont, StringComparison.OrdinalIgnoreCase);
@@ -48,6 +48,9 @@
     [Parameter] public string PreviewText { get; set; } = "The quick brown fox";
 
     [Parameter] public double PreviewFontSize { get; set; } = 16;
+
+    /// <summary>What a screen reader calls the list.</summary>
+    [Parameter] public string LabelText { get; set; } = "Font";
 
     [Parameter] public string? Class { get; set; }
 

@@ -20,6 +20,7 @@ It renders agent-described UI (A2UI v1.0: `createSurface`, `updateComponents`, `
   - `A2UICatalog.ShinyCatalogId` = `https://shinylib.net/a2ui/shiny.controls/v1.json`: basic plus DataGrid, Gauge, ProgressBar, Pill, Avatar, ChipGroup, TagEntry, DateRangePicker, RangeSlider, Timeline, Expander and Markdown.
   - Give the agent `A2UICatalog.CreateShiny().Definition` (the full schema) or the published URL.
 - **Standalone it fills its parent and scrolls** (`IsScrollEnabled=true`). Inside a page that already scrolls, set `IsScrollEnabled=false` so it sizes to its content. Never nest it in a ScrollView while it scrolls itself.
+- **Words:** `Strings` (`AgentStrings`, English by default) holds the chrome renderers draw themselves (filter box, modal close, "Show all {0} rows"); a custom renderer reads it as `ctx.Strings`.
 - **Custom components: declare a class, never JSON.** Never write catalog JSON, `JsonNode.Parse`, `JsonValue.Create`, or a hand-built `A2UIComponentDefinition` for a custom component.
   ```csharp
   /// <summary>A row of stars the user can tap.</summary>        // the agent reads doc summaries

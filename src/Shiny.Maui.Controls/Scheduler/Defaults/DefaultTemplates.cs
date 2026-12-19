@@ -35,7 +35,10 @@ public static class DefaultTemplates
         return grid;
     });
 
-    public static DataTemplate CreateOverflowTemplate() => new(() =>
+    public static DataTemplate CreateOverflowTemplate() => CreateOverflowTemplate("+{0} more");
+
+    /// <summary>The overflow label, with <paramref name="moreText"/> as its format ("+{0} more").</summary>
+    public static DataTemplate CreateOverflowTemplate(string moreText) => new(() =>
     {
         var label = new Label
         {
@@ -43,18 +46,21 @@ public static class DefaultTemplates
             Padding = new Thickness(6, 0)
         };
         label.SetDynamicResource(Label.TextColorProperty, ShinyThemeKeys.Color.OnSurfaceVariant);
-        label.SetBinding(Label.TextProperty, static (CalendarOverflowContext c) => c.EventCount, stringFormat: "+{0} more");
+        label.SetBinding(Label.TextProperty, static (CalendarOverflowContext c) => c.EventCount, stringFormat: moreText);
         return label;
     });
 
-    public static DataTemplate CreateLoaderTemplate() => new(() =>
+    public static DataTemplate CreateLoaderTemplate() => CreateLoaderTemplate("Loading…");
+
+    /// <summary>The loader, captioned <paramref name="loadingText"/>.</summary>
+    public static DataTemplate CreateLoaderTemplate(string loadingText) => new(() =>
     {
         var spinner = new ActivityIndicator { IsRunning = true };
         spinner.SetDynamicResource(ActivityIndicator.ColorProperty, ShinyThemeKeys.Color.Primary);
 
         var caption = new Label
         {
-            Text = "Loading...",
+            Text = loadingText,
             HorizontalTextAlignment = TextAlignment.Center
         }.WithFontSize(ShinyThemeKeys.Type.BodySmallSize);
         caption.SetDynamicResource(Label.TextColorProperty, ShinyThemeKeys.Color.OnSurfaceVariant);
@@ -122,7 +128,10 @@ public static class DefaultTemplates
         return grid;
     });
 
-    public static DataTemplate CreateCalendarListEventItemTemplate() => new(() =>
+    public static DataTemplate CreateCalendarListEventItemTemplate() => CreateCalendarListEventItemTemplate("All day");
+
+    /// <summary>The list's event row, saying <paramref name="allDayText"/> for an all-day event.</summary>
+    public static DataTemplate CreateCalendarListEventItemTemplate(string allDayText) => new(() =>
     {
         var colorBar = new BoxView
         {
@@ -149,15 +158,15 @@ public static class DefaultTemplates
 
         var startLabel = new Label().WithFontSize(ShinyThemeKeys.Type.LabelSmallSize);
         startLabel.SetDynamicResource(Label.TextColorProperty, ShinyThemeKeys.Color.OnSurfaceVariant);
-        startLabel.SetBinding(Label.TextProperty, static (SchedulerEvent e) => e.Start, stringFormat: "{0:h:mm tt}");
+        startLabel.SetBinding(Label.TextProperty, static (SchedulerEvent e) => e.Start, stringFormat: "{0:t}");
 
         var endLabel = new Label().WithFontSize(ShinyThemeKeys.Type.LabelSmallSize);
         endLabel.SetDynamicResource(Label.TextColorProperty, ShinyThemeKeys.Color.OnSurfaceVariant);
-        endLabel.SetBinding(Label.TextProperty, static (SchedulerEvent e) => e.End, stringFormat: "{0:h:mm tt}");
+        endLabel.SetBinding(Label.TextProperty, static (SchedulerEvent e) => e.End, stringFormat: "{0:t}");
 
         var allDayLabel = new Label
         {
-            Text = "All Day"
+            Text = allDayText
         }.WithFontSize(ShinyThemeKeys.Type.LabelSmallSize);
         allDayLabel.SetDynamicResource(Label.TextColorProperty, ShinyThemeKeys.Color.OnSurfaceVariant);
         allDayLabel.SetBinding(VisualElement.IsVisibleProperty, static (SchedulerEvent e) => e.IsAllDay);

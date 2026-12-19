@@ -88,15 +88,15 @@ public sealed partial class SpreadsheetController
         {
             return
             [
-                new SheetMenuItem("Delete Chart", () => this.DeleteSelectedChart()) { Shortcut = "Del" }
+                new SheetMenuItem(this.Strings.DeleteChart, () => this.DeleteSelectedChart()) { Shortcut = "Del" }
             ];
         }
 
         var items = new List<SheetMenuItem>
         {
-            new("Cut", this.Cut) { Shortcut = "Ctrl+X" },
-            new("Copy", this.Copy) { Shortcut = "Ctrl+C" },
-            new("Paste", () => this.Paste()) { Shortcut = "Ctrl+V", IsEnabled = this.CanPaste },
+            new(this.Strings.Cut, this.Cut) { Shortcut = "Ctrl+X" },
+            new(this.Strings.Copy, this.Copy) { Shortcut = "Ctrl+C" },
+            new(this.Strings.Paste, () => this.Paste()) { Shortcut = "Ctrl+V", IsEnabled = this.CanPaste },
             SheetMenuItem.Separator
         };
 
@@ -104,94 +104,94 @@ public sealed partial class SpreadsheetController
         {
             case ContextTarget.RowHeader:
                 var rows = this.Selection.Range.RowCount;
-                items.Add(new SheetMenuItem("Insert", () => this.InsertRows(Math.Min(rows, 1000))));
-                items.Add(new SheetMenuItem("Delete", () => this.DeleteRows(Math.Min(rows, 1000))));
-                items.Add(new SheetMenuItem("Clear Contents", this.ClearSelection) { Shortcut = "Del" });
+                items.Add(new SheetMenuItem(this.Strings.Insert, () => this.InsertRows(Math.Min(rows, 1000))));
+                items.Add(new SheetMenuItem(this.Strings.Delete, () => this.DeleteRows(Math.Min(rows, 1000))));
+                items.Add(new SheetMenuItem(this.Strings.ClearContents, this.ClearSelection) { Shortcut = "Del" });
                 items.Add(SheetMenuItem.Separator);
-                items.Add(new SheetMenuItem("Format Cells...", () => this.ShowDialog(SpreadsheetDialogs.FormatCells(this))) { Shortcut = "Ctrl+1" });
-                items.Add(new SheetMenuItem("Row Height...", () => this.ShowDialog(SpreadsheetDialogs.RowHeight(this))));
-                items.Add(new SheetMenuItem("Hide", () => this.SetRowsHidden(true)) { Shortcut = "Ctrl+9" });
-                items.Add(new SheetMenuItem("Unhide", () => this.UnhideRowsAround()));
+                items.Add(new SheetMenuItem(this.Strings.FormatCellsEllipsis, () => this.ShowDialog(SpreadsheetDialogs.FormatCells(this))) { Shortcut = "Ctrl+1" });
+                items.Add(new SheetMenuItem(this.Strings.RowHeightEllipsis, () => this.ShowDialog(SpreadsheetDialogs.RowHeight(this))));
+                items.Add(new SheetMenuItem(this.Strings.Hide, () => this.SetRowsHidden(true)) { Shortcut = "Ctrl+9" });
+                items.Add(new SheetMenuItem(this.Strings.Unhide, () => this.UnhideRowsAround()));
                 break;
 
             case ContextTarget.ColumnHeader:
                 var columns = this.Selection.Range.ColumnCount;
-                items.Add(new SheetMenuItem("Insert", () => this.InsertColumns(Math.Min(columns, 1000))));
-                items.Add(new SheetMenuItem("Delete", () => this.DeleteColumns(Math.Min(columns, 1000))));
-                items.Add(new SheetMenuItem("Clear Contents", this.ClearSelection) { Shortcut = "Del" });
+                items.Add(new SheetMenuItem(this.Strings.Insert, () => this.InsertColumns(Math.Min(columns, 1000))));
+                items.Add(new SheetMenuItem(this.Strings.Delete, () => this.DeleteColumns(Math.Min(columns, 1000))));
+                items.Add(new SheetMenuItem(this.Strings.ClearContents, this.ClearSelection) { Shortcut = "Del" });
                 items.Add(SheetMenuItem.Separator);
-                items.Add(new SheetMenuItem("Format Cells...", () => this.ShowDialog(SpreadsheetDialogs.FormatCells(this))) { Shortcut = "Ctrl+1" });
-                items.Add(new SheetMenuItem("Column Width...", () => this.ShowDialog(SpreadsheetDialogs.ColumnWidth(this))));
-                items.Add(new SheetMenuItem("Hide", () => this.SetColumnsHidden(true)) { Shortcut = "Ctrl+0" });
-                items.Add(new SheetMenuItem("Unhide", this.UnhideColumnsAround));
+                items.Add(new SheetMenuItem(this.Strings.FormatCellsEllipsis, () => this.ShowDialog(SpreadsheetDialogs.FormatCells(this))) { Shortcut = "Ctrl+1" });
+                items.Add(new SheetMenuItem(this.Strings.ColumnWidthEllipsis, () => this.ShowDialog(SpreadsheetDialogs.ColumnWidth(this))));
+                items.Add(new SheetMenuItem(this.Strings.Hide, () => this.SetColumnsHidden(true)) { Shortcut = "Ctrl+0" });
+                items.Add(new SheetMenuItem(this.Strings.Unhide, this.UnhideColumnsAround));
                 break;
 
             default:
                 var note = this.ActiveNote;
                 var link = this.ActiveHyperlink;
 
-                items.Add(new SheetMenuItem("Insert...")
+                items.Add(new SheetMenuItem(this.Strings.InsertEllipsis)
                 {
                     Children =
                     [
-                        new SheetMenuItem("Insert Sheet Rows", () => this.InsertRows(Math.Min(this.Selection.Range.RowCount, 1000))),
-                        new SheetMenuItem("Insert Sheet Columns", () => this.InsertColumns(Math.Min(this.Selection.Range.ColumnCount, 1000)))
+                        new SheetMenuItem(this.Strings.InsertSheetRows, () => this.InsertRows(Math.Min(this.Selection.Range.RowCount, 1000))),
+                        new SheetMenuItem(this.Strings.InsertSheetColumns, () => this.InsertColumns(Math.Min(this.Selection.Range.ColumnCount, 1000)))
                     ]
                 });
 
-                items.Add(new SheetMenuItem("Delete...")
+                items.Add(new SheetMenuItem(this.Strings.DeleteEllipsis)
                 {
                     Children =
                     [
-                        new SheetMenuItem("Delete Sheet Rows", () => this.DeleteRows(Math.Min(this.Selection.Range.RowCount, 1000))),
-                        new SheetMenuItem("Delete Sheet Columns", () => this.DeleteColumns(Math.Min(this.Selection.Range.ColumnCount, 1000)))
+                        new SheetMenuItem(this.Strings.DeleteSheetRows, () => this.DeleteRows(Math.Min(this.Selection.Range.RowCount, 1000))),
+                        new SheetMenuItem(this.Strings.DeleteSheetColumns, () => this.DeleteColumns(Math.Min(this.Selection.Range.ColumnCount, 1000)))
                     ]
                 });
 
-                items.Add(new SheetMenuItem("Clear Contents", this.ClearSelection) { Shortcut = "Del" });
+                items.Add(new SheetMenuItem(this.Strings.ClearContents, this.ClearSelection) { Shortcut = "Del" });
                 items.Add(SheetMenuItem.Separator);
 
-                items.Add(new SheetMenuItem("Filter")
+                items.Add(new SheetMenuItem(this.Strings.Filter)
                 {
                     Children =
                     [
-                        new SheetMenuItem("Filter by Selected Cell's Value", this.FilterBySelectedValue),
-                        new SheetMenuItem("Clear Filter", this.ClearFilters) { IsEnabled = this.sheet.AutoFilters.Any(x => x.IsFiltering) },
-                        new SheetMenuItem("Reapply", this.ReapplyFilters) { IsEnabled = this.sheet.AutoFilters.Any(x => x.IsFiltering) }
+                        new SheetMenuItem(this.Strings.FilterBySelectedValue, this.FilterBySelectedValue),
+                        new SheetMenuItem(this.Strings.ClearFilter, this.ClearFilters) { IsEnabled = this.sheet.AutoFilters.Any(x => x.IsFiltering) },
+                        new SheetMenuItem(this.Strings.Reapply, this.ReapplyFilters) { IsEnabled = this.sheet.AutoFilters.Any(x => x.IsFiltering) }
                     ]
                 });
 
-                items.Add(new SheetMenuItem("Sort")
+                items.Add(new SheetMenuItem(this.Strings.Sort)
                 {
                     Children =
                     [
-                        new SheetMenuItem("Sort A to Z", this.SortAscending),
-                        new SheetMenuItem("Sort Z to A", this.SortDescending),
-                        new SheetMenuItem("Custom Sort...", () => this.ShowDialog(SpreadsheetDialogs.CustomSort(this)))
+                        new SheetMenuItem(this.Strings.SortAToZ, this.SortAscending),
+                        new SheetMenuItem(this.Strings.SortZToA, this.SortDescending),
+                        new SheetMenuItem(this.Strings.CustomSortEllipsis, () => this.ShowDialog(SpreadsheetDialogs.CustomSort(this)))
                     ]
                 });
 
                 items.Add(SheetMenuItem.Separator);
-                items.Add(new SheetMenuItem(note is null ? "New Note" : "Edit Note", () => this.ShowDialog(SpreadsheetDialogs.Note(this))) { Shortcut = "Shift+F2" });
+                items.Add(new SheetMenuItem(note is null ? this.Strings.NewNote : this.Strings.EditNote, () => this.ShowDialog(SpreadsheetDialogs.Note(this))) { Shortcut = "Shift+F2" });
 
                 if (note is not null)
-                    items.Add(new SheetMenuItem("Delete Note", this.DeleteNote));
+                    items.Add(new SheetMenuItem(this.Strings.DeleteNote, this.DeleteNote));
 
-                items.Add(new SheetMenuItem(link is null ? "Link..." : "Edit Hyperlink...", () => this.ShowDialog(SpreadsheetDialogs.Hyperlink(this))) { Shortcut = "Ctrl+K" });
+                items.Add(new SheetMenuItem(link is null ? this.Strings.LinkEllipsis : this.Strings.EditHyperlinkEllipsis, () => this.ShowDialog(SpreadsheetDialogs.Hyperlink(this))) { Shortcut = "Ctrl+K" });
 
                 if (link is not null)
                 {
-                    items.Add(new SheetMenuItem("Open Hyperlink", () => this.OpenHyperlink()));
-                    items.Add(new SheetMenuItem("Remove Hyperlink", () => this.SetHyperlink(null)));
+                    items.Add(new SheetMenuItem(this.Strings.OpenHyperlink, () => this.OpenHyperlink()));
+                    items.Add(new SheetMenuItem(this.Strings.RemoveHyperlink, () => this.SetHyperlink(null)));
                 }
 
                 items.Add(SheetMenuItem.Separator);
 
                 if (this.ActiveListItems.Count > 0)
-                    items.Add(new SheetMenuItem("Pick From Drop-down List...", this.OpenListDropdown) { Shortcut = "Alt+Down" });
+                    items.Add(new SheetMenuItem(this.Strings.PickFromList, this.OpenListDropdown) { Shortcut = "Alt+Down" });
 
-                items.Add(new SheetMenuItem("Format Cells...", () => this.ShowDialog(SpreadsheetDialogs.FormatCells(this))) { Shortcut = "Ctrl+1" });
-                items.Add(new SheetMenuItem("Define Name...", () => this.ShowDialog(SpreadsheetDialogs.DefineName(this, null))));
+                items.Add(new SheetMenuItem(this.Strings.FormatCellsEllipsis, () => this.ShowDialog(SpreadsheetDialogs.FormatCells(this))) { Shortcut = "Ctrl+1" });
+                items.Add(new SheetMenuItem(this.Strings.DefineNameEllipsis, () => this.ShowDialog(SpreadsheetDialogs.DefineName(this, null))));
                 break;
         }
 

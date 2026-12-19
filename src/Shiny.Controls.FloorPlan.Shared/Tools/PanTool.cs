@@ -8,7 +8,8 @@ public class PanTool : IFloorPlanTool
     bool isPanning;
     SKPoint lastScreenPos;
 
-    public string Name => "Pan";
+    /// <summary>The tool's name, for hosts that show the active tool. English by default.</summary>
+    public string Name { get; set; } = "Pan";
 
     public void OnActivated(FloorPlanToolContext context)
     {

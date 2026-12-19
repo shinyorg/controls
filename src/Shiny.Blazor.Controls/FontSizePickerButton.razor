@@ -11,15 +11,15 @@
     <input class="shiny-fontsizepickerbutton-input"
            type="text"
            inputmode="decimal"
-           title="Size"
-           aria-label="Font size"
+           title="@SizeText"
+           aria-label="@LabelText"
            disabled="@Disabled"
-           value="@Css(this.SelectedFontSize)"
+           value="@Display(this.SelectedFontSize)"
            @onchange="OnTyped" />
 
     <button type="button"
             class="shiny-fontsizepickerbutton-trigger"
-            title="Size"
+            title="@SizeText"
             disabled="@Disabled"
             aria-haspopup="listbox"
             aria-expanded="@open"
@@ -43,6 +43,7 @@
             <FontSizePicker AvailableFontSizes="AvailableFontSizes"
                             SelectedFontSize="SelectedFontSize"
                             PreviewText="@PreviewText"
+                            LabelText="@LabelText"
                             SelectedFontSizeChanged="OnPicked" />
         </div>
     }
@@ -61,6 +62,12 @@
     [Parameter] public EventCallback<double> FontSizeChanged { get; set; }
 
     [Parameter] public string PreviewText { get; set; } = "Aa";
+
+    /// <summary>The tooltip of the size box and of the button that opens the list.</summary>
+    [Parameter] public string SizeText { get; set; } = "Size";
+
+    /// <summary>What a screen reader calls the size box and the list.</summary>
+    [Parameter] public string LabelText { get; set; } = "Font size";
 
     [Parameter] public bool Disabled { get; set; }
 
@@ -114,5 +121,7 @@
             await this.FontSizeChanged.InvokeAsync(size);
     }
 
-    static string Css(double value) => value.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture);
+    // The box is typed into and parsed with the current culture, so it is shown in it too: an
+    // invariant "10.5" under a decimal comma would not parse back when edited.
+    static string Display(double value) => value.ToString("0.##", System.Globalization.CultureInfo.CurrentCulture);
 }

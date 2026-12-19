@@ -72,20 +72,21 @@ public partial class OnScreenKeyboardHost : IAsyncDisposable
         return key.Value;
     }
 
+    OnScreenKeyboardStrings Strings => this.Options.Strings ?? DefaultStrings;
+
+    static readonly OnScreenKeyboardStrings DefaultStrings = new();
+
     string FaceFor(OnScreenKey key) => key.Kind switch
     {
         OnScreenKeyKind.Character => this.Resolve(key),
         OnScreenKeyKind.Space => "",
-        OnScreenKeyKind.Layer => this.symbols ? "ABC" : "123",
+        OnScreenKeyKind.Layer => this.symbols ? this.Strings.LettersKeyFace : this.Strings.SymbolsKeyFace,
         _ => key.Glyph ?? ""
     };
 
-    string AriaFor(OnScreenKey key) => key.Kind switch
-    {
-        OnScreenKeyKind.Character => this.Resolve(key),
-        OnScreenKeyKind.Layer => this.symbols ? "Letters" : "Numbers and symbols",
-        _ => key.AriaLabel ?? key.Value
-    };
+    string AriaFor(OnScreenKey key) => key.Kind == OnScreenKeyKind.Character
+        ? this.Resolve(key)
+        : OnScreenKeyboardLayout.SpokenName(key, this.Strings, this.symbols);
 
     /// <summary>Only the latching keys report a pressed state; everything else must not claim one.</summary>
     string? AriaPressedFor(OnScreenKey key) => key.Kind switch

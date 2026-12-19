@@ -106,7 +106,7 @@
             else
             {
                 <button class="shiny-vgrid-loadmore-btn" @onclick="OnLoadMoreClicked">
-                    Load More
+                    @LoadMoreText
                 </button>
             }
         </div>
@@ -114,7 +114,7 @@
     else if (IsLoadingMore)
     {
         <div class="shiny-vgrid-loading">
-            Loading...
+            @LoadingText
         </div>
     }
 

@@ -82,6 +82,7 @@ Agent.StateChanged += (_, _) => Refresh(Agent.State);
   - `ErrorTemplate`: `AgentErrorItem`.
   - `SubagentTemplate`: `AgentSubagent`.
 - Methods (via `@ref`): `SendAsync`, `Cancel`, `Clear`, `RetryAsync`.
+- Localization (both hosts): `Strings="new AgentStrings { SendText = \"Envoyer\", StopText = \"Arrêter\", ThoughtForFormat = \"A réfléchi {0} s\" }"` (class in `Shiny.Controls.AgentUI`) covers every word but `PlaceholderText`; English defaults. AgentView hands it to its A2UI surfaces, interrupt card and prompts. On MAUI assign a new instance to redraw.
 
 ## Interrupt shapes (both hosts, `AgentInterruptKind`)
 - **`Choices`**: `metadata.choices` (`[{id,label}]`, `allowMultiple`). Resumes with `{"choiceIds":[...]}`. AiConversation `ask_user` questions arrive this way.

@@ -257,6 +257,8 @@ On Blazor, take an `@ref` to the wizard.
 | ShowCancel | ✅ | ✅ | false | |
 | ShowBackOnFirstStep | ✅ | ✅ | false | Keep Back on screen (disabled) so the bar does not reflow |
 | BackText / NextText / FinishText / CancelText | ✅ | ✅ | Back / Next / Finish / Cancel | |
+| StepCaptionText | ✅ | ✅ | `Step {0} of {1} — {2}` | Bar style caption: step number, step count, title |
+| ProgressText | — | ✅ | Progress | Screen-reader name of the chevron and dots styles |
 | Transition / TransitionDuration | ✅ | ✅ | `Slide` / 220 | Same values as `StateView` |
 | StepCount / StepNumber / IsFirstStep / IsLastStep / ProgressFraction | ✅ read-only bindable | ✅ read-only | — | Position |
 | CurrentStepItem | ✅ | ✅ | — | The `WizardStep` on screen |

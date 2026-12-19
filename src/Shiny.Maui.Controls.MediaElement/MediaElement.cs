@@ -280,6 +280,19 @@ public partial class MediaElement : ContentView
         this.CurrentState = owner.CurrentState;
         this.VideoSize = owner.VideoSize;
         this.Aspect = owner.Aspect;
+        this.PlayText = owner.PlayText;
+        this.PauseText = owner.PauseText;
+        this.MuteText = owner.MuteText;
+        this.UnmuteText = owner.UnmuteText;
+        this.FullScreenText = owner.FullScreenText;
+        this.ExitFullScreenText = owner.ExitFullScreenText;
+        this.SeekText = owner.SeekText;
+        this.VolumeText = owner.VolumeText;
+        this.PictureInPictureText = owner.PictureInPictureText;
+        this.CastText = owner.CastText;
+        this.StopCastingText = owner.StopCastingText;
+        this.PlayingElsewhereText = owner.PlayingElsewhereText;
+        this.PlayingOnFormat = owner.PlayingOnFormat;
 
         // Shows the "collapse" glyph and routes its tap back to the owner, which owns the modal page.
         this.SetValue(IsFullScreenProperty, true);

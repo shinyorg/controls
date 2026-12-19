@@ -85,6 +85,8 @@ When `IsDot` is true the `Text`, `MaxCount`, and `BadgePadding` are ignored, and
 | IsDot | bool | false | When true, renders a small dot — text is ignored |
 | DotSize | double | 10 | Dot diameter when `IsDot` is true |
 | MaxCount | int | 0 | When > 0 and `Text` parses as a number above this limit, renders `"{MaxCount}+"` |
+| OverflowText | string | "{0}+" | Format of the overflow text; `{0}` is `MaxCount` |
+| DotText | string | "Indicator" | What a screen reader says in dot mode |
 | IsAnimated | bool | true | Scale/fade in-out when the badge appears or disappears |
 | IsPulsing | bool | false | Continuous pulse animation while visible |
 

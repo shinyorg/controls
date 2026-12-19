@@ -100,15 +100,10 @@ public sealed record SlideAnimation(
     };
 
     /// <summary>The name PowerPoint's gallery shows.</summary>
-    public static string NameOf(SlideAnimationEffect effect) => effect switch
-    {
-        SlideAnimationEffect.FlyIn => "Fly In",
-        SlideAnimationEffect.GrowShrink => "Grow/Shrink",
-        SlideAnimationEffect.FadeOut => "Fade Out",
-        SlideAnimationEffect.FlyOut => "Fly Out",
-        SlideAnimationEffect.Other => "Custom",
-        _ => effect.ToString()
-    };
+    public static string NameOf(SlideAnimationEffect effect, SlideEditorStrings? strings = null)
+        => (strings ?? DefaultStrings).AnimationName(effect);
+
+    static readonly SlideEditorStrings DefaultStrings = new();
 
     /// <summary>Whether the effect takes a direction (Effect Options).</summary>
     public static bool HasDirection(SlideAnimationEffect effect)

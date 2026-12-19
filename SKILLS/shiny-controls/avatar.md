@@ -72,9 +72,9 @@ Task ShowAllMembers(int hiddenCount) => navigator.NavigateTo<MembersViewModel>()
 
 ## Properties
 
-Avatar: `Name`, `Initials`, `Uri`, `Source` (MAUI), `Size` (40), `Shape`, `Status`, `StatusColor`, `FillColor`, `TextColor`, `ColorFromName`, `RingColor`, `RingThickness`, `FontSize`, `Command`/`CommandParameter`/`Clicked` (MAUI), `OnClick` (Blazor); read-only `DisplayInitials`, `IsShowingImage` (MAUI).
+Avatar: `Name`, `Initials`, `Uri`, `Source` (MAUI), `Size` (40), `Shape`, `Status`, `StatusColor`, `FillColor`, `TextColor`, `ColorFromName`, `RingColor`, `RingThickness`, `FontSize`, `Command`/`CommandParameter`/`Clicked` (MAUI), `OnClick` (Blazor), `OnlineText`/`AwayText`/`BusyText`/`OfflineText` (status words a screen reader says, English), `EmptyText` ("Avatar", Blazor); read-only `DisplayInitials`, `IsShowingImage` (MAUI).
 
-AvatarGroup: `Avatars`/`ChildContent`, `ItemsSource`/`ItemTemplate` (MAUI), `Max`, `TotalCount`, `Size`, `Shape`, `Overlap` (-1 = 25% of size), `RingColor`, `RingThickness` (2), `OverflowFormat` ("+{0}"), `OverflowCommand`/`OverflowClicked` (MAUI), `OnOverflowClick` (Blazor); read-only `OverflowCount`, `VisibleAvatars` (MAUI) / `VisibleCount` (Blazor).
+AvatarGroup: `Avatars`/`ChildContent`, `ItemsSource`/`ItemTemplate` (MAUI), `Max`, `TotalCount`, `Size`, `Shape`, `Overlap` (-1 = 25% of size), `RingColor`, `RingThickness` (2), `OverflowFormat` ("+{0}"), `PeopleText` ("{0} people") / `PeopleAndMoreText` ("{0} people and {1} more") for the accessible name, `OverflowCommand`/`OverflowClicked` (MAUI), `OnOverflowClick` (Blazor); read-only `OverflowCount`, `VisibleAvatars` (MAUI) / `VisibleCount` (Blazor).
 
 Blazor CSS hooks: `--shiny-avatar-size`, `--shiny-avatar-radius`, `--shiny-avatar-fill`, `--shiny-avatar-ink`, `--shiny-avatar-ring-width`, `--shiny-avatar-ring-color`, `--shiny-avatar-overlap`, `--shiny-avatar-font-size`; classes `.shiny-avatar`, `.shiny-avatar-face`, `.shiny-avatar-status--online|away|busy|offline`, `.shiny-avatar-overflow`.
 

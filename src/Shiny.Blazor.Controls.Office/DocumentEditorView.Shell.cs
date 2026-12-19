@@ -1,3 +1,4 @@
+using Shiny.Controls.Office;
 using Microsoft.AspNetCore.Components;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.JSInterop;
@@ -126,9 +127,9 @@ public partial class DocumentEditorView
     // ---- state ----
 
     readonly OfficeCommandIndex commands = new();
-    readonly OfficeStatusItem pageItem = new("page", "Page 1 of 1") { IsClickable = true, Tooltip = "Go to a heading or search the document" };
-    readonly OfficeStatusItem wordsItem = new("words", "0 words") { IsClickable = true, Tooltip = "Word Count" };
-    readonly OfficeStatusItem languageItem = new("language", WordShell.LanguageText()) { Tooltip = "Proofing language" };
+    readonly OfficeStatusItem pageItem = new("page", string.Empty) { IsClickable = true };
+    readonly OfficeStatusItem wordsItem = new("words", string.Empty) { IsClickable = true };
+    readonly OfficeStatusItem languageItem = new("language", WordShell.LanguageText());
     readonly List<OfficeStatusItem> statusItems;
 
     static readonly OfficeZoomModel StatusZoomModel = new(DocumentController.MinimumZoom, DocumentController.MaximumZoom, 1.0);
@@ -164,39 +165,75 @@ public partial class DocumentEditorView
     public DocumentEditorView()
     {
         this.statusItems = [this.pageItem, this.wordsItem, this.languageItem];
+        this.ApplyStrings();
+    }
 
-        this.commands.Add(new OfficeCommand("Save", () => this.InvokeAsync(this.SaveAsync)) { Category = "File", IsAvailable = () => this.ShowFileCommands, Shortcut = "Ctrl+S", Keywords = ["store", "download"] });
-        this.commands.Add(new OfficeCommand("Export to PDF", () => this.InvokeAsync(() => this.ExportAsync(OfficeFileFormats.Pdf))) { Category = "File › Export", IsAvailable = () => this.ShowFileCommands, Keywords = ["pdf", "download"] });
-        this.commands.Add(new OfficeCommand("Print", () => this.InvokeAsync(this.PrintAsync)) { Category = "File", IsAvailable = () => this.ShowFileCommands, Shortcut = "Ctrl+P" });
-        this.commands.Add(new OfficeCommand("Word Count", () => this.InvokeAsync(() => { this.Open(DialogKind.WordCount); this.StateHasChanged(); })) { Category = "Review › Proofing", Shortcut = "Ctrl+Shift+G", Keywords = ["statistics", "count"] });
-        this.commands.Add(new OfficeCommand("Navigation Pane", () => this.InvokeAsync(() => this.SetNavigationOpenAsync(!this.NavigationOpen))) { Category = "View › Show", Keywords = ["headings", "outline", "go to"] });
-        this.commands.Add(new OfficeCommand("Comments Pane", () => this.InvokeAsync(() => this.SetCommentsOpenAsync(!this.CommentsOpen))) { Category = "Review › Comments", Keywords = ["comments", "review"] });
-        this.commands.Add(new OfficeCommand("Find", () => this.InvokeAsync(() => this.OpenSearchAsync(null))) { Category = "Home › Editing", Shortcut = "Ctrl+F", Keywords = ["search"] });
+    DocumentEditorStrings? appliedStrings;
+    readonly List<string> ownCommandIds = [];
+
+    /// <summary>
+    /// Puts <see cref="Strings"/> into everything built outside the markup — the status items and the
+    /// command search's own entries — and rebuilds them when a new set arrives.
+    /// </summary>
+    void ApplyStrings()
+    {
+        if (ReferenceEquals(this.appliedStrings, this.Strings))
+            return;
+
+        this.appliedStrings = this.Strings;
+        var s = this.Strings;
+
+        this.pageItem.Tooltip = s.PageItemTooltip;
+        this.wordsItem.Tooltip = s.WordCountCommand;
+        this.languageItem.Tooltip = s.ProofingLanguage;
+        this.UpdateStatus();
+
+        foreach (var id in this.ownCommandIds)
+            this.commands.Remove(id);
+
+        this.ownCommandIds.Clear();
+        this.curated.Clear();
+
+        string Cat(string tab, string group) => string.Format(System.Globalization.CultureInfo.CurrentCulture, s.CommandCategory, tab, group);
+
+        this.Own(new OfficeCommand(s.Save, () => this.InvokeAsync(this.SaveAsync)) { Id = "doc:save", Category = s.File, IsAvailable = () => this.ShowFileCommands, Shortcut = "Ctrl+S", Keywords = ["store", "download"] });
+        this.Own(new OfficeCommand(s.ExportToPdf, () => this.InvokeAsync(() => this.ExportAsync(OfficeFileFormats.Pdf))) { Id = "doc:pdf", Category = Cat(s.File, s.Export), IsAvailable = () => this.ShowFileCommands, Keywords = ["pdf", "download"] });
+        this.Own(new OfficeCommand(s.Print, () => this.InvokeAsync(this.PrintAsync)) { Id = "doc:print", Category = s.File, IsAvailable = () => this.ShowFileCommands, Shortcut = "Ctrl+P" });
+        this.Own(new OfficeCommand(s.WordCountCommand, () => this.InvokeAsync(() => { this.Open(DialogKind.WordCount); this.StateHasChanged(); })) { Id = "doc:wordcount", Category = Cat(s.Review, s.Proofing), Shortcut = "Ctrl+Shift+G", Keywords = ["statistics", "count"] });
+        this.Own(new OfficeCommand(s.NavigationPane, () => this.InvokeAsync(() => this.SetNavigationOpenAsync(!this.NavigationOpen))) { Id = "doc:navigation", Category = Cat(s.View, s.Show), Keywords = ["headings", "outline", "go to"] });
+        this.Own(new OfficeCommand(s.CommentsPane, () => this.InvokeAsync(() => this.SetCommentsOpenAsync(!this.CommentsOpen))) { Id = "doc:comments", Category = Cat(s.Review, s.Comments), Keywords = ["comments", "review"] });
+        this.Own(new OfficeCommand(s.Find, () => this.InvokeAsync(() => this.OpenSearchAsync(null))) { Id = "doc:find", Category = Cat(s.Home, s.Editing), Shortcut = "Ctrl+F", Keywords = ["search"] });
 
         // The Blazor ribbon indexes a tab only once it has rendered, so the commands people search for
         // most on the other tabs are listed up front. Each steps aside once the ribbon has indexed its
         // own button (PruneCurated), so a tab that has been opened is not listed twice.
-        this.Curate("Table", c => c.InsertTable(3, 3), "Insert › Tables", keywords: ["grid", "insert table"]);
-        this.Curate("Page Break", c => c.InsertPageBreak(), "Insert › Pages", "Ctrl+Enter");
-        this.Curate("Blank Page", c => c.InsertBlankPage(), "Insert › Pages");
-        this.Curate("Link", _ => this.OpenHyperlink(), "Insert › Links", "Ctrl+K", keywords: ["hyperlink", "url"]);
-        this.Curate("Bookmark", _ => this.OpenBookmark(), "Insert › Links");
-        this.Curate("Comment", _ => this.OpenComment(), "Insert › Comments", "Ctrl+Alt+M", keywords: ["new comment", "note"]);
-        this.Curate("Header", _ => this.OpenChrome(header: true), "Insert › Header & Footer");
-        this.Curate("Footer", _ => this.OpenChrome(header: false), "Insert › Header & Footer");
-        this.Curate("Symbol", _ => this.Open(DialogKind.Symbols), "Insert › Symbols", keywords: ["character", "special"]);
-        this.Curate("Horizontal Line", c => c.InsertHorizontalLine(), "Insert › Symbols", keywords: ["rule", "divider"]);
-        this.Curate("Table of Contents", c => c.InsertTableOfContents(), "References › Table of Contents", keywords: ["toc", "contents"]);
-        this.Curate("Insert Footnote", _ => this.Open(DialogKind.Footnote), "References › Footnotes", keywords: ["footnote", "note"]);
-        this.Curate("Track Changes", c => c.IsTrackingChanges = !c.IsTrackingChanges, "Review › Tracking", "Ctrl+Shift+E", keywords: ["revisions", "review"]);
-        this.Curate("Accept All Changes", c => c.AcceptAllChanges(), "Review › Changes");
-        this.Curate("Reject All Changes", c => c.RejectAllChanges(), "Review › Changes");
-        this.Curate("Portrait", c => c.SetPageOrientation(PageOrientation.Portrait), "Layout › Page Setup", keywords: ["orientation"]);
-        this.Curate("Landscape", c => c.SetPageOrientation(PageOrientation.Landscape), "Layout › Page Setup", keywords: ["orientation"]);
-        this.Curate("Read Mode", c => this.Defer(() => this.SetReadMode(true)), "View › Views", viewOnly: true);
-        this.Curate("Print Layout", c => this.Defer(() => this.SetLayout(DocumentPageLayout.Print)), "View › Views", viewOnly: true);
-        this.Curate("Web Layout", c => this.Defer(() => this.SetLayout(DocumentPageLayout.Reflow)), "View › Views", viewOnly: true);
-        this.Curate("Zoom 100%", c => this.Defer(() => this.SetZoomAsync(1.0)), "View › Zoom", viewOnly: true, keywords: ["actual size", "reset zoom"]);
+        this.Curate("table", s.Table, c => c.InsertTable(3, 3), Cat(s.Insert, s.Tables), keywords: ["grid", "insert table"]);
+        this.Curate("pagebreak", s.PageBreak, c => c.InsertPageBreak(), Cat(s.Insert, s.Pages), "Ctrl+Enter");
+        this.Curate("blankpage", s.BlankPage, c => c.InsertBlankPage(), Cat(s.Insert, s.Pages));
+        this.Curate("link", s.Link, _ => this.OpenHyperlink(), Cat(s.Insert, s.Links), "Ctrl+K", keywords: ["hyperlink", "url"]);
+        this.Curate("bookmark", s.Bookmark, _ => this.OpenBookmark(), Cat(s.Insert, s.Links));
+        this.Curate("comment", s.Comment, _ => this.OpenComment(), Cat(s.Insert, s.Comments), "Ctrl+Alt+M", keywords: ["new comment", "note"]);
+        this.Curate("header", s.Header, _ => this.OpenChrome(header: true), Cat(s.Insert, s.HeaderAndFooter));
+        this.Curate("footer", s.Footer, _ => this.OpenChrome(header: false), Cat(s.Insert, s.HeaderAndFooter));
+        this.Curate("symbol", s.Symbol, _ => this.Open(DialogKind.Symbols), Cat(s.Insert, s.Symbols), keywords: ["character", "special"]);
+        this.Curate("hline", s.HorizontalLine, c => c.InsertHorizontalLine(), Cat(s.Insert, s.Symbols), keywords: ["rule", "divider"]);
+        this.Curate("toc", s.TableOfContents, c => c.InsertTableOfContents(), Cat(s.References, s.TableOfContents), keywords: ["toc", "contents"]);
+        this.Curate("footnote", s.InsertFootnote, _ => this.Open(DialogKind.Footnote), Cat(s.References, s.Footnotes), keywords: ["footnote", "note"]);
+        this.Curate("track", s.TrackChanges, c => c.IsTrackingChanges = !c.IsTrackingChanges, Cat(s.Review, s.Tracking), "Ctrl+Shift+E", keywords: ["revisions", "review"]);
+        this.Curate("acceptall", s.AcceptAllChanges, c => c.AcceptAllChanges(), Cat(s.Review, s.Changes));
+        this.Curate("rejectall", s.RejectAllChanges, c => c.RejectAllChanges(), Cat(s.Review, s.Changes));
+        this.Curate("portrait", s.Portrait, c => c.SetPageOrientation(PageOrientation.Portrait), Cat(s.Layout, s.PageSetup), keywords: ["orientation"]);
+        this.Curate("landscape", s.Landscape, c => c.SetPageOrientation(PageOrientation.Landscape), Cat(s.Layout, s.PageSetup), keywords: ["orientation"]);
+        this.Curate("readmode", s.ReadMode, c => this.Defer(() => this.SetReadMode(true)), Cat(s.View, s.Views), viewOnly: true);
+        this.Curate("printlayout", s.PrintLayout, c => this.Defer(() => this.SetLayout(DocumentPageLayout.Print)), Cat(s.View, s.Views), viewOnly: true);
+        this.Curate("weblayout", s.WebLayout, c => this.Defer(() => this.SetLayout(DocumentPageLayout.Reflow)), Cat(s.View, s.Views), viewOnly: true);
+        this.Curate("zoom100", s.Zoom100, c => this.Defer(() => this.SetZoomAsync(1.0)), Cat(s.View, s.Zoom), viewOnly: true, keywords: ["actual size", "reset zoom"]);
+    }
+
+    void Own(OfficeCommand command)
+    {
+        this.ownCommandIds.Add(command.Id);
+        this.commands.Add(command);
     }
 
     readonly List<OfficeCommand> curated = [];
@@ -204,6 +241,7 @@ public partial class DocumentEditorView
     void Defer(Func<Task> work) => _ = this.InvokeAsync(work);
 
     void Curate(
+        string key,
         string label,
         Action<DocumentEditorController> action,
         string category,
@@ -217,7 +255,7 @@ public partial class DocumentEditorView
             this.StateHasChanged();
         }))
         {
-            Id = "curated:" + label,
+            Id = "curated:" + key,
             Category = category,
             Shortcut = shortcut,
             Keywords = keywords ?? [],
@@ -225,7 +263,7 @@ public partial class DocumentEditorView
         };
 
         this.curated.Add(command);
-        this.commands.Add(command);
+        this.Own(command);
     }
 
     /// <summary>Drops a curated command once the ribbon has indexed a button of the same name.</summary>
@@ -263,7 +301,7 @@ public partial class DocumentEditorView
 
     bool RulerVisible => this.ShowRuler && !this.ReadModeOn && this.C is { IsPaginated: true };
 
-    string EffectiveDocumentName => this.nameOverride ?? this.DocumentName ?? "Document1";
+    string EffectiveDocumentName => this.nameOverride ?? this.DocumentName ?? this.Strings.NewDocumentName;
 
     OfficeSaveState EffectiveSaveState
         => this.SaveState ?? (this.CurrentDocument is { IsDirty: true } ? OfficeSaveState.Unsaved : this.storeSaveState ?? OfficeSaveState.None);
@@ -278,6 +316,7 @@ public partial class DocumentEditorView
 
     protected override void OnParametersSet()
     {
+        this.ApplyStrings();
         // A host that hands in a different document takes over from one this view opened itself.
         if (!ReferenceEquals(this.Document, this.lastDocumentParameter))
         {
@@ -341,8 +380,8 @@ public partial class DocumentEditorView
     void UpdateStatus()
     {
         var statistics = this.C?.Statistics ?? DocumentStatistics.Empty;
-        this.pageItem.Text = WordShell.PageText(statistics);
-        this.wordsItem.Text = WordShell.WordsText(statistics);
+        this.pageItem.Text = WordShell.PageText(statistics, this.Strings);
+        this.wordsItem.Text = WordShell.WordsText(statistics, this.Strings);
 
         // No page count to speak of in one continuous column.
         this.pageItem.IsVisible = this.C is null || this.C.IsPaginated;
@@ -573,7 +612,7 @@ public partial class DocumentEditorView
     /// <summary>Opens the File backstage, refreshing its Info page.</summary>
     public Task OpenBackstageAsync()
     {
-        this.backstageInfo = WordShell.DocumentInfo(this.C, this.EffectiveDocumentName, this.EffectiveDocumentLocation);
+        this.backstageInfo = WordShell.DocumentInfo(this.C, this.EffectiveDocumentName, this.EffectiveDocumentLocation, strings: this.Strings);
         this.EnsureTemplateThumbnails();
         this.backstageOpen = true;
         this.StateHasChanged();
@@ -611,7 +650,7 @@ public partial class DocumentEditorView
         this.backstagePage = page;
 
         if (page == OfficeBackstagePage.Info)
-            this.backstageInfo = WordShell.DocumentInfo(this.C, this.EffectiveDocumentName, this.EffectiveDocumentLocation);
+            this.backstageInfo = WordShell.DocumentInfo(this.C, this.EffectiveDocumentName, this.EffectiveDocumentLocation, strings: this.Strings);
 
         if (page == OfficeBackstagePage.Print && this.CurrentDocument is { } document)
         {
@@ -641,7 +680,7 @@ public partial class DocumentEditorView
         }
 
         var opened = await WordTemplates.OpenAsync(template, time: this.time);
-        await this.ReplaceDocumentAsync(opened, template.IsBlank ? "Document" + (++untitled + 1) : template.Name, null);
+        await this.ReplaceDocumentAsync(opened, template.IsBlank ? string.Format(System.Globalization.CultureInfo.CurrentCulture, this.Strings.UntitledDocument, ++untitled + 1) : template.Name, null);
     }
 
     int untitled;

@@ -1,3 +1,4 @@
+using Shiny.Controls.Office;
 using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Web;
 using Microsoft.JSInterop;
@@ -131,8 +132,8 @@ public partial class OfficeRuler : ComponentBase, IAsyncDisposable
         {
             var model = this.Model;
             return this.IsVertical
-                ? $"Top margin {model.FormatLength(model.LeftMargin)}, bottom margin {model.FormatLength(model.RightMargin)}"
-                : $"Left indent {model.FormatLength(model.Indents.Left)}, first line {model.FormatLength(model.Indents.FirstLine)}, right indent {model.FormatLength(model.Indents.Right)}";
+                ? OfficeStrings.Fill(this.Strings.RulerMargins, model.FormatLength(model.LeftMargin, strings: this.Strings), model.FormatLength(model.RightMargin, strings: this.Strings))
+                : OfficeStrings.Fill(this.Strings.RulerIndents, model.FormatLength(model.Indents.Left, strings: this.Strings), model.FormatLength(model.Indents.FirstLine, strings: this.Strings), model.FormatLength(model.Indents.Right, strings: this.Strings));
         }
     }
 
@@ -347,4 +348,7 @@ public partial class OfficeRuler : ComponentBase, IAsyncDisposable
         catch (JSDisconnectedException) { }
         catch (ObjectDisposedException) { }
     }
+
+    /// <summary>The words this shows. English by default; the editor hosting it passes its own <c>Strings</c>.</summary>
+    [Parameter] public OfficeStrings Strings { get; set; } = new();
 }

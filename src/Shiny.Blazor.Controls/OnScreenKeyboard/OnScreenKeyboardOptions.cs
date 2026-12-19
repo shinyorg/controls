@@ -44,4 +44,10 @@ public sealed class OnScreenKeyboardOptions
 
     /// <summary>The gap between repeats once one has started.</summary>
     public TimeSpan AutoRepeatInterval { get; set; } = TimeSpan.FromMilliseconds(50);
+
+    /// <summary>
+    /// The keyboard's words: the layer key's faces and the spoken names of the glyph keys. English
+    /// unless the app sets its own; picked up on the keyboard's next render, like the other options.
+    /// </summary>
+    public OnScreenKeyboardStrings Strings { get; set; } = new();
 }

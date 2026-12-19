@@ -155,13 +155,13 @@ public partial class DocumentEditor : IKeyboardAccessoryHost
             Color = Colors.Transparent
         }.Tinted());
 
-        row.Children.Add(this.SuggestionChip("Ignore", () =>
+        row.Children.Add(this.SuggestionChip(this.Strings.Ignore, () =>
         {
             this.controller?.IgnoreSpelling(error.Word);
             this.input.Focus();
         }, secondary: true));
 
-        row.Children.Add(this.SuggestionChip("Add", () =>
+        row.Children.Add(this.SuggestionChip(this.Strings.Add, () =>
         {
             this.controller?.LearnSpelling(error.Word);
             this.input.Focus();

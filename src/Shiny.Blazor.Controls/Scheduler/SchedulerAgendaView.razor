@@ -12,7 +12,7 @@
     {
         @* One column per day, under that day's heading: an event over several days shows in each. *@
         <div class="shiny-agenda-allday shiny-agenda-allday--columns" style="@GridColumnsStyle">
-            <div class="shiny-agenda-allday-label" style="grid-column:span @TimeColumnCount;">All-day</div>
+            <div class="shiny-agenda-allday-label" style="grid-column:span @TimeColumnCount;">@AllDayText</div>
             @for (var i = 0; i < Days; i++)
             {
                 var date = SelectedDate.AddDays(i);
@@ -31,7 +31,7 @@
     else if (allDayEvents.Count > 0)
     {
         <div class="shiny-agenda-allday">
-            <div class="shiny-agenda-allday-label">All-day</div>
+            <div class="shiny-agenda-allday-label">@AllDayText</div>
             <div class="shiny-agenda-allday-list">
                 @foreach (var evt in allDayEvents)
                 {
@@ -70,9 +70,9 @@
     {
         <div class="shiny-agenda-calendar">
             <div class="shiny-agenda-calendar-head">
-                <button type="button" @onclick="() => ShiftMonthAsync(-1)">‹</button>
-                <span>@calendarMonth.ToString("MMMM yyyy")</span>
-                <button type="button" @onclick="() => ShiftMonthAsync(1)">›</button>
+                <button type="button" aria-label="@PreviousMonthText" title="@PreviousMonthText" @onclick="() => ShiftMonthAsync(-1)">‹</button>
+                <span>@calendarMonth.ToString("Y", CultureInfo.CurrentCulture)</span>
+                <button type="button" aria-label="@NextMonthText" title="@NextMonthText" @onclick="() => ShiftMonthAsync(1)">›</button>
             </div>
             <div class="shiny-agenda-calendar-grid">
                 @foreach (var dowName in OrderedDayNames())
@@ -128,7 +128,7 @@
             var isToday = date == DateOnly.FromDateTime(time.Today());
             <div class="shiny-agenda-dayheader @(Days > 1 ? "shiny-agenda-dayheader--multi" : "") @(isToday ? "is-today" : "")"
                  style="@DayHeaderStyle(isToday)">
-                @date.ToString(DayHeaderFormat ?? (Days > 1 ? DefaultMultiDayHeaderFormat : DefaultDayHeaderFormat))
+                @date.ToString(DayHeaderFormat ?? (Days > 1 ? SchedulerFormats.MultiDayHeader() : SchedulerFormats.DayHeader()), CultureInfo.CurrentCulture)
             </div>
         }
     </div>
@@ -139,7 +139,7 @@
             <div class="shiny-agenda-timecol">
                 @for (var hour = 0; hour < 24; hour++)
                 {
-                    <div class="shiny-agenda-timecell" style="height:@(TimeSlotHeight)px;">@FormatHour(hour)</div>
+                    <div class="shiny-agenda-timecell" style="height:@(Px(TimeSlotHeight))px;">@FormatHour(hour)</div>
                 }
             </div>
             @if (ShowTz)
@@ -150,7 +150,7 @@
                     <div class="shiny-agenda-timecol shiny-agenda-timecol--extra">
                         @for (var hour = 0; hour < 24; hour++)
                         {
-                            <div class="shiny-agenda-timecell" style="height:@(TimeSlotHeight)px;">@FormatHourIn(hour, capturedTz)</div>
+                            <div class="shiny-agenda-timecell" style="height:@(Px(TimeSlotHeight))px;">@FormatHourIn(hour, capturedTz)</div>
                         }
                     </div>
                 }
@@ -159,12 +159,12 @@
             {
                 var date = SelectedDate.AddDays(i);
                 var isToday = date == DateOnly.FromDateTime(time.Today());
-                <div class="shiny-agenda-daycol" style="height:@(TimeSlotHeight * 24)px;" data-day-index="@i">
+                <div class="shiny-agenda-daycol" style="height:@(Px(TimeSlotHeight * 24))px;" data-day-index="@i">
                     @for (var hour = 0; hour < 24; hour++)
                     {
                         var hCaptured = hour;
                         var dCaptured = date;
-                        <div class="shiny-agenda-hourcell" style="height:@(TimeSlotHeight)px;"
+                        <div class="shiny-agenda-hourcell" style="height:@(Px(TimeSlotHeight))px;"
                              @onclick="() => OnTimeSlotTappedAsync(dCaptured, hCaptured)"></div>
                     }
                     @foreach (var p in PositionedEvents(date))
@@ -184,7 +184,7 @@
                             }
                             <div class="shiny-agenda-event-title">@if (locked && ShowLockedIndicator)
                                 {
-                                    <span class="shiny-agenda-event-lock" role="img" aria-label="Locked" title="Locked">🔒</span>
+                                    <span class="shiny-agenda-event-lock" role="img" aria-label="@LockedText" title="@LockedText">🔒</span>
                                 }@p.Event.Title</div>
                             <div class="shiny-agenda-event-time">@p.Event.Start.LocalDateTime.ToString(TimeFormat) – @p.Event.End.LocalDateTime.ToString(TimeFormat)</div>
                         </div>
@@ -208,12 +208,11 @@
 
     @if (isLoading)
     {
-        <div class="shiny-agenda-loader">Loading…</div>
+        <div class="shiny-agenda-loader">@LoadingText</div>
     }
 </div>
 
 @code {
-    static readonly string[] DayOfWeekNames = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 
     readonly List<SchedulerEvent> allDayEvents = new();
     readonly List<SchedulerEvent> timedEvents = new();
@@ -238,6 +237,21 @@
     [Parameter] public DateOnly? MinDate { get; set; }
     [Parameter] public DateOnly? MaxDate { get; set; }
     [Parameter] public bool Use24HourTime { get; set; } = true;
+
+    /// <summary>The label beside the all-day events.</summary>
+    [Parameter] public string AllDayText { get; set; } = "All-day";
+
+    /// <summary>Shown while events load.</summary>
+    [Parameter] public string LoadingText { get; set; } = "Loading…";
+
+    /// <summary>The tooltip and screen-reader name of the lock on a locked event.</summary>
+    [Parameter] public string LockedText { get; set; } = "Locked";
+
+    /// <summary>The tooltip and screen-reader name of the calendar date picker's previous-month arrow.</summary>
+    [Parameter] public string PreviousMonthText { get; set; } = "Previous month";
+
+    /// <summary>The tooltip and screen-reader name of the calendar date picker's next-month arrow.</summary>
+    [Parameter] public string NextMonthText { get; set; } = "Next month";
 
     /// <summary>Shows the heading over each day's column. On by default.</summary>
     [Parameter] public bool ShowDayHeaders { get; set; } = true;
@@ -269,10 +283,10 @@
     /// <summary>The first day of the week on the calendar date picker. Defaults to Sunday.</summary>
     [Parameter] public DayOfWeek FirstDayOfWeek { get; set; } = DayOfWeek.Sunday;
 
-    /// <summary>The day heading's format for one day, when <see cref="DayHeaderFormat"/> is not set.</summary>
+    /// <summary>The day heading's format for one day under en-US. When <see cref="DayHeaderFormat"/> is not set the heading uses the current culture's long date, which is this in English.</summary>
     public const string DefaultDayHeaderFormat = "dddd, MMMM d, yyyy";
 
-    /// <summary>The day headings' format for several days, when <see cref="DayHeaderFormat"/> is not set.</summary>
+    /// <summary>The day headings' format for several days under en-US. When <see cref="DayHeaderFormat"/> is not set the headings use the short day name and the current culture's month-and-day order, which is this in English.</summary>
     public const string DefaultMultiDayHeaderFormat = "ddd, MMM d";
 
     /// <summary>Drag an event to a new time (and, when <c>DaysToShow</c> &gt; 1, another day).</summary>
@@ -456,7 +470,7 @@
     internal IEnumerable<string> OrderedDayNames()
     {
         for (var i = 0; i < 7; i++)
-            yield return DayOfWeekNames[((int)FirstDayOfWeek + i) % 7];
+            yield return CultureInfo.CurrentCulture.DateTimeFormat.AbbreviatedDayNames[((int)FirstDayOfWeek + i) % 7];
     }
 
     internal int LeadingBlanks(DateOnly firstOfMonth) => ((int)firstOfMonth.DayOfWeek - (int)FirstDayOfWeek + 7) % 7;

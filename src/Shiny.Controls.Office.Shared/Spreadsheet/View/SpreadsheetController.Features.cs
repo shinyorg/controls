@@ -543,7 +543,7 @@ public sealed partial class SpreadsheetController
         var region = this.DataRegion;
         if (this.sheet.Tables.Any(x => x.Range.Intersects(region)))
         {
-            this.ShowDialog(SheetDialog.Message("Format as Table", "A table cannot overlap another table."));
+            this.ShowDialog(SheetDialog.Message(this.Strings.FormatAsTable, this.Strings.TableOverlap, this.Strings.Ok));
             return;
         }
 
@@ -554,7 +554,7 @@ public sealed partial class SpreadsheetController
         if (this.sheet.AutoFilter is { } filter && filter.Range.Intersects(region))
             commands.Add(AutoFilterStateCommand.For(this.sheet, null, filter.Range));
 
-        commands.Add(SheetTables.Build(this.sheet, region, style, header));
+        commands.Add(SheetTables.Build(this.sheet, region, style, header, this.Strings));
         this.Run(new CompositeCommand<Workbook>("Format as Table", commands));
     }
 
@@ -585,7 +585,13 @@ public sealed partial class SpreadsheetController
     // ---- notes ----
 
     /// <summary>The name written as a new note's author.</summary>
-    public string NoteAuthor { get; set; } = Environment.UserName is { Length: > 0 } user ? user : "Author";
+    public string NoteAuthor
+    {
+        get => this.noteAuthor ?? (Environment.UserName is { Length: > 0 } user ? user : this.Strings.DefaultNoteAuthor);
+        set => this.noteAuthor = value;
+    }
+
+    string? noteAuthor;
 
     /// <summary>Whether every note is drawn open, rather than only the one under the pointer.</summary>
     public bool ShowAllNotes { get; set; }

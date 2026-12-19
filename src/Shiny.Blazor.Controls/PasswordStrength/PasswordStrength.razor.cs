@@ -430,7 +430,18 @@ public partial class PasswordStrength : ComponentBase, IDisposable
             ? this.Localize(key, warning, value: verdict.WarningValue)
             : verdict?.Warning;
 
-    string LevelAriaText => this.Level == PasswordStrengthLevel.None ? "Empty" : this.LevelText;
+    string LevelAriaText => this.Level == PasswordStrengthLevel.None
+        ? this.Localize(PasswordStrengthTextKey.LevelEmpty, "Empty")
+        : this.LevelText;
+
+    string MeterLabel => this.Localize(PasswordStrengthTextKey.MeterLabel, "Password strength");
+
+    string RuleStateText(PasswordRuleResult rule) => rule.IsSatisfied
+        ? this.Localize(PasswordStrengthTextKey.RuleMet, ", met")
+        : this.Localize(PasswordStrengthTextKey.RuleNotMet, ", not met");
+
+    // Invariant: a number written into a style must not pick up a decimal comma ("6,5px" is not CSS).
+    static string Css(double value) => value.ToString("0.###", System.Globalization.CultureInfo.InvariantCulture);
 
     string TrackColorValue => this.TrackColor ?? "var(--shiny-color-surface-container-highest, #D7DCE1)";
 
@@ -444,9 +455,9 @@ public partial class PasswordStrength : ComponentBase, IDisposable
     };
 
     string MeterStyleAttribute
-        => $"height: {this.MeterHeight}px; " +
+        => $"height: {Css(this.MeterHeight)}px; " +
            $"border-radius: {this.MeterCornerRadius}; " +
-           $"gap: {(this.MeterStyle == PasswordStrengthMeterStyle.Bar ? 0 : this.SegmentSpacing)}px;";
+           $"gap: {Css(this.MeterStyle == PasswordStrengthMeterStyle.Bar ? 0 : this.SegmentSpacing)}px;";
 
     string RuleTextColorValue => this.RuleTextColor ?? "var(--shiny-color-on-surface-variant, #3B475B)";
 

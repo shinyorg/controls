@@ -42,6 +42,7 @@
                         SelectedFont="@SelectedFont"
                         PreviewText="@PreviewText"
                         PreviewFontSize="PreviewFontSize"
+                        LabelText="@LabelText"
                         SelectedFontChanged="OnPicked" />
         </div>
     }
@@ -63,6 +64,9 @@
     [Parameter] public string Placeholder { get; set; } = "Font";
 
     [Parameter] public string PreviewText { get; set; } = "The quick brown fox";
+
+    /// <summary>What a screen reader calls the list of fonts.</summary>
+    [Parameter] public string LabelText { get; set; } = "Font";
 
     [Parameter] public double PreviewFontSize { get; set; } = 16;
 

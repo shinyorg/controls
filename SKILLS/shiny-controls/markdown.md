@@ -65,6 +65,7 @@ A markdown editor with formatting toolbar, live preview toggle, and customizable
 | `Placeholder` | `string` | `"Write markdown here..."` | OneWay | Placeholder text in the editor |
 | `ToolbarItems` | `IReadOnlyList<MarkdownToolbarItem>?` | `MarkdownToolbarItems.Default` | OneWay | Formatting toolbar buttons |
 | `IsPreviewVisible` | `bool` | `false` | TwoWay | Show/hide the preview pane |
+| `ShowPreviewText` / `ShowEditorText` | `string` | `"Show preview"` / `"Show editor"` | OneWay | Screen-reader name of the preview toggle (MAUI) |
 | `ToolbarBackgroundColor` | `Color?` | `null` | OneWay | Toolbar background color |
 | `EditorBackgroundColor` | `Color?` | `null` | OneWay | Editor text area background color |
 | `ShowToolbarInKeyboard` | `bool` | `true` | OneWay | Repeat `ToolbarItems` on the soft keyboard's accessory bar (iOS/Android) |
@@ -83,7 +84,8 @@ A markdown editor with formatting toolbar, live preview toggle, and customizable
 - **Toolbar on the keyboard**: the same items as icons on the soft keyboard's accessory bar (iOS/Android)
 - **Live preview**: Toggle between edit and preview modes with eye/pencil icon button
 - **Auto-growing editor**: Editor height grows as you type
-- **Custom toolbar**: Replace default toolbar items with a custom set
+- **Custom toolbar**: Replace default toolbar items with a custom set (an item's `Label` is its screen-reader name; translate with `MarkdownToolbarItem.Bold with { Label = "Gras" }`)
+- **Image text (MAUI)**: images draw as `[Image: alt]`; set the static `MarkdownRenderer.ImageTextFormat` (`"{0}"` = alt) for another language
 - **Blazor split view** (`IsSplit`, default `true`): source and preview side by side; a container query wraps the preview under the source when each pane would be under 260px, so don't turn `IsSplit` off just for phones
 
 ### Keyboard accessory bar (iOS + Android)

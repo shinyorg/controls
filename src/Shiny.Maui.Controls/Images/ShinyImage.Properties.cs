@@ -190,6 +190,34 @@ public partial class ShinyImage
     }
 
 
+    /// <summary>What a screen reader says for the loading ring.</summary>
+    public static readonly BindableProperty LoadingTextProperty = BindableProperty.Create(
+        nameof(LoadingText), typeof(string), typeof(ShinyImage), "Loading image",
+        propertyChanged: (b, _, n) => StyleGuard.WhenReady(b, typeof(ShinyImage), () => ((ShinyImage)b).ring.Label = (string)n)
+    );
+
+    /// <inheritdoc cref="LoadingTextProperty" />
+    public string LoadingText
+    {
+        get => (string)this.GetValue(LoadingTextProperty);
+        set => this.SetValue(LoadingTextProperty, value);
+    }
+
+
+    /// <summary>What a screen reader says for the error artwork.</summary>
+    public static readonly BindableProperty FailedTextProperty = BindableProperty.Create(
+        nameof(FailedText), typeof(string), typeof(ShinyImage), "Image failed to load",
+        propertyChanged: (b, _, n) => StyleGuard.WhenReady(b, typeof(ShinyImage), () => SemanticProperties.SetDescription(((ShinyImage)b).errorImage, (string?)n))
+    );
+
+    /// <inheritdoc cref="FailedTextProperty" />
+    public string FailedText
+    {
+        get => (string)this.GetValue(FailedTextProperty);
+        set => this.SetValue(FailedTextProperty, value);
+    }
+
+
     /// <summary>Diameter of the loading ring.</summary>
     public static readonly BindableProperty RingSizeProperty = BindableProperty.Create(
         nameof(RingSize), typeof(double), typeof(ShinyImage), 48.0,

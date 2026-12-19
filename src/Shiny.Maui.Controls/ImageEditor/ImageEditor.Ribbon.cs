@@ -101,9 +101,9 @@ public partial class ImageEditor
 
         // Undo, redo and reset live in the quick access strip rather than a group: they apply to every
         // tool, so they should not move or disappear when the tab does.
-        bar.QuickAccessItems.Add(QuickCommand(ImageEditorIcon.Undo, "Undo", UndoAutomationIdSuffix, this.CanUndo, this.Undo));
-        bar.QuickAccessItems.Add(QuickCommand(ImageEditorIcon.Redo, "Redo", RedoAutomationIdSuffix, this.CanRedo, this.Redo));
-        bar.QuickAccessItems.Add(QuickCommand(ImageEditorIcon.Reset, "Reset", ResetAutomationIdSuffix, this.CanUndo, this.Reset));
+        bar.QuickAccessItems.Add(QuickCommand(ImageEditorIcon.Undo, this.Strings.UndoText, UndoAutomationIdSuffix, this.CanUndo, this.Undo));
+        bar.QuickAccessItems.Add(QuickCommand(ImageEditorIcon.Redo, this.Strings.RedoText, RedoAutomationIdSuffix, this.CanRedo, this.Redo));
+        bar.QuickAccessItems.Add(QuickCommand(ImageEditorIcon.Reset, this.Strings.ResetText, ResetAutomationIdSuffix, this.CanUndo, this.Reset));
 
         bar.Tabs.Add(this.BuildHomeTab());
 
@@ -134,41 +134,41 @@ public partial class ImageEditor
 
     RibbonTab BuildHomeTab()
     {
-        var tab = new RibbonTab { Title = "Home", Key = HomeTabKey };
+        var tab = new RibbonTab { Title = this.Strings.HomeTabText, Key = HomeTabKey };
 
-        var tools = new RibbonGroup { Title = "Tools", Priority = 100 };
+        var tools = new RibbonGroup { Title = this.Strings.ToolsGroupText, Priority = 100 };
 
         if (this.AllowZoom)
-            tools.Items.Add(this.ToolToggle(ImageEditorIcon.Move, "Move", ImageEditorToolMode.Move));
+            tools.Items.Add(this.ToolToggle(ImageEditorIcon.Move, this.Strings.MoveText, ImageEditorToolMode.Move));
 
         if (this.AllowCrop)
-            tools.Items.Add(this.ToolToggle(ImageEditorIcon.Crop, "Crop", ImageEditorToolMode.Crop));
+            tools.Items.Add(this.ToolToggle(ImageEditorIcon.Crop, this.Strings.CropText, ImageEditorToolMode.Crop));
 
         if (this.AllowDraw)
-            tools.Items.Add(this.ToolToggle(ImageEditorIcon.Draw, "Draw", ImageEditorToolMode.Draw));
+            tools.Items.Add(this.ToolToggle(ImageEditorIcon.Draw, this.Strings.DrawText, ImageEditorToolMode.Draw));
 
         if (this.AllowTextAnnotation)
-            tools.Items.Add(this.ToolToggle(ImageEditorIcon.Text, "Text", ImageEditorToolMode.Text));
+            tools.Items.Add(this.ToolToggle(ImageEditorIcon.Text, this.Strings.TextToolText, ImageEditorToolMode.Text));
 
         if (tools.Items.Count > 0)
             tab.Groups.Add(tools);
 
-        var shapes = new RibbonGroup { Title = "Shapes", Priority = 60 };
+        var shapes = new RibbonGroup { Title = this.Strings.ShapesGroupText, Priority = 60 };
 
         if (this.AllowLine)
-            shapes.Items.Add(this.ToolToggle(ImageEditorIcon.Line, "Line", ImageEditorToolMode.Line));
+            shapes.Items.Add(this.ToolToggle(ImageEditorIcon.Line, this.Strings.LineText, ImageEditorToolMode.Line));
 
         if (this.AllowArrow)
-            shapes.Items.Add(this.ToolToggle(ImageEditorIcon.Arrow, "Arrow", ImageEditorToolMode.Arrow));
+            shapes.Items.Add(this.ToolToggle(ImageEditorIcon.Arrow, this.Strings.ArrowText, ImageEditorToolMode.Arrow));
 
         if (this.AllowRectangle)
-            shapes.Items.Add(this.ToolToggle(ImageEditorIcon.Rectangle, "Rectangle", ImageEditorToolMode.Rectangle));
+            shapes.Items.Add(this.ToolToggle(ImageEditorIcon.Rectangle, this.Strings.RectangleText, ImageEditorToolMode.Rectangle));
 
         if (this.AllowEllipse)
-            shapes.Items.Add(this.ToolToggle(ImageEditorIcon.Ellipse, "Ellipse", ImageEditorToolMode.Ellipse));
+            shapes.Items.Add(this.ToolToggle(ImageEditorIcon.Ellipse, this.Strings.EllipseText, ImageEditorToolMode.Ellipse));
 
         if (this.AllowCircle)
-            shapes.Items.Add(this.ToolToggle(ImageEditorIcon.Circle, "Circle", ImageEditorToolMode.Circle));
+            shapes.Items.Add(this.ToolToggle(ImageEditorIcon.Circle, this.Strings.CircleText, ImageEditorToolMode.Circle));
 
         if (shapes.Items.Count > 0)
             tab.Groups.Add(shapes);
@@ -177,10 +177,10 @@ public partial class ImageEditor
         // and a title whatever is in it, so two one-item groups spent more width on chrome than on
         // commands and left the bar looking sparse and arbitrary. CanCollapse is off because Save is
         // in here: it is the one command that must never fold into an overflow button.
-        var image = new RibbonGroup { Title = "Image", Priority = 200, CanCollapse = false };
+        var image = new RibbonGroup { Title = this.Strings.ImageGroupText, Priority = 200, CanCollapse = false };
 
         if (this.AllowRotate)
-            image.Items.Add(this.Command(ImageEditorIcon.Rotate, "Rotate", RotateAutomationIdSuffix, true, () => this.Rotate(90)));
+            image.Items.Add(this.Command(ImageEditorIcon.Rotate, this.Strings.RotateText, RotateAutomationIdSuffix, true, () => this.Rotate(90)));
 
         if (this.SaveCommand is not null)
         {
@@ -197,17 +197,17 @@ public partial class ImageEditor
 
     RibbonTab BuildViewTab()
     {
-        var tab = new RibbonTab { Title = "View", Key = ViewTabKey };
-        var zoom = new RibbonGroup { Title = "Zoom" };
+        var tab = new RibbonTab { Title = this.Strings.ViewTabText, Key = ViewTabKey };
+        var zoom = new RibbonGroup { Title = this.Strings.ZoomGroupText };
 
-        zoom.Items.Add(this.Command(ImageEditorIcon.ZoomOut, "Zoom out", ZoomOutAutomationIdSuffix, true, this.ZoomOut));
-        zoom.Items.Add(this.Command(ImageEditorIcon.ZoomIn, "Zoom in", ZoomInAutomationIdSuffix, true, this.ZoomIn));
-        zoom.Items.Add(this.Command(ImageEditorIcon.ZoomFit, "Fit", ZoomFitAutomationIdSuffix, true, this.ZoomToFit));
+        zoom.Items.Add(this.Command(ImageEditorIcon.ZoomOut, this.Strings.ZoomOutText, ZoomOutAutomationIdSuffix, true, this.ZoomOut));
+        zoom.Items.Add(this.Command(ImageEditorIcon.ZoomIn, this.Strings.ZoomInText, ZoomInAutomationIdSuffix, true, this.ZoomIn));
+        zoom.Items.Add(this.Command(ImageEditorIcon.ZoomFit, this.Strings.FitText, ZoomFitAutomationIdSuffix, true, this.ZoomToFit));
 
         // The readout is a value, not a command, so it is hosted rather than made into a button.
         this.zoomReadout = new Label
         {
-            Text = FormatZoom(this.zoomScale),
+            Text = this.FormatZoom(this.zoomScale),
             WidthRequest = 46,
             HorizontalTextAlignment = TextAlignment.Center,
             VerticalTextAlignment = TextAlignment.Center
@@ -238,13 +238,13 @@ public partial class ImageEditor
         var tab = new RibbonTab
         {
             Key = ToolTabKey,
-            Title = isText ? "Text" : isShape ? "Shape" : "Draw",
+            Title = isText ? this.Strings.TextToolText : isShape ? this.Strings.ShapeTabText : this.Strings.DrawText,
             // The band above the strip is what marks a tab contextual, and it is what tells you these
             // options belong to the tool you just picked rather than to the picture.
-            ContextTitle = isText ? "Text Tools" : isShape ? "Shape Tools" : "Drawing Tools"
+            ContextTitle = isText ? this.Strings.TextToolsText : isShape ? this.Strings.ShapeToolsText : this.Strings.DrawingToolsText
         };
 
-        var appearance = new RibbonGroup { Title = isShape ? "Border" : "Colour", Priority = 100 };
+        var appearance = new RibbonGroup { Title = isShape ? this.Strings.BorderGroupText : this.Strings.ColourText, Priority = 100 };
         appearance.Items.Add(new RibbonContentItem { Content = this.Named(this.CreateDrawColorButton(), StrokeColorAutomationIdSuffix) });
 
         if ((isInk || isShape) && this.ShowStrokeWidthPicker)
@@ -262,7 +262,7 @@ public partial class ImageEditor
 
         if (isShape && this.ShowShapeFillPicker)
         {
-            var fill = new RibbonGroup { Title = "Fill", Priority = 80 };
+            var fill = new RibbonGroup { Title = this.Strings.FillText, Priority = 80 };
             fill.Items.Add(new RibbonContentItem { Content = this.Named(this.CreateShapeFillButton(), FillColorAutomationIdSuffix) });
             fill.Items.Add(new RibbonContentItem { Content = this.Named(this.CreateShapeFillToggle(), FillToggleAutomationIdSuffix) });
             tab.Groups.Add(fill);
@@ -270,7 +270,7 @@ public partial class ImageEditor
 
         if (isText)
         {
-            var font = new RibbonGroup { Title = "Font", Priority = 80 };
+            var font = new RibbonGroup { Title = this.Strings.FontText, Priority = 80 };
 
             if (this.AllowFontSelection && this.AvailableFonts is { Count: > 0 })
                 font.Items.Add(new RibbonContentItem { Content = this.Named(this.CreateFontPickerButton(), FontAutomationIdSuffix) });

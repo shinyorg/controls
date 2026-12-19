@@ -23,8 +23,8 @@
             class="shiny-ribbon-split__caret"
             data-ribbon-anchor="@this.Id"
             disabled="@this.IsDisabled"
-            title="@($"{this.Text} options")"
-            aria-label="@($"{this.Text} options")"
+            title="@this.OptionsText"
+            aria-label="@this.OptionsText"
             aria-haspopup="true"
             @onclick="this.Toggle">
         <svg class="shiny-ribbon-item__caret" viewBox="0 0 16 16" fill="none" stroke="currentColor"
@@ -40,6 +40,8 @@
 
     /// <summary>Raised when the face — not the chevron — is pressed.</summary>
     [Parameter] public EventCallback Clicked { get; set; }
+
+    string OptionsText => string.Format(System.Globalization.CultureInfo.CurrentCulture, this.Ribbon?.ItemOptionsFormat ?? "{0} options", this.Text);
 
     /// <summary>Identifies the chevron to the placement pass, which anchors the panel against it.</summary>
     internal string Id { get; } = $"rs-{Guid.NewGuid():N}";

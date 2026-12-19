@@ -326,7 +326,7 @@ public partial class Expander : Grid
     void ApplySemantics()
     {
         SemanticProperties.SetDescription(this.headerRow, this.HeaderText ?? String.Empty);
-        SemanticProperties.SetHint(this.headerRow, this.IsExpanded ? "Expanded. Activate to collapse." : "Collapsed. Activate to expand.");
+        SemanticProperties.SetHint(this.headerRow, this.IsExpanded ? this.ExpandedHintText : this.CollapsedHintText);
     }
 
 

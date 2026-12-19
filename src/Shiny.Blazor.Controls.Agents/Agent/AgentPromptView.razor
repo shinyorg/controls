@@ -15,14 +15,14 @@
     @switch (Prompt.Kind)
     {
         case AgentPromptKinds.Confirm:
-            <div class="agent-prompt-title">@(Prompt.Str("title") ?? "Please confirm")</div>
+            <div class="agent-prompt-title">@(Prompt.Str("title") ?? Strings.PleaseConfirmText)</div>
             @if (Prompt.Str("message") is { } message && Prompt.Str("title") is not null)
             {
                 <div class="agent-prompt-message">@message</div>
             }
             <div class="agent-prompt-actions">
-                <button type="button" class="agent-btn agent-btn--primary" @onclick="() => Confirm(true)">@(Prompt.Str("confirmText") ?? "Confirm")</button>
-                <button type="button" class="agent-btn" @onclick="() => Confirm(false)">@(Prompt.Str("cancelText") ?? "Cancel")</button>
+                <button type="button" class="agent-btn agent-btn--primary" @onclick="() => Confirm(true)">@(Prompt.Str("confirmText") ?? Strings.ConfirmText)</button>
+                <button type="button" class="agent-btn" @onclick="() => Confirm(false)">@(Prompt.Str("cancelText") ?? Strings.CancelText)</button>
             </div>
             break;
 
@@ -35,7 +35,7 @@
                 }
             </div>
             <div class="agent-prompt-actions">
-                <button type="button" class="agent-btn agent-btn--quiet" @onclick="Decline">Skip</button>
+                <button type="button" class="agent-btn agent-btn--quiet" @onclick="Decline">@Strings.SkipText</button>
             </div>
             break;
 
@@ -47,8 +47,8 @@
                        SelectedItems="choices" SelectedItemsChanged="items => choices = items" />
             <div class="agent-prompt-actions">
                 <button type="button" class="agent-btn agent-btn--primary" disabled="@(choices.Count < min)"
-                        @onclick="SubmitChoices">Done</button>
-                <button type="button" class="agent-btn agent-btn--quiet" @onclick="Decline">Skip</button>
+                        @onclick="SubmitChoices">@Strings.DoneText</button>
+                <button type="button" class="agent-btn agent-btn--quiet" @onclick="Decline">@Strings.SkipText</button>
             </div>
             break;
 
@@ -58,8 +58,8 @@
                    value="@date" @onchange="e => date = e.Value?.ToString()" />
             <div class="agent-prompt-actions">
                 <button type="button" class="agent-btn agent-btn--primary" disabled="@string.IsNullOrEmpty(date)"
-                        @onclick="SubmitDate">Done</button>
-                <button type="button" class="agent-btn agent-btn--quiet" @onclick="Decline">Cancel</button>
+                        @onclick="SubmitDate">@Strings.DoneText</button>
+                <button type="button" class="agent-btn agent-btn--quiet" @onclick="Decline">@Strings.CancelText</button>
             </div>
             break;
 
@@ -70,7 +70,7 @@
             <div class="agent-prompt-actions">
                 <button type="button" class="agent-btn agent-btn--primary" disabled="@(start is null || end is null)"
                         @onclick="SubmitRange">@RangeLabel</button>
-                <button type="button" class="agent-btn agent-btn--quiet" @onclick="Decline">Cancel</button>
+                <button type="button" class="agent-btn agent-btn--quiet" @onclick="Decline">@Strings.CancelText</button>
             </div>
             break;
 
@@ -88,15 +88,15 @@
             }
             <div class="agent-prompt-actions">
                 <button type="button" class="agent-btn agent-btn--primary" disabled="@string.IsNullOrWhiteSpace(text)"
-                        @onclick="SubmitText">Send</button>
-                <button type="button" class="agent-btn agent-btn--quiet" @onclick="Decline">Skip</button>
+                        @onclick="SubmitText">@Strings.SendText</button>
+                <button type="button" class="agent-btn agent-btn--quiet" @onclick="Decline">@Strings.SkipText</button>
             </div>
             break;
 
         default:
             <pre class="agent-json">@AgentJson.Pretty(Prompt.Arguments.ToJsonString())</pre>
             <div class="agent-prompt-actions">
-                <button type="button" class="agent-btn" @onclick="Decline">Dismiss</button>
+                <button type="button" class="agent-btn" @onclick="Decline">@Strings.DismissText</button>
             </div>
             break;
     }
@@ -112,9 +112,12 @@
     /// <summary>The prompt to draw.</summary>
     [Parameter, EditorRequired] public AgentPrompt Prompt { get; set; } = default!;
 
+    /// <summary>The prompt's words, English by default (AgentView passes its own <see cref="AgentView.Strings"/>).</summary>
+    [Parameter] public AgentStrings Strings { get; set; } = new();
+
     string RangeLabel => start is { } s && end is { } e
         ? s.ToString("d MMM", CultureInfo.CurrentCulture) + " – " + e.ToString("d MMM", CultureInfo.CurrentCulture)
-        : "Choose dates";
+        : Strings.ChooseDatesText;
 
     void Submit(JsonObject result) => Prompt.Submit(result);
 

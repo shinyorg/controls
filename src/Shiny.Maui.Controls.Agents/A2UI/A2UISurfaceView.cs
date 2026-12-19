@@ -110,6 +110,24 @@ public class A2UISurfaceView : ContentView
         set => this.SetValue(ShowBorderProperty, value);
     }
 
+    /// <summary>
+    /// The words the renderers put on screen or give a screen reader (a filter box, a modal's close
+    /// button, "Show all 40 rows"), English by default. Assigning a new instance redraws the surface.
+    /// </summary>
+    public static readonly BindableProperty StringsProperty = BindableProperty.Create(
+        nameof(Strings), typeof(AgentStrings), typeof(A2UISurfaceView), null,
+        defaultValueCreator: _ => new AgentStrings(),
+        propertyChanged: (b, _, _) => ((A2UISurfaceView)b).Reload());
+
+    /// <inheritdoc cref="StringsProperty"/>
+    public AgentStrings Strings
+    {
+        get => (AgentStrings?)this.GetValue(StringsProperty) ?? DefaultStrings;
+        set => this.SetValue(StringsProperty, value);
+    }
+
+    static readonly AgentStrings DefaultStrings = new();
+
     void ApplyScroll()
     {
         if (this.IsScrollEnabled)

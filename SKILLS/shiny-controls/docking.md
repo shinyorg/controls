@@ -54,7 +54,7 @@ Attach the host inside any existing `ContentPage` — `DockHostView` is a `Conte
 </ContentPage>
 ```
 
-`DockHostView` implements `IDockHost` directly — call `Dock.ShowPanelAsync(...)`, `Dock.ResetLayoutAsync()`, subscribe to `Dock.Events`, etc. from code-behind. Bindable properties: `InitialLayout` (`DockRoot?` — the layout to build when no persisted layout loads), `LayoutStore` (`IDockLayoutStore?` — when set, the host loads from it at startup and auto-saves layout changes, debounced by `SaveDebounceMs`), and `IsLocked` (`bool`).
+`DockHostView` implements `IDockHost` directly — call `Dock.ShowPanelAsync(...)`, `Dock.ResetLayoutAsync()`, subscribe to `Dock.Events`, etc. from code-behind. Bindable properties: `InitialLayout` (`DockRoot?` — the layout to build when no persisted layout loads), `LayoutStore` (`IDockLayoutStore?` — when set, the host loads from it at startup and auto-saves layout changes, debounced by `SaveDebounceMs`), and `IsLocked` (`bool`). Its words are bindable too, English by default: `FloatText`, `CollapseText`, `CloseText`, `DockText` (chrome button tooltips / screen-reader names), `EmptyAreaText` ("Drop a panel here"), `NoLayoutText` ("No dock layout loaded"), `UnknownPanelText` ("Unknown panel type '{0}'") and `FloatingTitleText` ("Floating").
 
 A dockable panel is just a regular `View`:
 
@@ -102,7 +102,7 @@ Any razor page:
           IsLocked="@locked" />
 ```
 
-Component parameters: `InitialLayout` (`DockRoot?`), `IsLocked` (`bool`), `LayoutStore` (`IDockLayoutStore?` — loaded at startup, auto-saved with debounce on every layout change), and `BackgroundColor` (CSS color override). The component implements `IDockHost` — capture it with `@ref` to call `ShowPanelAsync` / `ResetLayoutAsync` / `Snapshot` and subscribe to `Events` (e.g. in `OnAfterRender`).
+Component parameters: `InitialLayout` (`DockRoot?`), `IsLocked` (`bool`), `LayoutStore` (`IDockLayoutStore?` — loaded at startup, auto-saved with debounce on every layout change), and `BackgroundColor` (CSS color override). Its words are parameters, English by default: `NoLayoutText`, `UnknownPanelText` and `FloatingTitleText` as on MAUI, `DockText`, `CloseText`, `CloseTabText` ("Close {0}"), `FloatText` / `FloatPanelText` (tooltip / screen-reader name), `CollapsePanelText` and `ExpandPanelText`. The component implements `IDockHost` — capture it with `@ref` to call `ShowPanelAsync` / `ResetLayoutAsync` / `Snapshot` and subscribe to `Events` (e.g. in `OnAfterRender`).
 
 Each panel is a regular Razor component (`ComponentBase` subclass). Blazor docking supports in-app floating; popping panels out into separate browser windows is not supported (Blazor runtime instances cannot share component instances across windows).
 

@@ -10,17 +10,17 @@ namespace Shiny.Maui.Controls.Agents;
 /// </summary>
 static class AgentPromptViews
 {
-    public static View Create(AgentPrompt prompt)
+    public static View Create(AgentPrompt prompt, AgentStrings strings)
     {
         var body = prompt.Kind switch
         {
-            AgentPromptKinds.Confirm => Confirm(prompt),
-            AgentPromptKinds.ChooseOne => ChooseOne(prompt),
-            AgentPromptKinds.ChooseMany => ChooseMany(prompt),
-            AgentPromptKinds.Date => Date(prompt),
-            AgentPromptKinds.DateRange => DateRange(prompt),
-            AgentPromptKinds.Text => Text(prompt),
-            _ => Actions(null, ("Dismiss", false, () => prompt.Decline()))
+            AgentPromptKinds.Confirm => Confirm(prompt, strings),
+            AgentPromptKinds.ChooseOne => ChooseOne(prompt, strings),
+            AgentPromptKinds.ChooseMany => ChooseMany(prompt, strings),
+            AgentPromptKinds.Date => Date(prompt, strings),
+            AgentPromptKinds.DateRange => DateRange(prompt, strings),
+            AgentPromptKinds.Text => Text(prompt, strings),
+            _ => Actions(null, (strings.DismissText, false, () => prompt.Decline()))
         };
 
         var title = AgentTheme.Text(prompt.Kind == AgentPromptKinds.Confirm ? prompt.Str("title") ?? "" : prompt.Title, ShinyThemeKeys.Type.TitleSmallSize);
@@ -32,7 +32,7 @@ static class AgentPromptViews
         return stack;
     }
 
-    static View Confirm(AgentPrompt prompt)
+    static View Confirm(AgentPrompt prompt, AgentStrings strings)
     {
         var message = AgentTheme.Text(prompt.Str("message") ?? "", ShinyThemeKeys.Type.BodyMediumSize);
         return new VerticalStackLayout
@@ -42,13 +42,13 @@ static class AgentPromptViews
             {
                 message,
                 Actions(null,
-                    (prompt.Str("confirmText") ?? "Confirm", true, () => prompt.Submit(new JsonObject { ["confirmed"] = true })),
-                    (prompt.Str("cancelText") ?? "Cancel", false, () => prompt.Submit(new JsonObject { ["confirmed"] = false })))
+                    (prompt.Str("confirmText") ?? strings.ConfirmText, true, () => prompt.Submit(new JsonObject { ["confirmed"] = true })),
+                    (prompt.Str("cancelText") ?? strings.CancelText, false, () => prompt.Submit(new JsonObject { ["confirmed"] = false })))
             }
         };
     }
 
-    static View ChooseOne(AgentPrompt prompt)
+    static View ChooseOne(AgentPrompt prompt, AgentStrings strings)
     {
         // ShinyFlexLayout: MAUI's FlexLayout can measure a label short on Android and clip it
         var options = new ShinyFlexLayout
@@ -63,13 +63,13 @@ static class AgentPromptViews
             button.Clicked += (_, _) => prompt.Submit(new JsonObject { ["choice"] = option });
             options.Children.Add(button);
         }
-        var skip = AgentTheme.LinkButton("Skip");
+        var skip = AgentTheme.LinkButton(strings.SkipText);
         skip.HorizontalOptions = LayoutOptions.Start;
         skip.Clicked += (_, _) => prompt.Decline();
         return new VerticalStackLayout { Spacing = 4, Children = { options, skip } };
     }
 
-    static View ChooseMany(AgentPrompt prompt)
+    static View ChooseMany(AgentPrompt prompt, AgentStrings strings)
     {
         var min = (int)(prompt.Number("min") ?? 0);
         var max = prompt.Number("max") is { } m ? (int)m : int.MaxValue;
@@ -82,7 +82,7 @@ static class AgentPromptViews
         if (max < int.MaxValue)
             chips.MaxSelectionCount = max;
 
-        var submit = AgentTheme.TonalButton("Done", primary: true);
+        var submit = AgentTheme.TonalButton(strings.DoneText, primary: true);
         submit.IsEnabled = min == 0;
         chips.SelectionChanged += (_, e) => submit.IsEnabled = e.SelectedItems.Count >= min && e.SelectedItems.Count <= max;
         submit.Clicked += (_, _) => prompt.Submit(new JsonObject
@@ -92,11 +92,11 @@ static class AgentPromptViews
         return new VerticalStackLayout
         {
             Spacing = 10,
-            Children = { chips, Actions(submit, ("Skip", false, () => prompt.Decline())) }
+            Children = { chips, Actions(submit, (strings.SkipText, false, () => prompt.Decline())) }
         };
     }
 
-    static View Date(AgentPrompt prompt)
+    static View Date(AgentPrompt prompt, AgentStrings strings)
     {
         var picker = new DatePicker { Format = "D", HorizontalOptions = LayoutOptions.Start }
             .Themed(DatePicker.TextColorProperty, ShinyThemeKeys.Color.OnSurface);
@@ -106,7 +106,7 @@ static class AgentPromptViews
             picker.MaximumDate = max.ToDateTime(TimeOnly.MinValue);
         picker.Date = Clamp(DateTime.Today, picker.MinimumDate, picker.MaximumDate);
 
-        var submit = AgentTheme.TonalButton("Use this date", primary: true);
+        var submit = AgentTheme.TonalButton(strings.UseThisDateText, primary: true);
         submit.Clicked += (_, _) => prompt.Submit(new JsonObject
         {
             ["date"] = (picker.Date ?? DateTime.Today).ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)
@@ -114,14 +114,14 @@ static class AgentPromptViews
         return new VerticalStackLayout
         {
             Spacing = 10,
-            Children = { picker, Actions(submit, ("Cancel", false, () => prompt.Decline())) }
+            Children = { picker, Actions(submit, (strings.CancelText, false, () => prompt.Decline())) }
         };
     }
 
     static DateTime Clamp(DateTime value, DateTime? min, DateTime? max)
         => min is { } lo && value < lo ? lo : max is { } hi && value > hi ? hi : value;
 
-    static View DateRange(AgentPrompt prompt)
+    static View DateRange(AgentPrompt prompt, AgentStrings strings)
     {
         // the core range calendar, inline - the agent asked, the real control answers
         var calendar = new DateRangeCalendar
@@ -131,15 +131,15 @@ static class AgentPromptViews
             HorizontalOptions = LayoutOptions.Fill,
             MaximumWidthRequest = 420
         };
-        var summary = AgentTheme.Text("Tap a start and an end date", ShinyThemeKeys.Type.BodySmallSize, ShinyThemeKeys.Color.OnSurfaceVariant);
-        var submit = AgentTheme.TonalButton("Use these dates", primary: true);
+        var summary = AgentTheme.Text(strings.PickDateRangeText, ShinyThemeKeys.Type.BodySmallSize, ShinyThemeKeys.Color.OnSurfaceVariant);
+        var submit = AgentTheme.TonalButton(strings.UseTheseDatesText, primary: true);
         submit.IsEnabled = false;
         calendar.RangeSelected += (_, e) =>
         {
             submit.IsEnabled = e.Range is not null;
             summary.Text = e.Range is { } r
-                ? $"{r.Start.ToString("d", CultureInfo.CurrentCulture)} – {r.End.ToString("d", CultureInfo.CurrentCulture)} ({r.Days} days)"
-                : "Tap a start and an end date";
+                ? AgentStrings.Format(strings.DateRangeSummaryFormat, r.Start.ToString("d", CultureInfo.CurrentCulture), r.End.ToString("d", CultureInfo.CurrentCulture), r.Days)
+                : strings.PickDateRangeText;
         };
         submit.Clicked += (_, _) =>
         {
@@ -154,11 +154,11 @@ static class AgentPromptViews
         return new VerticalStackLayout
         {
             Spacing = 10,
-            Children = { calendar, summary, Actions(submit, ("Cancel", false, () => prompt.Decline())) }
+            Children = { calendar, summary, Actions(submit, (strings.CancelText, false, () => prompt.Decline())) }
         };
     }
 
-    static View Text(AgentPrompt prompt)
+    static View Text(AgentPrompt prompt, AgentStrings strings)
     {
         var multiline = prompt.Arguments["multiline"] is JsonValue v && v.TryGetValue<bool>(out var b) && b;
         InputView input = multiline
@@ -170,7 +170,7 @@ static class AgentPromptViews
             .Themed(InputView.PlaceholderColorProperty, ShinyThemeKeys.Color.OnSurfaceVariant);
         SemanticProperties.SetDescription(input, prompt.Title);
 
-        var submit = AgentTheme.TonalButton("Send", primary: true);
+        var submit = AgentTheme.TonalButton(strings.SendText, primary: true);
         submit.IsEnabled = false;
         input.TextChanged += (_, e) => submit.IsEnabled = !string.IsNullOrWhiteSpace(e.NewTextValue);
         void Send()
@@ -185,7 +185,7 @@ static class AgentPromptViews
         return new VerticalStackLayout
         {
             Spacing = 10,
-            Children = { input, Actions(submit, ("Cancel", false, () => prompt.Decline())) }
+            Children = { input, Actions(submit, (strings.CancelText, false, () => prompt.Decline())) }
         };
     }
 

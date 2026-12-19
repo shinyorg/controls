@@ -167,7 +167,7 @@ builder
 - a **native-window presentation** — borderless, always-on-top, opening over *other applications*. The core service picks it whenever `QuickEntryOptions.Presentation` allows, which `Auto` (the default) does on Windows, macOS AppKit and Linux
 - the **screen glow across the whole display** rather than just your page
 
-It also claims `QuickEntryOptions.HotKey` at startup. **`IGlobalHotKeyService`** (system-wide shortcuts, useful on its own) is registered by every `UseShinyDesktop()` call, with or without the quick entry window.
+It also claims `QuickEntryOptions.HotKey` at startup, described to the system as `QuickEntryOptions.HotKeyDescription` ("Open the quick entry popup", what the Wayland shortcuts prompt and keyboard settings show; set it in the user's language). **`IGlobalHotKeyService`** (system-wide shortcuts, useful on its own) is registered by every `UseShinyDesktop()` call, with or without the quick entry window.
 
 It is safe to call unconditionally: on MacCatalyst (and anywhere else that isn't a desktop) the presenters report themselves unsupported and the core service quietly stays with the overlay.
 
@@ -176,6 +176,9 @@ It is safe to call unconditionally: on MacCatalyst (and anywhere else that isn't
 ```csharp
 var registration = hotKeys.Register("Ctrl+Shift+K", () => DoSomething());
 // null means the combination could not be claimed — that is a normal outcome, not an exception
+
+// with a description: what Linux/Wayland's GlobalShortcuts portal shows the user for it (ignored elsewhere)
+hotKeys.Register("Ctrl+Shift+K", () => DoSomething(), "Toggle recording");
 ```
 
 | Platform | Mechanism | Notes |
@@ -301,7 +304,7 @@ Blazor's `services.AddShinyDocking().AddDockPanel<T>(…)` takes the same `canCl
 
 | Building block | Purpose |
 |---|---|
-| `DockHostView` | Root dock surface (attaches inside any page); bindable `InitialLayout`, `LayoutStore`, `IsLocked` |
+| `DockHostView` | Root dock surface (attaches inside any page); bindable `InitialLayout`, `LayoutStore`, `IsLocked`, and its words, English by default: `FloatText`, `CollapseText`, `CloseText`, `DockText` (button tooltips and screen-reader names), `EmptyAreaText`, `NoLayoutText`, `UnknownPanelText` (`{0}` = the panel type id) and `FloatingTitleText` |
 | `DockGroupView` | Tabbed group of panels |
 | `DockTabStrip` | Tab strip with overflow + drag-to-reorder |
 | `DockSplitter` | Draggable splitter between adjacent dock children |

@@ -145,8 +145,8 @@ class DateCarouselPicker : ContentView, IAgendaDatePicker
             {
                 Date = date,
                 DayNumber = date.Day.ToString(),
-                DayName = date.ToString("ddd").ToUpperInvariant(),
-                MonthName = date.ToString("MMM").ToUpperInvariant(),
+                DayName = date.ToString("ddd", System.Globalization.CultureInfo.CurrentCulture).ToUpper(System.Globalization.CultureInfo.CurrentCulture),
+                MonthName = date.ToString("MMM", System.Globalization.CultureInfo.CurrentCulture).ToUpper(System.Globalization.CultureInfo.CurrentCulture),
                 IsSelected = isSelected,
                 IsToday = isToday,
                 HasEvents = eventDays?.Contains(date) == true

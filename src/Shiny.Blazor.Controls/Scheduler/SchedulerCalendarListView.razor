@@ -7,11 +7,11 @@
 <div class="shiny-cal-list" @ref="hostEl" @onscroll="OnScroll">
     @if (isLoading && groups.Count == 0)
     {
-        <div class="shiny-cal-list-empty">Loading…</div>
+        <div class="shiny-cal-list-empty">@LoadingText</div>
     }
     else if (groups.Count == 0)
     {
-        <div class="shiny-cal-list-empty">No events</div>
+        <div class="shiny-cal-list-empty">@NoEventsText</div>
     }
     else
     {
@@ -22,7 +22,7 @@
                      style="@(StyleDefaults.Override("background", DayHeaderBackgroundColor, DefaultDayHeaderBackgroundColor)
                               + StyleDefaults.Override("color", DayHeaderTextColor, DefaultDayHeaderTextColor))">
                     <div class="shiny-cal-list-date">@group.DateDisplay</div>
-                    <div class="shiny-cal-list-count">@group.EventCountDisplay</div>
+                    <div class="shiny-cal-list-count">@(group.Count == 1 ? OneEventText : string.Format(System.Globalization.CultureInfo.CurrentCulture, EventCountText, group.Count))</div>
                 </div>
                 <div class="shiny-cal-list-events">
                     @foreach (var evt in group)
@@ -41,13 +41,13 @@
                                 <div class="shiny-cal-list-event-time">
                                     @if (evt.IsAllDay)
                                     {
-                                        <text>All day</text>
+                                        @AllDayText
                                     }
                                     else
                                     {
-                                        @evt.Start.LocalDateTime.ToString("h:mm tt")
+                                        @evt.Start.LocalDateTime.ToString("t", System.Globalization.CultureInfo.CurrentCulture)
                                         <text> – </text>
-                                        @evt.End.LocalDateTime.ToString("h:mm tt")
+                                        @evt.End.LocalDateTime.ToString("t", System.Globalization.CultureInfo.CurrentCulture)
                                     }
                                 </div>
                             </div>
@@ -82,6 +82,21 @@
     [Parameter] public string DayHeaderTextColor { get; set; } = DefaultDayHeaderTextColor;
     [Parameter] public DateOnly? MinDate { get; set; }
     [Parameter] public DateOnly? MaxDate { get; set; }
+
+    /// <summary>Shown while the first events load.</summary>
+    [Parameter] public string LoadingText { get; set; } = "Loading…";
+
+    /// <summary>Shown when the range has no events.</summary>
+    [Parameter] public string NoEventsText { get; set; } = "No events";
+
+    /// <summary>What an event row says in place of the times of an all-day event.</summary>
+    [Parameter] public string AllDayText { get; set; } = "All day";
+
+    /// <summary>A day heading's count when the day has one event.</summary>
+    [Parameter] public string OneEventText { get; set; } = "1 event";
+
+    /// <summary>The format of a day heading's count for any other number of events ("{0} events").</summary>
+    [Parameter] public string EventCountText { get; set; } = "{0} events";
 
     ISchedulerEventProvider? lastProvider;
     DateOnly lastSelectedDate;
@@ -160,7 +175,7 @@
                 .ThenBy(e => e.Start)
                 .ToList();
             if (dayEvents.Count > 0)
-                result.Add(new CalendarListDayGroup(date, dayEvents, time));
+                result.Add(new CalendarListDayGroup(date, dayEvents, time, OneEventText, EventCountText));
         }
         return result;
     }

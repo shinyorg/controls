@@ -102,6 +102,7 @@ internal class TreeNodeView : Grid
                 Opacity = owner.CanSelect(node.Item) ? 1.0 : 0.35,
                 Content = checkGlyph
             }.WithStrokeThickness(ShinyThemeKeys.Border.Medium);
+            SemanticProperties.SetDescription(checkBox, owner.SelectText);
             inner.Add(checkBox, 2, 0);
         }
 
@@ -226,6 +227,11 @@ internal class TreeNodeView : Grid
 
         var hasChildren = owner.HasChildren(Node.Item);
         var canExpand = owner.CanExpand(Node.Item);
+        SemanticProperties.SetDescription(chevronHost, !hasChildren ? null
+            : Node.LoadState == TreeLoadState.Error ? owner.RetryText
+            : Node.LoadState == TreeLoadState.Loading ? null
+            : Node.IsExpanded ? owner.CollapseText
+            : owner.ExpandText);
 
         if (!hasChildren)
             return;

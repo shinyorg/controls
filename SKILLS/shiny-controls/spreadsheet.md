@@ -115,6 +115,14 @@ pdf — PDF paints the used range with the grid's own painter onto Letter pages,
 or selection); `controller.ViewMode` (`SheetViewMode.Normal/PageLayout/PageBreakPreview`) and
 `controller.PageLayout` (`SheetPagination`).
 
+### Localization (`Strings`)
+
+`SpreadsheetView.Strings` (`SpreadsheetStrings : OfficeStrings`, in `Shiny.Controls.Office`, both hosts) holds every visible word — ribbon, context menus, dialogs and their validation messages, formula bar, sheet tabs, status bar, command search, built-in template names — plus the default names it gives new sheets/tables/charts/workbooks (`DefaultSheetName` "Sheet{0}", `TableNameFormat`, `ChartNameFormat`, `NewWorkbookNameFormat`). English by default; assign a new instance to switch. Gallery names go through `GalleryNames`, function descriptions through `FunctionDescriptions` (keyed by English). Never translate function names or number-format codes.
+
+```csharp
+view.Strings = new SpreadsheetStrings { Home = "Accueil", Formulas = "Formules", DefaultSheetName = "Feuille{0}" };
+```
+
 ## Editing
 
 All edits go through the undo stack. Never mutate cells directly.

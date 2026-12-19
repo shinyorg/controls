@@ -36,6 +36,7 @@
 
 @code {
     List<Country> countries = CountryData.All.ToList();
+    Func<Country, string>? appliedNameProvider;
     Country? selectedCountry;
     string text = "";
 
@@ -43,6 +44,13 @@
     [Parameter] public EventCallback<Country?> SelectedCountryChanged { get; set; }
 
     [Parameter] public string Placeholder { get; set; } = "Search countries...";
+
+    /// <summary>
+    /// Names the countries in the page's language instead of the built-in English names - e.g.
+    /// <c>CountryData.RegionName</c>, or a lookup into your own resources. The list is sorted by the new
+    /// names, and the <see cref="Country"/> handed back carries the name shown.
+    /// </summary>
+    [Parameter] public Func<Country, string>? CountryNameProvider { get; set; }
     [Parameter] public double MaxDropDownHeight { get; set; } = 200;
     [Parameter] public string? TextColor { get; set; }
     [Parameter] public string? PlaceholderColor { get; set; }
@@ -56,9 +64,26 @@
 
     protected override void OnParametersSet()
     {
-        if (SelectedCountry != selectedCountry)
+        if (!ReferenceEquals(CountryNameProvider, appliedNameProvider))
         {
-            selectedCountry = SelectedCountry;
+            appliedNameProvider = CountryNameProvider;
+            countries = CountryNameProvider is null
+                ? CountryData.All.ToList()
+                : CountryData.Localize(CountryNameProvider).ToList();
+
+            // Re-pick the selection from the new list, so it reads in the same language.
+            if (selectedCountry is not null)
+            {
+                selectedCountry = countries.FirstOrDefault(c => c.Code2 == selectedCountry.Code2) ?? selectedCountry;
+                text = selectedCountry.Name;
+            }
+        }
+
+        if (SelectedCountry != selectedCountry && SelectedCountry?.Code2 != selectedCountry?.Code2)
+        {
+            selectedCountry = SelectedCountry is null
+                ? null
+                : countries.FirstOrDefault(c => c.Code2 == SelectedCountry.Code2) ?? SelectedCountry;
             text = selectedCountry?.Name ?? "";
         }
     }

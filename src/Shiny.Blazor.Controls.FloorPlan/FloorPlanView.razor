@@ -37,6 +37,7 @@
 
     FloorPlanDocument? appliedDocument;
     FloorPlanTheme? appliedTheme;
+    FloorPlanStrings? appliedStrings;
     IFloorPlanTool? appliedTool;
     FloorPlanElement? appliedSelection;
     FloorPlanEditorMode appliedMode = FloorPlanEditorMode.Edit;
@@ -70,6 +71,12 @@
 
     /// <summary>Explicit colours. Leave it null to follow the page's light/dark scheme, which is the default.</summary>
     [Parameter] public FloorPlanTheme? Theme { get; set; }
+
+    /// <summary>
+    /// The words the plan draws itself (furniture captions, the floor outlet letter). English unless set.
+    /// Assign a new instance to change them: the plan repaints when the instance changes.
+    /// </summary>
+    [Parameter] public FloorPlanStrings? Strings { get; set; }
 
     /// <summary>The single selected element, or null when nothing or several things are selected.</summary>
     [Parameter] public FloorPlanElement? SelectedElement { get; set; }
@@ -153,6 +160,12 @@
         {
             this.appliedTheme = this.Theme;
             this.ApplyTheme();
+        }
+
+        if (!ReferenceEquals(this.Strings, this.appliedStrings))
+        {
+            this.appliedStrings = this.Strings;
+            this.Engine.Strings = this.Strings ?? new FloorPlanStrings();
         }
 
         if (!ReferenceEquals(this.SelectedElement, this.appliedSelection))

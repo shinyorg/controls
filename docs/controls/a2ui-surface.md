@@ -35,6 +35,7 @@ host.Apply(json);                                     // createSurface / updateC
 | `Renderers` | `A2UIRendererRegistry` | Component type → renderer. `A2UIRendererRegistry.CreateDefault()` covers the basic and Shiny catalogs |
 | `IsScrollEnabled` | `bool` | `true` (default): the view owns vertical scroll. `false`: it sizes to its content (AgentView sets this) |
 | `ShowBorder` | `bool` | Whether a root Card draws its edge (AgentView turns it off inside a message) |
+| `Strings` | `AgentStrings` | The words renderers put on screen themselves (the ChoicePicker filter box, a Modal's close button, "Show all {0} rows", an unsupported component's placeholder), English by default. Renderers read it as `ctx.Strings`; AgentView passes its own |
 
 ## Catalogs
 

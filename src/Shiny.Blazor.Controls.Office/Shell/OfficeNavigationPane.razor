@@ -5,12 +5,12 @@
     Pages (the host's thumbnails, when it has them) and Results (the search hits in context).
     The editor feeds all three and navigates when told to; the pane holds no document.
 *@
-<section class="office-nav" aria-label="Navigation">
+<section class="office-nav" aria-label="@this.Strings.Navigation">
     <header class="office-nav__header">
-        <span class="office-nav__title">Navigation</span>
+        <span class="office-nav__title">@this.Strings.Navigation</span>
         @if (this.ShowClose)
         {
-            <button type="button" class="office-nav__icon" title="Close" aria-label="Close" @onclick="this.CloseAsync">
+            <button type="button" class="office-nav__icon" title="@this.Strings.Close" aria-label="@this.Strings.Close" @onclick="this.CloseAsync">
                 <OfficeShellGlyph Icon="OfficeShellIcon.Close" Size="14" />
             </button>
         }
@@ -19,20 +19,20 @@
     <div class="office-nav__search">
         <OfficeShellGlyph Icon="OfficeShellIcon.Search" Size="14" />
         <input type="search"
-               placeholder="@this.SearchPlaceholder"
-               aria-label="Search document"
+               placeholder="@(this.SearchPlaceholder ?? this.Strings.SearchDocument)"
+               aria-label="@(this.SearchPlaceholder ?? this.Strings.SearchDocument)"
                value="@this.SearchText"
                @oninput="this.OnSearchInputAsync"
                @onkeydown="this.OnSearchKeyAsync" />
     </div>
 
     <div class="office-nav__tabs" role="tablist">
-        @this.TabButton(OfficeNavigationTab.Headings, "Headings")
+        @this.TabButton(OfficeNavigationTab.Headings, this.Strings.Headings)
         @if (this.ShowPagesTab)
         {
-            @this.TabButton(OfficeNavigationTab.Pages, "Pages")
+            @this.TabButton(OfficeNavigationTab.Pages, this.Strings.Pages)
         }
-        @this.TabButton(OfficeNavigationTab.Results, "Results")
+        @this.TabButton(OfficeNavigationTab.Results, this.Strings.Results)
     </div>
 
     <div class="office-nav__body" role="tabpanel">
@@ -41,10 +41,7 @@
             case OfficeNavigationTab.Headings:
                 @if (this.rows.Count == 0)
                 {
-                    <p class="office-nav__empty">
-                        Create an interactive outline of your document. Apply heading styles to the
-                        headings in your document and they will appear here.
-                    </p>
+                    <p class="office-nav__empty">@this.Strings.NoHeadings</p>
                 }
                 else
                 {
@@ -62,7 +59,7 @@
                                  style="@($"padding-left:{4 + (n.Depth * 14)}px")">
                                 @if (n.HasChildren)
                                 {
-                                    <button type="button" class="office-nav__twisty" aria-label="@(collapsedNode ? "Expand" : "Collapse")" @onclick="() => this.Toggle(n)">
+                                    <button type="button" class="office-nav__twisty" aria-label="@(collapsedNode ? this.Strings.Expand : this.Strings.Collapse)" @onclick="() => this.Toggle(n)">
                                         <OfficeShellGlyph Icon="@(collapsedNode ? OfficeShellIcon.Collapse : OfficeShellIcon.Expand)" Size="12" />
                                     </button>
                                 }
@@ -82,7 +79,7 @@
                 break;
 
             case OfficeNavigationTab.Results:
-                <p class="office-nav__count">@(string.IsNullOrWhiteSpace(this.SearchText) ? "Search for text in your document." : OfficeHeadingTree.ResultCount(this.SearchResults?.Count ?? 0))</p>
+                <p class="office-nav__count">@(string.IsNullOrWhiteSpace(this.SearchText) ? this.Strings.SearchHint : OfficeHeadingTree.ResultCount(this.SearchResults?.Count ?? 0, this.Strings))</p>
                 @foreach (var result in this.SearchResults ?? [])
                 {
                     var r = result;
@@ -90,7 +87,7 @@
                         <span>@r.Before</span><strong>@r.Match</strong><span>@r.After</span>
                         @if (r.Page is { } pageNumber)
                         {
-                            <small class="office-nav__page">Page @(pageNumber)</small>
+                            <small class="office-nav__page">@OfficeStrings.Fill(this.Strings.PageNumber, pageNumber)</small>
                         }
                     </button>
                 }

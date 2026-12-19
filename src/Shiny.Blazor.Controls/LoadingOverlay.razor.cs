@@ -27,5 +27,16 @@ public partial class LoadingOverlay
     [Parameter(CaptureUnmatchedValues = true)]
     public IDictionary<string, object>? AdditionalAttributes { get; set; }
 
-    string SpinnerStyle => $"width: {SpinnerSize}px; height: {SpinnerSize}px; border-color: {SpinnerColor} transparent transparent transparent;";
+    /// <summary>What a screen reader says for the spinner. English unless the app passes its own.</summary>
+    [Parameter] public string LoadingText { get; set; } = "Loading";
+
+    // Invariant: "48,5px" under a decimal-comma culture is not CSS.
+    string SpinnerStyle
+    {
+        get
+        {
+            var size = SpinnerSize.ToString("0.###", System.Globalization.CultureInfo.InvariantCulture);
+            return $"width: {size}px; height: {size}px; border-color: {SpinnerColor} transparent transparent transparent;";
+        }
+    }
 }

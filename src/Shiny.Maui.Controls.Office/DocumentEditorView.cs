@@ -107,6 +107,7 @@ public partial class DocumentEditorView : ContentView, IDisposable
 
         this.BuildBar();
         this.BuildShell();
+        this.ApplyStrings(rebuild: false);
         this.AttachDrop();
     }
 
@@ -595,7 +596,7 @@ public partial class DocumentEditorView : ContentView, IDisposable
         var picker = new FontPickerButton
         {
             AvailableFonts = (this.FontFamilies ?? DefaultFontFamilies).ToList(),
-            Placeholder = "Font",
+            Placeholder = S.Font,
             WidthRequest = 150,
             HeightRequest = ToolbarItemHeight,
             VerticalOptions = LayoutOptions.Center
@@ -942,7 +943,7 @@ public partial class DocumentEditorView : ContentView, IDisposable
     void ApplyFileButton(bool show)
     {
         var on = show || (this.ShowShell && this.ShowFileCommands);
-        this.ribbon.ApplicationButtonText = on ? "File" : null;
+        this.ribbon.ApplicationButtonText = on ? S.File : null;
         // One command for the view's lifetime: a new instance is a new value, and the ribbon rebuilds for it.
         this.ribbon.ApplicationButtonCommand = on ? this.fileCommand ??= new Command(() => this.FileMenuRequested?.Invoke(this, EventArgs.Empty)) : null;
     }

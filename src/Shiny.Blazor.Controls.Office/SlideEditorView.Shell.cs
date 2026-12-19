@@ -1,3 +1,4 @@
+using Shiny.Controls.Office;
 using Microsoft.AspNetCore.Components;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.JSInterop;
@@ -95,7 +96,7 @@ public partial class SlideEditorView : IDisposable
     /// <summary>The account shown at the title bar's right end, and the author on the backstage's Info page.</summary>
     [Parameter] public string? UserName { get; set; }
 
-    /// <summary>The backstage's New page. Null offers <see cref="SlideTemplates.All"/> — Blank, Project update, Pitch deck, Lesson.</summary>
+    /// <summary>The backstage's New page. Null offers <see cref="SlideTemplates.All"/> in <see cref="Strings"/> — Blank, Project update, Pitch deck, Lesson.</summary>
     [Parameter] public IReadOnlyList<OfficeTemplate>? Templates { get; set; }
 
     /// <summary>
@@ -138,9 +139,9 @@ public partial class SlideEditorView : IDisposable
     static readonly OfficeZoomModel StatusZoomModel = new(SlideController.MinimumZoom, SlideController.MaximumZoom, 1.0);
 
     readonly OfficeCommandIndex commands = new();
-    readonly OfficeStatusItem slideItem = new("slide", "Slide 1 of 1") { Tooltip = "The slide being edited" };
-    readonly OfficeStatusItem languageItem = new("language", WordShell.LanguageText()) { Tooltip = "Proofing language" };
-    readonly OfficeStatusItem notesItem = new("notes", "Notes") { IsClickable = true, Tooltip = "Show the speaker notes under the slide" };
+    readonly OfficeStatusItem slideItem = new("slide", string.Empty);
+    readonly OfficeStatusItem languageItem = new("language", WordShell.LanguageText());
+    readonly OfficeStatusItem notesItem = new("notes", string.Empty) { IsClickable = true };
     readonly List<OfficeStatusItem> statusItems;
     readonly List<OfficeQuickAccessItem> quickAccess;
     readonly List<OfficeCommand> curated = [];
@@ -179,7 +180,7 @@ public partial class SlideEditorView : IDisposable
         this.statusItems = [this.slideItem, this.languageItem, this.notesItem];
         this.quickAccess =
         [
-            new OfficeQuickAccessItem("slides:from-beginning", "Start From Beginning", OfficeShellIcon.SlideShow, () => this.InvokeAsync(() => this.StartPresentingAsync(0)))
+            new OfficeQuickAccessItem("slides:from-beginning", this.Strings.StartFromBeginning, OfficeShellIcon.SlideShow, () => this.InvokeAsync(() => this.StartPresentingAsync(0)))
             {
                 Shortcut = "F5"
             }
@@ -201,7 +202,7 @@ public partial class SlideEditorView : IDisposable
         => this.nameOverride
            ?? this.DocumentName
            ?? (this.Deck?.Path is { } path ? System.IO.Path.GetFileNameWithoutExtension(path) : null)
-           ?? OfficeAppInfo.PowerPoint.DefaultDocumentName;
+           ?? this.Strings.DefaultDocumentNameFor(OfficeApp.PowerPoint);
 
     OfficeSaveState EffectiveSaveState
     {
@@ -302,8 +303,12 @@ public partial class SlideEditorView : IDisposable
 
     void UpdateShellStatus()
     {
-        this.slideItem.Text = SlideShell.SlideText(this.CurrentSlideIndex, this.SlideCount, this.ViewMode);
-        this.notesItem.Tooltip = this.ShowNotes ? "Hide the speaker notes" : "Show the speaker notes under the slide";
+        this.RefreshShellCommands();
+        this.slideItem.Tooltip = this.Strings.TheSlideBeingEdited;
+        this.languageItem.Tooltip = this.Strings.ProofingLanguage;
+        this.notesItem.Text = this.Strings.Notes;
+        this.slideItem.Text = SlideShell.SlideText(this.CurrentSlideIndex, this.SlideCount, this.ViewMode, this.Strings);
+        this.notesItem.Tooltip = this.ShowNotes ? this.Strings.HideTheSpeakerNotes : this.Strings.ShowTheSpeakerNotesUnderTheSlide;
         this.notesItem.IsClickable = this.Deck is not null;
     }
 
@@ -428,7 +433,7 @@ public partial class SlideEditorView : IDisposable
     /// <summary>Opens the File backstage, refreshing its Info page.</summary>
     public Task OpenBackstageAsync(OfficeBackstagePage? page = null)
     {
-        this.backstageInfo = this.Deck is { } deck ? SlideShell.DocumentInfo(deck, this.EffectiveDocumentName, this.UserName) : null;
+        this.backstageInfo = this.Deck is { } deck ? SlideShell.DocumentInfo(deck, this.EffectiveDocumentName, this.UserName, null, this.Strings) : null;
         this.EnsureTemplateThumbnails();
 
         if (page is { } p)
@@ -466,7 +471,7 @@ public partial class SlideEditorView : IDisposable
         this.backstagePage = page;
 
         if (page == OfficeBackstagePage.Info && this.Deck is { } deck)
-            this.backstageInfo = SlideShell.DocumentInfo(deck, this.EffectiveDocumentName, this.UserName);
+            this.backstageInfo = SlideShell.DocumentInfo(deck, this.EffectiveDocumentName, this.UserName, null, this.Strings);
 
         if (page == OfficeBackstagePage.Print && this.Deck is { Slides.Count: > 0 } printed)
         {
@@ -527,7 +532,7 @@ public partial class SlideEditorView : IDisposable
             return;
         }
 
-        await this.ReplaceDeckAsync(next, template.IsBlank ? "Presentation" + (++untitled + 1) : template.Name, null);
+        await this.ReplaceDeckAsync(next, template.IsBlank ? this.Strings.Format(this.Strings.UntitledPresentation, ++untitled + 1) : template.Name, null);
     }
 
     /// <summary>Shows a deck this view built or opened, taking ownership of it and disposing the one it replaces.</summary>
@@ -634,9 +639,9 @@ public partial class SlideEditorView : IDisposable
 
     List<RibbonMenuEntry> ExportPictureMenu =>
     [
-        new RibbonMenuEntry { Text = "This slide as PNG", OnClick = EventCallback.Factory.Create(this, () => this.ExportAsync(OfficeFileFormats.Png)) },
-        new RibbonMenuEntry { Text = "This slide as JPEG", OnClick = EventCallback.Factory.Create(this, () => this.ExportAsync(OfficeFileFormats.Jpeg)) },
-        new RibbonMenuEntry { Text = "All slides as PNG (.zip)", OnClick = EventCallback.Factory.Create(this, () => this.ExportAsync(SlideExport.AllSlidesPng)) }
+        new RibbonMenuEntry { Text = this.Strings.ThisSlideAsPNG, OnClick = EventCallback.Factory.Create(this, () => this.ExportAsync(OfficeFileFormats.Png)) },
+        new RibbonMenuEntry { Text = this.Strings.ThisSlideAsJPEG, OnClick = EventCallback.Factory.Create(this, () => this.ExportAsync(OfficeFileFormats.Jpeg)) },
+        new RibbonMenuEntry { Text = this.Strings.AllSlidesAsPNGZip, OnClick = EventCallback.Factory.Create(this, () => this.ExportAsync(SlideExport.AllSlidesPng)) }
     ];
 
     async Task WriteFileAsync(OfficeFileFormat format, OfficeFileAction action)
@@ -741,48 +746,71 @@ public partial class SlideEditorView : IDisposable
 
     // ---- command search ----
 
+    SlideEditorStrings? commandStrings;
+
+    /// <summary>Lists the shell's commands again in new words — the ones this view added, not the ribbon's.</summary>
+    void RefreshShellCommands()
+    {
+        if (ReferenceEquals(this.commandStrings, this.Strings))
+            return;
+
+        var own = this.commands.Commands
+            .Where(x => x.Id.StartsWith("slides:", StringComparison.Ordinal) || x.Id.StartsWith("curated:", StringComparison.Ordinal))
+            .Select(x => x.Id)
+            .ToList();
+
+        own.ForEach(id => this.commands.Remove(id));
+        this.curated.Clear();
+        this.AddShellCommands();
+        this.quickAccess[0] = new OfficeQuickAccessItem("slides:from-beginning", this.Strings.StartFromBeginning, OfficeShellIcon.SlideShow, () => this.InvokeAsync(() => this.StartPresentingAsync(0)))
+        {
+            Shortcut = "F5"
+        };
+    }
+
     void AddShellCommands()
     {
-        this.commands.Add(new OfficeCommand("Save", () => this.InvokeAsync(this.SaveAsync)) { Id = "slides:save", Category = "File", IsAvailable = () => this.ShowFileCommands, Shortcut = "Ctrl+S", Keywords = ["store", "download", "pptx"] });
-        this.commands.Add(new OfficeCommand("New Presentation", () => this.InvokeAsync(() => this.OpenBackstageAsync(OfficeBackstagePage.New))) { Id = "slides:new", Category = "File", IsAvailable = () => this.ShowFileCommands, Keywords = ["template", "blank", "deck"] });
-        this.commands.Add(new OfficeCommand("Export to PDF", () => this.InvokeAsync(() => this.ExportAsync(OfficeFileFormats.Pdf))) { Id = "slides:pdf", Category = "File › Export", IsAvailable = () => this.ShowFileCommands, Keywords = ["pdf", "download"] });
-        this.commands.Add(new OfficeCommand("Export Slide as PNG", () => this.InvokeAsync(() => this.ExportAsync(OfficeFileFormats.Png))) { Id = "slides:png", Category = "File › Export", IsAvailable = () => this.ShowFileCommands, Keywords = ["picture", "image", "png"] });
-        this.commands.Add(new OfficeCommand("Export All Slides as PNG", () => this.InvokeAsync(() => this.ExportAsync(SlideExport.AllSlidesPng))) { Id = "slides:png-all", Category = "File › Export", IsAvailable = () => this.ShowFileCommands, Keywords = ["pictures", "images", "zip"] });
-        this.commands.Add(new OfficeCommand("Print", () => this.InvokeAsync(this.PrintAsync)) { Id = "slides:print", Category = "File", IsAvailable = () => this.ShowFileCommands, Shortcut = "Ctrl+P" });
-        this.commands.Add(new OfficeCommand("Reading View", () => this.InvokeAsync(() => this.StartPresentingAsync())) { Id = "slides:reading", Category = "View › Presentation Views", Keywords = ["read", "present"] });
-        this.commands.Add(new OfficeCommand("Fit Slide to Window", () => this.InvokeAsync(() => this.SetZoomAsync(null))) { Id = "slides:fit", Category = "View › Zoom", Keywords = ["zoom", "fit"] });
-        this.commands.Add(new OfficeCommand("Zoom 100%", () => this.InvokeAsync(() => this.SetZoomAsync(1.0))) { Id = "slides:zoom100", Category = "View › Zoom", Keywords = ["actual size", "reset zoom"] });
-        this.commands.Add(new OfficeCommand("Find", () => this.InvokeAsync(() => this.OnTabChanged("home"))) { Id = "slides:find", Category = "Home › Editing", Shortcut = "Ctrl+F", Keywords = ["search"] });
+        this.commandStrings = this.Strings;
+        this.commands.Add(new OfficeCommand(this.Strings.Save, () => this.InvokeAsync(this.SaveAsync)) { Id = "slides:save", Category = this.Strings.File, IsAvailable = () => this.ShowFileCommands, Shortcut = "Ctrl+S", Keywords = ["store", "download", "pptx"] });
+        this.commands.Add(new OfficeCommand(this.Strings.NewPresentation, () => this.InvokeAsync(() => this.OpenBackstageAsync(OfficeBackstagePage.New))) { Id = "slides:new", Category = this.Strings.File, IsAvailable = () => this.ShowFileCommands, Keywords = ["template", "blank", "deck"] });
+        this.commands.Add(new OfficeCommand(this.Strings.ExportToPDF, () => this.InvokeAsync(() => this.ExportAsync(OfficeFileFormats.Pdf))) { Id = "slides:pdf", Category = $"{this.Strings.File} › {this.Strings.Export}", IsAvailable = () => this.ShowFileCommands, Keywords = ["pdf", "download"] });
+        this.commands.Add(new OfficeCommand(this.Strings.ExportSlideAsPNG, () => this.InvokeAsync(() => this.ExportAsync(OfficeFileFormats.Png))) { Id = "slides:png", Category = $"{this.Strings.File} › {this.Strings.Export}", IsAvailable = () => this.ShowFileCommands, Keywords = ["picture", "image", "png"] });
+        this.commands.Add(new OfficeCommand(this.Strings.ExportAllSlidesAsPNG, () => this.InvokeAsync(() => this.ExportAsync(SlideExport.AllSlidesPng))) { Id = "slides:png-all", Category = $"{this.Strings.File} › {this.Strings.Export}", IsAvailable = () => this.ShowFileCommands, Keywords = ["pictures", "images", "zip"] });
+        this.commands.Add(new OfficeCommand(this.Strings.Print, () => this.InvokeAsync(this.PrintAsync)) { Id = "slides:print", Category = this.Strings.File, IsAvailable = () => this.ShowFileCommands, Shortcut = "Ctrl+P" });
+        this.commands.Add(new OfficeCommand(this.Strings.ReadingView, () => this.InvokeAsync(() => this.StartPresentingAsync())) { Id = "slides:reading", Category = $"{this.Strings.View} › {this.Strings.PresentationViews}", Keywords = ["read", "present"] });
+        this.commands.Add(new OfficeCommand(this.Strings.FitSlideToWindowCommand, () => this.InvokeAsync(() => this.SetZoomAsync(null))) { Id = "slides:fit", Category = $"{this.Strings.View} › {this.Strings.Zoom}", Keywords = ["zoom", "fit"] });
+        this.commands.Add(new OfficeCommand(this.Strings.Zoom100Percent, () => this.InvokeAsync(() => this.SetZoomAsync(1.0))) { Id = "slides:zoom100", Category = $"{this.Strings.View} › {this.Strings.Zoom}", Keywords = ["actual size", "reset zoom"] });
+        this.commands.Add(new OfficeCommand(this.Strings.Find, () => this.InvokeAsync(() => this.OnTabChanged("home"))) { Id = "slides:find", Category = $"{this.Strings.Home} › {this.Strings.Editing}", Shortcut = "Ctrl+F", Keywords = ["search"] });
 
         // The Blazor ribbon indexes a tab only once it has rendered, so the commands people look for on
         // the other tabs are listed up front. Each steps aside once the ribbon has indexed its own button
         // of the same name (PruneCurated), so a visited tab is not listed twice.
-        this.Curate("New Slide", () => this.Run(c => c.NewSlide()), "Home › Slides", "Ctrl+M", ["add slide", "insert slide"]);
-        this.Curate("Text Box", this.AddTextBox, "Insert › Text", keywords: ["insert text"]);
-        this.Curate("Chart", () => this.Tab("insert"), "Insert › Illustrations", keywords: ["graph", "insert chart"], viewOnly: true);
-        this.Curate("Shapes", () => this.Tab("insert"), "Insert › Illustrations", keywords: ["rectangle", "arrow", "insert shape"], viewOnly: true);
-        this.Curate("Link", () => { this.OpenLinkDialog(); return Task.CompletedTask; }, "Insert › Links", "Ctrl+K", ["hyperlink", "url"]);
-        this.Curate("Header & Footer", () => { this.OpenHeaderFooter(); return Task.CompletedTask; }, "Insert › Text", keywords: ["footer", "slide number", "date"]);
-        this.Curate("Themes", () => this.Tab("design"), "Design › Themes", keywords: ["design", "colours", "colors", "theme"], viewOnly: true);
-        this.Curate("Format Background", () => { this.OpenBackground(master: false); return Task.CompletedTask; }, "Design › Customize", keywords: ["background"]);
-        this.Curate("Slide Size", () => { this.OpenSlideSize(); return Task.CompletedTask; }, "Design › Customize", keywords: ["widescreen", "4:3", "16:9"]);
-        this.Curate("Transitions", () => this.Tab("transitions"), "Transitions", keywords: ["fade", "push", "morph"], viewOnly: true);
-        this.Curate("Apply To All", () => this.Run(c => c.ApplyTransitionToAll()), "Transitions › Timing", keywords: ["transition all slides"]);
-        this.Curate("Animations", () => this.Tab("animations"), "Animations", keywords: ["animate", "effect", "fly in"], viewOnly: true);
-        this.Curate("Animation Pane", () => { this.showAnimationPane = !this.showAnimationPane; this.StateHasChanged(); return Task.CompletedTask; }, "Animations › Advanced Animation", viewOnly: true);
-        this.Curate("From Beginning", () => this.StartPresentingAsync(0), "Slide Show › Start Slide Show", "F5", ["present", "slideshow", "play"], viewOnly: true);
-        this.Curate("From Current Slide", () => this.StartPresentingAsync(), "Slide Show › Start Slide Show", "Shift+F5", ["present", "slideshow", "play"], viewOnly: true);
-        this.Curate("Presenter View", () => this.StartPresentingAsync(null, presenterView: true), "Slide Show › Start Slide Show", keywords: ["speaker", "notes", "timer"], viewOnly: true);
-        this.Curate("Hide Slide", () => this.Run(c => c.ToggleHideSlide()), "Slide Show › Set Up", keywords: ["skip"]);
-        this.Curate("Normal", () => this.SetViewModeAsync(SlideEditorViewMode.Normal), "View › Presentation Views", keywords: ["normal view"], viewOnly: true);
-        this.Curate("Outline View", () => this.SetViewModeAsync(SlideEditorViewMode.Outline), "View › Presentation Views", keywords: ["outline"], viewOnly: true);
-        this.Curate("Slide Sorter", () => this.SetViewModeAsync(SlideEditorViewMode.SlideSorter), "View › Presentation Views", keywords: ["sorter", "thumbnails", "reorder"], viewOnly: true);
-        this.Curate("Notes Page", () => this.SetViewModeAsync(SlideEditorViewMode.NotesPage), "View › Presentation Views", viewOnly: true);
-        this.Curate("Slide Master", () => this.SetViewModeAsync(SlideEditorViewMode.SlideMaster), "View › Master Views", keywords: ["master", "layouts"], viewOnly: true);
-        this.Curate("Notes", this.ToggleNotesAsync, "View › Show", keywords: ["speaker notes"], viewOnly: true);
-        this.Curate("Ruler", () => { this.Toggle(c => c.ShowRuler = !c.ShowRuler); this.StateHasChanged(); return Task.CompletedTask; }, "View › Show", viewOnly: true);
-        this.Curate("Gridlines", () => { this.Toggle(c => c.ShowGridlines = !c.ShowGridlines); this.StateHasChanged(); return Task.CompletedTask; }, "View › Show", viewOnly: true);
-        this.Curate("Guides", () => { this.Toggle(c => c.ShowGuides = !c.ShowGuides); this.StateHasChanged(); return Task.CompletedTask; }, "View › Show", viewOnly: true);
+        this.Curate(this.Strings.NewSlide, () => this.Run(c => c.NewSlide()), $"{this.Strings.Home} › {this.Strings.Slides}", "Ctrl+M", ["add slide", "insert slide"]);
+        this.Curate(this.Strings.TextBox, this.AddTextBox, $"{this.Strings.Insert} › {this.Strings.Text}", keywords: ["insert text"]);
+        this.Curate(this.Strings.Chart, () => this.Tab("insert"), $"{this.Strings.Insert} › {this.Strings.Illustrations}", keywords: ["graph", "insert chart"], viewOnly: true);
+        this.Curate(this.Strings.Shapes, () => this.Tab("insert"), $"{this.Strings.Insert} › {this.Strings.Illustrations}", keywords: ["rectangle", "arrow", "insert shape"], viewOnly: true);
+        this.Curate(this.Strings.Link, () => { this.OpenLinkDialog(); return Task.CompletedTask; }, $"{this.Strings.Insert} › {this.Strings.Links}", "Ctrl+K", ["hyperlink", "url"]);
+        this.Curate(this.Strings.HeaderAndFooter, () => { this.OpenHeaderFooter(); return Task.CompletedTask; }, $"{this.Strings.Insert} › {this.Strings.Text}", keywords: ["footer", "slide number", "date"]);
+        this.Curate(this.Strings.Themes, () => this.Tab("design"), $"{this.Strings.Design} › {this.Strings.Themes}", keywords: ["design", "colours", "colors", "theme"], viewOnly: true);
+        this.Curate(this.Strings.FormatBackground, () => { this.OpenBackground(master: false); return Task.CompletedTask; }, $"{this.Strings.Design} › {this.Strings.Customize}", keywords: ["background"]);
+        this.Curate(this.Strings.SlideSize, () => { this.OpenSlideSize(); return Task.CompletedTask; }, $"{this.Strings.Design} › {this.Strings.Customize}", keywords: ["widescreen", "4:3", "16:9"]);
+        this.Curate(this.Strings.Transitions, () => this.Tab("transitions"), this.Strings.Transitions, keywords: ["fade", "push", "morph"], viewOnly: true);
+        this.Curate(this.Strings.ApplyToAll, () => this.Run(c => c.ApplyTransitionToAll()), $"{this.Strings.Transitions} › {this.Strings.Timing}", keywords: ["transition all slides"]);
+        this.Curate(this.Strings.Animations, () => this.Tab("animations"), this.Strings.Animations, keywords: ["animate", "effect", "fly in"], viewOnly: true);
+        this.Curate(this.Strings.AnimationPane, () => { this.showAnimationPane = !this.showAnimationPane; this.StateHasChanged(); return Task.CompletedTask; }, $"{this.Strings.Animations} › {this.Strings.AdvancedAnimation}", viewOnly: true);
+        this.Curate(this.Strings.FromBeginning, () => this.StartPresentingAsync(0), $"{this.Strings.SlideShow} › {this.Strings.StartSlideShow}", "F5", ["present", "slideshow", "play"], viewOnly: true);
+        this.Curate(this.Strings.FromCurrentSlide, () => this.StartPresentingAsync(), $"{this.Strings.SlideShow} › {this.Strings.StartSlideShow}", "Shift+F5", ["present", "slideshow", "play"], viewOnly: true);
+        this.Curate(this.Strings.PresenterView, () => this.StartPresentingAsync(null, presenterView: true), $"{this.Strings.SlideShow} › {this.Strings.StartSlideShow}", keywords: ["speaker", "notes", "timer"], viewOnly: true);
+        this.Curate(this.Strings.HideSlide, () => this.Run(c => c.ToggleHideSlide()), $"{this.Strings.SlideShow} › {this.Strings.SetUp}", keywords: ["skip"]);
+        this.Curate(this.Strings.Normal, () => this.SetViewModeAsync(SlideEditorViewMode.Normal), $"{this.Strings.View} › {this.Strings.PresentationViews}", keywords: ["normal view"], viewOnly: true);
+        this.Curate(this.Strings.OutlineView, () => this.SetViewModeAsync(SlideEditorViewMode.Outline), $"{this.Strings.View} › {this.Strings.PresentationViews}", keywords: ["outline"], viewOnly: true);
+        this.Curate(this.Strings.SlideSorter, () => this.SetViewModeAsync(SlideEditorViewMode.SlideSorter), $"{this.Strings.View} › {this.Strings.PresentationViews}", keywords: ["sorter", "thumbnails", "reorder"], viewOnly: true);
+        this.Curate(this.Strings.NotesPage, () => this.SetViewModeAsync(SlideEditorViewMode.NotesPage), $"{this.Strings.View} › {this.Strings.PresentationViews}", viewOnly: true);
+        this.Curate(this.Strings.SlideMaster, () => this.SetViewModeAsync(SlideEditorViewMode.SlideMaster), $"{this.Strings.View} › {this.Strings.MasterViews}", keywords: ["master", "layouts"], viewOnly: true);
+        this.Curate(this.Strings.Notes, this.ToggleNotesAsync, $"{this.Strings.View} › {this.Strings.Show}", keywords: ["speaker notes"], viewOnly: true);
+        this.Curate(this.Strings.Ruler, () => { this.Toggle(c => c.ShowRuler = !c.ShowRuler); this.StateHasChanged(); return Task.CompletedTask; }, $"{this.Strings.View} › {this.Strings.Show}", viewOnly: true);
+        this.Curate(this.Strings.Gridlines, () => { this.Toggle(c => c.ShowGridlines = !c.ShowGridlines); this.StateHasChanged(); return Task.CompletedTask; }, $"{this.Strings.View} › {this.Strings.Show}", viewOnly: true);
+        this.Curate(this.Strings.Guides, () => { this.Toggle(c => c.ShowGuides = !c.ShowGuides); this.StateHasChanged(); return Task.CompletedTask; }, $"{this.Strings.View} › {this.Strings.Show}", viewOnly: true);
     }
 
     Task Tab(string key)

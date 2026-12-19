@@ -59,6 +59,7 @@ The default toolbar is a floating rounded bar with vector (not glyph-font) icons
 | SaveText | string | "Save" | Save button label |
 | CropApplyText | string | "Apply" | Crop apply button label |
 | CropCancelText | string | "Cancel" | Crop cancel button label |
+| Strings | ImageEditorStrings | English | Every other word: ribbon tabs, groups and tools, Undo/Redo/Reset, option tooltips, the crop hint, the zoom readout (`{0}%`), the `{0} pt` sizes and the text placeholder (both hosts) |
 | ToolbarTemplate | DataTemplate? | null | Custom toolbar (replaces default) |
 | ToolbarPosition | ToolbarPosition | Bottom | Toolbar placement (Top or Bottom) |
 | UseFeedback | bool | true | Feedback on actions |

@@ -177,6 +177,9 @@ lag, slack and durations are all measured in working time.
 Fields are a fixed vocabulary plus a custom bag, shared by both hosts via `GanttFields`:
 `Name`, `Start`, `End`, `Duration`, `Progress`, `Resource`, `Slack`, `Deadline`, or any key in
 `GanttTask.Fields`. Durations render as `3d` / `4h` / `-` for zero, never as `3.00:00:00`.
+`Strings` (a shared `GanttStrings`, English by default) holds the default headers, the `W{0}` / `Q{0} {1}`
+header labels, the duration suffixes, the hour/month header formats and the Blazor tooltip/expander words;
+the engine helpers (`FormatTick`, `FormatDuration`, `TextOf`, `GenerateTicks`) take it as an optional last argument.
 
 Exactly one column should set `ShowHierarchy`; if none does, the first gets it.
 

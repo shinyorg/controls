@@ -218,6 +218,25 @@ public class FontSizePickerButton : ContentView
         set => SetValue(FontSizeChangedCommandProperty, value);
     }
 
+    public static readonly BindableProperty PointsTextProperty = BindableProperty.Create(
+        nameof(PointsText),
+        typeof(string),
+        typeof(FontSizePickerButton),
+        "{0} pt",
+        propertyChanged: (b, _, n) => StyleGuard.WhenReady(b, typeof(FontSizePickerButton), () =>
+            {
+                var button = (FontSizePickerButton)b;
+                button.picker.PointsText = (string)n;
+                button.UpdateButtonLabel(button.SelectedFontSize);
+            }));
+
+    /// <summary>How a size is written on the button and in the list; <c>{0}</c> is the number, in the current culture.</summary>
+    public string PointsText
+    {
+        get => (string)GetValue(PointsTextProperty);
+        set => SetValue(PointsTextProperty, value);
+    }
+
     public static readonly BindableProperty DoneTextProperty = BindableProperty.Create(
         nameof(DoneText),
         typeof(string),
@@ -315,7 +334,7 @@ public class FontSizePickerButton : ContentView
 
     void UpdateButtonLabel(double size)
     {
-        buttonLabel.Text = $"{size.ToString(CultureInfo.InvariantCulture)} pt";
+        buttonLabel.Text = string.Format(CultureInfo.CurrentCulture, PointsText, size);
     }
 
     ContentPage? GetParentPage()

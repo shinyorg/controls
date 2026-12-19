@@ -66,6 +66,18 @@ public partial class AvatarGroup
     /// <summary>Composite format for the overflow chip; <c>{0}</c> is the hidden count.</summary>
     public string OverflowFormat { get => (string)GetValue(OverflowFormatProperty); set => SetValue(OverflowFormatProperty, value); }
 
+    public static readonly BindableProperty PeopleTextProperty = BindableProperty.Create(
+        nameof(PeopleText), typeof(string), typeof(AvatarGroup), "{0} people",
+        propertyChanged: (b, _, _) => ((AvatarGroup)b).Rebuild());
+    /// <summary>The group's accessible description when everyone is drawn; <c>{0}</c> is the number of avatars.</summary>
+    public string PeopleText { get => (string)GetValue(PeopleTextProperty); set => SetValue(PeopleTextProperty, value); }
+
+    public static readonly BindableProperty PeopleAndMoreTextProperty = BindableProperty.Create(
+        nameof(PeopleAndMoreText), typeof(string), typeof(AvatarGroup), "{0} people and {1} more",
+        propertyChanged: (b, _, _) => ((AvatarGroup)b).Rebuild());
+    /// <summary>The group's accessible description when some collapse into the chip; <c>{0}</c> is the number drawn, <c>{1}</c> the hidden count.</summary>
+    public string PeopleAndMoreText { get => (string)GetValue(PeopleAndMoreTextProperty); set => SetValue(PeopleAndMoreTextProperty, value); }
+
     public static readonly BindableProperty OverflowCommandProperty = BindableProperty.Create(
         nameof(OverflowCommand), typeof(ICommand), typeof(AvatarGroup), null,
         propertyChanged: (b, _, _) => ((AvatarGroup)b).UpdateOverflowTappable());

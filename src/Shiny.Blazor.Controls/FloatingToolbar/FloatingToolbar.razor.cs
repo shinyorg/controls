@@ -155,6 +155,12 @@ public partial class FloatingToolbar : IAsyncDisposable
     /// <summary>Accessible name for the bar.</summary>
     [Parameter] public string AriaLabel { get; set; } = "Actions";
 
+    /// <summary>The overflow button's label, shown with <c>ShowLabels</c>.</summary>
+    [Parameter] public string MoreText { get; set; } = "More";
+
+    /// <summary>The overflow button's tooltip and screen-reader name.</summary>
+    [Parameter] public string MoreActionsText { get; set; } = "More actions";
+
     /// <summary>The bar's surface.</summary>
     [Parameter] public string? BarColor { get; set; }
 
@@ -196,7 +202,17 @@ public partial class FloatingToolbar : IAsyncDisposable
     List<ToolbarItem> AllItems => this.Items ?? [];
 
     /// <summary>The "⋯" button. Its children are whatever did not fit.</summary>
-    ToolbarItem OverflowItem { get; } = new() { Text = "More", Tooltip = "More actions", Children = [] };
+    ToolbarItem OverflowItem
+    {
+        get
+        {
+            this.overflowItem.Text = this.MoreText;
+            this.overflowItem.Tooltip = this.MoreActionsText;
+            return this.overflowItem;
+        }
+    }
+
+    readonly ToolbarItem overflowItem = new() { Children = [] };
 
     int EffectiveCap
     {

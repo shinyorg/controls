@@ -17,7 +17,8 @@ public class DrawWallTool : IFloorPlanTool
     SKPoint start;
     SKPoint current;
 
-    public string Name => "Draw Wall";
+    /// <summary>The tool's name, for hosts that show the active tool. English by default.</summary>
+    public string Name { get; set; } = "Draw Wall";
 
     public float Thickness { get; set; } = 10f;
 

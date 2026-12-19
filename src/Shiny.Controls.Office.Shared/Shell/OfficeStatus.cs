@@ -74,28 +74,33 @@ public sealed class OfficeStatusItem : INotifyPropertyChanged
 public static class OfficeStatusText
 {
     /// <summary>"Page 2 of 7". Pages are 1-based.</summary>
-    public static string Page(int page, int pageCount)
-        => $"Page {Math.Max(1, page)} of {Math.Max(1, pageCount)}";
+    public static string Page(int page, int pageCount, OfficeStrings? strings = null)
+        => OfficeStrings.Fill((strings ?? OfficeStrings.Default).PageOfPages, Math.Max(1, page), Math.Max(1, pageCount));
 
     /// <summary>"Slide 3 of 12".</summary>
-    public static string Slide(int slide, int slideCount)
-        => $"Slide {Math.Max(1, slide)} of {Math.Max(1, slideCount)}";
+    public static string Slide(int slide, int slideCount, OfficeStrings? strings = null)
+        => OfficeStrings.Fill((strings ?? OfficeStrings.Default).SlideOfSlides, Math.Max(1, slide), Math.Max(1, slideCount));
 
     /// <summary>"1 word", "1,204 words", or "12 of 1,204 words" while a selection is counted.</summary>
-    public static string Words(int count, int? selected = null, CultureInfo? culture = null)
+    public static string Words(int count, int? selected = null, CultureInfo? culture = null, OfficeStrings? strings = null)
     {
         culture ??= CultureInfo.CurrentCulture;
+        var words = strings ?? OfficeStrings.Default;
         var total = count.ToString("N0", culture);
 
         if (selected is { } s && s > 0)
-            return $"{s.ToString("N0", culture)} of {total} words";
+            return string.Format(culture, words.SelectedWordCount, s.ToString("N0", culture), total);
 
-        return count == 1 ? "1 word" : $"{total} words";
+        return count == 1 ? words.OneWord : string.Format(culture, words.WordCount, total);
     }
 
     /// <summary>"1,204 characters".</summary>
-    public static string Characters(int count, CultureInfo? culture = null)
-        => count == 1 ? "1 character" : $"{count.ToString("N0", culture ?? CultureInfo.CurrentCulture)} characters";
+    public static string Characters(int count, CultureInfo? culture = null, OfficeStrings? strings = null)
+    {
+        culture ??= CultureInfo.CurrentCulture;
+        var s = strings ?? OfficeStrings.Default;
+        return count == 1 ? s.OneCharacter : string.Format(culture, s.CharacterCount, count.ToString("N0", culture));
+    }
 
     /// <summary>
     /// Excel's selection summary — "Average: 4  Count: 3  Sum: 12" — or null when there is nothing to
@@ -103,20 +108,21 @@ public static class OfficeStatusText
     /// </summary>
     /// <param name="values">The numeric values in the selection.</param>
     /// <param name="nonEmptyCount">How many cells are non-empty, numbers or not — Excel's Count.</param>
-    public static string? Aggregates(IReadOnlyCollection<double> values, int nonEmptyCount, CultureInfo? culture = null)
+    public static string? Aggregates(IReadOnlyCollection<double> values, int nonEmptyCount, CultureInfo? culture = null, OfficeStrings? strings = null)
     {
         culture ??= CultureInfo.CurrentCulture;
+        var s = strings ?? OfficeStrings.Default;
 
         if (nonEmptyCount < 2)
             return null;
 
         if (values.Count == 0)
-            return $"Count: {nonEmptyCount.ToString("N0", culture)}";
+            return string.Format(culture, s.CountAggregate, nonEmptyCount.ToString("N0", culture));
 
         var sum = values.Sum();
         var average = sum / values.Count;
 
-        return $"Average: {Number(average, culture)}  Count: {nonEmptyCount.ToString("N0", culture)}  Sum: {Number(sum, culture)}";
+        return string.Format(culture, s.Aggregates, Number(average, culture), nonEmptyCount.ToString("N0", culture), Number(sum, culture));
     }
 
     /// <summary>A status-bar number: grouped, and no more decimals than it needs (up to ten, like Excel).</summary>
@@ -151,15 +157,7 @@ public enum OfficeSaveState
 /// <summary>The title bar's save-state words.</summary>
 public static class OfficeSaveStateText
 {
-    public static string? For(OfficeSaveState state) => state switch
-    {
-        OfficeSaveState.Saved => "Saved",
-        OfficeSaveState.SavedLocally => "Saved locally",
-        OfficeSaveState.Saving => "Saving…",
-        OfficeSaveState.Unsaved => "Unsaved changes",
-        OfficeSaveState.Error => "Couldn't save",
-        _ => null
-    };
+    public static string? For(OfficeSaveState state, OfficeStrings? strings = null) => (strings ?? OfficeStrings.Default).SaveStateFor(state);
 }
 
 
@@ -180,19 +178,9 @@ public enum OfficeEditMode
 /// <summary>The mode dropdown's entries.</summary>
 public static class OfficeEditModes
 {
-    public static string Title(OfficeEditMode mode) => mode switch
-    {
-        OfficeEditMode.Reviewing => "Reviewing",
-        OfficeEditMode.Viewing => "Viewing",
-        _ => "Editing"
-    };
+    public static string Title(OfficeEditMode mode, OfficeStrings? strings = null) => (strings ?? OfficeStrings.Default).EditModeTitleFor(mode);
 
-    public static string Description(OfficeEditMode mode) => mode switch
-    {
-        OfficeEditMode.Reviewing => "Edits become suggestions",
-        OfficeEditMode.Viewing => "Read or print final document",
-        _ => "Edit document directly"
-    };
+    public static string Description(OfficeEditMode mode, OfficeStrings? strings = null) => (strings ?? OfficeStrings.Default).EditModeDescriptionFor(mode);
 
     public static OfficeShellIcon Icon(OfficeEditMode mode) => mode switch
     {

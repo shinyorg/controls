@@ -62,6 +62,12 @@ public class VirtualizedGrid : CollectionControlBase
         typeof(DataTemplate),
         typeof(VirtualizedGrid));
 
+    public static readonly BindableProperty LoadMoreTextProperty = BindableProperty.Create(
+        nameof(LoadMoreText),
+        typeof(string),
+        typeof(VirtualizedGrid),
+        "Load More");
+
     public static readonly BindableProperty IsLoadingMoreProperty = BindableProperty.Create(
         nameof(IsLoadingMore),
         typeof(bool),
@@ -131,6 +137,13 @@ public class VirtualizedGrid : CollectionControlBase
     {
         get => (DataTemplate?)GetValue(LoadMoreButtonTemplateProperty);
         set => SetValue(LoadMoreButtonTemplateProperty, value);
+    }
+
+    /// <summary>The default load-more button's text. Ignored by a <see cref="LoadMoreButtonTemplate"/>.</summary>
+    public string LoadMoreText
+    {
+        get => (string)GetValue(LoadMoreTextProperty);
+        set => SetValue(LoadMoreTextProperty, value);
     }
 
     public bool IsLoadingMore
@@ -219,7 +232,7 @@ public class VirtualizedGrid : CollectionControlBase
 
         var button = new Button
         {
-            Text = "Load More",
+            Text = LoadMoreText,
             HorizontalOptions = LayoutOptions.Center,
             Margin = new Thickness(0, 8)
         }.Neutralize();

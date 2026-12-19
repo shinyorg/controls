@@ -40,8 +40,10 @@ public partial class LocalCaptchaWidget
     };
 
     string PromptText => this.Options.Prompt ?? (this.Options.Mode == LocalCaptchaMode.Math
-        ? "Answer the question"
-        : "Type the characters you see");
+        ? this.Options.MathPromptText
+        : this.Options.TextPromptText);
+
+    string QuestionLabel => string.Format(System.Globalization.CultureInfo.CurrentCulture, this.Options.QuestionText, this.question);
 
     protected override void OnInitialized()
     {
@@ -122,7 +124,7 @@ public partial class LocalCaptchaWidget
                 (a, b) = (b, a);
 
             this.question = add ? $"{a} + {b}" : $"{a} − {b}";
-            this.answer = (add ? a + b : a - b).ToString();
+            this.answer = (add ? a + b : a - b).ToString(System.Globalization.CultureInfo.InvariantCulture);
             this.challenge = this.question;
         }
         else

@@ -49,7 +49,7 @@ On MAUI it is drawn with plain MAUI transforms (`TranslationX`, `RotationY`, `Sc
 ```
 
 - **Methods:** `NextAsync()`, `PreviousAsync()` and `GoToAsync(int index, bool animate = true)`.
-- `EmptyTemplate` is shown when `Items` is null or empty. `AriaLabel` labels the region.
+- `EmptyTemplate` is shown when `Items` is null or empty. `AriaLabel` (`"Cover flow"`) labels the region; `EmptyText` (`"No items"`) and `SlideText` (`"{0} of {1}"`) are the empty-state text and each slide's accessible name.
 - `Perspective` (px, default `800`) is Blazor-only.
 - Keyboard: ←/→ move, Home/End jump to the ends, and Enter or Space selects the centre item. A horizontal trackpad swipe or Shift+wheel also scrolls.
 - Only the items near the centre are rendered, so a long list stays cheap. The caption follows the centre item live while you drag.

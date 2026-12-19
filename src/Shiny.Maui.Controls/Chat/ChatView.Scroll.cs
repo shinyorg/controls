@@ -94,7 +94,7 @@ public partial class ChatView
 
         if (hasUnread)
         {
-            this.toastNewMessagesLabel.Text = this.unreadCount == 1 ? "1 New Message" : $"{this.unreadCount} New Messages";
+            this.toastNewMessagesLabel.Text = this.Strings.FormatNewMessages(this.unreadCount);
             this.toastNewMessagesLabel.IsVisible = true;
         }
         else
@@ -118,17 +118,10 @@ public partial class ChatView
     string GetTypingText()
     {
         var names = this.typingUsers.Keys
-            .Select(id => this.GetUser(id)?.DisplayName ?? "Someone")
+            .Select(id => this.GetUser(id)?.DisplayName ?? this.Strings.SomeoneText)
             .ToList();
 
-        return names.Count switch
-        {
-            0 => string.Empty,
-            1 => $"{names[0]} is typing…",
-            2 => $"{names[0]}, {names[1]} are typing…",
-            3 => $"{names[0]}, {names[1]}, {names[2]} are typing…",
-            _ => "Multiple users are typing…"
-        };
+        return this.Strings.FormatTyping(names);
     }
 
     void SyncTypingBubbles()

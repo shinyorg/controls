@@ -53,6 +53,30 @@ public sealed class SlideDeck : OfficeDocument
 
     public IReadOnlyList<Slide> Slides => this.slides;
 
+    SlideViewStrings strings = new();
+    string promptKey = new SlideViewStrings().PromptKey;
+
+    /// <summary>
+    /// The words the deck writes into what it reads and creates — an empty placeholder's "Click to add
+    /// title" prompt, a first section's name. A view sets its own <c>Strings</c> here. Setting words with
+    /// other prompts reads the slides again, without marking the deck changed.
+    /// </summary>
+    public SlideViewStrings Strings
+    {
+        get => this.strings;
+        set
+        {
+            this.strings = value ?? new SlideViewStrings();
+            var key = this.strings.PromptKey;
+            if (key == this.promptKey)
+                return;
+
+            this.promptKey = key;
+            for (var i = 0; i < this.parts.Count; i++)
+                this.slides[i] = new SlideReader(this.parts[i], this.sink, this.strings).Read(i + 1);
+        }
+    }
+
     /// <summary>Undo history for edits. Empty for a deck opened read-only.</summary>
     public UndoStack<SlideDeck> Undo { get; }
 
@@ -106,7 +130,7 @@ public sealed class SlideDeck : OfficeDocument
     {
         for (var i = 0; i < this.parts.Count; i++)
         {
-            this.slides[i] = new SlideReader(this.parts[i], this.sink).Read(i + 1);
+            this.slides[i] = new SlideReader(this.parts[i], this.sink, this.strings).Read(i + 1);
             this.dirty.Add(this.parts[i]);
         }
 
@@ -341,7 +365,7 @@ public sealed class SlideDeck : OfficeDocument
         if (this.PartAt(slide) is not { } part)
             return;
 
-        var reader = new SlideReader(part, this.sink);
+        var reader = new SlideReader(part, this.sink, this.strings);
         this.slides[slide] = reader.Read(slide + 1);
 
         this.dirty.Add(part);
@@ -454,7 +478,7 @@ public sealed class SlideDeck : OfficeDocument
             this.parts.Add(part);
             this.slides.Add(known.TryGetValue(part, out var slide)
                 ? slide with { Number = number }
-                : new SlideReader(part, this.sink).Read(number));
+                : new SlideReader(part, this.sink, this.strings).Read(number));
 
             number++;
         }

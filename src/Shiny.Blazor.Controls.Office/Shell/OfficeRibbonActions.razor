@@ -11,12 +11,12 @@
         <button type="button"
                 class="@(this.IsCommentsOpen ? "office-ribbon-actions__btn is-on" : "office-ribbon-actions__btn")"
                 aria-pressed="@(this.IsCommentsOpen ? "true" : "false")"
-                title="Comments"
+                title="@this.Strings.Comments"
                 @onclick="this.ToggleCommentsAsync">
             <OfficeShellGlyph Icon="OfficeShellIcon.Comments" />
             @if (!this.IconsOnly)
             {
-                <span>Comments</span>
+                <span>@this.Strings.Comments</span>
             }
         </button>
     }
@@ -28,12 +28,13 @@
                     class="office-ribbon-actions__btn"
                     aria-haspopup="true"
                     aria-expanded="@(this.modeOpen ? "true" : "false")"
-                    title="@OfficeEditModes.Description(this.EditMode)"
+                    title="@this.Strings.EditModeDescriptionFor(this.EditMode)"
+                    aria-label="@this.Strings.EditingMode"
                     @onclick="() => this.modeOpen = !this.modeOpen">
                 <OfficeShellGlyph Icon="OfficeEditModes.Icon(this.EditMode)" />
                 @if (!this.IconsOnly)
                 {
-                    <span>@OfficeEditModes.Title(this.EditMode)</span>
+                    <span>@this.Strings.EditModeTitleFor(this.EditMode)</span>
                 }
                 <OfficeShellGlyph Icon="OfficeShellIcon.ChevronDown" Size="12" />
             </button>
@@ -41,7 +42,7 @@
             @if (this.modeOpen)
             {
                 <span class="office-ribbon-actions__backdrop" @onclick="() => this.modeOpen = false"></span>
-                <span class="office-ribbon-actions__menu" role="menu">
+                <span class="office-ribbon-actions__menu" role="menu" aria-label="@this.Strings.EditingMode">
                     @foreach (var mode in OfficeEditModes.All)
                     {
                         var m = mode;
@@ -52,8 +53,8 @@
                                 @onclick="() => this.SetModeAsync(m)">
                             <OfficeShellGlyph Icon="OfficeEditModes.Icon(m)" Size="18" />
                             <span class="office-ribbon-actions__mode-text">
-                                <strong>@OfficeEditModes.Title(m)</strong>
-                                <small>@OfficeEditModes.Description(m)</small>
+                                <strong>@this.Strings.EditModeTitleFor(m)</strong>
+                                <small>@this.Strings.EditModeDescriptionFor(m)</small>
                             </span>
                         </button>
                     }
@@ -64,17 +65,20 @@
 
     @if (this.ShowShare)
     {
-        <button type="button" class="office-ribbon-actions__share" title="Share" @onclick="this.ShareClicked">
+        <button type="button" class="office-ribbon-actions__share" title="@this.Strings.Share" @onclick="this.ShareClicked">
             <OfficeShellGlyph Icon="OfficeShellIcon.Share" />
             @if (!this.IconsOnly)
             {
-                <span>Share</span>
+                <span>@this.Strings.Share</span>
             }
         </button>
     }
 </div>
 
 @code {
+    /// <summary>The words this shows. English by default; the editor hosting it passes its own <c>Strings</c>.</summary>
+    [Parameter] public OfficeStrings Strings { get; set; } = new();
+
     bool modeOpen;
 
     [CascadingParameter] public OfficeShell? Shell { get; set; }

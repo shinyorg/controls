@@ -38,22 +38,23 @@ public partial class MediaElement
         tap.Tapped += (_, _) => this.ToggleTransportBar();
         this.tapCatcher.GestureRecognizers.Add(tap);
 
-        this.playPauseButton = new MediaGlyphButton(MediaGlyph.Play, "MediaPlayPauseButton", "Play");
+        this.playPauseButton = new MediaGlyphButton(MediaGlyph.Play, "MediaPlayPauseButton", this.PlayText);
         this.playPauseButton.Tapped += (_, _) => this.TogglePlayPause();
 
-        this.muteButton = new MediaGlyphButton(MediaGlyph.VolumeOn, "MediaMuteButton", "Mute");
+        this.muteButton = new MediaGlyphButton(MediaGlyph.VolumeOn, "MediaMuteButton", this.MuteText);
         this.muteButton.Tapped += (_, _) => this.ToggleMute();
 
-        this.fullScreenButton = new MediaGlyphButton(MediaGlyph.FullScreenEnter, "MediaFullScreenButton", "Enter full screen");
+        this.fullScreenButton = new MediaGlyphButton(MediaGlyph.FullScreenEnter, "MediaFullScreenButton", this.FullScreenText);
         this.fullScreenButton.Tapped += (_, _) => this.ToggleFullScreen();
 
-        this.pipButton = new MediaGlyphButton(MediaGlyph.PictureInPicture, "MediaPictureInPictureButton", "Picture in picture");
+        this.pipButton = new MediaGlyphButton(MediaGlyph.PictureInPicture, "MediaPictureInPictureButton", this.PictureInPictureText);
         this.pipButton.Tapped += async (_, _) => await this.TryEnterPictureInPictureAsync().ConfigureAwait(true);
 
         // The AirPlay button on Apple (the system's own route button), a cast glyph on Windows.
-        this.castButton = new CastButton { Player = this, AutomationId = "MediaCastButton" };
+        this.castButton = new CastButton { Player = this, AutomationId = "MediaCastButton", CastText = this.CastText, StopCastingText = this.StopCastingText };
 
         this.seekBar = new MediaSeekBar { HorizontalOptions = LayoutOptions.Fill };
+        SemanticProperties.SetDescription(this.seekBar, this.SeekText);
         this.seekBar.DragStarted += (_, _) => this.isScrubbing = true;
         this.seekBar.Seeking += (_, position) =>
         {
@@ -81,6 +82,7 @@ public partial class MediaElement
             ShowTooltip = false,
             VerticalOptions = LayoutOptions.Center
         };
+        SemanticProperties.SetDescription(this.volumeSlider, this.VolumeText);
         this.volumeSlider.ValueChangedEvent += (_, value) =>
         {
             this.Volume = value;
@@ -326,7 +328,7 @@ public partial class MediaElement
 
         var playing = this.CurrentState == MediaElementState.Playing;
         this.playPauseButton.Glyph = playing ? MediaGlyph.Pause : MediaGlyph.Play;
-        this.playPauseButton.SetDescription(playing ? "Pause" : "Play");
+        this.playPauseButton.SetDescription(playing ? this.PauseText : this.PlayText);
     }
 
     void UpdateMuteGlyph()
@@ -335,7 +337,7 @@ public partial class MediaElement
             return;
 
         this.muteButton.Glyph = this.IsMuted ? MediaGlyph.VolumeOff : MediaGlyph.VolumeOn;
-        this.muteButton.SetDescription(this.IsMuted ? "Unmute" : "Mute");
+        this.muteButton.SetDescription(this.IsMuted ? this.UnmuteText : this.MuteText);
     }
 
     void UpdateFullScreenGlyph()
@@ -345,7 +347,7 @@ public partial class MediaElement
 
         var full = this.IsFullScreen;
         this.fullScreenButton.Glyph = full ? MediaGlyph.FullScreenExit : MediaGlyph.FullScreenEnter;
-        this.fullScreenButton.SetDescription(full ? "Exit full screen" : "Enter full screen");
+        this.fullScreenButton.SetDescription(full ? this.ExitFullScreenText : this.FullScreenText);
     }
 
     void UpdateSeekBar()

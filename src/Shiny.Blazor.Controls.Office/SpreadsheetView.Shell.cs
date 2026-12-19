@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Components;
 using Microsoft.Extensions.DependencyInjection;
+using Shiny.Controls.Office;
 using Shiny.Controls.Office.Shell;
 using Shiny.Controls.Office.Skia;
 using Shiny.Controls.Office.Spreadsheet;
@@ -22,7 +23,7 @@ public partial class SpreadsheetView
     static readonly OfficeZoomModel ShellZoom = new(SpreadsheetController.MinZoom, SpreadsheetController.MaxZoom, 1.0);
 
     readonly OfficeCommandIndex commands = new();
-    readonly OfficeStatusItem modeItem = new("mode", "Ready");
+    readonly OfficeStatusItem modeItem = new("mode", string.Empty);
     readonly OfficeStatusItem aggregateItem = new("aggregates") { IsVisible = false };
     readonly List<OfficeStatusItem> statusItems;
 
@@ -147,7 +148,7 @@ public partial class SpreadsheetView
         => this.renamedTo
            ?? this.DocumentName
            ?? (this.Workbook?.Path is { } path ? System.IO.Path.GetFileNameWithoutExtension(path) : null)
-           ?? OfficeAppInfo.Excel.DefaultDocumentName;
+           ?? this.Strings.NewWorkbookName;
 
     OfficeSaveState EffectiveSaveState
     {
@@ -191,12 +192,26 @@ public partial class SpreadsheetView
         this.UpdateStatus();
     }
 
+    /// <summary>Hands new <see cref="Strings"/> to the controller and painter, and re-words the commands and status bar.</summary>
+    void ApplyStrings()
+    {
+        if (this.controller is { } controller)
+            controller.Strings = this.Strings;
+
+        if (this.painter is { } painter)
+            painter.Strings = this.Strings;
+
+        this.AddShellCommands();
+        this.UpdateStatus();
+        this.canvas?.Invalidate();
+    }
+
     void UpdateStatus()
     {
         var controller = this.controller;
-        this.modeItem.Text = SpreadsheetShell.ModeText(controller?.EditMode ?? SheetEditMode.Ready);
+        this.modeItem.Text = this.Strings.ModeText(controller?.EditMode ?? SheetEditMode.Ready);
 
-        var text = controller is null ? null : SpreadsheetShell.Aggregates(controller.SelectionStatistics);
+        var text = controller is null ? null : SpreadsheetShell.Aggregates(controller.SelectionStatistics, strings: this.Strings);
         this.aggregateItem.Text = text;
         this.aggregateItem.IsVisible = text is not null;
     }
@@ -204,7 +219,7 @@ public partial class SpreadsheetView
     async Task OnBackstageOpenChangedAsync(bool open)
     {
         if (open && this.Workbook is { } book)
-            this.documentInfo = SpreadsheetShell.DocumentInfo(book, this.EffectiveDocumentName);
+            this.documentInfo = SpreadsheetShell.DocumentInfo(book, this.EffectiveDocumentName, strings: this.Strings);
 
         // The built-in templates get a picture of their first sheet, drawn once per app on the first visit.
         if (open && this.Templates is null)
@@ -322,10 +337,10 @@ public partial class SpreadsheetView
         }
         else
         {
-            next = SpreadsheetTemplates.Create(template);
+            next = SpreadsheetTemplates.Create(template, this.Strings);
         }
 
-        await this.ReplaceWorkbookAsync(next, template.IsBlank ? NextBookName() : template.Name, null);
+        await this.ReplaceWorkbookAsync(next, template.IsBlank ? this.NextBookName() : template.Name, null);
     }
 
     /// <summary>Shows a workbook this view built or opened, taking ownership of it and disposing the one it replaces.</summary>
@@ -418,7 +433,7 @@ public partial class SpreadsheetView
 
     static int bookNumber = 1;
 
-    static string NextBookName() => $"Book{Interlocked.Increment(ref bookNumber)}";
+    string NextBookName() => OfficeStrings.Fill(this.Strings.NewWorkbookNameFormat, Interlocked.Increment(ref bookNumber));
 
 
     // ---- backstage: save, save as, export, print ----
@@ -518,17 +533,24 @@ public partial class SpreadsheetView
 
     // ---- command search ----
 
+    static readonly string[] ShellCommandIds = ["sheet:save", "sheet:new", "sheet:pdf", "sheet:csv", "sheet:print", "sheet:comments", "sheet:normal", "sheet:pagelayout", "sheet:pagebreak"];
+
+    /// <summary>Adds the File and View commands to the command search, or re-adds them in new words.</summary>
     void AddShellCommands()
     {
-        this.commands.Add(new OfficeCommand("Save", this.SaveAsync) { Id = "sheet:save", Category = "File", IsAvailable = () => this.ShowFileCommands, Shortcut = "Ctrl+S" });
-        this.commands.Add(new OfficeCommand("New Workbook", () => this.OnBackstageOpenChangedAsync(true)) { Id = "sheet:new", Category = "File", IsAvailable = () => this.ShowFileCommands, Keywords = ["template", "blank"] });
-        this.commands.Add(new OfficeCommand("Export to PDF", () => this.WriteFileAsync(OfficeFileFormats.Pdf, OfficeFileAction.Export)) { Id = "sheet:pdf", Category = "File › Export", IsAvailable = () => this.ShowFileCommands });
-        this.commands.Add(new OfficeCommand("Export to CSV", () => this.WriteFileAsync(OfficeFileFormats.Csv, OfficeFileAction.Export)) { Id = "sheet:csv", Category = "File › Export", IsAvailable = () => this.ShowFileCommands, Keywords = ["comma"] });
-        this.commands.Add(new OfficeCommand("Print", this.PrintAsync) { Id = "sheet:print", Category = "File", IsAvailable = () => this.ShowFileCommands, Shortcut = "Ctrl+P" });
-        this.commands.Add(new OfficeCommand("Comments", () => this.OnCommentsOpenChangedAsync(!this.commentsOpen)) { Id = "sheet:comments", Category = "Review", Keywords = ["notes"] });
-        this.commands.Add(new OfficeCommand("Normal View", () => this.OnViewModeChanged(OfficeViewModes.Normal.Id)) { Id = "sheet:normal", Category = "View" });
-        this.commands.Add(new OfficeCommand("Page Layout", () => this.OnViewModeChanged(OfficeViewModes.PageLayout.Id)) { Id = "sheet:pagelayout", Category = "View", Keywords = ["print", "pages"] });
-        this.commands.Add(new OfficeCommand("Page Break Preview", () => this.OnViewModeChanged(OfficeViewModes.PageBreak.Id)) { Id = "sheet:pagebreak", Category = "View", Keywords = ["print", "pages"] });
+        foreach (var id in ShellCommandIds)
+            this.commands.Remove(id);
+
+        var s = this.Strings;
+        this.commands.Add(new OfficeCommand(s.Save, this.SaveAsync) { Id = "sheet:save", Category = s.File, IsAvailable = () => this.ShowFileCommands, Shortcut = "Ctrl+S" });
+        this.commands.Add(new OfficeCommand(s.NewWorkbook, () => this.OnBackstageOpenChangedAsync(true)) { Id = "sheet:new", Category = s.File, IsAvailable = () => this.ShowFileCommands, Keywords = ["template", "blank"] });
+        this.commands.Add(new OfficeCommand(s.ExportToPdf, () => this.WriteFileAsync(OfficeFileFormats.Pdf, OfficeFileAction.Export)) { Id = "sheet:pdf", Category = s.FileExportCategory, IsAvailable = () => this.ShowFileCommands });
+        this.commands.Add(new OfficeCommand(s.ExportToCsv, () => this.WriteFileAsync(OfficeFileFormats.Csv, OfficeFileAction.Export)) { Id = "sheet:csv", Category = s.FileExportCategory, IsAvailable = () => this.ShowFileCommands, Keywords = ["comma"] });
+        this.commands.Add(new OfficeCommand(s.Print, this.PrintAsync) { Id = "sheet:print", Category = s.File, IsAvailable = () => this.ShowFileCommands, Shortcut = "Ctrl+P" });
+        this.commands.Add(new OfficeCommand(s.Comments, () => this.OnCommentsOpenChangedAsync(!this.commentsOpen)) { Id = "sheet:comments", Category = s.Review, Keywords = ["notes"] });
+        this.commands.Add(new OfficeCommand(s.NormalViewCommand, () => this.OnViewModeChanged(OfficeViewModes.Normal.Id)) { Id = "sheet:normal", Category = s.View });
+        this.commands.Add(new OfficeCommand(s.PageLayout, () => this.OnViewModeChanged(OfficeViewModes.PageLayout.Id)) { Id = "sheet:pagelayout", Category = s.View, Keywords = ["print", "pages"] });
+        this.commands.Add(new OfficeCommand(s.PageBreakPreview, () => this.OnViewModeChanged(OfficeViewModes.PageBreak.Id)) { Id = "sheet:pagebreak", Category = s.View, Keywords = ["print", "pages"] });
     }
 
     /// <summary>Indexes the ribbon once it exists — its tabs add their commands as they render.</summary>

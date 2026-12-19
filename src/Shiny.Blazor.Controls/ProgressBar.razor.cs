@@ -91,7 +91,7 @@ public partial class ProgressBar : IDisposable
         ? Math.Clamp((Value - Minimum) / (Maximum - Minimum), 0, 1) * 100
         : 0;
 
-    string FormattedText => string.Format(TextFormat, Percentage);
+    string FormattedText => string.Format(System.Globalization.CultureInfo.CurrentCulture, TextFormat, Percentage);
 
     string RootStyle => "";
 
@@ -104,7 +104,7 @@ public partial class ProgressBar : IDisposable
     {
         get
         {
-            var width = IsIndeterminate ? "30%" : $"{Percentage}%";
+            var width = IsIndeterminate ? "30%" : $"{Css(Percentage)}%";
 
             // A gradient is never the stylesheet's default, so it always inlines; a plain bar colour
             // only does when it is not the one the stylesheet already paints.
@@ -112,7 +112,7 @@ public partial class ProgressBar : IDisposable
                 ? $"background: linear-gradient(to right, {GradientStartColor}, {GradientEndColor});"
                 : StyleDefaults.Override("background", BarColor, DefaultBarColor);
             var lengthPct = Math.Clamp(PulseLength, 0.05, 1.0) * 100;
-            var pulseVars = $"--pulse-color: {PulseColor}; --pulse-speed: {PulseSpeed}ms; --pulse-length: {lengthPct}%;";
+            var pulseVars = $"--pulse-color: {PulseColor}; --pulse-speed: {PulseSpeed}ms; --pulse-length: {Css(lengthPct)}%;";
 
             var duration = AnimateProgress && ProgressAnimationDuration > 0 ? ProgressAnimationDuration : 0;
             var fillVars = $"--fill-duration: {duration}ms; --fill-easing: {ProgressAnimationEasing};";
@@ -162,7 +162,7 @@ public partial class ProgressBar : IDisposable
 
     string TextStyle =>
         StyleDefaults.Override("color", TextColor, DefaultTextColor) +
-        (FontSize >= 0 ? $"font-size: {FontSize}px;" : "");
+        (FontSize >= 0 ? $"font-size: {Css(FontSize)}px;" : "");
 
     string PulseClass => isPulsing ? "shiny-pb-pulse" : "";
 

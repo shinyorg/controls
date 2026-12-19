@@ -51,6 +51,7 @@ sealed class DesktopWalkthroughSurface : IWalkthroughSurface
         this.callout = new WalkthroughCallout(this.owner.Next, this.owner.Back, this.owner.Skip);
         this.callout.Apply(this.owner.CalloutStyle(), false);
         this.overlay = WalkthroughPlatform.CreateOverlay();
+        this.overlay.WindowTitle = this.owner.WindowTitle;
         this.backdropShown = false;
         this.backdropWanted = false;
         this.currentHole = Rect.Zero;

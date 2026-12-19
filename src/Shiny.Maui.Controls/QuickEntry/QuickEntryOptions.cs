@@ -38,6 +38,13 @@ public sealed class QuickEntryOptions
     /// </remarks>
     public string? HotKey { get; set; }
 
+    /// <summary>
+    /// What the system shows for <see cref="HotKey"/> where it lists an app's shortcuts (the
+    /// GlobalShortcuts portal's prompt and keyboard settings on Linux/Wayland; ignored elsewhere).
+    /// English unless the app passes its own.
+    /// </summary>
+    public string HotKeyDescription { get; set; } = "Open the quick entry popup";
+
     /// <summary>Popup width in device-independent pixels. Default 720.</summary>
     public double Width { get; set; } = 720d;
 

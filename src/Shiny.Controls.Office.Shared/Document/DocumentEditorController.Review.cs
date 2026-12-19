@@ -32,6 +32,14 @@ public sealed partial class DocumentEditorController
     public string Author { get; set; } = string.IsNullOrWhiteSpace(Environment.UserName) ? "Author" : Environment.UserName;
 
     /// <summary>
+    /// The words this editor writes into a document — a page number's "Page 1 of 3", a table of contents'
+    /// heading, the Insert ▸ Date &amp; Time formats. The host views set it from their own <c>Strings</c>.
+    /// </summary>
+    public DocumentEditorStrings Strings { get; set; } = new();
+
+    internal static readonly DocumentEditorStrings DefaultStrings = new();
+
+    /// <summary>
     /// The clock comments, tracked changes and Insert ▸ Date &amp; Time read "now" from.
     /// </summary>
     /// <remarks>Defaults to the system clock; a host sets the one from its DI container.</remarks>

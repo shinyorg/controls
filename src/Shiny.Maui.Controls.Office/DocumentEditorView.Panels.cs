@@ -68,7 +68,7 @@ public partial class DocumentEditorView
 
     async Task PickHighlightAsync()
     {
-        var (chosen, color) = await OfficeMenus.PickHighlightAsync(OfficeMenus.PageOf(this));
+        var (chosen, color) = await OfficeMenus.PickHighlightAsync(OfficeMenus.PageOf(this), S);
         if (!chosen)
             return;
 
@@ -78,7 +78,7 @@ public partial class DocumentEditorView
 
     async Task InsertTableAsync()
     {
-        if (await OfficeMenus.PickTableAsync(OfficeMenus.PageOf(this)) is not { } size)
+        if (await OfficeMenus.PickTableAsync(OfficeMenus.PageOf(this), S) is not { } size)
             return;
 
         this.editor.Controller?.InsertTable(size.Rows, size.Columns);
@@ -87,7 +87,7 @@ public partial class DocumentEditorView
 
     async Task InsertPictureAsync()
     {
-        var (image, rejected) = await OfficeMenus.PickImageAsync(OfficeMenus.PageOf(this));
+        var (image, rejected) = await OfficeMenus.PickImageAsync(OfficeMenus.PageOf(this), S);
 
         if (rejected is not null)
         {
@@ -148,10 +148,10 @@ public partial class DocumentEditorView
         var existing = controller.ChromeText(header);
 
         var typed = await page.DisplayPromptAsync(
-            header ? "Header" : "Footer",
-            header ? "Shown at the top of every page" : "Shown at the bottom of every page",
-            "Set",
-            "Cancel",
+            header ? S.Header : S.Footer,
+            header ? S.HeaderHint : S.FooterHint,
+            S.Set,
+            S.Cancel,
             initialValue: existing ?? string.Empty);
 
         if (typed is null)
@@ -179,10 +179,10 @@ public partial class DocumentEditorView
         var existing = controller.CurrentHyperlink;
 
         var address = await page.DisplayPromptAsync(
-            existing is null ? "Insert Link" : "Edit Link",
-            "Address — a web address, or #bookmark for a place in this document",
-            "OK",
-            "Cancel",
+            existing is null ? S.InsertLink : S.EditLink,
+            S.AddressPrompt,
+            S.Ok,
+            S.Cancel,
             placeholder: "https://",
             initialValue: existing?.Target ?? string.Empty,
             keyboard: Keyboard.Url);
@@ -194,10 +194,10 @@ public partial class DocumentEditorView
         if (controller.Selection.IsEmpty)
         {
             display = await page.DisplayPromptAsync(
-                "Text to display",
+                S.TextToDisplay,
                 null,
-                "OK",
-                "Cancel",
+                S.Ok,
+                S.Cancel,
                 initialValue: existing?.Text ?? address);
 
             if (display is null)
@@ -214,35 +214,36 @@ public partial class DocumentEditorView
         if (OfficeMenus.PageOf(this) is not { } page)
             return;
 
-        const string Add = "Add a bookmark here…";
+        var add = S.AddBookmarkHere;
         var names = controller.Bookmarks.Select(x => x.Name).ToList();
+        var goTo = names.ToDictionary(x => Fmt(S.GoToBookmark, x), x => x);
 
         var choice = names.Count == 0
-            ? Add
-            : await page.DisplayActionSheet("Bookmark", "Cancel", null, [Add, .. names.Select(x => "Go to " + x)]);
+            ? add
+            : await page.DisplayActionSheet(S.Bookmark, S.Cancel, null, [add, .. goTo.Keys]);
 
-        if (choice is null or "Cancel")
+        if (choice is null || choice == S.Cancel)
             return;
 
-        if (choice.StartsWith("Go to ", StringComparison.Ordinal))
+        if (goTo.TryGetValue(choice, out var target))
         {
-            controller.GoToBookmark(choice["Go to ".Length..]);
+            controller.GoToBookmark(target);
             this.AfterCommand();
             return;
         }
 
         var name = await page.DisplayPromptAsync(
-            "Bookmark",
-            "A name — starts with a letter; letters, digits and underscores only",
-            "Add",
-            "Cancel");
+            S.Bookmark,
+            S.BookmarkNamePrompt,
+            S.Add,
+            S.Cancel);
 
         if (string.IsNullOrWhiteSpace(name))
             return;
 
         if (!DocumentEditorController.IsValidBookmarkName(name.Trim()))
         {
-            await page.DisplayAlert("Bookmark", $"\"{name}\" is not a valid bookmark name.", "OK");
+            await page.DisplayAlert(S.Bookmark, Fmt(S.InvalidBookmarkName, name), S.Ok);
             return;
         }
 
@@ -255,7 +256,7 @@ public partial class DocumentEditorView
         if (OfficeMenus.PageOf(this) is not { } page || this.IsReadOnly)
             return;
 
-        var text = await page.DisplayPromptAsync("New Comment", $"Comment by {controller.Author}", "Post", "Cancel");
+        var text = await page.DisplayPromptAsync(S.NewComment, Fmt(S.CommentBy, controller.Author), S.Post, S.Cancel);
         if (string.IsNullOrWhiteSpace(text))
             return;
 
@@ -268,7 +269,7 @@ public partial class DocumentEditorView
         if (OfficeMenus.PageOf(this) is not { } page || this.IsReadOnly)
             return;
 
-        var text = await page.DisplayPromptAsync("Insert Footnote", "The note's text", "Insert", "Cancel");
+        var text = await page.DisplayPromptAsync(S.InsertFootnote, S.FootnotePrompt, S.Insert, S.Cancel);
         if (text is null)
             return;
 
@@ -281,10 +282,10 @@ public partial class DocumentEditorView
         if (OfficeMenus.PageOf(this) is not { } page)
             return;
 
-        var formats = DocumentEditorController.DateTimeFormats(controller.Time.GetLocalNow().DateTime).Distinct().ToArray();
-        var choice = await page.DisplayActionSheet("Date & Time", "Cancel", null, formats);
+        var formats = controller.DateTimeChoices(controller.Time.GetLocalNow().DateTime).Distinct().ToArray();
+        var choice = await page.DisplayActionSheet(S.DateAndTime, S.Cancel, null, formats);
 
-        if (choice is null || choice == "Cancel")
+        if (choice is null || choice == S.Cancel)
             return;
 
         controller.InsertText(choice);
@@ -296,7 +297,7 @@ public partial class DocumentEditorView
         if (OfficeMenus.PageOf(this) is not { } page)
             return;
 
-        var text = await page.DisplayPromptAsync("Custom Watermark", "Text drawn diagonally across every page", "Set", "Cancel", initialValue: controller.WatermarkText ?? string.Empty);
+        var text = await page.DisplayPromptAsync(S.CustomWatermark, S.WatermarkPrompt, S.Set, S.Cancel, initialValue: controller.WatermarkText ?? string.Empty);
         if (text is null)
             return;
 
@@ -316,7 +317,7 @@ public partial class DocumentEditorView
             return;
         }
 
-        var (image, rejected) = await OfficeMenus.PickImageAsync(OfficeMenus.PageOf(this));
+        var (image, rejected) = await OfficeMenus.PickImageAsync(OfficeMenus.PageOf(this), S);
 
         if (rejected is not null || image is null)
             return;
@@ -340,17 +341,17 @@ public partial class DocumentEditorView
         var culture = System.Globalization.CultureInfo.CurrentCulture;
 
         var lines = string.Join(Environment.NewLine,
-            $"Pages: {stats.Pages.ToString("N0", culture)}",
-            $"Words: {stats.Words.ToString("N0", culture)}",
-            $"Characters (no spaces): {stats.CharactersNoSpaces.ToString("N0", culture)}",
-            $"Characters (with spaces): {stats.CharactersWithSpaces.ToString("N0", culture)}",
-            $"Paragraphs: {stats.Paragraphs.ToString("N0", culture)}",
-            $"Lines: {stats.Lines.ToString("N0", culture)}");
+            Fmt(S.StatLine, S.StatPages, stats.Pages.ToString("N0", culture)),
+            Fmt(S.StatLine, S.StatWords, stats.Words.ToString("N0", culture)),
+            Fmt(S.StatLine, S.StatCharactersNoSpaces, stats.CharactersNoSpaces.ToString("N0", culture)),
+            Fmt(S.StatLine, S.StatCharactersWithSpaces, stats.CharactersWithSpaces.ToString("N0", culture)),
+            Fmt(S.StatLine, S.StatParagraphs, stats.Paragraphs.ToString("N0", culture)),
+            Fmt(S.StatLine, S.StatLines, stats.Lines.ToString("N0", culture)));
 
         if (stats.SelectedWords > 0)
-            lines += Environment.NewLine + $"Selected words: {stats.SelectedWords.ToString("N0", culture)}";
+            lines += Environment.NewLine + Fmt(S.StatLine, S.StatWordsSelected, stats.SelectedWords.ToString("N0", culture));
 
-        await page.DisplayAlert("Word Count", lines, "Close");
+        await page.DisplayAlert(S.WordCountCommand, lines, S.Close);
     }
 
     /// <summary>Steps to the next misspelling, selects it and opens the spelling menu on it.</summary>
@@ -381,8 +382,8 @@ public partial class DocumentEditorView
             return;
         }
 
-        var find = new Entry { Placeholder = "Find what", Text = controller.Find.Query, FontSize = 14 };
-        var replace = new Entry { Placeholder = "Replace with", FontSize = 14 };
+        var find = new Entry { Placeholder = S.FindWhat, Text = controller.Find.Query, FontSize = 14 };
+        var replace = new Entry { Placeholder = S.ReplaceWith, FontSize = 14 };
         var matchCase = new CheckBox { IsChecked = controller.Find.Options.MatchCase };
         var wholeWord = new CheckBox { IsChecked = controller.Find.Options.WholeWord };
         var status = new Label { FontSize = 12 };
@@ -413,27 +414,27 @@ public partial class DocumentEditorView
             Spacing = 6,
             Children =
             {
-                Action("Find Next", () =>
+                Action(S.FindNext, () =>
                 {
                     Search();
                     controller.Find.FindNext();
                     status.Text = controller.Find.Status;
                 }),
-                Action("Replace", () =>
+                Action(S.Replace, () =>
                 {
                     Search();
                     controller.ReplaceCurrent(replace.Text ?? string.Empty);
                     status.Text = controller.Find.Status;
                     this.AfterCommand();
                 }),
-                Action("Replace All", () =>
+                Action(S.ReplaceAll, () =>
                 {
                     Search();
                     var count = controller.ReplaceAll(replace.Text ?? string.Empty);
-                    status.Text = count == 1 ? "1 replacement" : $"{count} replacements";
+                    status.Text = count == 1 ? S.OneReplacement : Fmt(S.ReplacementsCount, count);
                     this.AfterCommand();
                 }),
-                Action("Close", this.CloseReplacePanel)
+                Action(S.Close, this.CloseReplacePanel)
             }
         };
 
@@ -453,7 +454,7 @@ public partial class DocumentEditorView
             {
                 find,
                 replace,
-                new HorizontalStackLayout { Spacing = 12, Children = { Labelled(matchCase, "Match case"), Labelled(wholeWord, "Whole words only") } },
+                new HorizontalStackLayout { Spacing = 12, Children = { Labelled(matchCase, S.MatchCase), Labelled(wholeWord, S.WholeWordsOnly) } },
                 buttons,
                 status
             }
@@ -531,11 +532,11 @@ public partial class DocumentEditorView
                 })
             };
 
-            SemanticProperties.SetDescription(cell, $"Insert {value}");
+            SemanticProperties.SetDescription(cell, Fmt(S.InsertSymbol, value));
             grid.Children.Add(cell);
         }
 
-        var close = new Button { Text = "Close", FontSize = 13, HorizontalOptions = LayoutOptions.End, Margin = new Thickness(8) };
+        var close = new Button { Text = S.Close, FontSize = 13, HorizontalOptions = LayoutOptions.End, Margin = new Thickness(8) };
         close.Command = new Command(() =>
         {
             if (this.symbolPanel is not null)
@@ -589,7 +590,7 @@ public partial class DocumentEditorView
 
         this.navigationList = new VerticalStackLayout { Spacing = 2, Padding = new Thickness(8) };
 
-        var title = new Label { Text = "Navigation", FontSize = 15, FontAttributes = FontAttributes.Bold, Margin = new Thickness(8, 8, 8, 4) };
+        var title = new Label { Text = S.Navigation, FontSize = 15, FontAttributes = FontAttributes.Bold, Margin = new Thickness(8, 8, 8, 4) };
         title.SetDynamicResource(Label.TextColorProperty, ShinyThemeKeys.Color.OnSurface);
 
         this.navigationPane = new Border
@@ -631,7 +632,7 @@ public partial class DocumentEditorView
 
         if (headings.Count == 0)
         {
-            var empty = new Label { Text = "Headings in the document appear here.", FontSize = 13, Opacity = 0.7 };
+            var empty = new Label { Text = S.NavigationEmpty, FontSize = 13, Opacity = 0.7 };
             empty.SetDynamicResource(Label.TextColorProperty, ShinyThemeKeys.Color.OnSurfaceVariant);
             this.navigationList.Children.Add(empty);
             return;
@@ -673,7 +674,7 @@ public partial class DocumentEditorView
             this.editor.PageLayout = DocumentPageLayout.Reflow;
             this.ApplyEditorReadOnly();
 
-            var exit = new Button { Text = "Exit Read Mode", FontSize = 13, Padding = new Thickness(14, 6), AutomationId = "DocExitReadMode" };
+            var exit = new Button { Text = S.ExitReadMode, FontSize = 13, Padding = new Thickness(14, 6), AutomationId = "DocExitReadMode" };
             exit.Command = new Command(() => this.ReadMode = false);
 
             this.exitReadMode = this.Float(exit, LayoutOptions.End, LayoutOptions.Start, "DocReadModeBar");

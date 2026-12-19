@@ -53,6 +53,12 @@ public partial class AppLayoutPanel : IAsyncDisposable
     /// <summary>Width of the rail in <see cref="PanelState.Toolbar"/>, in pixels.</summary>
     [Parameter] public double ToolbarSize { get; set; } = 56;
 
+    /// <summary>What a screen reader says for the resize edge. English unless the app passes its own.</summary>
+    [Parameter] public string ResizeText { get; set; } = "Resize panel";
+
+    /// <summary>The resize edge's tooltip. English unless the app passes its own.</summary>
+    [Parameter] public string ResizeHintText { get; set; } = "Drag to resize";
+
     /// <summary>
     /// Layout width, in pixels, under which the panel compacts. An expanded panel drops to
     /// <see cref="CollapsedState"/>, and re-expanding it there floats it over the content as a

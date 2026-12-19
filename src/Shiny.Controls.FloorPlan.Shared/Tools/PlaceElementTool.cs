@@ -45,12 +45,25 @@ public class PlaceElementTool : IFloorPlanTool
         this.OutletType = outlet;
     }
 
-    public string Name => this.Kind switch
+    string? name;
+
+    /// <summary>
+    /// The tool's name, for hosts that show the active tool. Unset, it is made from what the tool
+    /// places, in English ("Place Desk", "Place Floor Outlet"); set it to name the tool in another language.
+    /// </summary>
+    public string Name
     {
-        FloorPlanElementKind.Furniture => $"Place {this.FurnitureKind}",
-        FloorPlanElementKind.Outlet => $"Place {this.OutletType} Outlet",
-        _ => $"Place {this.Kind}"
-    };
+        get => this.name ?? this.Kind switch
+        {
+            FloorPlanElementKind.Furniture => $"Place {this.FurnitureKind}",
+            FloorPlanElementKind.Outlet => $"Place {this.OutletType} Outlet",
+            _ => $"Place {this.Kind}"
+        };
+        set => this.name = value;
+    }
+
+    /// <summary>The label given to a room this tool places.</summary>
+    public string? DefaultLabel { get; set; } = "Room";
 
     /// <summary>Builds the element to drop. Overrides every other property on this tool.</summary>
     public Func<FloorPlanElement>? Factory { get; set; }
@@ -152,7 +165,7 @@ public class PlaceElementTool : IFloorPlanTool
 
         return this.Kind switch
         {
-            FloorPlanElementKind.Room => new RoomElement { Label = "Room" },
+            FloorPlanElementKind.Room => new RoomElement { Label = this.DefaultLabel },
             FloorPlanElementKind.Door => new DoorElement { DoorType = this.DoorType },
             FloorPlanElementKind.Outlet => new OutletElement { OutletType = this.OutletType },
             FloorPlanElementKind.Furniture => new FurnitureElement

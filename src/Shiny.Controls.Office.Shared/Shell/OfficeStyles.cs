@@ -87,6 +87,18 @@ public static class OfficeStyleDescriptors
     ];
 
 
+    /// <summary><see cref="Word"/> with its captions from <paramref name="strings"/>; null is English.</summary>
+    public static IReadOnlyList<OfficeStyleDescriptor> WordFor(OfficeStrings? strings)
+        => strings is null ? Word : Localize(Word, strings);
+
+    /// <summary>
+    /// Re-captions the built-in quick styles in <paramref name="styles"/> (matched by id) from
+    /// <paramref name="strings"/>; any other style keeps its own name.
+    /// </summary>
+    public static IReadOnlyList<OfficeStyleDescriptor> Localize(IReadOnlyList<OfficeStyleDescriptor> styles, OfficeStrings strings)
+        => styles.Select(x => strings.StyleNameFor(x.Id) is { } name && Word.Any(w => w.Id == x.Id && w.Name == x.Name) ? x with { Name = name } : x).ToList();
+
+
     /// <summary>The index of the style with <paramref name="id"/>, or -1.</summary>
     public static int IndexOf(IReadOnlyList<OfficeStyleDescriptor> styles, string? id)
     {

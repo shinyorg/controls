@@ -152,6 +152,25 @@ public partial class AgentView
     }
 
     /// <summary>
+    /// The rest of the view's words (buttons, status words, screen-reader names, the built-in prompts and
+    /// interrupt cards, and the A2UI surfaces' chrome), English by default. Assigning a new instance redraws
+    /// the conversation in it.
+    /// </summary>
+    public static readonly BindableProperty StringsProperty = BindableProperty.Create(
+        nameof(Strings), typeof(AgentStrings), typeof(AgentView), null,
+        defaultValueCreator: _ => new AgentStrings(),
+        propertyChanged: (b, _, _) => ((AgentView)b).OnStringsChanged());
+
+    /// <inheritdoc cref="StringsProperty"/>
+    public AgentStrings Strings
+    {
+        get => (AgentStrings?)this.GetValue(StringsProperty) ?? DefaultStrings;
+        set => this.SetValue(StringsProperty, value);
+    }
+
+    static readonly AgentStrings DefaultStrings = new();
+
+    /// <summary>
     /// Whether pressing Enter in the composer sends the message. When false, Enter adds a new line and
     /// the Send button sends. Defaults to true on the desktop idiom and false on phones and tablets.
     /// Pasted multi-line text is always kept as it is.

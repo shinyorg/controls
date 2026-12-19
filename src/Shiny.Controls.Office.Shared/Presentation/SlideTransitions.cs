@@ -94,27 +94,14 @@ public sealed record SlideTransition(SlideTransitionKind Kind, SlideTransitionDi
         => new(kind, DefaultDirection(kind), DefaultDuration(kind));
 
     /// <summary>The name PowerPoint's gallery shows.</summary>
-    public static string NameOf(SlideTransitionKind kind) => kind switch
-    {
-        SlideTransitionKind.None => "None",
-        SlideTransitionKind.Other => "Custom",
-        _ => kind.ToString()
-    };
+    public static string NameOf(SlideTransitionKind kind, SlideEditorStrings? strings = null)
+        => (strings ?? DefaultStrings).TransitionName(kind);
+
+    static readonly SlideEditorStrings DefaultStrings = new();
 
     /// <summary>The name an Effect Options menu shows for a direction.</summary>
-    public static string NameOf(SlideTransitionDirection direction) => direction switch
-    {
-        SlideTransitionDirection.FromBottom => "From Bottom",
-        SlideTransitionDirection.FromTop => "From Top",
-        SlideTransitionDirection.FromLeft => "From Left",
-        SlideTransitionDirection.FromRight => "From Right",
-        SlideTransitionDirection.HorizontalIn => "Horizontal In",
-        SlideTransitionDirection.HorizontalOut => "Horizontal Out",
-        SlideTransitionDirection.VerticalIn => "Vertical In",
-        SlideTransitionDirection.VerticalOut => "Vertical Out",
-        SlideTransitionDirection.In => "In",
-        _ => "Out"
-    };
+    public static string NameOf(SlideTransitionDirection direction, SlideEditorStrings? strings = null)
+        => (strings ?? DefaultStrings).DirectionName(direction);
 }
 
 /// <summary>

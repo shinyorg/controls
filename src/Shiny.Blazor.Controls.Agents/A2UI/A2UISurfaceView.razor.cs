@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Text.Json.Nodes;
 using Microsoft.AspNetCore.Components;
 using Microsoft.JSInterop;
+using Shiny.Controls.AgentUI;
 using Shiny.Controls.AgentUI.A2UI;
 
 namespace Shiny.Blazor.Controls.Agents;
@@ -58,6 +59,9 @@ public partial class A2UISurfaceView : IDisposable
 
     /// <summary>Whether an outermost Card draws its edge. Turn it off when the host already draws one, so the two don't double up.</summary>
     [Parameter] public bool ShowBorder { get; set; } = true;
+
+    /// <summary>The words the renderers put on screen (a filter box, a check without a message), English by default.</summary>
+    [Parameter] public AgentStrings Strings { get; set; } = new();
 
     /// <summary>The landmark's accessible name.</summary>
     [Parameter] public string? AriaLabel { get; set; }

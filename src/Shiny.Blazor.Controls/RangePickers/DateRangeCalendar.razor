@@ -10,7 +10,7 @@
 <div class="shiny-rangecal @Class" style="@Style" @onmouseleave="OnLeave">
     @if (this.Presets is { Count: > 0 } presets)
     {
-        <div class="shiny-rangecal-presets" role="group" aria-label="Presets">
+        <div class="shiny-rangecal-presets" role="group" aria-label="@PresetsText">
             @foreach (var preset in presets)
             {
                 var active = this.IsActivePreset(preset);

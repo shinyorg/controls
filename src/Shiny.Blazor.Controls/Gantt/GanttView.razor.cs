@@ -123,6 +123,13 @@ public partial class GanttView : ComponentBase, IAsyncDisposable
     /// <summary>Culture for header labels and cell formatting.</summary>
     [Parameter] public CultureInfo? Culture { get; set; }
 
+    /// <summary>
+    /// The chart's own words - default column headers, header week/quarter labels, durations, bar
+    /// tooltips and expander names. English by default; pass a new <see cref="GanttStrings"/> for a page
+    /// in another language.
+    /// </summary>
+    [Parameter] public GanttStrings Strings { get; set; } = new();
+
 
     // =============================================================================================
     // Parameters — metrics
@@ -438,11 +445,11 @@ public partial class GanttView : ComponentBase, IAsyncDisposable
 
         this.lowerTicks = GanttGeometry.GenerateTicks(
             this.RangeStart, this.RangeEnd, lower, this.RangeStart, this.EffectivePixelsPerDay,
-            this.EffectiveCulture, calendar, this.Now
+            this.EffectiveCulture, calendar, this.Now, strings: this.Strings
         );
         this.upperTicks = GanttGeometry.GenerateTicks(
             this.RangeStart, this.RangeEnd, GanttGeometry.UpperTierFor(lower), this.RangeStart,
-            this.EffectivePixelsPerDay, this.EffectiveCulture, calendar, this.Now
+            this.EffectivePixelsPerDay, this.EffectiveCulture, calendar, this.Now, strings: this.Strings
         );
 
         this.nonWorking = this.ShowNonWorkingShading
@@ -514,10 +521,10 @@ public partial class GanttView : ComponentBase, IAsyncDisposable
 
         var text = task.Kind == GanttTaskKind.Milestone
             ? $"{task.Name}\n{task.Start.ToString("g", culture)}"
-            : $"{task.Name}\n{task.Start.ToString("g", culture)} – {end.ToString("g", culture)}\n{GanttFields.FormatDuration(task.Duration, culture)}";
+            : $"{task.Name}\n{task.Start.ToString("g", culture)} – {end.ToString("g", culture)}\n{GanttFields.FormatDuration(task.Duration, culture, this.Strings)}";
 
         if (task.Progress > 0)
-            text += $"\n{task.Progress.ToString("P0", culture)} complete";
+            text += "\n" + string.Format(culture, this.Strings.CompleteText, task.Progress.ToString("P0", culture));
 
         return text;
     }
@@ -561,9 +568,9 @@ public partial class GanttView : ComponentBase, IAsyncDisposable
             ? this.Columns.ToList()
             :
             [
-                new GanttColumnDefinition { Header = "Task", Field = GanttFields.Name, Width = 160, ShowHierarchy = true },
-                new GanttColumnDefinition { Header = "Start", Field = GanttFields.Start, Width = 90 },
-                new GanttColumnDefinition { Header = "Finish", Field = GanttFields.End, Width = 90 }
+                new GanttColumnDefinition { Header = this.Strings.TaskHeaderText, Field = GanttFields.Name, Width = 160, ShowHierarchy = true },
+                new GanttColumnDefinition { Header = this.Strings.StartHeaderText, Field = GanttFields.Start, Width = 90 },
+                new GanttColumnDefinition { Header = this.Strings.FinishHeaderText, Field = GanttFields.End, Width = 90 }
             ];
 
         // A tree with no expanders is unusable, and silently so.

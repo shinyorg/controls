@@ -84,6 +84,8 @@ Either way, the threshold is the moment the content becomes touchable. Before it
 | ScratchedPercent | double | 0 | Read-only, 0–100. Jumps to 100 on reveal |
 | ThresholdReachedCommand | ICommand | null | Runs with the threshold event; the parameter is the percentage **(MAUI)** |
 | RevealedCommand | ICommand | null | Runs when the card reveals **(MAUI)** |
+| CoverText | string | "Scratch here" | The words on the default foil |
+| ScratchHintText | string | "Scratch to reveal" | What a screen reader says the cover is for |
 | Class / Style | string | — | **(Blazor)** |
 
 ## Events

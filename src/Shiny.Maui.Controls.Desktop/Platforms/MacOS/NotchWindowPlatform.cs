@@ -24,7 +24,7 @@ static partial class NotchWindowPlatform
     public static bool IsTransparent => true;
 
     /// <summary>Every screen, the primary (menu bar) one first, as AppKit lists them.</summary>
-    public static IReadOnlyList<NotchDisplay> GetDisplays() => MacMainThread.Invoke(() =>
+    public static IReadOnlyList<NotchDisplay> GetDisplays(string unnamedText) => MacMainThread.Invoke(() =>
     {
         var screens = NSScreen.Screens;
         var ids = DisplayIds(screens);
@@ -35,7 +35,7 @@ static partial class NotchWindowPlatform
             var name = OperatingSystem.IsMacOSVersionAtLeast(10, 15) ? screens[i].LocalizedName : null;
             displays.Add(new NotchDisplay(
                 ids[i],
-                string.IsNullOrWhiteSpace(name) ? $"Display {i + 1}" : name,
+                string.IsNullOrWhiteSpace(name) ? string.Format(System.Globalization.CultureInfo.CurrentCulture, unnamedText, i + 1) : name,
                 i == 0,
                 g.HasNotch ? new Size(g.Width, g.Height) : Size.Zero
             ));

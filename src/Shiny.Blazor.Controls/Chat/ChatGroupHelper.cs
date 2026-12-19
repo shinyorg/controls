@@ -21,13 +21,8 @@ static class ChatGroupHelper
         return currentMinute != prevMinute;
     }
 
-    public static string FormatTimestamp(DateTimeOffset timestamp, TimeProvider time)
-    {
-        var today = time.GetLocalNow().Date;
-        return timestamp.Date == today
-            ? timestamp.ToString("h:mm tt")
-            : timestamp.ToString("MMM d, h:mm tt");
-    }
+    public static string FormatTimestamp(DateTimeOffset timestamp, TimeProvider time, ChatStrings strings)
+        => strings.FormatTimestamp(timestamp, time.GetLocalNow().Date);
 
     public static string GetInitials(string? displayName)
     {

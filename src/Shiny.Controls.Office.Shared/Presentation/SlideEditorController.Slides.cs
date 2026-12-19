@@ -401,10 +401,10 @@ public sealed partial class SlideEditorController
     public IReadOnlyList<SlideSection> Sections => this.deck.Sections;
 
     /// <summary>Add Section: a new section starting at the current slide.</summary>
-    public void AddSection(string name = "Untitled Section")
+    public void AddSection(string? name = null)
     {
         if (!this.IsReadOnly && this.Count > 0)
-            this.Execute(new EditSlideSectionCommand(SlideSectionEdit.Add, this.Index, name));
+            this.Execute(new EditSlideSectionCommand(SlideSectionEdit.Add, this.Index, name ?? this.Strings.UntitledSection));
     }
 
     public void RenameSection(int section, string name)

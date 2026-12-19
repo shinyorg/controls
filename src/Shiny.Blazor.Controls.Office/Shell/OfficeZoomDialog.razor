@@ -5,14 +5,15 @@
     The fits need to know how big the page and the viewport are; when the host has not said, those
     three are offered disabled rather than guessed at.
 *@
-<OfficeDialog Title="Zoom"
+<OfficeDialog Title="@this.Strings.Zoom"
+              Strings="this.Strings"
               IsOpen="this.IsOpen"
               IsOpenChanged="this.OnIsOpenChangedAsync"
               OkDisabled="@(this.preset == OfficeZoomPreset.Custom && !this.CustomIsValid)"
               Accepted="this.AcceptAsync">
     <div class="office-zoom-dialog">
-        <div class="office-zoom-dialog__presets" role="radiogroup" aria-label="Zoom to">
-            @foreach (var (preset, text) in OfficeZoomModel.Presets)
+        <div class="office-zoom-dialog__presets" role="radiogroup" aria-label="@this.Strings.ZoomTo">
+            @foreach (var (preset, text) in OfficeZoomModel.PresetsFor(this.Strings))
             {
                 var p = preset;
                 var enabled = this.IsAvailable(p);
@@ -29,7 +30,7 @@
         </div>
 
         <label class="office-zoom-dialog__custom">
-            <span>Percent:</span>
+            <span>@this.Strings.Percent</span>
             <input type="text"
                    inputmode="numeric"
                    value="@this.customText"
@@ -37,12 +38,15 @@
         </label>
 
         <div class="office-zoom-dialog__preview">
-            <span>Zoom will be </span><strong>@OfficeZoomModel.Format(this.PreviewZoom)</strong>
+            <span>@this.Strings.ZoomWillBe </span><strong>@OfficeZoomModel.Format(this.PreviewZoom)</strong>
         </div>
     </div>
 </OfficeDialog>
 
 @code {
+    /// <summary>The words this shows. English by default; the editor hosting it passes its own <c>Strings</c>.</summary>
+    [Parameter] public OfficeStrings Strings { get; set; } = new();
+
     readonly string groupName = $"ozd-{Guid.NewGuid():N}";
     OfficeZoomPreset preset = OfficeZoomPreset.Custom;
     string customText = "100";

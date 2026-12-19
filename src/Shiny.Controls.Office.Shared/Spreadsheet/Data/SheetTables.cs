@@ -178,7 +178,7 @@ public static class SheetTables
     /// unique. Blank or repeated headers are therefore filled in as <c>Column1</c>, <c>Column2</c>… in the
     /// same undo step, exactly as Excel does when it converts a range with no header row.
     /// </remarks>
-    public static IEditCommand<Workbook> Build(Worksheet sheet, CellRange range, string style, bool hasHeader)
+    public static IEditCommand<Workbook> Build(Worksheet sheet, CellRange range, string style, bool hasHeader, SpreadsheetStrings? strings = null)
     {
         ArgumentNullException.ThrowIfNull(sheet);
 
@@ -210,7 +210,7 @@ public static class SheetTables
                 commands.Add(new SetCellValueCommand(sheet.Name, cell, CellValue.FromText(name)));
         }
 
-        var tableName = NextName(sheet.Workbook);
+        var tableName = NextName(sheet.Workbook, strings?.TableNameFormat ?? "Table{0}");
         commands.Add(new AddTableCommand(sheet.Name, ToXml(NextId(sheet.Workbook), tableName, range, names, style)));
         return new CompositeCommand<Workbook>("Format as Table", commands);
     }
@@ -224,7 +224,7 @@ public static class SheetTables
     static uint NextId(Workbook workbook)
         => (uint)workbook.Sheets.SelectMany(x => x.TableIds()).DefaultIfEmpty(0u).Max() + 1;
 
-    static string NextName(Workbook workbook)
+    static string NextName(Workbook workbook, string format)
     {
         var taken = new HashSet<string>(workbook.Sheets.SelectMany(x => x.Tables).Select(x => x.Name), StringComparer.OrdinalIgnoreCase);
         foreach (var name in workbook.DefinedNames)
@@ -232,7 +232,7 @@ public static class SheetTables
 
         for (var i = 1; ; i++)
         {
-            var name = "Table" + i;
+            var name = OfficeStrings.Fill(format, i);
             if (!taken.Contains(name))
                 return name;
         }

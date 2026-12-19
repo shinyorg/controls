@@ -216,7 +216,7 @@ class RibbonItemView : Grid
             StrokeShape = new RoundRectangle().WithCornerRadius(ShinyThemeKeys.Shape.CornerSmallRadius)
         };
 
-        SemanticProperties.SetDescription(border, $"{this.item.Text} options");
+        SemanticProperties.SetDescription(border, string.Format(System.Globalization.CultureInfo.CurrentCulture, this.owner.ItemOptionsFormat, this.item.Text));
         this.Attach(border, () => this.OpenMenu(border), h => this.chevronHovered = h);
         return border;
     }

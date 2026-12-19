@@ -393,6 +393,19 @@ An unedited deck saves **byte-identical**. After an edit, the parts the reader m
 slide, layout, master, theme and notes part) are re-serialised by the SDK's only public flush — nothing
 is lost and nothing is added or removed, but their bytes move.
 
+### Language (`Strings`)
+
+All UI text and the text it writes into a deck (placeholder prompts, new section/chart names) come from
+`Strings`: `SlideEditorStrings` on `SlideEditorView`/`SlideEditor`/`SlideRail`, `SlideViewStrings` (its base) on
+`SlideView`. English by default; set a new instance — don't mutate the default one.
+
+```csharp
+slideEditorView.Strings = new SlideEditorStrings { Home = "Accueil", ClickToAddTitle = "Cliquez pour ajouter un titre" };
+```
+```razor
+<SlideEditorView Deck="deck" Strings="strings" />
+```
+
 ### Dark mode
 
 `Theme` is nullable; **leave it unset** to follow the host's light/dark scheme. `SlideTheme.Dark`

@@ -263,6 +263,8 @@ public partial class ImageViewer : ContentView, IDisposable
         else
         {
             closeView = CreateDefaultCloseButton();
+            // The chip draws a glyph or artwork, which a screen reader would read as "✕" or nothing.
+            SemanticProperties.SetDescription(closeView, CloseText);
         }
 
         AutomationIds.Set(closeView, AutomationIds.For(this, CloseAutomationIdSuffix));

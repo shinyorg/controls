@@ -94,6 +94,51 @@ public abstract class MediaCameraOptions
     /// </summary>
     public string PermissionDeniedText { get; set; } = "Camera access was denied. Enable it in Settings to continue.";
 
+    /// <summary>The close button's screen-reader name. Default "Close".</summary>
+    public string CloseText { get; set; } = "Close";
+
+    /// <summary>The torch button's screen-reader name. Default "Torch".</summary>
+    public string TorchText { get; set; } = "Torch";
+
+    /// <summary>The flash button's screen-reader name. Default "Flash".</summary>
+    public string FlashText { get; set; } = "Flash";
+
+    /// <summary>
+    /// What a screen reader calls the modal when <see cref="Title"/> is null. Each kind sets its own default:
+    /// "Take a photo", "Record a video" or "Scan".
+    /// </summary>
+    public string DialogTitleText { get; set; } = "Scan";
+
+    /// <summary>The switch-camera button's screen-reader name and tooltip. Default "Switch camera".</summary>
+    public string SwitchCameraText { get; set; } = "Switch camera";
+
+    /// <summary>The name of the looks strip (<see cref="ShowEffectPicker"/>). Default "Looks".</summary>
+    public string LooksText { get; set; } = "Looks";
+
+    /// <summary>The shutter's screen-reader name and tooltip. Default "Take photo".</summary>
+    public string TakePhotoText { get; set; } = "Take photo";
+
+    /// <summary>The record button's screen-reader name while idle. Default "Start recording".</summary>
+    public string StartRecordingText { get; set; } = "Start recording";
+
+    /// <summary>The record button's screen-reader name while recording. Default "Stop recording".</summary>
+    public string StopRecordingText { get; set; } = "Stop recording";
+
+    /// <summary>The review step's retake (✕) button. Default "Retake".</summary>
+    public string RetakeText { get; set; } = "Retake";
+
+    /// <summary>The review step's accept (✓) button. Default "Use photo".</summary>
+    public string UsePhotoText { get; set; } = "Use photo";
+
+    /// <summary>What a screen reader says for the shot under review. Default "Captured photo".</summary>
+    public string CapturedPhotoText { get; set; } = "Captured photo";
+
+    /// <summary>The accept (✓) button that finishes a scan. Default "Done".</summary>
+    public string DoneText { get; set; } = "Done";
+
+    /// <summary>The running scan count (<c>ShowResultCount</c>); {0} is the count. Default "{0} found".</summary>
+    public string ResultCountFormat { get; set; } = "{0} found";
+
     /// <summary>
     /// Escape hatch: called with the modal's <see cref="CameraView"/> after it is configured and before it
     /// starts. Reach for it when you need a property this options class does not surface.
@@ -111,6 +156,9 @@ public abstract class MediaCameraOptions
 /// <summary>Options for <see cref="IMediaService.TakePhotoAsync"/>.</summary>
 public class PhotoCaptureOptions : MediaCameraOptions
 {
+    /// <summary>Creates photo options.</summary>
+    public PhotoCaptureOptions() => this.DialogTitleText = "Take a photo";
+
     /// <summary>
     /// How much the device should spend on the capture. Default <see cref="PhotoQuality.Highest"/> — this is
     /// a deliberate shutter press, not a scan.
@@ -181,6 +229,9 @@ public class PhotoCaptureOptions : MediaCameraOptions
 /// <summary>Options for <see cref="IMediaService.RecordVideoAsync"/>.</summary>
 public class VideoCaptureOptions : MediaCameraOptions
 {
+    /// <summary>Creates video options.</summary>
+    public VideoCaptureOptions() => this.DialogTitleText = "Record a video";
+
     /// <summary>Capture resolution. Default <see cref="VideoQuality.High"/> (1080p).</summary>
     public VideoQuality Quality { get; set; } = VideoQuality.High;
 

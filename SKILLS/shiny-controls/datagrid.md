@@ -67,7 +67,7 @@ theme tokens (`var(--shiny-color-*)` on Blazor, `ShinyThemeKeys.Color.*` on MAUI
   `Hover`, `Outlined`, `Loading`, `RowClick`, `StartedEditingItem`/`CommittedItemChanges`/
   `CanceledEditingItem`, `ColumnResizeMode`, `MinColumnWidth`/`MaxColumnWidth`, `ColumnResized`,
   `DragDropColumnReordering`, `ColumnReordered`, `ToolbarContent`,
-  `NoRecordsText`/`NoRecordsContent`, `LoadingContent`.
+  `NoRecordsText`/`NoRecordsContent`, `LoadingContent`, `Strings` (a `DataGridStrings`: the grid's own words, English by default).
 - **Paging**: put `<DataGridPager TItem="..." />` in `<PagerContent>`.
 - **Detail rows**: `<RowDetailTemplate>` (context is the item) adds a caret column at the leading edge.
   Grid params: `ExpandMode`, `ExpandOnRowClick`, `IsRowExpandable`, `ExpandedItems`(+`Changed`),
@@ -157,7 +157,7 @@ theme tokens (`var(--shiny-color-*)` on Blazor, `ShinyThemeKeys.Color.*` on MAUI
   `ReadOnly`, `AllowColumnResize`, `AllowColumnReorder`, `DragDropColumnReordering`, `ColumnReordered`,
   `HorizontalScroll`, `DefaultColumnWidth`,
   `MinColumnWidth`/`MaxColumnWidth`, `FrozenColumns`/`FrozenEndColumns`, `Dense`, `Striped`, `Bordered`,
-  `ShowColumnHeaders`, `IsLoading`, `EmptyText`, `RowHeight`, `SelectionChanged`/`SelectionChangedCommand`,
+  `ShowColumnHeaders`, `IsLoading`, `EmptyText`, `Strings` (a `DataGridStrings`, the grid's own words), `RowHeight`, `SelectionChanged`/`SelectionChangedCommand`,
   `StartedEditingItem`/`CommittedItemChanges`/`CanceledEditingItem` events.
 - **Detail rows**: `RowDetailTemplate` (a `DataTemplate` whose BindingContext is the row's item) adds a
   caret column at the leading edge. Also `ExpandMode`, `ExpandOnRowTap`, `IsRowExpandable`,

@@ -71,8 +71,12 @@ public class OnScreenKeyboardLayoutTests
     [Fact]
     public void EveryGlyphKeyIsLabelledForScreenReaders()
     {
+        var strings = new OnScreenKeyboardStrings();
         foreach (var key in AllKeys().Where(x => x.Kind != OnScreenKeyKind.Character))
-            key.AriaLabel.ShouldNotBeNullOrEmpty();
+        {
+            OnScreenKeyboardLayout.SpokenName(key, strings, symbols: false).Trim().ShouldNotBeNullOrEmpty();
+            OnScreenKeyboardLayout.SpokenName(key, strings, symbols: true).Trim().ShouldNotBeNullOrEmpty();
+        }
     }
 
     /// <summary>

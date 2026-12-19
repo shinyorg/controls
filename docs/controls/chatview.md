@@ -46,6 +46,7 @@ public interface IChatSessionProvider
 | BubbleCornerRadius | double | 18 | Corner radius for bubbles (tail stays at 4) (MAUI) |
 | PlaceholderText | string | "Type a message..." | Input placeholder |
 | SendButtonText | string | "Send" | Send button label |
+| Strings | ChatStrings | English | Every other word on screen — status lines, typing and new-message pills, the connection banner, bubble actions, the composer's format buttons and link prompts, and the timestamp formats (`TimeFormat` / `DateTimeFormat`, culture-aware by default). Assign a new instance to translate; `ChatEntryView`/`ChatEntry` take one too |
 | InputBar | ChatEntryView | built-in | The hosted composer — assign your own to replace it, or read it to tweak (`InputBar.MaxLines = 3`) (MAUI only) |
 | InputBarBackgroundColor | Color? | theme | Area behind the composer |
 | InputBarBorderColor | Color? | theme | Outline of the rounded composer |

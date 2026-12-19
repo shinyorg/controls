@@ -1,3 +1,5 @@
+using System.Globalization;
+
 namespace Shiny.Controls.Office.Shell;
 
 /// <summary>One heading in the document, as the navigation pane lists it.</summary>
@@ -130,12 +132,16 @@ public static class OfficeHeadingTree
 
 
     /// <summary>"3 results" / "1 result" / "No results" — the line above the Results tab.</summary>
-    public static string ResultCount(int count) => count switch
+    public static string ResultCount(int count, OfficeStrings? strings = null)
     {
-        0 => "No results",
-        1 => "1 result",
-        _ => $"{count} results"
-    };
+        var s = strings ?? OfficeStrings.Default;
+        return count switch
+        {
+            0 => s.NoResults,
+            1 => s.OneResult,
+            _ => OfficeStrings.Fill(s.ResultCount, count.ToString("N0", CultureInfo.CurrentCulture))
+        };
+    }
 }
 
 

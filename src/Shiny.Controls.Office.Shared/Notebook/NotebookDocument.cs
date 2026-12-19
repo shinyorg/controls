@@ -45,6 +45,17 @@ public sealed class NotebookDocument : OfficeDocument
     public string Title { get; set; } = "Notebook";
 
     /// <summary>
+    /// The title a page is given when the notebook has to make one itself — the page a new section
+    /// starts with, and the page that refills a section whose last page was deleted or moved out.
+    /// </summary>
+    /// <remarks>Not saved with the notebook. The editor sets it from its <c>Strings</c>.</remarks>
+    public string DefaultPageTitle { get; set; } = "Untitled page";
+
+    /// <summary>The title of the section that refills a notebook whose last section was deleted.</summary>
+    /// <remarks>Not saved with the notebook. The editor sets it from its <c>Strings</c>.</remarks>
+    public string DefaultSectionTitle { get; set; } = "Section 1";
+
+    /// <summary>
     /// The clock pages are stamped from when they are created and edited.
     /// </summary>
     /// <remarks>Defaults to the system clock; a host sets the one from its DI container.</remarks>
@@ -81,7 +92,24 @@ public sealed class NotebookDocument : OfficeDocument
     public static NotebookDocument Create(string title = "Notebook", TimeProvider? time = null)
     {
         var document = new NotebookDocument((string?)null) { Title = title, Time = time ?? TimeProvider.System };
-        document.Sections.Add(document.NewSection("Section 1"));
+        document.Sections.Add(document.NewSection(document.DefaultSectionTitle));
+
+        return document;
+    }
+
+    /// <summary>A brand-new notebook named and seeded in the words of <paramref name="strings"/>.</summary>
+    public static NotebookDocument Create(NotebookEditorStrings strings, TimeProvider? time = null)
+    {
+        ArgumentNullException.ThrowIfNull(strings);
+
+        var document = new NotebookDocument((string?)null)
+        {
+            Title = strings.NewNotebookTitle,
+            Time = time ?? TimeProvider.System,
+            DefaultPageTitle = strings.UntitledPage,
+            DefaultSectionTitle = strings.FirstSectionTitle
+        };
+        document.Sections.Add(document.NewSection(document.DefaultSectionTitle));
 
         return document;
     }
@@ -89,7 +117,7 @@ public sealed class NotebookDocument : OfficeDocument
     internal NotebookSection NewSection(string title)
     {
         var section = new NotebookSection(NewId(), title);
-        section.Pages.Add(this.NewPage("Untitled page"));
+        section.Pages.Add(this.NewPage(this.DefaultPageTitle));
 
         return section;
     }

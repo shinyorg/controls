@@ -230,33 +230,52 @@ public static class KeyNames
     // -------------------------------------------------------------------------------------
     // Display
 
+    /// <summary>
+    /// The words gestures are written with. English by default; set it once at startup for an app in
+    /// another language. Never null: setting null puts the English back.
+    /// </summary>
+    public static KeyDisplayNames DisplayNames
+    {
+        get => displayNames;
+        set => displayNames = value ?? new KeyDisplayNames();
+    }
+    static KeyDisplayNames displayNames = new();
+
     /// <summary>How a key is written on <paramref name="platform"/> — <c>↑</c>, <c>Esc</c>, <c>⌫</c>.</summary>
     public static string Display(string key, KeyKind kind, KeyboardPlatform platform)
+        => Display(key, kind, platform, DisplayNames);
+
+    /// <summary>How a key is written on <paramref name="platform"/> with <paramref name="names"/>' words.</summary>
+    public static string Display(string key, KeyKind kind, KeyboardPlatform platform, KeyDisplayNames names)
     {
         if (kind is KeyKind.Letter or KeyKind.Digit or KeyKind.Character)
             return key;
 
+        if (names.Override?.Invoke(key, platform) is { } custom)
+            return custom;
+
         var apple = platform == KeyboardPlatform.Apple;
+        var num = names.NumpadPrefix;
         return key switch
         {
-            "Escape" => apple ? "⎋" : "Esc",
-            "Enter" => apple ? "↩" : "Enter",
-            "NumpadEnter" => apple ? "⌤" : "Num Enter",
-            "Tab" => apple ? "⇥" : "Tab",
-            "Space" => apple ? "Space" : "Space",
-            "Backspace" => apple ? "⌫" : "Backspace",
-            "Delete" => apple ? "⌦" : "Del",
-            "Insert" => "Ins",
-            "Home" => apple ? "↖" : "Home",
-            "End" => apple ? "↘" : "End",
-            "PageUp" => apple ? "⇞" : "PgUp",
-            "PageDown" => apple ? "⇟" : "PgDn",
+            "Escape" => apple ? "⎋" : names.Escape,
+            "Enter" => apple ? "↩" : names.Enter,
+            "NumpadEnter" => apple ? "⌤" : num + " " + names.Enter,
+            "Tab" => apple ? "⇥" : names.Tab,
+            "Space" => names.Space,
+            "Backspace" => apple ? "⌫" : names.Backspace,
+            "Delete" => apple ? "⌦" : names.Delete,
+            "Insert" => names.Insert,
+            "Home" => apple ? "↖" : names.Home,
+            "End" => apple ? "↘" : names.End,
+            "PageUp" => apple ? "⇞" : names.PageUp,
+            "PageDown" => apple ? "⇟" : names.PageDown,
             "ArrowUp" => "↑",
             "ArrowDown" => "↓",
             "ArrowLeft" => "←",
             "ArrowRight" => "→",
-            "ContextMenu" => "Menu",
-            "PrintScreen" => "PrtSc",
+            "ContextMenu" => names.ContextMenu,
+            "PrintScreen" => names.PrintScreen,
             "Minus" => "-",
             "Equal" => "=",
             "BracketLeft" => "[",
@@ -268,18 +287,22 @@ public static class KeyNames
             "Period" => ".",
             "Slash" => "/",
             "Backquote" => "`",
-            "NumpadAdd" => "Num +",
-            "NumpadSubtract" => "Num -",
-            "NumpadMultiply" => "Num *",
-            "NumpadDivide" => "Num /",
-            "NumpadDecimal" => "Num .",
-            _ when key.StartsWith("Numpad", StringComparison.Ordinal) => "Num " + key.Substring(6),
+            "NumpadAdd" => num + " +",
+            "NumpadSubtract" => num + " -",
+            "NumpadMultiply" => num + " *",
+            "NumpadDivide" => num + " /",
+            "NumpadDecimal" => num + " .",
+            _ when key.StartsWith("Numpad", StringComparison.Ordinal) => num + " " + key.Substring(6),
             _ => key
         };
     }
 
     /// <summary>The modifier symbols/words for <paramref name="platform"/>, in that platform's conventional order.</summary>
     internal static IEnumerable<string> DisplayModifiers(KeyModifiers resolved, KeyboardPlatform platform)
+        => DisplayModifiers(resolved, platform, DisplayNames);
+
+    /// <summary>The modifier symbols/words for <paramref name="platform"/> with <paramref name="names"/>' words.</summary>
+    internal static IEnumerable<string> DisplayModifiers(KeyModifiers resolved, KeyboardPlatform platform, KeyDisplayNames names)
     {
         if (platform == KeyboardPlatform.Apple)
         {
@@ -291,9 +314,9 @@ public static class KeyNames
             yield break;
         }
 
-        if (resolved.HasFlag(KeyModifiers.Control)) yield return "Ctrl";
-        if (resolved.HasFlag(KeyModifiers.Meta)) yield return platform == KeyboardPlatform.Windows ? "Win" : "Super";
-        if (resolved.HasFlag(KeyModifiers.Alt)) yield return "Alt";
-        if (resolved.HasFlag(KeyModifiers.Shift)) yield return "Shift";
+        if (resolved.HasFlag(KeyModifiers.Control)) yield return names.Control;
+        if (resolved.HasFlag(KeyModifiers.Meta)) yield return platform == KeyboardPlatform.Windows ? names.Windows : names.Super;
+        if (resolved.HasFlag(KeyModifiers.Alt)) yield return names.Alt;
+        if (resolved.HasFlag(KeyModifiers.Shift)) yield return names.Shift;
     }
 }

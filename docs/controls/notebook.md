@@ -204,6 +204,23 @@ await notebook.SaveAsAsync("field.shinynote");   // atomic, through a temp file
 var bytes = notebook.ToArray();
 ```
 
+## Another language
+
+Every word the editor shows — ribbon tabs, groups and tooltips, the pen widths, the status line, the
+page list — and the names it gives new pages and sections ("Untitled page", "New section", "Section 1")
+come from one `NotebookEditorStrings` object, set through `Strings` on `NotebookEditorView` (and
+`NotebookEditor`) on both hosts. English by default; set the members you need, and a new instance
+re-renders. It derives from the shared `OfficeStrings`, so Bold, Undo, Home and the rest are there too.
+`NotebookDocument.Create(strings)` names a new notebook and its first section and page in the same words.
+
+```csharp
+var strings = new NotebookEditorStrings { Draw = "Dessin", UntitledPage = "Page sans titre", Bold = "Gras" };
+```
+
+```razor
+<NotebookEditorView Notebook="notebook" Strings="strings" />
+```
+
 ## Theming
 
 The one Office surface whose **page** follows the app's theme. A document and a deck are pictures of

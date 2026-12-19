@@ -206,6 +206,7 @@ sealed class KanbanColumnHeaderView : Border
 
         this.chevron.IsVisible = this.owner.AllowColumnCollapse && !this.owner.IsReadOnly;
         this.chevron.Text = collapsed ? "›" : "‹";
+        SemanticProperties.SetDescription(this.chevron, collapsed ? this.owner.ExpandText : this.owner.CollapseText);
 
         var limit = column.WipLimit is > 0 ? column.WipLimit : null;
         var over = limit is not null && cardCount > limit;

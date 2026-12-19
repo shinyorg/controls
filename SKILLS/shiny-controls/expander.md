@@ -36,6 +36,7 @@ open still lays out normally. Blazor also honours `prefers-reduced-motion`.
 | Content | `Content` (the `ContentProperty`) or `ContentTemplate` | `<ChildContent>` / the tag body |
 | Lazy content | `LoadContentOnDemand="True"` | same |
 | Custom indicator | `IndicatorView` (View) | `<IndicatorContent>` |
+| Screen-reader hint | `ExpandedHintText` / `CollapsedHintText` (English) | uses `aria-expanded` |
 
 `IndicatorMode` is `Rotate` (one glyph, turned a quarter turn — the default), `Swap` (between
 `CollapsedIcon` and `ExpandedIcon`) or `None`. `IndicatorPosition` is `End` or `Start`. The default glyphs

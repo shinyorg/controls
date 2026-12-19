@@ -45,6 +45,7 @@ Events: `LinkTapped` — fired when a link is tapped; set `Handled = true` to pr
 | Placeholder | string | Placeholder text |
 | ToolbarItems | IReadOnlyList\<MarkdownToolbarItem\>? | Toolbar buttons (default set provided) |
 | IsPreviewVisible | bool | Toggle preview pane (TwoWay) |
+| ShowPreviewText / ShowEditorText | string | MAUI: what a screen reader says for the preview toggle ("Show preview" / "Show editor") |
 | ToolbarBackgroundColor | Color? | Toolbar background |
 | EditorBackgroundColor | Color? | Editor background |
 | ShowToolbarInKeyboard | bool | Repeat `ToolbarItems` on the keyboard accessory bar (default `true`; MAUI iOS/Android) |
@@ -72,7 +73,8 @@ out, or set `Accessory` to supply your own bar.
 - Full Markdig support: tables, task lists, strikethrough, fenced code blocks
 - Tables (MAUI) draw one rounded outer border in `TableBorderColor` and single 1px dividers between rows and columns — no per-cell boxes, so inner lines are never doubled; the header row is shaded with `TableHeaderBackgroundColor`
 - Customizable themes with colors, font sizes, and spacing
-- Custom toolbar item support
+- Custom toolbar item support. A toolbar item's `Label` is its screen-reader name; for another language pass your own items (`MarkdownToolbarItem.Bold with { Label = "Gras" }`)
+- MAUI draws an image as `[Image: alt]` text; `MarkdownRenderer.ImageTextFormat` (static, `"[Image: {0}]"`) words it in another language
 
 ## Dark mode
 

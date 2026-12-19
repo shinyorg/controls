@@ -71,6 +71,15 @@ public partial class DateTimeRangePicker
     [Parameter] public string ApplyText { get; set; } = "Apply";
     [Parameter] public string CancelText { get; set; } = "Cancel";
     [Parameter] public string ClearText { get; set; } = "Clear";
+
+    /// <summary>Screen-reader name of a time list, <c>{0}</c> being <see cref="StartText"/> or <see cref="EndText"/>. Default "{0} time".</summary>
+    [Parameter] public string TimeLabelFormat { get; set; } = "{0} time";
+
+    /// <summary>Screen-reader name of the calendar's previous-month button. English unless the app passes its own.</summary>
+    [Parameter] public string PreviousMonthText { get; set; } = "Previous month";
+
+    /// <summary>Screen-reader name of the calendar's next-month button. English unless the app passes its own.</summary>
+    [Parameter] public string NextMonthText { get; set; } = "Next month";
     [Parameter] public bool ShowClear { get; set; } = true;
     [Parameter] public bool Disabled { get; set; }
 

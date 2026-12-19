@@ -53,6 +53,7 @@ While the pad is open the control automatically suppresses system navigation ges
 | StrokeColor | Color | Black | Drawing stroke color |
 | SignatureBackgroundColor | Color | White | Canvas background |
 | StrokeWidth | double | 3.0 | Drawing stroke width |
+| TitleText | string | "Draw your signature below" | Heading over the surface |
 | SignButtonText | string | "Sign" | Sign button label |
 | CancelButtonText | string | "Cancel" | Cancel button label |
 | SignButtonColor | Color | Blue | Sign button background |

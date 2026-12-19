@@ -28,9 +28,9 @@ public enum ConditionalDialogKind
 /// </summary>
 public static class SpreadsheetDialogs
 {
-    static SheetDialogButton Ok(Func<SheetDialog, bool> action) => new("OK", action) { IsPrimary = true };
+    static SheetDialogButton Ok(SpreadsheetStrings s, Func<SheetDialog, bool> action) => new(s.Ok, action) { IsPrimary = true };
 
-    static readonly SheetDialogButton Cancel = new("Cancel");
+    static SheetDialogButton Cancel(SpreadsheetStrings s) => new(s.Cancel);
 
     static SheetField Text(string key, string label, string value = "", string? placeholder = null)
         => new(key, label, SheetFieldKind.Text) { Text = value, Placeholder = placeholder };
@@ -47,10 +47,10 @@ public static class SpreadsheetDialogs
 
     // ---- filter ----
 
-    static readonly string[] ConditionNames =
+    static string[] ConditionNames(SpreadsheetStrings s) =>
     [
-        "(none)", "equals", "does not equal", "contains", "does not contain", "begins with", "ends with",
-        "is greater than", "is greater than or equal to", "is less than", "is less than or equal to"
+        s.NoneOption, s.FilterEquals, s.FilterDoesNotEqual, s.FilterContains, s.FilterDoesNotContain, s.FilterBeginsWith, s.FilterEndsWith,
+        s.FilterGreaterThan, s.FilterGreaterThanOrEqual, s.FilterLessThan, s.FilterLessThanOrEqual
     ];
 
     static readonly FilterOperator[] ConditionOperators =
@@ -60,13 +60,13 @@ public static class SpreadsheetDialogs
         FilterOperator.LessThan, FilterOperator.LessThanOrEqual
     ];
 
-    const string Blanks = "(Blanks)";
-
     /// <summary>A column's filter dropdown: sort, a checklist of its values, and a text or number condition.</summary>
     public static SheetDialog Filter(SpreadsheetController controller, SheetAutoFilter filter, int column)
     {
         ArgumentNullException.ThrowIfNull(controller);
+        var s = controller.Strings;
 
+        var Blanks = s.FilterBlanks;
         var sheet = controller.Sheet;
         var values = filter.DistinctValues(sheet, column, out var hasBlanks).ToList();
         var current = filter.For(column);
@@ -83,33 +83,33 @@ public static class SpreadsheetDialogs
 
         var fields = new List<SheetField>
         {
-            Text("search", "Search", placeholder: "Search"),
-            Check("all", "(Select All)", all.All(x => x.IsChecked)),
-            new("values", "Values", SheetFieldKind.Checklist) { Items = all },
-            Choice("condition", "Or show rows where the value", ConditionNames, Math.Max(0, conditionIndex)),
-            Text("value", "Value", current?.First?.Value ?? string.Empty)
+            Text("search", s.Search, placeholder: s.Search),
+            Check("all", s.FilterSelectAll, all.All(x => x.IsChecked)),
+            new("values", s.FilterValues, SheetFieldKind.Checklist) { Items = all },
+            Choice("condition", s.FilterCondition, ConditionNames(s), Math.Max(0, conditionIndex)),
+            Text("value", s.Value, current?.First?.Value ?? string.Empty)
         };
 
         return new SheetDialog(
-            string.IsNullOrEmpty(header) ? "Filter" : $"Filter: {header}",
+            string.IsNullOrEmpty(header) ? s.Filter : OfficeStrings.Fill(s.FilterOf, header),
             fields,
             [
-                new SheetDialogButton("Sort A to Z", _ =>
+                new SheetDialogButton(s.SortAToZ, _ =>
                 {
                     controller.Sort([new SortKey(column)], hasHeader: true, filter.Range);
                     return true;
                 }),
-                new SheetDialogButton("Sort Z to A", _ =>
+                new SheetDialogButton(s.SortZToA, _ =>
                 {
                     controller.Sort([new SortKey(column, Descending: true)], hasHeader: true, filter.Range);
                     return true;
                 }),
-                new SheetDialogButton("Clear Filter", _ =>
+                new SheetDialogButton(s.ClearFilter, _ =>
                 {
                     controller.ApplyColumnFilter(filter, column, null);
                     return true;
                 }),
-                Ok(dialog =>
+                Ok(s, dialog =>
                 {
                     var condition = dialog["condition"].SelectedIndex;
                     var value = dialog["value"].Text;
@@ -129,7 +129,7 @@ public static class SpreadsheetDialogs
 
                     if (picked.Count == 0)
                     {
-                        dialog.Error = "Select at least one value.";
+                        dialog.Error = s.SelectAtLeastOneValue;
                         return false;
                     }
 
@@ -143,7 +143,7 @@ public static class SpreadsheetDialogs
                     controller.ApplyColumnFilter(filter, column, ColumnFilter.ForValues(column, picked, blanks));
                     return true;
                 }),
-                Cancel
+                Cancel(s)
             ])
         {
             Width = 320,
@@ -180,86 +180,77 @@ public static class SpreadsheetDialogs
 
     // ---- conditional formatting ----
 
-    public static string TitleOf(ConditionalDialogKind kind) => kind switch
-    {
-        ConditionalDialogKind.GreaterThan => "Greater Than",
-        ConditionalDialogKind.LessThan => "Less Than",
-        ConditionalDialogKind.Between => "Between",
-        ConditionalDialogKind.EqualTo => "Equal To",
-        ConditionalDialogKind.TextContains => "Text That Contains",
-        ConditionalDialogKind.DuplicateValues => "Duplicate Values",
-        ConditionalDialogKind.Top10Items => "Top 10 Items",
-        ConditionalDialogKind.Top10Percent => "Top 10%",
-        ConditionalDialogKind.Bottom10Items => "Bottom 10 Items",
-        ConditionalDialogKind.Bottom10Percent => "Bottom 10%",
-        ConditionalDialogKind.AboveAverage => "Above Average",
-        _ => "Below Average"
-    };
+    /// <summary>A conditional-format dialog's title, in <paramref name="strings"/>' words (English when null).</summary>
+    public static string TitleOf(ConditionalDialogKind kind, SpreadsheetStrings? strings = null)
+        => (strings ?? DefaultStrings).ConditionalTitle(kind);
+
+    static readonly SpreadsheetStrings DefaultStrings = new();
 
     /// <summary>A Highlight Cells or Top/Bottom rule's dialog: its value or values, and the format to apply.</summary>
     public static SheetDialog Conditional(SpreadsheetController controller, ConditionalDialogKind kind)
     {
         ArgumentNullException.ThrowIfNull(controller);
+        var s = controller.Strings;
 
-        var styles = DxfFormat.Presets.Select(x => x.Name).ToList();
+        var styles = DxfFormat.Presets.Select(x => s.GalleryName(x.Name)).ToList();
         var stats = controller.SelectionStatistics;
         var suggestion = stats.Average is { } average ? Invariant(Math.Round(average, 2)) : string.Empty;
 
         var fields = new List<SheetField>();
-        var title = TitleOf(kind);
+        var title = s.ConditionalTitle(kind);
 
         switch (kind)
         {
             case ConditionalDialogKind.GreaterThan:
-                fields.Add(Label("intro", "Format cells that are GREATER THAN:"));
-                fields.Add(Text("value1", "Value", suggestion));
+                fields.Add(Label("intro", s.FormatGreaterThan));
+                fields.Add(Text("value1", s.Value, suggestion));
                 break;
 
             case ConditionalDialogKind.LessThan:
-                fields.Add(Label("intro", "Format cells that are LESS THAN:"));
-                fields.Add(Text("value1", "Value", suggestion));
+                fields.Add(Label("intro", s.FormatLessThan));
+                fields.Add(Text("value1", s.Value, suggestion));
                 break;
 
             case ConditionalDialogKind.EqualTo:
-                fields.Add(Label("intro", "Format cells that are EQUAL TO:"));
-                fields.Add(Text("value1", "Value", suggestion));
+                fields.Add(Label("intro", s.FormatEqualTo));
+                fields.Add(Text("value1", s.Value, suggestion));
                 break;
 
             case ConditionalDialogKind.Between:
-                fields.Add(Label("intro", "Format cells that are BETWEEN:"));
-                fields.Add(Text("value1", "From", stats.Min is { } min ? Invariant(min) : string.Empty));
-                fields.Add(Text("value2", "To", stats.Max is { } max ? Invariant(max) : string.Empty));
+                fields.Add(Label("intro", s.FormatBetween));
+                fields.Add(Text("value1", s.From, stats.Min is { } min ? Invariant(min) : string.Empty));
+                fields.Add(Text("value2", s.To, stats.Max is { } max ? Invariant(max) : string.Empty));
                 break;
 
             case ConditionalDialogKind.TextContains:
-                fields.Add(Label("intro", "Format cells that contain the text:"));
-                fields.Add(Text("value1", "Text"));
+                fields.Add(Label("intro", s.FormatTextContains));
+                fields.Add(Text("value1", s.Text));
                 break;
 
             case ConditionalDialogKind.DuplicateValues:
-                fields.Add(Choice("which", "Format cells that contain", ["Duplicate", "Unique"]));
+                fields.Add(Choice("which", s.FormatThatContain, [s.DuplicateValue, s.Unique]));
                 break;
 
             case ConditionalDialogKind.Top10Items or ConditionalDialogKind.Bottom10Items:
-                fields.Add(Label("intro", kind == ConditionalDialogKind.Top10Items ? "Format cells that rank in the TOP:" : "Format cells that rank in the BOTTOM:"));
-                fields.Add(new SheetField("rank", "Items", SheetFieldKind.Number) { Text = "10" });
+                fields.Add(Label("intro", kind == ConditionalDialogKind.Top10Items ? s.FormatRankTop : s.FormatRankBottom));
+                fields.Add(new SheetField("rank", s.Items, SheetFieldKind.Number) { Text = "10" });
                 break;
 
             case ConditionalDialogKind.Top10Percent or ConditionalDialogKind.Bottom10Percent:
-                fields.Add(Label("intro", kind == ConditionalDialogKind.Top10Percent ? "Format cells that rank in the TOP:" : "Format cells that rank in the BOTTOM:"));
-                fields.Add(new SheetField("rank", "Percent", SheetFieldKind.Number) { Text = "10" });
+                fields.Add(Label("intro", kind == ConditionalDialogKind.Top10Percent ? s.FormatRankTop : s.FormatRankBottom));
+                fields.Add(new SheetField("rank", s.PercentLabel, SheetFieldKind.Number) { Text = "10" });
                 break;
 
             default:
                 fields.Add(Label("intro", kind == ConditionalDialogKind.AboveAverage
-                    ? "Format cells that are ABOVE AVERAGE for the selected range."
-                    : "Format cells that are BELOW AVERAGE for the selected range."));
+                    ? s.FormatAboveAverage
+                    : s.FormatBelowAverage));
                 break;
         }
 
-        fields.Add(Choice("style", "with", styles));
+        fields.Add(Choice("style", s.With, styles));
 
-        return new SheetDialog(title, fields, [Ok(dialog =>
+        return new SheetDialog(title, fields, [Ok(s, dialog =>
         {
             var format = DxfFormat.Presets[Math.Max(0, dialog["style"].SelectedIndex)].Format;
 
@@ -278,14 +269,14 @@ public static class SpreadsheetDialogs
             {
                 var rank = (int)(dialog["rank"].Number ?? 0);
                 if (rank < 1 || rank > 1000)
-                    throw new ArgumentException("Enter a whole number between 1 and 1000.");
+                    throw new ArgumentException(s.EnterRank);
 
                 return rank;
             }
 
             if (dialog.Find("value1") is { } first && string.IsNullOrWhiteSpace(first.Text))
             {
-                dialog.Error = "Enter a value.";
+                dialog.Error = s.EnterValue;
                 return false;
             }
 
@@ -307,48 +298,49 @@ public static class SpreadsheetDialogs
 
             controller.AddConditionalFormat(rule);
             return true;
-        }), Cancel]);
+        }), Cancel(s)]);
     }
 
     // ---- data validation ----
 
-    static readonly string[] AllowNames = ["Any value", "Whole number", "Decimal", "List", "Date", "Time", "Text length", "Custom"];
+    static string[] AllowNames(SpreadsheetStrings s) => [s.AllowAnyValue, s.AllowWholeNumber, s.AllowDecimal, s.AllowList, s.Date, s.Time, s.AllowTextLength, s.Custom];
     static readonly ValidationType[] AllowTypes = [ValidationType.Any, ValidationType.Whole, ValidationType.Decimal, ValidationType.List, ValidationType.Date, ValidationType.Time, ValidationType.TextLength, ValidationType.Custom];
-    static readonly string[] OperatorNames = ["between", "not between", "equal to", "not equal to", "greater than", "less than", "greater than or equal to", "less than or equal to"];
+    static string[] OperatorNames(SpreadsheetStrings s) => [s.OpBetween, s.OpNotBetween, s.OpEqualTo, s.OpNotEqualTo, s.OpGreaterThan, s.OpLessThan, s.OpGreaterThanOrEqual, s.OpLessThanOrEqual];
     static readonly ValidationOperator[] Operators = [ValidationOperator.Between, ValidationOperator.NotBetween, ValidationOperator.Equal, ValidationOperator.NotEqual, ValidationOperator.GreaterThan, ValidationOperator.LessThan, ValidationOperator.GreaterThanOrEqual, ValidationOperator.LessThanOrEqual];
 
     /// <summary>Data ▸ Data Validation: settings, input message and error alert.</summary>
     public static SheetDialog DataValidation(SpreadsheetController controller)
     {
         ArgumentNullException.ThrowIfNull(controller);
+        var s = controller.Strings;
 
         var rule = controller.ActiveValidation ?? new DataValidationRule(ValidationType.Any);
 
         var settings = new List<SheetField>
         {
-            Choice("allow", "Allow", AllowNames, Array.IndexOf(AllowTypes, rule.Type)),
-            Choice("operator", "Data", OperatorNames, Array.IndexOf(Operators, rule.Operator)),
-            Text("min", "Minimum", rule.Formula1 ?? string.Empty),
-            Text("max", "Maximum", rule.Formula2 ?? string.Empty),
-            Text("source", "Source", rule.Type == ValidationType.List ? (rule.Formula1 ?? string.Empty).Trim('"') : string.Empty, "Red,Green,Blue or =$A$1:$A$5"),
-            Text("formula", "Formula", rule.Type == ValidationType.Custom ? "=" + rule.Formula1 : string.Empty, "=A1>0"),
-            Check("blank", "Ignore blank", rule.AllowBlank),
-            Check("dropdown", "In-cell dropdown", rule.InCellDropDown)
+            Choice("allow", s.Allow, AllowNames(s), Array.IndexOf(AllowTypes, rule.Type)),
+            Choice("operator", s.Data, OperatorNames(s), Array.IndexOf(Operators, rule.Operator)),
+            Text("min", s.Minimum, rule.Formula1 ?? string.Empty),
+            Text("max", s.Maximum, rule.Formula2 ?? string.Empty),
+            Text("source", s.Source, rule.Type == ValidationType.List ? (rule.Formula1 ?? string.Empty).Trim('"') : string.Empty, s.SourcePlaceholder),
+            Text("formula", s.Formula, rule.Type == ValidationType.Custom ? "=" + rule.Formula1 : string.Empty, "=A1>0"),
+            Check("blank", s.IgnoreBlank, rule.AllowBlank),
+            Check("dropdown", s.InCellDropdown, rule.InCellDropDown)
         };
 
         var input = new List<SheetField>
         {
-            Check("showInput", "Show input message when cell is selected", rule.ShowInputMessage),
-            Text("promptTitle", "Title", rule.PromptTitle ?? string.Empty),
-            new("prompt", "Input message", SheetFieldKind.MultilineText) { Text = rule.Prompt ?? string.Empty }
+            Check("showInput", s.ShowInputMessage, rule.ShowInputMessage),
+            Text("promptTitle", s.Title, rule.PromptTitle ?? string.Empty),
+            new("prompt", s.InputMessage, SheetFieldKind.MultilineText) { Text = rule.Prompt ?? string.Empty }
         };
 
         var error = new List<SheetField>
         {
-            Check("showError", "Show error alert after invalid data is entered", rule.ShowErrorMessage),
-            Choice("errorStyle", "Style", ["Stop", "Warning", "Information"], (int)rule.ErrorStyle),
-            Text("errorTitle", "Title", rule.ErrorTitle ?? string.Empty),
-            new("error", "Error message", SheetFieldKind.MultilineText) { Text = rule.Error ?? string.Empty }
+            Check("showError", s.ShowErrorAlert, rule.ShowErrorMessage),
+            Choice("errorStyle", s.Style, [s.ErrorStop, s.ErrorWarning, s.CategoryInformation], (int)rule.ErrorStyle),
+            Text("errorTitle", s.Title, rule.ErrorTitle ?? string.Empty),
+            new("error", s.ErrorMessage, SheetFieldKind.MultilineText) { Text = rule.Error ?? string.Empty }
         };
 
         void Layout(SheetDialog dialog)
@@ -360,22 +352,22 @@ public static class SpreadsheetDialogs
             dialog["operator"].IsVisible = ranged;
             dialog["min"].IsVisible = ranged;
             dialog["max"].IsVisible = ranged && op is ValidationOperator.Between or ValidationOperator.NotBetween;
-            dialog["min"].Label = ranged && op is ValidationOperator.Between or ValidationOperator.NotBetween ? "Minimum" : "Value";
+            dialog["min"].Label = ranged && op is ValidationOperator.Between or ValidationOperator.NotBetween ? s.Minimum : s.Value;
             dialog["source"].IsVisible = type == ValidationType.List;
             dialog["dropdown"].IsVisible = type == ValidationType.List;
             dialog["formula"].IsVisible = type == ValidationType.Custom;
             dialog["blank"].IsVisible = type != ValidationType.Any;
         }
 
-        var dialog = new SheetDialog("Data Validation",
-            [new SheetDialogTab("Settings", settings), new SheetDialogTab("Input Message", input), new SheetDialogTab("Error Alert", error)],
+        var dialog = new SheetDialog(s.DataValidation,
+            [new SheetDialogTab(s.Settings, settings), new SheetDialogTab(s.InputMessageTab, input), new SheetDialogTab(s.ErrorAlertTab, error)],
             [
-                new SheetDialogButton("Clear All", _ =>
+                new SheetDialogButton(s.ClearAll, _ =>
                 {
                     controller.SetValidation(null);
                     return true;
                 }),
-                Ok(d =>
+                Ok(s, d =>
                 {
                     var type = AllowTypes[Math.Max(0, d["allow"].SelectedIndex)];
                     if (type == ValidationType.Any && string.IsNullOrWhiteSpace(d["prompt"].Text))
@@ -393,7 +385,7 @@ public static class SpreadsheetDialogs
                             var source = d["source"].Text.Trim();
                             if (source.Length == 0)
                             {
-                                d.Error = "Enter the list's items, separated by commas, or a reference to them.";
+                                d.Error = s.EnterListItems;
                                 return false;
                             }
 
@@ -404,7 +396,7 @@ public static class SpreadsheetDialogs
                             var formula = d["formula"].Text.Trim();
                             if (formula.Length == 0)
                             {
-                                d.Error = "Enter a formula.";
+                                d.Error = s.EnterFormula;
                                 return false;
                             }
 
@@ -418,7 +410,7 @@ public static class SpreadsheetDialogs
                             formula1 = Bound(d["min"].Text);
                             if (formula1 is null)
                             {
-                                d.Error = "Enter a value.";
+                                d.Error = s.EnterValue;
                                 return false;
                             }
 
@@ -427,7 +419,7 @@ public static class SpreadsheetDialogs
                                 formula2 = Bound(d["max"].Text);
                                 if (formula2 is null)
                                 {
-                                    d.Error = "Enter a maximum.";
+                                    d.Error = s.EnterMaximum;
                                     return false;
                                 }
                             }
@@ -453,7 +445,7 @@ public static class SpreadsheetDialogs
 
                     return true;
                 }),
-                Cancel
+                Cancel(s)
             ])
         {
             Width = 420,
@@ -486,12 +478,13 @@ public static class SpreadsheetDialogs
 
     // ---- hyperlink ----
 
-    static readonly string[] LinkKinds = ["Existing web page or file", "Place in this document", "E-mail address"];
+    static string[] LinkKinds(SpreadsheetStrings s) => [s.LinkToFile, s.LinkToPlace, s.LinkToEmail];
 
     /// <summary>Insert ▸ Link: what the cell shows, and where it goes.</summary>
     public static SheetDialog Hyperlink(SpreadsheetController controller)
     {
         ArgumentNullException.ThrowIfNull(controller);
+        var s = controller.Strings;
 
         var existing = controller.ActiveHyperlink;
         var sheets = controller.Workbook.Sheets.Select(x => x.Name).ToList();
@@ -510,13 +503,13 @@ public static class SpreadsheetDialogs
 
         var fields = new List<SheetField>
         {
-            Choice("kind", "Link to", LinkKinds, kind),
-            Text("display", "Text to display", display),
-            Text("address", "Address", kind == 0 ? existing?.Address ?? string.Empty : string.Empty, "https://"),
-            Choice("sheet", "Sheet", sheets, Math.Max(0, placeSheet)),
-            Text("cell", "Cell reference", placeCell),
-            Text("email", "E-mail address", kind == 2 ? existing!.Address![7..] : string.Empty, "someone@example.com"),
-            Text("tooltip", "ScreenTip", existing?.Tooltip ?? string.Empty)
+            Choice("kind", s.LinkTo, LinkKinds(s), kind),
+            Text("display", s.TextToDisplay, display),
+            Text("address", s.Address, kind == 0 ? existing?.Address ?? string.Empty : string.Empty, "https://"),
+            Choice("sheet", s.Sheet, sheets, Math.Max(0, placeSheet)),
+            Text("cell", s.CellReference, placeCell),
+            Text("email", s.LinkToEmail, kind == 2 ? existing!.Address![7..] : string.Empty, s.EmailPlaceholder),
+            Text("tooltip", s.ScreenTip, existing?.Tooltip ?? string.Empty)
         };
 
         void Layout(SheetDialog d)
@@ -531,14 +524,14 @@ public static class SpreadsheetDialogs
         var buttons = new List<SheetDialogButton>();
         if (existing is not null)
         {
-            buttons.Add(new SheetDialogButton("Remove Link", _ =>
+            buttons.Add(new SheetDialogButton(s.RemoveLink, _ =>
             {
                 controller.SetHyperlink(null);
                 return true;
             }));
         }
 
-        buttons.Add(Ok(d =>
+        buttons.Add(Ok(s, d =>
         {
             var k = d["kind"].SelectedIndex;
             var link = new CellHyperlink(controller.Selection.Active)
@@ -553,7 +546,7 @@ public static class SpreadsheetDialogs
                     var cell = d["cell"].Text.Trim();
                     if (!CellRef.TryParse(cell.Replace("$", string.Empty, StringComparison.Ordinal), out _) && controller.Workbook.FindName(cell) is null)
                     {
-                        d.Error = "Enter a cell reference or a defined name.";
+                        d.Error = s.EnterCellOrName;
                         return false;
                     }
 
@@ -566,7 +559,7 @@ public static class SpreadsheetDialogs
                     var email = d["email"].Text.Trim();
                     if (email.Length == 0)
                     {
-                        d.Error = "Enter an e-mail address.";
+                        d.Error = s.EnterEmail;
                         return false;
                     }
 
@@ -577,7 +570,7 @@ public static class SpreadsheetDialogs
                     var address = d["address"].Text.Trim();
                     if (address.Length == 0)
                     {
-                        d.Error = "Enter an address.";
+                        d.Error = s.EnterAddress;
                         return false;
                     }
 
@@ -593,9 +586,9 @@ public static class SpreadsheetDialogs
             return true;
         }));
 
-        buttons.Add(Cancel);
+        buttons.Add(Cancel(s));
 
-        var dialog = new SheetDialog(existing is null ? "Insert Hyperlink" : "Edit Hyperlink", fields, buttons)
+        var dialog = new SheetDialog(existing is null ? s.InsertHyperlink : s.EditHyperlink, fields, buttons)
         {
             Width = 420,
             FieldChanged = (d, _) => Layout(d)
@@ -611,88 +604,93 @@ public static class SpreadsheetDialogs
     public static SheetDialog Note(SpreadsheetController controller)
     {
         ArgumentNullException.ThrowIfNull(controller);
+        var s = controller.Strings;
 
         var existing = controller.ActiveNote;
         var buttons = new List<SheetDialogButton>();
 
         if (existing is not null)
         {
-            buttons.Add(new SheetDialogButton("Delete", _ =>
+            buttons.Add(new SheetDialogButton(s.Delete, _ =>
             {
                 controller.DeleteNote();
                 return true;
             }));
         }
 
-        buttons.Add(Ok(d =>
+        buttons.Add(Ok(s, d =>
         {
             controller.SetNote(d["text"].Text);
             return true;
         }));
 
-        buttons.Add(Cancel);
+        buttons.Add(Cancel(s));
 
         return new SheetDialog(
-            existing is null ? "New Note" : "Edit Note",
+            existing is null ? s.NewNote : s.EditNote,
             [
                 Label("author", existing?.Author ?? controller.NoteAuthor),
-                new SheetField("text", "Note", SheetFieldKind.MultilineText) { Text = existing?.Text ?? string.Empty }
+                new SheetField("text", s.Note, SheetFieldKind.MultilineText) { Text = existing?.Text ?? string.Empty }
             ],
             buttons);
     }
 
     // ---- functions ----
 
-    const string AllCategories = "All";
+    const string AllCategories = "";
 
     /// <summary>Formulas ▸ Insert Function: search, or pick a category, then a function.</summary>
     public static SheetDialog InsertFunction(SpreadsheetController controller, string? category = null)
     {
         ArgumentNullException.ThrowIfNull(controller);
+        var s = controller.Strings;
 
+        // Keys pick the functions; the choice shows each key's name in the editor's words.
         var categories = new List<string> { AllCategories };
         categories.AddRange(FunctionCatalog.Categories);
+        var categoryNames = categories.Select(x => x == AllCategories ? s.AllCategories : s.FunctionCategory(x)).ToList();
+        string KeyAt(int index) => index >= 0 && index < categories.Count ? categories[index] : AllCategories;
 
-        var list = new SheetField("functions", "Select a function", SheetFieldKind.List);
+        var list = new SheetField("functions", s.SelectAFunction, SheetFieldKind.List);
         var description = Label("description", string.Empty);
 
         void Fill(SheetDialog? d, string search, string pick)
         {
-            var found = FunctionCatalog.Search(search, pick == AllCategories ? null : pick);
+            var found = FunctionCatalog.Search(search, pick.Length == 0 ? null : pick);
             list.Options = found.Select(x => x.Name).ToList();
-            list.Details = found.Select(x => x.Description).ToList();
+            list.Details = found.Select(s.FunctionDescription).ToList();
             list.SelectedIndex = found.Count > 0 ? 0 : -1;
             Describe();
         }
 
         void Describe()
             => description.Label = list.SelectedOption is { } name && FunctionCatalog.Find(name) is { } info
-                ? $"{info.Signature}\n{info.Description}"
+                ? $"{info.Signature}\n{s.FunctionDescription(info)}"
                 : string.Empty;
 
-        var categoryField = Choice("category", "Or select a category", categories, Math.Max(0, categories.IndexOf(category ?? AllCategories)));
-        Fill(null, string.Empty, categoryField.SelectedOption ?? AllCategories);
+        var categoryField = Choice("category", s.OrSelectCategory, categoryNames, Math.Max(0, categories.IndexOf(category ?? AllCategories)));
+        Fill(null, string.Empty, KeyAt(categoryField.SelectedIndex));
 
-        return new SheetDialog("Insert Function",
+        return new SheetDialog(s.InsertFunction,
             [
-                Text("search", "Search for a function", placeholder: "Type a brief description of what you want to do"),
+                Text("search", s.SearchForFunction, placeholder: s.SearchForFunctionPlaceholder),
                 categoryField,
                 list,
                 description
             ],
             [
-                Ok(d =>
+                Ok(s, d =>
                 {
                     if (d["functions"].SelectedOption is not { } name)
                     {
-                        d.Error = "Select a function.";
+                        d.Error = s.SelectFunctionError;
                         return false;
                     }
 
                     controller.InsertFunction(name);
                     return true;
                 }),
-                Cancel
+                Cancel(s)
             ])
         {
             Width = 460,
@@ -706,7 +704,7 @@ public static class SpreadsheetDialogs
                         break;
 
                     case "category":
-                        Fill(d, d["search"].Text, field.SelectedOption ?? AllCategories);
+                        Fill(d, d["search"].Text, KeyAt(field.SelectedIndex));
                         break;
 
                     case "functions":
@@ -723,14 +721,15 @@ public static class SpreadsheetDialogs
     public static SheetDialog NameManager(SpreadsheetController controller)
     {
         ArgumentNullException.ThrowIfNull(controller);
+        var s = controller.Strings;
 
-        var list = new SheetField("names", "Names", SheetFieldKind.List);
+        var list = new SheetField("names", s.Names, SheetFieldKind.List);
 
         void Refresh()
         {
             var names = controller.Workbook.VisibleNames.ToList();
             list.Options = names.Select(x => x.Name).ToList();
-            list.Details = names.Select(x => $"={x.Formula}   ({x.Scope ?? "Workbook"})").ToList();
+            list.Details = names.Select(x => $"={x.Formula}   ({x.Scope ?? s.WorkbookScope})").ToList();
             list.SelectedIndex = Math.Min(Math.Max(0, list.SelectedIndex), names.Count - 1);
         }
 
@@ -742,30 +741,30 @@ public static class SpreadsheetDialogs
             return list.SelectedIndex >= 0 && list.SelectedIndex < names.Count ? names[list.SelectedIndex] : null;
         }
 
-        return new SheetDialog("Name Manager",
+        return new SheetDialog(s.NameManager,
             [list],
             [
-                new SheetDialogButton("New...", d =>
+                new SheetDialogButton(s.NewEllipsis, d =>
                 {
                     d.Next = DefineName(controller, null, reopenManager: true);
                     return true;
                 }),
-                new SheetDialogButton("Edit...", d =>
+                new SheetDialogButton(s.EditEllipsis, d =>
                 {
                     if (Selected() is not { } name)
                     {
-                        d.Error = "Select a name to edit.";
+                        d.Error = s.SelectNameToEdit;
                         return false;
                     }
 
                     d.Next = DefineName(controller, name, reopenManager: true);
                     return true;
                 }),
-                new SheetDialogButton("Delete", d =>
+                new SheetDialogButton(s.Delete, d =>
                 {
                     if (Selected() is not { } name)
                     {
-                        d.Error = "Select a name to delete.";
+                        d.Error = s.SelectNameToDelete;
                         return false;
                     }
 
@@ -773,7 +772,7 @@ public static class SpreadsheetDialogs
                     Refresh();
                     return false;
                 }),
-                new SheetDialogButton("Close", _ => true) { IsPrimary = true }
+                new SheetDialogButton(s.Close, _ => true) { IsPrimary = true }
             ])
         {
             Width = 480
@@ -784,21 +783,22 @@ public static class SpreadsheetDialogs
     public static SheetDialog DefineName(SpreadsheetController controller, DefinedNameInfo? existing, bool reopenManager = false)
     {
         ArgumentNullException.ThrowIfNull(controller);
+        var s = controller.Strings;
 
-        var scopes = new List<string> { "Workbook" };
+        var scopes = new List<string> { s.WorkbookScope };
         scopes.AddRange(controller.Workbook.Sheets.Select(x => x.Name));
 
         var suggested = existing?.Name ?? SuggestName(controller);
 
-        return new SheetDialog(existing is null ? "New Name" : "Edit Name",
+        return new SheetDialog(existing is null ? s.NewName : s.EditName,
             [
-                Text("name", "Name", suggested),
-                Choice("scope", "Scope", scopes, existing?.Scope is { } scope ? Math.Max(0, scopes.IndexOf(scope)) : 0),
-                Text("comment", "Comment", existing?.Comment ?? string.Empty),
-                Text("refers", "Refers to", "=" + (existing?.Formula ?? controller.SelectionReference))
+                Text("name", s.Name, suggested),
+                Choice("scope", s.Scope, scopes, existing?.Scope is { } scope ? Math.Max(0, scopes.IndexOf(scope)) : 0),
+                Text("comment", s.Comment, existing?.Comment ?? string.Empty),
+                Text("refers", s.RefersTo, "=" + (existing?.Formula ?? controller.SelectionReference))
             ],
             [
-                Ok(d =>
+                Ok(s, d =>
                 {
                     var name = d["name"].Text.Trim();
                     var refers = d["refers"].Text.Trim().TrimStart('=');
@@ -806,7 +806,7 @@ public static class SpreadsheetDialogs
 
                     if (refers.Length == 0 || !FormulaParser.TryParse(refers, out _, out _))
                     {
-                        d.Error = "The reference isn't valid.";
+                        d.Error = s.ReferenceNotValid;
                         return false;
                     }
 
@@ -814,7 +814,7 @@ public static class SpreadsheetDialogs
                     {
                         if (controller.Workbook.DefinedNames.Any(x => string.Equals(x.Name, name, StringComparison.OrdinalIgnoreCase) && string.Equals(x.Scope, scope, StringComparison.OrdinalIgnoreCase)))
                         {
-                            d.Error = $"The name '{name}' already exists. Enter a unique name.";
+                            d.Error = OfficeStrings.Fill(s.NameExists, name);
                             return false;
                         }
 
@@ -835,7 +835,7 @@ public static class SpreadsheetDialogs
 
                     return true;
                 }),
-                new SheetDialogButton("Cancel", d =>
+                new SheetDialogButton(s.Cancel, d =>
                 {
                     if (reopenManager)
                         d.Next = NameManager(controller);
@@ -875,42 +875,44 @@ public static class SpreadsheetDialogs
     public static SheetDialog RowHeight(SpreadsheetController controller)
     {
         ArgumentNullException.ThrowIfNull(controller);
+        var s = controller.Strings;
         var current = GridMetrics.PixelsToPoints(controller.Metrics.Rows.SizeOf(controller.Selection.Active.Row));
 
-        return new SheetDialog("Row Height",
-            [new SheetField("height", "Row height", SheetFieldKind.Number) { Text = Invariant(Math.Round(current, 2)) }],
-            [Ok(d =>
+        return new SheetDialog(s.RowHeight,
+            [new SheetField("height", s.RowHeightField, SheetFieldKind.Number) { Text = Invariant(Math.Round(current, 2)) }],
+            [Ok(s, d =>
             {
                 if (d["height"].Number is not { } points || points < 0 || points > 409)
                 {
-                    d.Error = "Enter a height between 0 and 409 points.";
+                    d.Error = s.RowHeightRange;
                     return false;
                 }
 
                 controller.SetRowHeight(points);
                 return true;
-            }), Cancel]);
+            }), Cancel(s)]);
     }
 
     /// <summary>Home ▸ Format ▸ Column Width.</summary>
     public static SheetDialog ColumnWidth(SpreadsheetController controller)
     {
         ArgumentNullException.ThrowIfNull(controller);
+        var s = controller.Strings;
         var current = GridMetrics.PixelsToWidth(controller.Metrics.Columns.SizeOf(controller.Selection.Active.Column));
 
-        return new SheetDialog("Column Width",
-            [new SheetField("width", "Column width", SheetFieldKind.Number) { Text = Invariant(current) }],
-            [Ok(d =>
+        return new SheetDialog(s.ColumnWidth,
+            [new SheetField("width", s.ColumnWidthField, SheetFieldKind.Number) { Text = Invariant(current) }],
+            [Ok(s, d =>
             {
                 if (d["width"].Number is not { } width || width < 0 || width > 255)
                 {
-                    d.Error = "Enter a width between 0 and 255 characters.";
+                    d.Error = s.ColumnWidthRange;
                     return false;
                 }
 
                 controller.SetColumnWidthCharacters(width);
                 return true;
-            }), Cancel]);
+            }), Cancel(s)]);
     }
 
     // ---- custom sort ----
@@ -919,6 +921,7 @@ public static class SpreadsheetDialogs
     public static SheetDialog CustomSort(SpreadsheetController controller)
     {
         ArgumentNullException.ThrowIfNull(controller);
+        var s = controller.Strings;
 
         var region = controller.Sheet.FilterAt(controller.Selection.Active)?.Range ?? controller.DataRegion;
         var header = SheetSort.DetectHeader(controller.Sheet, region);
@@ -926,30 +929,30 @@ public static class SpreadsheetDialogs
         List<string> ColumnNames(bool useHeader)
             => Enumerable.Range(region.Left, region.ColumnCount)
                 .Select(c => useHeader
-                    ? SheetAutoFilter.DisplayText(controller.Sheet, new CellRef(c, region.Top)) is { Length: > 0 } text ? text : $"Column {CellRef.ColumnName(c)}"
-                    : $"Column {CellRef.ColumnName(c)}")
+                    ? SheetAutoFilter.DisplayText(controller.Sheet, new CellRef(c, region.Top)) is { Length: > 0 } text ? text : OfficeStrings.Fill(s.ColumnOf, CellRef.ColumnName(c))
+                    : OfficeStrings.Fill(s.ColumnOf, CellRef.ColumnName(c)))
                 .ToList();
 
         var names = ColumnNames(header);
-        var withNone = new List<string> { "(none)" };
+        var withNone = new List<string> { s.NoneOption };
         withNone.AddRange(names);
-        var orders = new[] { "A to Z (Smallest to Largest)", "Z to A (Largest to Smallest)" };
+        var orders = new[] { s.SortAscendingOrder, s.SortDescendingOrder };
 
         var activeIndex = Math.Clamp(controller.Selection.Active.Column - region.Left, 0, names.Count - 1);
 
         var fields = new List<SheetField>
         {
-            Check("header", "My data has headers", header),
-            Choice("by1", "Sort by", names, activeIndex),
-            Choice("order1", "Order", orders),
-            Choice("by2", "Then by", withNone),
-            Choice("order2", "Order", orders),
-            Choice("by3", "Then by", withNone),
-            Choice("order3", "Order", orders)
+            Check("header", s.MyDataHasHeaders, header),
+            Choice("by1", s.SortBy, names, activeIndex),
+            Choice("order1", s.Order, orders),
+            Choice("by2", s.ThenBy, withNone),
+            Choice("order2", s.Order, orders),
+            Choice("by3", s.ThenBy, withNone),
+            Choice("order3", s.Order, orders)
         };
 
-        return new SheetDialog("Sort", fields,
-            [Ok(d =>
+        return new SheetDialog(s.Sort, fields,
+            [Ok(s, d =>
             {
                 var keys = new List<SortKey>
                 {
@@ -965,7 +968,7 @@ public static class SpreadsheetDialogs
 
                 controller.Sort(keys, d["header"].IsChecked, region);
                 return true;
-            }), Cancel])
+            }), Cancel(s)])
         {
             FieldChanged = (d, field) =>
             {
@@ -974,8 +977,8 @@ public static class SpreadsheetDialogs
 
                 var renamed = ColumnNames(field.IsChecked);
                 d["by1"].Options = renamed;
-                d["by2"].Options = ["(none)", .. renamed];
-                d["by3"].Options = ["(none)", .. renamed];
+                d["by2"].Options = [s.NoneOption, .. renamed];
+                d["by3"].Options = [s.NoneOption, .. renamed];
             }
         };
     }
@@ -986,16 +989,17 @@ public static class SpreadsheetDialogs
     public static SheetDialog CreateTable(SpreadsheetController controller, string style)
     {
         ArgumentNullException.ThrowIfNull(controller);
+        var s = controller.Strings;
 
         var region = controller.DataRegion;
         static string Abs(CellRef c) => $"${CellRef.ColumnName(c.Column)}${c.Row + 1}";
 
-        return new SheetDialog("Create Table",
+        return new SheetDialog(s.CreateTable,
             [
-                Text("range", "Where is the data for your table?", $"={Abs(region.TopLeft)}:{Abs(region.BottomRight)}"),
-                Check("header", "My table has headers", SheetSort.DetectHeader(controller.Sheet, region) || region.RowCount > 1)
+                Text("range", s.TableDataRange, $"={Abs(region.TopLeft)}:{Abs(region.BottomRight)}"),
+                Check("header", s.MyTableHasHeaders, SheetSort.DetectHeader(controller.Sheet, region) || region.RowCount > 1)
             ],
-            [Ok(d =>
+            [Ok(s, d =>
             {
                 var text = d["range"].Text.Trim().TrimStart('=').Replace("$", string.Empty, StringComparison.Ordinal);
                 if (text.LastIndexOf('!') is var bang and >= 0)
@@ -1003,14 +1007,14 @@ public static class SpreadsheetDialogs
 
                 if (!CellRange.TryParse(text, out var range))
                 {
-                    d.Error = "The reference isn't valid.";
+                    d.Error = s.ReferenceNotValid;
                     return false;
                 }
 
                 controller.Selection.SelectRange(range);
                 controller.FormatAsTable(style, d["header"].IsChecked);
                 return true;
-            }), Cancel]);
+            }), Cancel(s)]);
     }
 
     // ---- go to / zoom ----
@@ -1019,24 +1023,25 @@ public static class SpreadsheetDialogs
     public static SheetDialog GoTo(SpreadsheetController controller)
     {
         ArgumentNullException.ThrowIfNull(controller);
+        var s = controller.Strings;
 
         var names = controller.Workbook.VisibleNames.Select(x => x.Name).ToList();
-        return new SheetDialog("Go To",
+        return new SheetDialog(s.GoTo,
             [
-                new SheetField("names", "Go to", SheetFieldKind.List) { Options = names, SelectedIndex = -1 },
-                Text("reference", "Reference", placeholder: "A1, Sheet2!B5 or a name")
+                new SheetField("names", s.GoToField, SheetFieldKind.List) { Options = names, SelectedIndex = -1 },
+                Text("reference", s.Reference, placeholder: s.ReferencePlaceholder)
             ],
-            [Ok(d =>
+            [Ok(s, d =>
             {
                 var target = NullIfEmpty(d["reference"].Text) ?? d["names"].SelectedOption;
                 if (target is null || !controller.GoTo(target))
                 {
-                    d.Error = "Reference isn't valid.";
+                    d.Error = s.ReferenceInvalid;
                     return false;
                 }
 
                 return true;
-            }), Cancel])
+            }), Cancel(s)])
         {
             FieldChanged = (d, field) =>
             {
@@ -1046,21 +1051,24 @@ public static class SpreadsheetDialogs
         };
     }
 
-    static readonly string[] ZoomNames = ["200%", "100%", "75%", "50%", "25%", "Fit selection", "Custom"];
+    static string[] ZoomNames(SpreadsheetStrings s) => [Percent(2), Percent(1), Percent(0.75), Percent(0.5), Percent(0.25), s.FitSelection, s.Custom];
+
+    static string Percent(double value) => value.ToString("0%", CultureInfo.CurrentCulture);
     static readonly double[] ZoomValues = [2, 1, 0.75, 0.5, 0.25, 0, 0];
 
     /// <summary>View ▸ Zoom.</summary>
     public static SheetDialog Zoom(SpreadsheetController controller, double viewWidth, double viewHeight)
     {
         ArgumentNullException.ThrowIfNull(controller);
+        var s = controller.Strings;
 
         var index = Array.FindIndex(ZoomValues, x => x > 0 && Math.Abs(x - controller.Zoom) < 0.001);
-        return new SheetDialog("Zoom",
+        return new SheetDialog(s.Zoom,
             [
-                Choice("magnification", "Magnification", ZoomNames, index < 0 ? 6 : index),
-                new SheetField("custom", "Custom (%)", SheetFieldKind.Number) { Text = Invariant(Math.Round(controller.Zoom * 100)) }
+                Choice("magnification", s.Magnification, ZoomNames(s), index < 0 ? 6 : index),
+                new SheetField("custom", s.CustomPercent, SheetFieldKind.Number) { Text = Invariant(Math.Round(controller.Zoom * 100)) }
             ],
-            [Ok(d =>
+            [Ok(s, d =>
             {
                 var pick = d["magnification"].SelectedIndex;
                 if (pick == 5)
@@ -1077,7 +1085,7 @@ public static class SpreadsheetDialogs
                 {
                     if (d["custom"].Number is not { } percent || percent < 10 || percent > 400)
                     {
-                        d.Error = "Enter a whole number between 10 and 400.";
+                        d.Error = s.ZoomRange;
                         return false;
                     }
 
@@ -1087,18 +1095,18 @@ public static class SpreadsheetDialogs
 
                 controller.Zoom = ZoomValues[Math.Max(0, pick)];
                 return true;
-            }), Cancel]);
+            }), Cancel(s)]);
     }
 
     // ---- format cells ----
 
-    static readonly string[] NumberCategories = ["General", "Number", "Currency", "Date", "Time", "Percentage", "Fraction", "Scientific", "Text", "Custom"];
+    static string[] NumberCategories(SpreadsheetStrings s) => [s.General, s.Number, s.Currency, s.Date, s.Time, s.Percentage, s.Fraction, s.Scientific, s.Text, s.Custom];
     static readonly string[] DateCodes = ["m/d/yyyy", "d-mmm-yy", "d-mmm", "mmm-yy", "dddd, mmmm d, yyyy", "yyyy-mm-dd"];
     static readonly string[] TimeCodes = ["h:mm:ss", "h:mm AM/PM", "h:mm:ss AM/PM", "h:mm", "[h]:mm:ss"];
-    static readonly string[] HorizontalNames = ["General", "Left", "Center", "Right", "Fill", "Justify", "Center Across Selection", "Distributed"];
-    static readonly string[] VerticalNames = ["Top", "Center", "Bottom", "Justify", "Distributed"];
-    static readonly string[] BorderPresetNames = ["(unchanged)", "None", "Outline", "Inside", "Outline and Inside"];
-    static readonly string[] LineStyleNames = ["Thin", "Medium", "Thick", "Dashed", "Dotted", "Double", "Hair"];
+    static string[] HorizontalNames(SpreadsheetStrings s) => [s.General, s.Left, s.Center, s.Right, s.FillLabel, s.Justify, s.CenterAcrossSelection, s.Distributed];
+    static string[] VerticalNames(SpreadsheetStrings s) => [s.Top, s.Center, s.Bottom, s.Justify, s.Distributed];
+    static string[] BorderPresetNames(SpreadsheetStrings s) => [s.Unchanged, s.NoneBorder, s.Outline, s.Inside, s.OutlineAndInside];
+    static string[] LineStyleNames(SpreadsheetStrings s) => [s.LineThin, s.LineMedium, s.LineThick, s.LineDashed, s.LineDotted, s.LineDouble, s.LineHair];
     static readonly CellBorderStyle[] LineStyles = [CellBorderStyle.Thin, CellBorderStyle.Medium, CellBorderStyle.Thick, CellBorderStyle.Dashed, CellBorderStyle.Dotted, CellBorderStyle.Double, CellBorderStyle.Hair];
     static readonly string[] FontNames = ["Calibri", "Calibri Light", "Cambria", "Arial", "Times New Roman", "Georgia", "Verdana", "Courier New", "Consolas", "Segoe UI"];
 
@@ -1106,6 +1114,7 @@ public static class SpreadsheetDialogs
     public static SheetDialog FormatCells(SpreadsheetController controller)
     {
         ArgumentNullException.ThrowIfNull(controller);
+        var s = controller.Strings;
 
         var format = controller.ActiveFormat;
         var code = format.NumberFormatCode;
@@ -1114,22 +1123,22 @@ public static class SpreadsheetDialogs
 
         var number = new List<SheetField>
         {
-            Choice("category", "Category", NumberCategories, category),
-            new("decimals", "Decimal places", SheetFieldKind.Number) { Text = decimals.ToString(CultureInfo.CurrentCulture) },
-            Check("separator", "Use 1000 separator (,)", code.Contains(',')),
-            Choice("dateType", "Type", DateCodes, Math.Max(0, Array.IndexOf(DateCodes, code))),
-            Choice("timeType", "Type", TimeCodes, Math.Max(0, Array.IndexOf(TimeCodes, code))),
-            Text("custom", "Type", string.IsNullOrEmpty(code) ? "General" : code),
+            Choice("category", s.Category, NumberCategories(s), category),
+            new("decimals", s.DecimalPlaces, SheetFieldKind.Number) { Text = decimals.ToString(CultureInfo.CurrentCulture) },
+            Check("separator", s.UseThousandsSeparator, code.Contains(',')),
+            Choice("dateType", s.Type, DateCodes, Math.Max(0, Array.IndexOf(DateCodes, code))),
+            Choice("timeType", s.Type, TimeCodes, Math.Max(0, Array.IndexOf(TimeCodes, code))),
+            Text("custom", s.Type, string.IsNullOrEmpty(code) ? "General" : code),
             Label("sample", string.Empty)
         };
 
         var alignment = new List<SheetField>
         {
-            Choice("horizontal", "Horizontal", HorizontalNames, (int)format.HorizontalAlignment),
-            Choice("vertical", "Vertical", VerticalNames, (int)format.VerticalAlignment),
-            new("indent", "Indent", SheetFieldKind.Number) { Text = format.Indent.ToString(CultureInfo.CurrentCulture) },
-            Check("wrap", "Wrap text", format.WrapText),
-            Check("merge", "Merge cells", controller.IsActiveCellMerged)
+            Choice("horizontal", s.Horizontal, HorizontalNames(s), (int)format.HorizontalAlignment),
+            Choice("vertical", s.Vertical, VerticalNames(s), (int)format.VerticalAlignment),
+            new("indent", s.Indent, SheetFieldKind.Number) { Text = format.Indent.ToString(CultureInfo.CurrentCulture) },
+            Check("wrap", s.WrapTextField, format.WrapText),
+            Check("merge", s.MergeCellsField, controller.IsActiveCellMerged)
         };
 
         var fontIndex = Array.FindIndex(FontNames, x => string.Equals(x, format.FontName, StringComparison.OrdinalIgnoreCase));
@@ -1137,42 +1146,42 @@ public static class SpreadsheetDialogs
 
         var font = new List<SheetField>
         {
-            Choice("font", "Font", fontOptions, Math.Max(0, fontIndex)),
-            new("size", "Size", SheetFieldKind.Number) { Text = Invariant(format.FontSize) },
-            Check("bold", "Bold", format.Bold),
-            Check("italic", "Italic", format.Italic),
-            Check("underline", "Underline", format.Underline),
-            Check("strike", "Strikethrough", format.Strike),
-            new("fontColor", "Color", SheetFieldKind.Color) { Color = format.Foreground == ResolvedFormat.Default.Foreground ? null : format.Foreground }
+            Choice("font", s.Font, fontOptions, Math.Max(0, fontIndex)),
+            new("size", s.Size, SheetFieldKind.Number) { Text = Invariant(format.FontSize) },
+            Check("bold", s.Bold, format.Bold),
+            Check("italic", s.Italic, format.Italic),
+            Check("underline", s.Underline, format.Underline),
+            Check("strike", s.Strikethrough, format.Strike),
+            new("fontColor", s.Color, SheetFieldKind.Color) { Color = format.Foreground == ResolvedFormat.Default.Foreground ? null : format.Foreground }
         };
 
         var border = new List<SheetField>
         {
-            Choice("borderPreset", "Presets", BorderPresetNames),
-            Choice("lineStyle", "Line style", LineStyleNames),
-            new("lineColor", "Color", SheetFieldKind.Color) { Color = null }
+            Choice("borderPreset", s.Presets, BorderPresetNames(s)),
+            Choice("lineStyle", s.LineStyleField, LineStyleNames(s)),
+            new("lineColor", s.Color, SheetFieldKind.Color) { Color = null }
         };
 
         var fill = new List<SheetField>
         {
-            new("fill", "Background color", SheetFieldKind.Color) { Color = format.Background.IsTransparent ? null : format.Background }
+            new("fill", s.BackgroundColor, SheetFieldKind.Color) { Color = format.Background.IsTransparent ? null : format.Background }
         };
 
-        var dialog = new SheetDialog("Format Cells",
+        var dialog = new SheetDialog(s.FormatCells,
             [
-                new SheetDialogTab("Number", number),
-                new SheetDialogTab("Alignment", alignment),
-                new SheetDialogTab("Font", font),
-                new SheetDialogTab("Border", border),
-                new SheetDialogTab("Fill", fill)
+                new SheetDialogTab(s.Number, number),
+                new SheetDialogTab(s.Alignment, alignment),
+                new SheetDialogTab(s.Font, font),
+                new SheetDialogTab(s.Border, border),
+                new SheetDialogTab(s.FillLabel, fill)
             ],
-            [Ok(d =>
+            [Ok(s, d =>
             {
                 var code = CodeFrom(d);
                 var size = d["size"].Number;
                 if (size is not { } s || s < 1 || s > 409)
                 {
-                    d.Error = "Enter a font size between 1 and 409.";
+                    d.Error = controller.Strings.FontSizeRange;
                     return false;
                 }
 
@@ -1237,7 +1246,7 @@ public static class SpreadsheetDialogs
                     controller.UnmergeCells();
 
                 return true;
-            }), Cancel])
+            }), Cancel(s)])
         {
             Width = 460,
             FieldChanged = (d, _) => LayoutNumber(d, controller)
@@ -1313,6 +1322,6 @@ public static class SpreadsheetDialogs
         var value = controller.Sheet.GetDisplayValue(controller.Selection.Active);
         var sample = value.IsBlank ? CellValue.FromNumber(1234.5) : value;
         var code = CodeFrom(d);
-        d["sample"].Label = "Sample: " + controller.Workbook.Styles.Format(sample, ResolvedFormat.Default with { NumberFormatCode = code });
+        d["sample"].Label = OfficeStrings.Fill(controller.Strings.Sample, controller.Workbook.Styles.Format(sample, ResolvedFormat.Default with { NumberFormatCode = code }));
     }
 }

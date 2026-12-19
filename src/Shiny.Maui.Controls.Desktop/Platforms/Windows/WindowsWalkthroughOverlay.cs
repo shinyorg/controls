@@ -35,6 +35,8 @@ namespace Shiny.Maui.Controls.Desktop.Walkthrough;
 [SupportedOSPlatform("windows10.0.19041.0")]
 sealed class WindowsWalkthroughOverlay : IWalkthroughOverlay
 {
+    public string WindowTitle { get; set; } = "Walkthrough";
+
     const uint WmMouseActivate = 0x0021;
     const uint WmLButtonUp = 0x0202;
     const int MaNoActivate = 3;
@@ -94,7 +96,7 @@ sealed class WindowsWalkthroughOverlay : IWalkthroughOverlay
         };
         var w = new Window(page)
         {
-            Title = "Walkthrough",
+            Title = this.WindowTitle,
             Width = 360,
             Height = 240,
             X = -32000,

@@ -136,6 +136,62 @@ public class SchedulerCalendarListView : ContentView
         set => SetValue(LoaderTemplateProperty, value);
     }
 
+    public static readonly BindableProperty LoadingTextProperty = BindableProperty.Create(
+        nameof(LoadingText), typeof(string), typeof(SchedulerCalendarListView), "Loading…",
+        propertyChanged: (b, _, _) => StyleGuard.WhenReady(b, typeof(SchedulerCalendarListView), () =>
+            {
+                ((SchedulerCalendarListView)b).ResetLoader();
+            }));
+
+    /// <summary>The default loader's caption. Ignored by a <see cref="LoaderTemplate"/>.</summary>
+    public string LoadingText
+    {
+        get => (string)GetValue(LoadingTextProperty);
+        set => SetValue(LoadingTextProperty, value);
+    }
+
+    public static readonly BindableProperty AllDayTextProperty = BindableProperty.Create(
+        nameof(AllDayText), typeof(string), typeof(SchedulerCalendarListView), "All day",
+        propertyChanged: (b, _, _) => StyleGuard.WhenReady(b, typeof(SchedulerCalendarListView), () =>
+            {
+                ((SchedulerCalendarListView)b).ApplyTemplates();
+            }));
+
+    /// <summary>What the default event row says in place of the times of an all-day event.</summary>
+    public string AllDayText
+    {
+        get => (string)GetValue(AllDayTextProperty);
+        set => SetValue(AllDayTextProperty, value);
+    }
+
+    public static readonly BindableProperty OneEventTextProperty = BindableProperty.Create(
+        nameof(OneEventText), typeof(string), typeof(SchedulerCalendarListView), "1 event",
+        propertyChanged: (b, _, _) => StyleGuard.WhenReady(b, typeof(SchedulerCalendarListView), () =>
+            {
+                ((SchedulerCalendarListView)b).LoadInitial();
+            }));
+
+    /// <summary>A day heading's count when the day has one event.</summary>
+    public string OneEventText
+    {
+        get => (string)GetValue(OneEventTextProperty);
+        set => SetValue(OneEventTextProperty, value);
+    }
+
+    public static readonly BindableProperty EventCountTextProperty = BindableProperty.Create(
+        nameof(EventCountText), typeof(string), typeof(SchedulerCalendarListView), "{0} events",
+        propertyChanged: (b, _, _) => StyleGuard.WhenReady(b, typeof(SchedulerCalendarListView), () =>
+            {
+                ((SchedulerCalendarListView)b).LoadInitial();
+            }));
+
+    /// <summary>The format of a day heading's count for any other number of events ("{0} events").</summary>
+    public string EventCountText
+    {
+        get => (string)GetValue(EventCountTextProperty);
+        set => SetValue(EventCountTextProperty, value);
+    }
+
     public bool StickyDayHeaders
     {
         get => (bool)GetValue(StickyDayHeadersProperty);
@@ -255,7 +311,7 @@ public class SchedulerCalendarListView : ContentView
 
         collectionView.GroupHeaderTemplate = headerTemplate;
         collectionView.ItemTemplate = EventItemTemplate
-            ?? DefaultTemplates.CreateCalendarListEventItemTemplate();
+            ?? DefaultTemplates.CreateCalendarListEventItemTemplate(AllDayText);
 
         stickyHeader.Content = (View)headerTemplate.CreateContent();
         UpdateStickyHeader();
@@ -499,7 +555,7 @@ public class SchedulerCalendarListView : ContentView
                 .ToList();
 
             if (dayEvents.Count > 0)
-                result.Add(new CalendarListDayGroup(date, dayEvents, time));
+                result.Add(new CalendarListDayGroup(date, dayEvents, time, OneEventText, EventCountText));
         }
 
         return result;
@@ -526,7 +582,7 @@ public class SchedulerCalendarListView : ContentView
     {
         if (show && loaderOverlay.Content == null)
         {
-            var template = LoaderTemplate ?? DefaultTemplates.CreateLoaderTemplate();
+            var template = LoaderTemplate ?? DefaultTemplates.CreateLoaderTemplate(LoadingText);
             loaderOverlay.Content = (View)template.CreateContent();
         }
         loaderOverlay.IsVisible = show;

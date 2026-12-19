@@ -6,7 +6,7 @@
      tabindex="0"
      role="region"
      aria-roledescription="carousel"
-     aria-label="@(AriaLabel ?? "Cover flow")"
+     aria-label="@AriaLabel"
      @ref="rootRef"
      @onkeydown="OnKeyDown"
      @attributes="AdditionalAttributes">
@@ -20,7 +20,7 @@
             }
             else
             {
-                <span>No items</span>
+                <span>@EmptyText</span>
             }
         </div>
     }
@@ -35,7 +35,7 @@
                      data-index="@v"
                      role="group"
                      aria-roledescription="slide"
-                     aria-label="@($"{RealIndex(v) + 1} of {Count}")"
+                     aria-label="@SlideLabel(RealIndex(v))"
                      aria-current="@(v == VirtualCenter ? "true" : null)">
                     <div class="shiny-coverflow-item">
                         @if (ItemTemplate is not null)

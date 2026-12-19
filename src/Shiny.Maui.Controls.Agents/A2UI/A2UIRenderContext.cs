@@ -38,6 +38,9 @@ public sealed class A2UIRenderContext
     /// <summary>The view hosting the surface.</summary>
     public A2UISurfaceView View => this.node.Owner.View;
 
+    /// <summary>The words renderers put on screen themselves (the view's <see cref="A2UISurfaceView.Strings"/>).</summary>
+    public AgentStrings Strings => this.View.Strings;
+
     /// <summary>The renderers in use, for composite components that draw another type inline.</summary>
     public A2UIRendererRegistry Renderers => this.node.Owner.Renderers;
 

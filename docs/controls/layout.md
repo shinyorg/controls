@@ -57,6 +57,7 @@ Layout primitives and an application shell, Blazor only — MAUI already has `Ve
 - **Scroll regions** — the panel body, the toolbar rail and the content each scroll on their own, while `HeaderContent`/`FooterContent`, the shell header and the shell footer stay pinned
 - **Borders** — `BorderWidth`/`BorderColor` on the `AppLayout` set the default for every region; each region overrides them or turns its divider off with `Border="false"`. Unset values resolve through CSS variables, so theme tokens still apply. A `Hidden` panel drops its divider entirely, so a collapsed panel leaves no sliver butting up against the next region's border
 - **Responsive** — under `CollapseBelow` (measured on the shell, not the window) an expanded panel drops to `CollapsedState`, and re-expanding it there floats it over the content as a drawer with a scrim
+- **Resize edge words** — `ResizeText` ("Resize panel", its screen-reader name) and `ResizeHintText` ("Drag to resize", its tooltip), English unless set
 - **Persistence** — set `PersistKey` and the panel's state and width are saved to localStorage and restored on load
 - **`HeaderSpan`/`FooterSpan`** — `LayoutSpan.Full` runs the header/footer the full width, `LayoutSpan.Content` insets it between the panels so they run the full height
 

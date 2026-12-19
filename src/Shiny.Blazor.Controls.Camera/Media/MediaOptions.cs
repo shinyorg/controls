@@ -45,12 +45,51 @@ public abstract class MediaCameraOptions
 
     /// <summary>Accessible label and caption of the close button. Default "Close".</summary>
     public string CloseText { get; set; } = "Close";
+
+    /// <summary>
+    /// What a screen reader calls the modal when <see cref="Title"/> is null. Each kind sets its own default:
+    /// "Take a photo", "Record a video" or "Scan".
+    /// </summary>
+    public string DialogTitleText { get; set; } = "Scan";
+
+    /// <summary>The switch-camera button's screen-reader name and tooltip. Default "Switch camera".</summary>
+    public string SwitchCameraText { get; set; } = "Switch camera";
+
+    /// <summary>The name of the looks strip (<see cref="ShowEffectPicker"/>). Default "Looks".</summary>
+    public string LooksText { get; set; } = "Looks";
+
+    /// <summary>The shutter's screen-reader name and tooltip. Default "Take photo".</summary>
+    public string TakePhotoText { get; set; } = "Take photo";
+
+    /// <summary>The record button's screen-reader name while idle. Default "Start recording".</summary>
+    public string StartRecordingText { get; set; } = "Start recording";
+
+    /// <summary>The record button's screen-reader name while recording. Default "Stop recording".</summary>
+    public string StopRecordingText { get; set; } = "Stop recording";
+
+    /// <summary>The review step's retake (✕) button. Default "Retake".</summary>
+    public string RetakeText { get; set; } = "Retake";
+
+    /// <summary>The review step's accept (✓) button. Default "Use photo".</summary>
+    public string UsePhotoText { get; set; } = "Use photo";
+
+    /// <summary>What a screen reader says for the shot under review. Default "Captured photo".</summary>
+    public string CapturedPhotoText { get; set; } = "Captured photo";
+
+    /// <summary>The accept (✓) button that finishes a scan. Default "Done".</summary>
+    public string DoneText { get; set; } = "Done";
+
+    /// <summary>The running scan count (<c>ShowResultCount</c>); {0} is the count. Default "{0} found".</summary>
+    public string ResultCountFormat { get; set; } = "{0} found";
 }
 
 
 /// <summary>Options for <see cref="IMediaService.TakePhotoAsync"/>.</summary>
 public class PhotoCaptureOptions : MediaCameraOptions
 {
+    /// <summary>Creates photo options.</summary>
+    public PhotoCaptureOptions() => this.DialogTitleText = "Take a photo";
+
     /// <summary>Re-encode compression rate, 1–100. Null uses <see cref="MediaServiceOptions.CompressionQuality"/>. Ignored for PNG.</summary>
     public int? CompressionQuality { get; set; }
 
@@ -81,6 +120,9 @@ public class PhotoCaptureOptions : MediaCameraOptions
 /// <summary>Options for <see cref="IMediaService.RecordVideoAsync"/>.</summary>
 public class VideoCaptureOptions : MediaCameraOptions
 {
+    /// <summary>Creates video options.</summary>
+    public VideoCaptureOptions() => this.DialogTitleText = "Record a video";
+
     /// <summary>Record audio too. Default <c>true</c> — the browser asks for the microphone when recording starts, and records video-only if refused.</summary>
     public bool IncludeAudio { get; set; } = true;
 
@@ -201,6 +243,12 @@ public class MediaServiceOptions
     /// from the live video.
     /// </summary>
     public bool PreserveMetadata { get; set; } = true;
+
+    /// <summary>
+    /// What <see cref="IMediaService.GetAvailableCamerasAsync"/> calls a camera the browser hasn't named yet
+    /// (before camera permission); {0} is its position, from 1. Default "Camera {0}".
+    /// </summary>
+    public string UnnamedCameraFormat { get; set; } = "Camera {0}";
 
     /// <summary>Applied to every modal before its per-call options — set the house style once.</summary>
     public Action<MediaCameraOptions>? ConfigureDefaults { get; set; }

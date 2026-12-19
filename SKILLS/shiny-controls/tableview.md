@@ -137,6 +137,7 @@ cell already supplies title, description and hint).
 | `FormattedValueText` | `string` | `""` |
 | `Accessory` | `KeyboardAccessoryView?` | `null` |
 | `AccessoryPreset` | `KeyboardAccessoryPreset` | `None` |
+| `AccessoryDoneText` / `AccessoryPreviousFieldText` / `AccessoryNextFieldText` | `string` | `"Done"` / `"Previous field"` / `"Next field"` |
 | `FieldGroup` | `string?` | `null` |
 | `IsAutoCompleteEnabled` | `bool` | `true` |
 
@@ -220,6 +221,8 @@ Opens hour/minute pickers with hr/min labels in a FloatingPanel on tap. Requires
 | `MinuteInterval` | `int` | `5` |
 | `Format` | `string` | `@"h\:mm"` |
 | `PickerTitle` | `string` | `"Select Duration"` |
+| `HoursText` / `MinutesText` | `string` | `"Hours"` / `"Minutes"` |
+| `HourUnitText` / `MinuteUnitText` | `string` | `"hr"` / `"min"` |
 | `SelectedCommand` | `ICommand?` | `null` |
 | `ValueTextColor` | `Color?` | `null` |
 
@@ -267,6 +270,8 @@ Opens a prompt dialog for numeric input.
 | `Max` | `int` | `9999` |
 | `Unit` | `string` | `""` |
 | `PickerTitle` | `string` | `"Enter a number"` |
+| `PromptText` | `string` | `"Enter a number between {0} and {1}"` |
+| `AcceptText` / `CancelText` | `string` | `"OK"` / `"Cancel"` |
 | `SelectedCommand` | `ICommand?` | `null` |
 | `ValueTextColor` | `Color?` | `null` |
 

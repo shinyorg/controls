@@ -617,7 +617,7 @@ public partial class Wizard : ContentView
         this.builtInProgress.Fraction = this.ProgressFraction;
         this.builtInProgress.Caption = this.current == null
             ? null
-            : $"Step {index + 1} of {visible.Count} — {this.current.DisplayTitle}";
+            : string.Format(System.Globalization.CultureInfo.CurrentCulture, this.StepCaptionText, index + 1, visible.Count, this.current.DisplayTitle);
     }
 
     void RefreshNavigation(List<WizardStep> visible, int index)

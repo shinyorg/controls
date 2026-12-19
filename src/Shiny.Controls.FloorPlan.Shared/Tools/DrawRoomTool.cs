@@ -9,7 +9,8 @@ public class DrawRoomTool : IFloorPlanTool
     SKPoint start;
     SKPoint current;
 
-    public string Name => "Draw Room";
+    /// <summary>The tool's name, for hosts that show the active tool. English by default.</summary>
+    public string Name { get; set; } = "Draw Room";
 
     /// <summary>Anything smaller than this on either axis is treated as a stray click, not a room.</summary>
     public float MinimumSize { get; set; } = 20f;

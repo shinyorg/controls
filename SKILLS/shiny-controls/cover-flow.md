@@ -40,7 +40,7 @@ An iTunes/iPod-style **Cover Flow** carousel. The centre item faces the viewer, 
 ```
 
 - Methods: `NextAsync()`, `PreviousAsync()`, `GoToAsync(int index, bool animate = true)`.
-- Also: `EmptyTemplate`, `AriaLabel`, and `Perspective` (px, 800, Blazor-only).
+- Also: `EmptyTemplate`, `AriaLabel` ("Cover flow"), `EmptyText` ("No items"), `SlideText` ("{0} of {1}"), and `Perspective` (px, 800, Blazor-only).
 - Keyboard: arrows, Home/End, and Enter/Space to select.
 
 ## Shared properties

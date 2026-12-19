@@ -64,7 +64,7 @@ public sealed class MediaService : IMediaService, IAsyncDisposable
     public async Task<IReadOnlyList<CameraDevice>> GetAvailableCamerasAsync(CancellationToken ct = default)
     {
         var module = await this.GetModuleAsync();
-        return await module.InvokeAsync<CameraDevice[]>("listCameras", ct);
+        return await module.InvokeAsync<CameraDevice[]>("listCameras", ct, this.Options.UnnamedCameraFormat);
     }
 
 

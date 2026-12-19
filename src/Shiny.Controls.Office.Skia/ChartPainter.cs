@@ -1,3 +1,4 @@
+using Shiny.Controls.Office;
 using System.Globalization;
 using Shiny.Controls.Office.Spreadsheet;
 using Shiny.Controls.Office.Text;
@@ -27,6 +28,9 @@ public sealed class ChartPainter : IDisposable
         new(0x44, 0x72, 0xC4), new(0xED, 0x7D, 0x31), new(0xA5, 0xA5, 0xA5),
         new(0xFF, 0xC0, 0x00), new(0x5B, 0x9B, 0xD5), new(0x70, 0xAD, 0x47)
     ];
+
+    /// <summary>The words a chart placeholder shows. English by default.</summary>
+    public SpreadsheetStrings Strings { get; set; } = new();
 
     public ChartPainter(SkiaTextMeasurer? measurer = null)
     {
@@ -68,7 +72,7 @@ public sealed class ChartPainter : IDisposable
 
         if (chart.Kind == ChartKind.Unknown || data.Count == 0)
         {
-            this.Placeholder(canvas, area, chart.Kind == ChartKind.Unknown ? "Chart (not previewable)" : "No data");
+            this.Placeholder(canvas, area, chart.Kind == ChartKind.Unknown ? this.Strings.ChartNotPreviewable : this.Strings.NoChartData);
             canvas.Restore();
             return;
         }
@@ -102,7 +106,7 @@ public sealed class ChartPainter : IDisposable
         var categories = data.Max(x => Math.Max(x.Values.Count, x.Categories.Count));
         if (categories == 0)
         {
-            this.Placeholder(canvas, area, "No data");
+            this.Placeholder(canvas, area, this.Strings.NoChartData);
             return;
         }
 
@@ -341,7 +345,7 @@ public sealed class ChartPainter : IDisposable
         var total = values.Sum();
         if (total <= 0)
         {
-            this.Placeholder(canvas, area, "No data");
+            this.Placeholder(canvas, area, this.Strings.NoChartData);
             return;
         }
 

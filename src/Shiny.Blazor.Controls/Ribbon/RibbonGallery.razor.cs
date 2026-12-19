@@ -57,6 +57,12 @@ public partial class RibbonGallery<TItem> : RibbonItemBase
     /// <summary>The expand button's tooltip. Default "More".</summary>
     [Parameter] public string MoreText { get; set; } = "More";
 
+    /// <summary>Tooltip and screen-reader name of the previous-row arrow. English unless the app passes its own.</summary>
+    [Parameter] public string PreviousRowText { get; set; } = "Previous row";
+
+    /// <summary>Tooltip and screen-reader name of the next-row arrow. English unless the app passes its own.</summary>
+    [Parameter] public string NextRowText { get; set; } = "Next row";
+
     /// <summary>Lets <see cref="SelectedItem"/> be compared by something other than <c>Equals</c>.</summary>
     [Parameter] public IEqualityComparer<TItem>? Comparer { get; set; }
 

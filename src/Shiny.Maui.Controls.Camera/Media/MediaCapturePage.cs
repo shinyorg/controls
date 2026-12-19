@@ -70,6 +70,7 @@ class MediaCapturePage : ContentPage
 
         this.BackgroundColor = Colors.Black;
         this.Title = options.Title;
+        SemanticProperties.SetDescription(this, options.Title ?? options.DialogTitleText);
         // full-bleed preview: the chrome bars inset themselves, the camera runs edge to edge
         this.SafeAreaEdges = SafeAreaEdges.None;
         NavigationPage.SetHasNavigationBar(this, false);
@@ -118,24 +119,28 @@ class MediaCapturePage : ContentPage
         // ---- top bar -------------------------------------------------------------------------------
         this.closeButton = new MediaIconButton(MediaIcon.Close, "shiny.media.close");
         this.closeButton.Clicked += (_, _) => this.Cancel();
+        SemanticProperties.SetDescription(this.closeButton, options.CloseText);
 
         this.torchButton = new MediaIconButton(options.IsTorchOn ? MediaIcon.TorchOn : MediaIcon.TorchOff, "shiny.media.torch")
         {
             IsVisible = options.AllowTorch
         };
         this.torchButton.Clicked += (_, _) => this.ToggleTorch();
+        SemanticProperties.SetDescription(this.torchButton, options.TorchText);
 
         this.flashButton = new MediaIconButton(IconFor(this.photoOptions?.FlashMode ?? CameraFlashMode.Auto), "shiny.media.flash")
         {
             IsVisible = mode == MediaCaptureMode.Photo && (this.photoOptions?.AllowFlashToggle ?? false)
         };
         this.flashButton.Clicked += (_, _) => this.CycleFlash();
+        SemanticProperties.SetDescription(this.flashButton, options.FlashText);
 
         this.flipButton = new MediaIconButton(MediaIcon.FlipCamera, "shiny.media.flip")
         {
             IsVisible = options.AllowCameraSwitch
         };
         this.flipButton.Clicked += (_, _) => this.FlipCamera();
+        SemanticProperties.SetDescription(this.flipButton, options.SwitchCameraText);
 
         this.titleLabel = new Label
         {
@@ -196,14 +201,17 @@ class MediaCapturePage : ContentPage
         if (options.ShowEffectPicker)
             this.BuildEffectStrip();
 
-        // every action on this page is a drawn icon: the modal ships no localizable strings of its own,
-        // and the only text on it is the Title/Instructions the calling app supplies already localized
+        SemanticProperties.SetDescription(this.effectStrip, options.LooksText);
+
+        // every action on this page is a drawn icon; their screen-reader names come from the options'
+        // *Text properties (English by default), like the Title/Instructions the calling app supplies
         this.doneButton = new MediaIconButton(MediaIcon.Check, "shiny.media.done", 64)
         {
             IsVisible = mode == MediaCaptureMode.Scan && (this.scanOptions?.ShowDoneButton ?? true),
             BackgroundColor = Color.FromArgb("#22C55E")
         };
         this.doneButton.Clicked += (_, _) => this.Complete(null);
+        SemanticProperties.SetDescription(this.doneButton, options.DoneText);
 
         if (mode == MediaCaptureMode.Scan)
         {
@@ -213,6 +221,7 @@ class MediaCapturePage : ContentPage
         {
             this.shutter = new MediaShutterButton(mode == MediaCaptureMode.Video);
             this.shutter.Clicked += (_, _) => this.OnShutter();
+            SemanticProperties.SetDescription(this.shutter, mode == MediaCaptureMode.Video ? options.StartRecordingText : options.TakePhotoText);
         }
 
         var actionRow = new Grid { HorizontalOptions = LayoutOptions.Center };
@@ -230,14 +239,17 @@ class MediaCapturePage : ContentPage
 
         // ---- photo confirmation ---------------------------------------------------------------------
         this.confirmImage = new Image { Aspect = Aspect.AspectFit, AutomationId = "shiny.media.preview" };
+        SemanticProperties.SetDescription(this.confirmImage, options.CapturedPhotoText);
         var retake = new MediaIconButton(MediaIcon.Close, "shiny.media.retake", 60);
         retake.Clicked += (_, _) => this.Retake();
+        SemanticProperties.SetDescription(retake, options.RetakeText);
 
         var use = new MediaIconButton(MediaIcon.Check, "shiny.media.confirm", 60)
         {
             BackgroundColor = Color.FromArgb("#22C55E")
         };
         use.Clicked += (_, _) => this.ConfirmPhoto();
+        SemanticProperties.SetDescription(use, options.UsePhotoText);
 
         this.confirmPanel = new Grid
         {
@@ -441,11 +453,10 @@ class MediaCapturePage : ContentPage
     {
         this.resultCount++;
 
-        var caption = this.scanOptions?.ShowResultCount == true
-            ? description is null
-                ? $"{this.resultCount} found"
-                : $"{this.resultCount} found — {description}"
+        var count = this.scanOptions?.ShowResultCount == true
+            ? string.Format(System.Globalization.CultureInfo.CurrentCulture, this.options.ResultCountFormat, this.resultCount)
             : null;
+        var caption = count is null || description is null ? count : $"{count} — {description}";
 
         if (caption is not null || this.scanOptions?.VibrateOnResult == true)
             this.OnMainThread(() =>
@@ -563,7 +574,10 @@ class MediaCapturePage : ContentPage
             this.StopTimer();
             var video = await this.Camera.StopVideoRecordingAsync().ConfigureAwait(true);
             if (this.shutter is not null)
+            {
                 this.shutter.IsRecording = false;
+                SemanticProperties.SetDescription(this.shutter, this.options.StartRecordingText);
+            }
             this.Complete(video);
             return;
         }
@@ -578,7 +592,10 @@ class MediaCapturePage : ContentPage
             .ConfigureAwait(true);
 
         if (this.shutter is not null)
+        {
             this.shutter.IsRecording = true;
+            SemanticProperties.SetDescription(this.shutter, this.options.StopRecordingText);
+        }
 
         this.closeButton.IsVisible = false; // dismissing mid-record would strand a half-written file
         this.StartTimer();

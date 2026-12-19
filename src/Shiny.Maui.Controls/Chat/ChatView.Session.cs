@@ -243,7 +243,7 @@ public partial class ChatView
         var connected = state == ChatConnectionState.Connected;
 
         this.connectionBanner.IsVisible = !connected;
-        this.connectionBannerLabel.Text = state == ChatConnectionState.Reconnecting ? "Reconnecting…" : "Offline";
+        this.connectionBannerLabel.Text = state == ChatConnectionState.Reconnecting ? this.Strings.ReconnectingText : this.Strings.OfflineText;
         this.inputBar.SetInputEnabled(connected);
     }
 

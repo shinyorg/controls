@@ -120,6 +120,25 @@ public sealed class GamepadEngine : IDisposable
         }
     }
 
+    /// <summary>
+    /// The label to print on a button in place of the face style's own, or null to keep the style's.
+    /// For the word labels in another language ("View", "Menu", "Create", "Options", "SELECT", "START",
+    /// "Pad"). An element's own <see cref="GamepadElement.Label"/> still wins.
+    /// </summary>
+    public Func<GamepadButton, string?>? ButtonLabels
+    {
+        get;
+        set
+        {
+            lock (this.gate)
+            {
+                field = value;
+                this.ArrangeCore();
+            }
+            this.RaiseInvalidated();
+        }
+    }
+
     /// <summary>The face style in effect.</summary>
     public GamepadFaceStyle EffectiveFaceStyle => this.FaceStyle ?? this.layout.FaceStyle;
 
@@ -405,10 +424,11 @@ public sealed class GamepadEngine : IDisposable
                 : v.Bounds.Inflate(this.HitSlop);
 
             var face = GamepadFaces.Get(style, e.Button);
+            var label = e.Label ?? this.ButtonLabels?.Invoke(e.Button);
             v.Face = face with
             {
-                Text = e.Label ?? face.Text,
-                Glyph = e.Label != null ? null : face.Glyph,
+                Text = label ?? face.Text,
+                Glyph = label != null ? null : face.Glyph,
                 Fill = e.Color ?? face.Fill
             };
 

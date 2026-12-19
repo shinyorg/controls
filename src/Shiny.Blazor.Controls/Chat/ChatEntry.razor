@@ -16,27 +16,27 @@
             <div class="shiny-chat-mdtoolbar">
                 @if (BodyPermissions.HasFlag(MessageBodyPermissions.Bold))
                 {
-                    <button type="button" title="Bold" @onclick='() => ApplyMarkdownAsync("**", "**", "bold")'><b>B</b></button>
+                    <button type="button" title="@Strings.BoldText" aria-label="@Strings.BoldText" @onclick='() => ApplyMarkdownAsync("**", "**", Strings.BoldPlaceholderText)'><b>B</b></button>
                 }
                 @if (BodyPermissions.HasFlag(MessageBodyPermissions.Italics))
                 {
-                    <button type="button" title="Italic" @onclick='() => ApplyMarkdownAsync("*", "*", "italic")'><i>I</i></button>
+                    <button type="button" title="@Strings.ItalicText" aria-label="@Strings.ItalicText" @onclick='() => ApplyMarkdownAsync("*", "*", Strings.ItalicPlaceholderText)'><i>I</i></button>
                 }
                 @if (BodyPermissions.HasFlag(MessageBodyPermissions.Underline))
                 {
-                    <button type="button" title="Underline" @onclick='() => ApplyMarkdownAsync("++", "++", "underline")'><u>U</u></button>
+                    <button type="button" title="@Strings.UnderlineText" aria-label="@Strings.UnderlineText" @onclick='() => ApplyMarkdownAsync("++", "++", Strings.UnderlinePlaceholderText)'><u>U</u></button>
                 }
                 @if (BodyPermissions.HasFlag(MessageBodyPermissions.Strikethrough))
                 {
-                    <button type="button" title="Strikethrough" @onclick='() => ApplyMarkdownAsync("~~", "~~", "strike")'><s>S</s></button>
+                    <button type="button" title="@Strings.StrikethroughText" aria-label="@Strings.StrikethroughText" @onclick='() => ApplyMarkdownAsync("~~", "~~", Strings.StrikethroughPlaceholderText)'><s>S</s></button>
                 }
                 @if (BodyPermissions.HasFlag(MessageBodyPermissions.Codeblocks))
                 {
-                    <button type="button" title="Code" @onclick='() => ApplyMarkdownAsync("`", "`", "code")'>&lt;/&gt;</button>
+                    <button type="button" title="@Strings.CodeText" aria-label="@Strings.CodeText" @onclick='() => ApplyMarkdownAsync("`", "`", Strings.CodePlaceholderText)'>&lt;/&gt;</button>
                 }
                 @if (BodyPermissions.HasFlag(MessageBodyPermissions.Links))
                 {
-                    <button type="button" title="Link" @onclick="InsertLinkAsync">🔗</button>
+                    <button type="button" title="@Strings.LinkText" aria-label="@Strings.LinkText" @onclick="InsertLinkAsync">🔗</button>
                 }
             </div>
         }
@@ -54,7 +54,7 @@
             <div class="shiny-chat-toolbar-left">
                 @if (ShowAttach)
                 {
-                    <label class="shiny-chat-attach" title="Attach image">
+                    <label class="shiny-chat-attach" title="@Strings.AttachImageText" aria-label="@Strings.AttachImageText">
                         +
                         <InputFile OnChange="OnFileSelected" accept="image/*" capture="environment" style="display:none;" />
                     </label>

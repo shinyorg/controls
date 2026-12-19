@@ -523,7 +523,7 @@ public sealed record TableOfContentsEntry(int Level, string Text, int Page, int 
 /// how the same command serves both Insert and Update.
 /// </para>
 /// </remarks>
-public sealed record InsertTableOfContentsCommand(int BeforeTop, IReadOnlyList<TableOfContentsEntry> Entries, string Title = "Contents") : DocumentCommand
+public sealed record InsertTableOfContentsCommand(int BeforeTop, IReadOnlyList<TableOfContentsEntry> Entries, string Title = "Contents", string EmptyText = "No table of contents entries found.") : DocumentCommand
 {
     public override string Name => "Table of Contents";
 
@@ -631,7 +631,7 @@ public sealed record InsertTableOfContentsCommand(int BeforeTop, IReadOnlyList<T
         {
             var empty = new Paragraph(new ParagraphProperties(new ParagraphStyleId { Val = "TOC1" }));
             empty.Append(fieldBegin);
-            empty.AppendChild(new Run(new W.Text("No table of contents entries found.")));
+            empty.AppendChild(new Run(new W.Text(this.EmptyText)));
             empty.AppendChild(new Run(new FieldChar { FieldCharType = FieldCharValues.End }));
             paragraphs.Add(empty);
             return paragraphs;

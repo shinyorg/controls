@@ -68,6 +68,8 @@ Two things to know before generating code:
 | IsTextPredictionEnabled | bool | true | Suggestion strip (forced off when IsAutoCompleteEnabled is false) |
 | Accessory | KeyboardAccessoryView? | null | Bar docked to the top of the soft keyboard (iOS + Android) |
 | AccessoryPreset | KeyboardAccessoryPreset | None | Stock bar: `Done`, `Navigation`, `NavigationAndDone` |
+| AccessoryDoneText / AccessoryPreviousFieldText / AccessoryNextFieldText | string | "Done" / "Previous field" / "Next field" | The same words for the `AccessoryPreset` bar |
+| DoneText / PreviousFieldText / NextFieldText (on `KeyboardAccessoryView`) | string | "Done" / "Previous field" / "Next field" | The Done item's word (when it has no `Text`) and the arrows' screen-reader names |
 | FieldGroup | string? | null | Groups fields for accessory prev/next navigation |
 | LeftTools | IList<TextEntryTool> | [] | Tools on the left side |
 | RightTools | IList<TextEntryTool> | [] | Tools on the right side (ContentProperty) |
@@ -88,7 +90,7 @@ Two things to know before generating code:
 TextEntry supports left and right tool slots. Tools are `TextEntryTool` instances (or subclasses) placed in XAML.
 
 **Built-in tools:**
-- `ClearButtonTool` — Shows ✕ when text is non-empty, clears on tap. Auto-hides when empty.
+- `ClearButtonTool` — Shows ✕ when text is non-empty, clears on tap. Auto-hides when empty. Its screen-reader name is "Clear"; set `SemanticProperties.Description` for another language.
 - `TextEntryStepperTool` — Increments/decrements the numeric entry value by `Step` on each tap. Auto-displays `+N` or `-N` if `Text` is not explicitly set.
 - `TextEntrySpeechToTextTool` — (Shiny.Maui.Controls.SpeechAddins) Voice input that backfills entry text.
 
@@ -344,9 +346,9 @@ Never strip platform chrome off TextEntry yourself (no handler mappers, `Style` 
 Tools use the same `TextEntryTool` base class as MAUI. Pass them as `List<TextEntryTool>` to `LeftTools` or `RightTools`.
 
 **Built-in tools:**
-- `ClearButtonTool` — Shows ✕ when text is non-empty, clears on click. Auto-hides when empty.
+- `ClearButtonTool` — Shows ✕ when text is non-empty, clears on click. Auto-hides when empty. `Description` ("Clear") is its tooltip and screen-reader name; every `TextEntryTool` has `Description`.
 - `TextEntryStepperTool` — Increments/decrements numeric entry value by `Step`. Auto-displays `+N`/`-N` if `Text` not set.
-- `SpeechToTextTool` — (Shiny.Blazor.Controls.SpeechAddins) Voice input via Web Speech API.
+- `SpeechToTextTool` — (Shiny.Blazor.Controls.SpeechAddins) Voice input via Web Speech API. The standalone `TextEntrySpeechToTextButton` takes `VoiceInputText` / `StopListeningText` (tooltip + screen-reader name, English defaults).
 
 **Stepper tool example:**
 ```razor

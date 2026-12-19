@@ -121,6 +121,10 @@ null for one cell). Keep one `OfficeStatusItem` per segment and set its `Text`. 
 zoom factor — bind the status bar and the editor to the same value. `OfficeZoomModel` (10–500%, snap
 100%, step 10%) also does `Resolve(preset, …)` and `Fit(content, viewport)`.
 
+## Another language
+
+All shell words come from `OfficeStrings` (namespace `Shiny.Controls.Office`, English defaults, `{0}` = format string). Every part has `Strings`; the editors pass theirs (subclasses: `DocumentEditorStrings`, `SpreadsheetStrings`, `SlideEditorStrings`, `NotebookEditorStrings`) down, so set it on the editor: `new DocumentEditorStrings { File = "Fichier", PageOfPages = "Page {0} sur {1}" }`. Static helpers take `strings:` (`OfficeStatusText.Words(n, strings: s)`, `ShapeNames.For(s)`, `OfficeZoomModel.PresetsFor(s)`); lookups live on the class (`s.ViewModeTextFor(mode)`, `s.DefaultDocumentNameFor(app)`, `s.FileFormatNameFor(f)`, `s.HighlightNameFor(swatch)`). `SearchPlaceholder` / `FitToWindowText` / `OkText` / `CancelText` override when set.
+
 ## Rules
 
 - Compact layout below 600px: search → icon, rulers/panes hidden (open state kept), ribbon Simplified, status bar drops Focus/view modes/slider. Blazor: status segments that don't fit drop whole from the end (never sliced mid-word); one over-long segment ellipsizes — order segments most-important first.

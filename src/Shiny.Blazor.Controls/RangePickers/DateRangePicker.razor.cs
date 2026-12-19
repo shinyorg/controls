@@ -60,6 +60,15 @@ public partial class DateRangePicker
     [Parameter] public string ApplyText { get; set; } = "Apply";
     [Parameter] public string CancelText { get; set; } = "Cancel";
     [Parameter] public string ClearText { get; set; } = "Clear";
+
+    /// <summary>Screen-reader name of the calendar's previous-month button. English unless the app passes its own.</summary>
+    [Parameter] public string PreviousMonthText { get; set; } = "Previous month";
+
+    /// <summary>Screen-reader name of the calendar's next-month button. English unless the app passes its own.</summary>
+    [Parameter] public string NextMonthText { get; set; } = "Next month";
+
+    /// <summary>Screen-reader name of the row of preset buttons. English unless the app passes its own.</summary>
+    [Parameter] public string PresetsText { get; set; } = "Presets";
     [Parameter] public bool ShowClear { get; set; } = true;
 
     /// <summary>Commit and close as soon as a range is complete or a preset is chosen - no Apply button.</summary>
@@ -95,7 +104,9 @@ public partial class DateRangePicker
 
             var range = new DateRange(s, e);
             var text = RangeFormatter.Format(range, this.CultureOrCurrent, this.Format, this.Separator);
-            return range.Days == 1 ? text : $"{text} · {range.Days} days";
+            return range.Days == 1
+                ? text
+                : $"{text} · {string.Format(CultureInfo.CurrentCulture, RangePickerStrings.Default.DayCountFormat, range.Days)}";
         }
     }
 

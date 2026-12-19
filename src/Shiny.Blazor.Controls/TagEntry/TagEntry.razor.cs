@@ -80,6 +80,9 @@ public partial class TagEntry
     /// <summary>Prompt shown in the typing area while it is empty.</summary>
     [Parameter] public string? Placeholder { get; set; }
 
+    /// <summary>What a screen reader says for a chip's remove button, given the tag ("Remove {0}").</summary>
+    [Parameter] public string RemoveTagText { get; set; } = "Remove {0}";
+
     /// <summary>Focuses the typing area as soon as the field appears — for one revealed by an action.</summary>
     [Parameter] public bool AutoFocus { get; set; }
 

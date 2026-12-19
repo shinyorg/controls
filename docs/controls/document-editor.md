@@ -52,6 +52,16 @@ The command search (`CommandIndex`) holds the ribbon's commands plus the ones pe
 not yet opened (Table, Page Break, Link, Comment, Header, Table of Contents, Track Changes, Landscape…).
 A query that matches no command searches the document instead.
 
+### In another language
+
+Every word the editor shows — ribbon tabs, groups, buttons and tooltips, menus, dialogs, the panes, the status bar, the command search, the spelling menu — and the text it writes into a document (a page number's "Page 1 of 3", a table of contents' "Contents", the Insert › Date & Time formats) comes from one `Strings` property of type `DocumentEditorStrings` (in `Shiny.Controls.Office`, shared by both hosts), English by default. It extends `OfficeStrings`, the words the shell chrome shares across the Office editors, so one object covers the whole window. Set a new instance to switch language; keyboard shortcuts are not translated.
+
+```csharp
+editor.Strings = new DocumentEditorStrings { Home = "Accueil", Insert = "Insertion", Bold = "Gras", PageNumberOfCount = "Page {0} sur {1}" };
+```
+
+`DocumentEditor` (the bare surface) has the same `Strings` property; `DocumentEditorView` hands its own to it.
+
 ### Files
 
 Open, Save (back over the same file), Save As, Export, Print and the recent list go through the

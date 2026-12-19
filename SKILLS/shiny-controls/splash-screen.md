@@ -150,6 +150,7 @@ If the host `<div>` already has children, the script **leaves them alone** — i
 | hostId | string | `'shiny-splash'` | Element id to use; created and appended to `<body>` if missing |
 | title | string? | null | Headline (skipped when you supply your own markup) |
 | subtitle | string? | null | Secondary line |
+| loadingText | string | `'Loading'` | Screen-reader name of the splash when there is no `title` (`data-loading-text`), for a page in another language |
 | logo | string? | null | Image src |
 | logoAlt | string | `''` | Image alt text |
 | spinner | string | `'ring'` | `ring` \| `dots` \| `bar` \| `pulse` \| `none` |

@@ -52,6 +52,7 @@ The default toolbar is a floating rounded bar: a horizontally scrollable tool ro
 | `ToolbarTemplate` | `DataTemplate?` | `null` | OneWay | Custom toolbar (replaces the default toolbar entirely) |
 | `ToolbarPosition` | `ToolbarPosition` | `Bottom` | OneWay | Toolbar placement: Top or Bottom |
 | `UseFeedback` | `bool` | `true` | OneWay | Feedback on tool actions |
+| `Strings` | `ImageEditorStrings` | English | OneWay | The editor's own words (ribbon tabs/groups/tools, quick commands, crop hint, zoom readout, text placeholder); set a new instance for another language. Same class on Blazor |
 
 ## ImageEditor Commands
 

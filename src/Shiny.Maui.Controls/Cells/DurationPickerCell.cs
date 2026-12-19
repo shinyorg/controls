@@ -83,6 +83,46 @@ public class DurationPickerCell : CellBase
     public static readonly BindableProperty CancelTextProperty = BindableProperty.Create(
         nameof(CancelText), typeof(string), typeof(DurationPickerCell), "Cancel");
 
+    public static readonly BindableProperty HoursTextProperty = BindableProperty.Create(
+        nameof(HoursText), typeof(string), typeof(DurationPickerCell), "Hours");
+
+    public static readonly BindableProperty MinutesTextProperty = BindableProperty.Create(
+        nameof(MinutesText), typeof(string), typeof(DurationPickerCell), "Minutes");
+
+    public static readonly BindableProperty HourUnitTextProperty = BindableProperty.Create(
+        nameof(HourUnitText), typeof(string), typeof(DurationPickerCell), "hr");
+
+    public static readonly BindableProperty MinuteUnitTextProperty = BindableProperty.Create(
+        nameof(MinuteUnitText), typeof(string), typeof(DurationPickerCell), "min");
+
+    /// <summary>The title of the panel's hour picker.</summary>
+    public string HoursText
+    {
+        get => (string)GetValue(HoursTextProperty);
+        set => SetValue(HoursTextProperty, value);
+    }
+
+    /// <summary>The title of the panel's minute picker.</summary>
+    public string MinutesText
+    {
+        get => (string)GetValue(MinutesTextProperty);
+        set => SetValue(MinutesTextProperty, value);
+    }
+
+    /// <summary>The unit after the panel's hour picker.</summary>
+    public string HourUnitText
+    {
+        get => (string)GetValue(HourUnitTextProperty);
+        set => SetValue(HourUnitTextProperty, value);
+    }
+
+    /// <summary>The unit after the panel's minute picker.</summary>
+    public string MinuteUnitText
+    {
+        get => (string)GetValue(MinuteUnitTextProperty);
+        set => SetValue(MinuteUnitTextProperty, value);
+    }
+
     public TimeSpan? Duration
     {
         get => (TimeSpan?)GetValue(DurationProperty);
@@ -191,8 +231,8 @@ public class DurationPickerCell : CellBase
         var maxHours = (int)MaxDuration.TotalHours;
         var interval = Math.Max(1, MinuteInterval);
 
-        var hourPicker = new Picker { Title = "Hours", HorizontalOptions = LayoutOptions.Fill };
-        var minutePicker = new Picker { Title = "Minutes", HorizontalOptions = LayoutOptions.Fill };
+        var hourPicker = new Picker { Title = HoursText, HorizontalOptions = LayoutOptions.Fill };
+        var minutePicker = new Picker { Title = MinutesText, HorizontalOptions = LayoutOptions.Fill };
 
         AutomationIds.Set(hourPicker, AutomationIds.For(this, HoursAutomationIdSuffix));
         AutomationIds.Set(minutePicker, AutomationIds.For(this, MinutesAutomationIdSuffix));
@@ -224,11 +264,11 @@ public class DurationPickerCell : CellBase
             HorizontalOptions = LayoutOptions.Fill
         };
         pickerGrid.Add(hourPicker, 0);
-        var hourUnit = new Label { Text = "hr", VerticalOptions = LayoutOptions.Center };
+        var hourUnit = new Label { Text = HourUnitText, VerticalOptions = LayoutOptions.Center };
         hourUnit.SetDynamicResource(Label.TextColorProperty, ShinyThemeKeys.Color.OnSurfaceVariant);
         pickerGrid.Add(hourUnit, 1);
         pickerGrid.Add(minutePicker, 2);
-        var minuteUnit = new Label { Text = "min", VerticalOptions = LayoutOptions.Center };
+        var minuteUnit = new Label { Text = MinuteUnitText, VerticalOptions = LayoutOptions.Center };
         minuteUnit.SetDynamicResource(Label.TextColorProperty, ShinyThemeKeys.Color.OnSurfaceVariant);
         pickerGrid.Add(minuteUnit, 3);
 

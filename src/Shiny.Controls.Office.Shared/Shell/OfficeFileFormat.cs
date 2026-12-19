@@ -23,9 +23,9 @@ public sealed record OfficeFileFormat(
     bool IsNative = false)
 {
     /// <summary>A file name for <paramref name="documentName"/> in this format, replacing any extension it had.</summary>
-    public string FileNameFor(string? documentName)
+    public string FileNameFor(string? documentName, OfficeStrings? strings = null)
     {
-        var name = string.IsNullOrWhiteSpace(documentName) ? "Document" : documentName.Trim();
+        var name = string.IsNullOrWhiteSpace(documentName) ? (strings ?? OfficeStrings.Default).UntitledFileName : documentName.Trim();
         var dot = name.LastIndexOf('.');
         if (dot > 0 && name.Length - dot <= 6)
             name = name[..dot];

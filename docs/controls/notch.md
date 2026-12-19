@@ -81,13 +81,14 @@ On MAUI it positions like any other view: `HorizontalOptions="Center"` and `Vert
 ```csharp
 #if !ANDROID && !IOS && !MACCATALYST
 builder.UseShinyDesktop(cfg => cfg.ConfigureNotch(o => o.MaxWidth = 520));
+// o.WindowTitle ("Notch") is the window's title for screen readers and window switchers
 
 await notchWindow.ShowAsync(new Label { Text = "Recording 0:42", TextColor = Colors.White });
 await notchWindow.SetContentAsync(new NowPlayingView());
 #endif
 ```
 
-**More than one display.** `INotchWindowService` is the primary display's notch. `INotchWindowFactory` lists the displays (`GetDisplays()`, the primary first) and makes a notch for any one of them (`Create(displayId)`), so an app can show a notch on several displays at once. Each `NotchDisplay` has an `Id` that survives relaunches (vendor, model and serial on macOS, the device name on Windows, the connector on Linux), a `Name` to show the user, `IsPrimary` and its own `HardwareNotchSize`. Each notch works out its own display's geometry: with a MacBook open beside an external monitor, the built-in display's notch grows out of the camera and the monitor's has no cut-out. You own a notch from `Create` and dispose it when its display goes; a display that isn't connected falls back to the primary.
+**More than one display.** `INotchWindowService` is the primary display's notch. `INotchWindowFactory` lists the displays (`GetDisplays()`, the primary first) and makes a notch for any one of them (`Create(displayId)`), so an app can show a notch on several displays at once. Each `NotchDisplay` has an `Id` that survives relaunches (vendor, model and serial on macOS, the device name on Windows, the connector on Linux), a `Name` to show the user (the system's name for it, or `NotchWindowOptions.UnnamedDisplayText`, "Display {0}", when it has none), `IsPrimary` and its own `HardwareNotchSize`. Each notch works out its own display's geometry: with a MacBook open beside an external monitor, the built-in display's notch grows out of the camera and the monitor's has no cut-out. You own a notch from `Create` and dispose it when its display goes; a display that isn't connected falls back to the primary.
 
 ```csharp
 #if !ANDROID && !IOS && !MACCATALYST

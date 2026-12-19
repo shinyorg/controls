@@ -186,6 +186,16 @@ workbook.Execute(new DeleteSheetCommand("Forecast"));            // undo restore
 | Round-trip | Edits are surgical. An unmodified workbook saves byte-identical; macros, tracked changes, pivot caches and custom XML survive untouched |
 | Reporting | `UnsupportedFeatureCollector` names anything in a document the editor cannot show or edit |
 
+### In another language
+
+Every word the editor shows — ribbon tabs, groups, buttons, tooltips and menus, the context menus, every dialog (Format Cells, Sort, Filter, Data Validation, Insert Function, Name Manager…) and its validation messages, the formula bar, the sheet tabs, the comments pane, the status bar, the command search and the backstage's built-in templates — comes from one `Strings` property of type `SpreadsheetStrings` (in `Shiny.Controls.Office`, shared by both hosts), English by default. So do the names the editor gives what it creates: new sheets (`DefaultSheetName`, "Sheet{0}"), tables ("Table{0}"), charts ("Chart {0}") and new workbooks ("Book{0}"). It extends `OfficeStrings`, so one object covers the shell chrome too. Set a new instance to switch language. Gallery names (cell styles, border presets, data bars, colour scales, palette colours) translate through `GalleryNames`, and function descriptions through `FunctionDescriptions`, both keyed by the English name. Function names, number-format codes and keyboard shortcuts are not translated.
+
+```csharp
+sheet.Strings = new SpreadsheetStrings { Home = "Accueil", Formulas = "Formules", DefaultSheetName = "Feuille{0}" };
+```
+
+The controller has the same `Strings` (its menus and dialogs read it); `SpreadsheetView` hands its own to the controller, the toolbar, the painter and the chrome.
+
 ## Mouse and touch are not the same gesture
 
 A mouse drag across the grid extends the selection and the wheel scrolls, which is what every desktop

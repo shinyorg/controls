@@ -308,6 +308,12 @@ public static class PageMarginPresets
         new("Moderate", "1\" top and bottom, 0.75\" sides", PageMargins.Moderate),
         new("Wide", "1\" top and bottom, 2\" sides", PageMargins.Wide)
     ];
+
+    /// <summary><see cref="All"/> named and described in <paramref name="strings"/>' words.</summary>
+    public static IReadOnlyList<PageMarginPreset> For(OfficeStrings? strings)
+        => strings is null
+            ? All
+            : All.Select(x => x with { Name = strings.MarginPresetNameFor(x), Description = strings.MarginPresetDescriptionFor(x) }).ToList();
 }
 
 

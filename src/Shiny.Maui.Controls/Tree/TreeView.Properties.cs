@@ -237,6 +237,76 @@ public partial class TreeView
         set => SetValue(RetryIconProperty, value);
     }
 
+    public static readonly BindableProperty ExpandTextProperty = BindableProperty.Create(
+        nameof(ExpandText), typeof(string), typeof(TreeView), "Expand",
+        propertyChanged: (b, _, _) => StyleGuard.WhenReady(b, typeof(TreeView), () =>
+            {
+                ((TreeView)b).RefreshChevrons();
+            }));
+
+    /// <summary>What a screen reader says for a collapsed node's chevron.</summary>
+    public string ExpandText
+    {
+        get => (string)GetValue(ExpandTextProperty);
+        set => SetValue(ExpandTextProperty, value);
+    }
+
+    public static readonly BindableProperty CollapseTextProperty = BindableProperty.Create(
+        nameof(CollapseText), typeof(string), typeof(TreeView), "Collapse",
+        propertyChanged: (b, _, _) => StyleGuard.WhenReady(b, typeof(TreeView), () =>
+            {
+                ((TreeView)b).RefreshChevrons();
+            }));
+
+    /// <summary>What a screen reader says for an expanded node's chevron.</summary>
+    public string CollapseText
+    {
+        get => (string)GetValue(CollapseTextProperty);
+        set => SetValue(CollapseTextProperty, value);
+    }
+
+    public static readonly BindableProperty RetryTextProperty = BindableProperty.Create(
+        nameof(RetryText), typeof(string), typeof(TreeView), "Tap to retry",
+        propertyChanged: (b, _, _) => StyleGuard.WhenReady(b, typeof(TreeView), () =>
+            {
+                ((TreeView)b).RefreshChevrons();
+            }));
+
+    /// <summary>Under a failed root load, and what a screen reader says for a failed node's retry glyph.</summary>
+    public string RetryText
+    {
+        get => (string)GetValue(RetryTextProperty);
+        set => SetValue(RetryTextProperty, value);
+    }
+
+    public static readonly BindableProperty LoadErrorTextProperty = BindableProperty.Create(
+        nameof(LoadErrorText), typeof(string), typeof(TreeView), "Failed to load: {0}",
+        propertyChanged: (b, _, _) => StyleGuard.WhenReady(b, typeof(TreeView), () =>
+            {
+                ((TreeView)b).RefreshRootError();
+            }));
+
+    /// <summary>The format of the message shown when the root load fails, given the error's message ("Failed to load: {0}").</summary>
+    public string LoadErrorText
+    {
+        get => (string)GetValue(LoadErrorTextProperty);
+        set => SetValue(LoadErrorTextProperty, value);
+    }
+
+    public static readonly BindableProperty SelectTextProperty = BindableProperty.Create(
+        nameof(SelectText), typeof(string), typeof(TreeView), "Select",
+        propertyChanged: (b, _, _) => StyleGuard.WhenReady(b, typeof(TreeView), () =>
+            {
+                ((TreeView)b).Rebuild();
+            }));
+
+    /// <summary>What a screen reader says for a node's selection check box.</summary>
+    public string SelectText
+    {
+        get => (string)GetValue(SelectTextProperty);
+        set => SetValue(SelectTextProperty, value);
+    }
+
     public static readonly BindableProperty ChevronColorProperty = BindableProperty.Create(
         nameof(ChevronColor), typeof(Color), typeof(TreeView), null,
         propertyChanged: (b, _, _) => StyleGuard.WhenReady(b, typeof(TreeView), () =>

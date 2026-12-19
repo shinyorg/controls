@@ -6,7 +6,7 @@
     {
         <span class="shiny-badge shiny-badge--@PositionClass @(IsDot ? "shiny-badge--dot" : "") @(IsPulsing ? "shiny-badge--pulse" : "") @(IsAnimated ? "shiny-badge--animated" : "")"
               style="@BadgeStyle"
-              aria-label="@(IsDot ? "Indicator" : DisplayText)">
+              aria-label="@(IsDot ? DotText : DisplayText)">
             @if (!IsDot)
             {
                 @DisplayText

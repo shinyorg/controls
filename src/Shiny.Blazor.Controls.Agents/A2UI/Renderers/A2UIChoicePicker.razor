@@ -24,8 +24,8 @@
     }
     @if (Context.Bool("filterable"))
     {
-        <input type="search" class="a2ui-input a2ui-choice-filter" placeholder="Filter"
-               aria-label="@("Filter " + (label ?? "options"))"
+        <input type="search" class="a2ui-input a2ui-choice-filter" placeholder="@Context.Strings.FilterText"
+               aria-label="@AgentStrings.Format(Context.Strings.FilterLabelFormat, label ?? Context.Strings.OptionsText)"
                value="@filter" @oninput="e => filter = e.Value?.ToString()" />
     }
     @if (chips)

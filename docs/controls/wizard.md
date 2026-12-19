@@ -113,6 +113,9 @@ What the wizard adds beyond switching views:
 
 Turn `ShowNavigationBar` off when each step carries its own buttons; `NavigationBar` (MAUI) /
 `<NavigationBar>` (Blazor) replaces the built-in bar while keeping the wizard's own navigation logic.
+The words are English unless set: `BackText` / `NextText` / `FinishText` / `CancelText`, the bar style's
+caption `StepCaptionText` ("Step {0} of {1} — {2}") and, on Blazor, `ProgressText` ("Progress", the
+screen-reader name of the chevron and dots styles).
 
 ### Automation ids (MAUI)
 

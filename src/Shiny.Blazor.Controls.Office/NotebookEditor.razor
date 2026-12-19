@@ -87,6 +87,12 @@
     [Parameter] public NotebookDocument? Notebook { get; set; }
 
     /// <summary>
+    /// The words the editor writes and reports — new page and section names, and the reasons a dropped
+    /// file was turned away. English by default; a new instance re-renders.
+    /// </summary>
+    [Parameter] public NotebookEditorStrings Strings { get; set; } = new();
+
+    /// <summary>
     /// Canvas colours. Left unset the surface follows the page's light/dark scheme; setting it pins
     /// the choice, including to <see cref="NotebookTheme.Light"/>.
     /// </summary>
@@ -183,6 +189,9 @@
             if (this.lastWidth > 0)
                 this.controller.Resize(this.lastWidth, this.lastHeight);
         }
+
+        if (!ReferenceEquals(this.controller.Strings, this.Strings))
+            this.controller.Strings = this.Strings;
 
         this.controller.IsReadOnly = this.ReadOnly;
         this.controller.Tool = this.Tool;
@@ -595,13 +604,13 @@
 
         if (base64 is null)
         {
-            await this.RaiseDropRejectedAsync(name, "The file is too large to embed.");
+            await this.RaiseDropRejectedAsync(name, this.Strings.FileTooLargeToEmbed);
             return;
         }
 
         if (ImageContentTypes.Resolve(name, contentType) is not { } resolved)
         {
-            await this.RaiseDropRejectedAsync(name, "Only images can be dropped onto a page.");
+            await this.RaiseDropRejectedAsync(name, this.Strings.OnlyImagesOnPage);
             return;
         }
 

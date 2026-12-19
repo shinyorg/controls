@@ -104,6 +104,20 @@ class CalendarSheetPicker : ContentView, IAgendaDatePicker
         }
     }
 
+    /// <summary>What a screen reader says for the previous-month arrow.</summary>
+    public string PreviousMonthText
+    {
+        get => SemanticProperties.GetDescription(prevButton);
+        set => SemanticProperties.SetDescription(prevButton, value);
+    }
+
+    /// <summary>What a screen reader says for the next-month arrow.</summary>
+    public string NextMonthText
+    {
+        get => SemanticProperties.GetDescription(nextButton);
+        set => SemanticProperties.SetDescription(nextButton, value);
+    }
+
     public CalendarSheetPicker()
     {
         IsClippedToBounds = true;
@@ -140,6 +154,8 @@ class CalendarSheetPicker : ContentView, IAgendaDatePicker
         }.Neutralize().WithFontSize(ShinyThemeKeys.Type.BodyLargeSize);
         nextButton.SetDynamicResource(Button.TextColorProperty, ShinyThemeKeys.Color.Primary);
         nextButton.Clicked += (_, _) => NavigateMonth(1);
+        SemanticProperties.SetDescription(prevButton, "Previous month");
+        SemanticProperties.SetDescription(nextButton, "Next month");
 
         headerGrid = new Grid
         {
@@ -318,7 +334,7 @@ class CalendarSheetPicker : ContentView, IAgendaDatePicker
     void Build()
     {
         var dm = displayMonth;
-        monthLabel.Text = new DateTime(dm.Year, dm.Month, 1).ToString("MMMM yyyy");
+        monthLabel.Text = new DateTime(dm.Year, dm.Month, 1).ToString("Y", System.Globalization.CultureInfo.CurrentCulture);
 
         BuildDayHeaders();
         BuildDayCells();
@@ -335,7 +351,7 @@ class CalendarSheetPicker : ContentView, IAgendaDatePicker
             var idx = (first + i) % 7;
             var header = new Label
             {
-                Text = names[idx].ToUpperInvariant()[..2],
+                Text = names[idx].ToUpper(System.Globalization.CultureInfo.CurrentCulture)[..Math.Min(2, names[idx].Length)],
                 HorizontalTextAlignment = TextAlignment.Center,
                 VerticalTextAlignment = TextAlignment.Center
             }.WithFontSize(ShinyThemeKeys.Type.LabelSmallSize);

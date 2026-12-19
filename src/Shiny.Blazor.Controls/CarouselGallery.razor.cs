@@ -1,3 +1,4 @@
+using System.Globalization;
 using Microsoft.AspNetCore.Components;
 using Microsoft.JSInterop;
 
@@ -23,15 +24,22 @@ public partial class CarouselGallery<TItem>
     [Parameter] public int SnapCount { get; set; } = 1;
     [Parameter] public bool ShowIndicators { get; set; } = true;
 
+    /// <summary>Each indicator dot's accessible name; <c>{0}</c> is the position.</summary>
+    [Parameter] public string GoToText { get; set; } = "Go to {0}";
+
     [Parameter(CaptureUnmatchedValues = true)]
     public IDictionary<string, object>? AdditionalAttributes { get; set; }
 
-    string ContainerStyle => $"--carousel-item-width:{ItemWidth}px;--carousel-item-height:{ItemHeight}px;" +
-                             $"--carousel-spacing:{ItemSpacing}px;--carousel-peek:{PeekAmount}px;" +
+    // Invariant: under a decimal-comma culture "12,5px" is not a CSS length and the browser drops it.
+    string ContainerStyle => string.Create(CultureInfo.InvariantCulture,
+                                 $"--carousel-item-width:{ItemWidth}px;--carousel-item-height:{ItemHeight}px;" +
+                                 $"--carousel-spacing:{ItemSpacing}px;--carousel-peek:{PeekAmount}px;") +
                              (SnapCount == 0 ? "--carousel-snap:none;" : "");
 
-    string GetItemStyle(double scale) =>
-        $"width:{ItemWidth}px;height:{ItemHeight}px;transform:scale({scale});transition:transform 0.3s ease;";
+    string GetItemStyle(double scale) => string.Create(CultureInfo.InvariantCulture,
+        $"width:{ItemWidth}px;height:{ItemHeight}px;transform:scale({scale});transition:transform 0.3s ease;");
+
+    string GoToLabel(int index) => string.Format(CultureInfo.CurrentCulture, GoToText, index + 1);
 
     async Task OnItemClicked(int index)
     {

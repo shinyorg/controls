@@ -58,7 +58,7 @@ public class OutletRenderer : IFloorPlanElementRenderer
             {
                 using var textPaint = new SKPaint { Color = symbolPaint.Color, IsAntialias = true };
                 using var font = new SKFont { Size = r * 1.25f };
-                canvas.DrawText("F", cx, cy + r * 0.45f, SKTextAlign.Center, font, textPaint);
+                canvas.DrawText(context.Strings.FloorOutletSymbol, cx, cy + r * 0.45f, SKTextAlign.Center, font, textPaint);
                 break;
             }
 

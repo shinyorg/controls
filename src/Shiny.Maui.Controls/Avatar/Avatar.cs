@@ -316,7 +316,17 @@ public partial class Avatar : ContentView, IView
             : !String.IsNullOrWhiteSpace(this.Name) ? this.Name! : this.DisplayInitials;
 
         if (this.Status != AvatarStatus.None && !this.isOverflowChip)
-            label = String.IsNullOrEmpty(label) ? this.Status.ToString() : $"{label}, {this.Status}";
+        {
+            var status = this.Status switch
+            {
+                AvatarStatus.Online => this.OnlineText,
+                AvatarStatus.Away => this.AwayText,
+                AvatarStatus.Busy => this.BusyText,
+                AvatarStatus.Offline => this.OfflineText,
+                _ => String.Empty
+            };
+            label = String.IsNullOrEmpty(label) ? status : $"{label}, {status}";
+        }
 
         SemanticProperties.SetDescription(this.root, String.IsNullOrEmpty(label) ? null : label);
     }

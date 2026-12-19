@@ -32,6 +32,21 @@ public enum OfficeRulerOrientation
 /// </remarks>
 public class OfficeRuler : GraphicsView, IDrawable
 {
+    /// <summary>The words this shows. English by default; the editor hosting it passes its own <c>Strings</c>.</summary>
+    public static readonly BindableProperty StringsProperty = BindableProperty.Create(
+        nameof(Strings),
+        typeof(OfficeStrings),
+        typeof(OfficeRuler),
+        defaultValueCreator: _ => new OfficeStrings(),
+        propertyChanged: (b, _, _) => ((OfficeRuler)b).Sync());
+
+    /// <inheritdoc cref="StringsProperty"/>
+    public OfficeStrings Strings
+    {
+        get => (OfficeStrings)this.GetValue(StringsProperty);
+        set => this.SetValue(StringsProperty, value);
+    }
+
     const double Thickness = 22;
 
     readonly OfficeRulerModel model = new();
@@ -269,6 +284,11 @@ public class OfficeRuler : GraphicsView, IDrawable
 
     void Sync()
     {
+        if (this.model is null)
+            return;
+
+        // What a screen reader calls it; Blazor's aria-label.
+        SemanticProperties.SetDescription(this, this.Orientation == OfficeRulerOrientation.Vertical ? this.Strings.VerticalRuler : this.Strings.Ruler);
         this.model.PageWidth = this.PageWidth;
         this.model.LeftMargin = this.LeftMargin;
         this.model.RightMargin = this.RightMargin;

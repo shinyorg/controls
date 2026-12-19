@@ -81,6 +81,27 @@ public partial class ChatEntryView
         set => SetValue(FontFamilyProperty, value);
     }
 
+    // ------- words -------
+
+    public static readonly BindableProperty StringsProperty = BindableProperty.Create(
+        nameof(Strings), typeof(ChatStrings), typeof(ChatEntryView), null,
+        defaultValueCreator: _ => new ChatStrings(),
+        propertyChanged: (b, _, _) => StyleGuard.WhenReady(b, typeof(ChatEntryView), () =>
+            {
+                ((ChatEntryView)b).ApplyStrings();
+            }));
+
+    /// <summary>
+    /// The composer's words - the edit banner, the Save label while editing and the formatting
+    /// buttons' names - English by default. A <see cref="ChatView"/> hands its own
+    /// <see cref="ChatView.Strings"/> to the composer it hosts.
+    /// </summary>
+    public ChatStrings Strings
+    {
+        get => (ChatStrings?)GetValue(StringsProperty) ?? new ChatStrings();
+        set => SetValue(StringsProperty, value);
+    }
+
     // ------- send button -------
 
     public static readonly BindableProperty SendButtonTextProperty = BindableProperty.Create(

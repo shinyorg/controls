@@ -241,4 +241,8 @@ public sealed class OfficeZoomModel
         (OfficeZoomPreset.TextWidth, "Text width"),
         (OfficeZoomPreset.WholePage, "Whole page")
     ];
+
+    /// <summary><see cref="Presets"/> labelled with <paramref name="strings"/>.</summary>
+    public static IReadOnlyList<(OfficeZoomPreset Preset, string Text)> PresetsFor(OfficeStrings? strings)
+        => Presets.Select(x => (x.Preset, (strings ?? OfficeStrings.Default).ZoomPresetTextFor(x.Preset))).ToList();
 }

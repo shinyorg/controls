@@ -80,15 +80,10 @@ public sealed class OfficeTemplate
     public object? Tag { get; init; }
 
     /// <summary>The blank document for an app.</summary>
-    public static OfficeTemplate Blank(OfficeApp app) => new("blank", BlankName(app)) { IsBlank = true };
-
-    static string BlankName(OfficeApp app) => app switch
-    {
-        OfficeApp.Excel => "Blank workbook",
-        OfficeApp.PowerPoint => "Blank presentation",
-        OfficeApp.OneNote => "Blank notebook",
-        _ => "Blank document"
-    };
+    /// <param name="app">The app.</param>
+    /// <param name="strings">The words to name it with; null is English.</param>
+    public static OfficeTemplate Blank(OfficeApp app, OfficeStrings? strings = null)
+        => new("blank", (strings ?? OfficeStrings.Default).BlankTemplateNameFor(app)) { IsBlank = true };
 }
 
 
@@ -156,30 +151,31 @@ public sealed class OfficeDocumentInfo
     public IReadOnlyList<OfficeDocumentProperty> Statistics { get; init; } = [];
 
     /// <summary>The properties the Info page lists, in order, with the empty ones left out.</summary>
-    public IReadOnlyList<OfficeDocumentProperty> Properties(CultureInfo? culture = null)
+    public IReadOnlyList<OfficeDocumentProperty> Properties(CultureInfo? culture = null, OfficeStrings? strings = null)
     {
         culture ??= CultureInfo.CurrentCulture;
+        strings ??= OfficeStrings.Default;
         var list = new List<OfficeDocumentProperty>();
 
         if (this.SizeBytes is { } size)
-            list.Add(new("Size", OfficeBackstageText.FormatSize(size, culture)));
+            list.Add(new(strings.PropertySize, OfficeBackstageText.FormatSize(size, culture, strings)));
 
         list.AddRange(this.Statistics);
 
         if (!string.IsNullOrWhiteSpace(this.Title))
-            list.Add(new("Title", this.Title));
+            list.Add(new(strings.PropertyTitle, this.Title));
 
         if (this.Created is { } created)
-            list.Add(new("Created", created.ToLocalTime().ToString("g", culture)));
+            list.Add(new(strings.PropertyCreated, created.ToLocalTime().ToString("g", culture)));
 
         if (this.Modified is { } modified)
-            list.Add(new("Last modified", modified.ToLocalTime().ToString("g", culture)));
+            list.Add(new(strings.PropertyLastModified, modified.ToLocalTime().ToString("g", culture)));
 
         if (!string.IsNullOrWhiteSpace(this.Author))
-            list.Add(new("Author", this.Author));
+            list.Add(new(strings.PropertyAuthor, this.Author));
 
         if (!string.IsNullOrWhiteSpace(this.Location))
-            list.Add(new("Location", this.Location));
+            list.Add(new(strings.PropertyLocation, this.Location));
 
         return list;
     }
@@ -191,63 +187,54 @@ public static class OfficeBackstageText
 {
     /// <summary>The rail, top to bottom, the way Office orders it.</summary>
     /// <param name="includeHistory">History is optional — only a host that keeps versions has one.</param>
-    public static IReadOnlyList<OfficeBackstageEntry> Entries(bool includeHistory = false)
+    /// <param name="strings">The words to label it with; null is English.</param>
+    public static IReadOnlyList<OfficeBackstageEntry> Entries(bool includeHistory = false, OfficeStrings? strings = null)
     {
+        var s = strings ?? OfficeStrings.Default;
         var list = new List<OfficeBackstageEntry>
         {
-            new(OfficeBackstagePage.Home, "Home", OfficeShellIcon.Home),
-            new(OfficeBackstagePage.New, "New", OfficeShellIcon.NewDocument),
-            new(OfficeBackstagePage.Open, "Open", OfficeShellIcon.Open),
-            new(OfficeBackstagePage.Info, "Info", OfficeShellIcon.Info),
-            new(OfficeBackstagePage.Save, "Save", OfficeShellIcon.Save, IsCommand: true),
-            new(OfficeBackstagePage.SaveAs, "Save As", OfficeShellIcon.SaveAs),
-            new(OfficeBackstagePage.Print, "Print", OfficeShellIcon.Print),
-            new(OfficeBackstagePage.Export, "Export", OfficeShellIcon.Export)
+            new(OfficeBackstagePage.Home, s.Home, OfficeShellIcon.Home),
+            new(OfficeBackstagePage.New, s.New, OfficeShellIcon.NewDocument),
+            new(OfficeBackstagePage.Open, s.Open, OfficeShellIcon.Open),
+            new(OfficeBackstagePage.Info, s.Info, OfficeShellIcon.Info),
+            new(OfficeBackstagePage.Save, s.Save, OfficeShellIcon.Save, IsCommand: true),
+            new(OfficeBackstagePage.SaveAs, s.SaveAs, OfficeShellIcon.SaveAs),
+            new(OfficeBackstagePage.Print, s.Print, OfficeShellIcon.Print),
+            new(OfficeBackstagePage.Export, s.Export, OfficeShellIcon.Export)
         };
 
         if (includeHistory)
-            list.Add(new(OfficeBackstagePage.History, "History", OfficeShellIcon.History));
+            list.Add(new(OfficeBackstagePage.History, s.History, OfficeShellIcon.History));
 
-        list.Add(new(OfficeBackstagePage.Options, "Options", OfficeShellIcon.Options, StartsFooter: true));
+        list.Add(new(OfficeBackstagePage.Options, s.Options, OfficeShellIcon.Options, StartsFooter: true));
         return list;
     }
 
 
     /// <summary>"Good morning", "Good afternoon" or "Good evening" for the hour.</summary>
-    public static string Greeting(DateTime now) => now.Hour switch
-    {
-        < 5 => "Good evening",
-        < 12 => "Good morning",
-        < 18 => "Good afternoon",
-        _ => "Good evening"
-    };
+    public static string Greeting(DateTime now, OfficeStrings? strings = null) => (strings ?? OfficeStrings.Default).GreetingFor(now);
 
 
     /// <summary>The Home page headline — "Good writing starts here." for Word, and its twin for each app.</summary>
-    public static string Headline(OfficeApp app) => app switch
-    {
-        OfficeApp.Excel => "Good analysis starts here.",
-        OfficeApp.PowerPoint => "Good storytelling starts here.",
-        OfficeApp.OneNote => "Good note-taking starts here.",
-        _ => "Good writing starts here."
-    };
+    public static string Headline(OfficeApp app, OfficeStrings? strings = null) => (strings ?? OfficeStrings.Default).HeadlineFor(app);
 
 
     /// <summary>"12 KB", "1.4 MB" — binary units, one decimal above a megabyte, the way Explorer shows them.</summary>
-    public static string FormatSize(long bytes, CultureInfo? culture = null)
+    public static string FormatSize(long bytes, CultureInfo? culture = null, OfficeStrings? strings = null)
     {
         culture ??= CultureInfo.CurrentCulture;
+        var s = strings ?? OfficeStrings.Default;
 
         if (bytes < 1024)
-            return bytes.ToString("N0", culture) + " bytes";
+            return string.Format(culture, s.SizeBytes, bytes.ToString("N0", culture));
 
         if (bytes < 1024 * 1024)
-            return Math.Ceiling(bytes / 1024d).ToString("N0", culture) + " KB";
+            return string.Format(culture, s.SizeKilobytes, Math.Ceiling(bytes / 1024d).ToString("N0", culture));
 
         if (bytes < 1024L * 1024 * 1024)
-            return (bytes / (1024d * 1024)).ToString("0.#", culture) + " MB";
+            return string.Format(culture, s.SizeMegabytes, (bytes / (1024d * 1024)).ToString("0.#", culture));
 
-        return (bytes / (1024d * 1024 * 1024)).ToString("0.##", culture) + " GB";
+        return string.Format(culture, s.SizeGigabytes, (bytes / (1024d * 1024 * 1024)).ToString("0.##", culture));
     }
 
 
@@ -255,22 +242,23 @@ public static class OfficeBackstageText
     /// When a recent file was opened, relative to <paramref name="now"/>: "Just now", "12m ago",
     /// "Yesterday", or the date.
     /// </summary>
-    public static string Relative(DateTimeOffset when, DateTimeOffset now, CultureInfo? culture = null)
+    public static string Relative(DateTimeOffset when, DateTimeOffset now, CultureInfo? culture = null, OfficeStrings? strings = null)
     {
         culture ??= CultureInfo.CurrentCulture;
+        var s = strings ?? OfficeStrings.Default;
         var elapsed = now - when;
 
         if (elapsed < TimeSpan.FromMinutes(1))
-            return "Just now";
+            return s.JustNow;
 
         if (elapsed < TimeSpan.FromHours(1))
-            return $"{(int)elapsed.TotalMinutes}m ago";
+            return string.Format(culture, s.MinutesAgo, (int)elapsed.TotalMinutes);
 
         if (when.LocalDateTime.Date == now.LocalDateTime.Date)
-            return $"{(int)elapsed.TotalHours}h ago";
+            return string.Format(culture, s.HoursAgo, (int)elapsed.TotalHours);
 
         if (when.LocalDateTime.Date == now.LocalDateTime.Date.AddDays(-1))
-            return "Yesterday";
+            return s.Yesterday;
 
         return when.LocalDateTime.ToString("d", culture);
     }
@@ -289,7 +277,7 @@ public static class OfficeBackstageText
     /// The templates to show: the blank one first (the app's own when the host did not supply one),
     /// then the host's.
     /// </summary>
-    public static IReadOnlyList<OfficeTemplate> WithBlank(OfficeApp app, IEnumerable<OfficeTemplate>? templates)
+    public static IReadOnlyList<OfficeTemplate> WithBlank(OfficeApp app, IEnumerable<OfficeTemplate>? templates, OfficeStrings? strings = null)
     {
         var list = templates?.ToList() ?? [];
         var blank = list.FirstOrDefault(x => x.IsBlank);
@@ -297,7 +285,7 @@ public static class OfficeBackstageText
         if (blank is not null)
             list.Remove(blank);
 
-        list.Insert(0, blank ?? OfficeTemplate.Blank(app));
+        list.Insert(0, blank ?? OfficeTemplate.Blank(app, strings));
         return list;
     }
 }

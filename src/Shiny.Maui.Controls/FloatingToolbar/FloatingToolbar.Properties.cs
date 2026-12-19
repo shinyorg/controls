@@ -179,6 +179,18 @@ public partial class FloatingToolbar
     }
 
 
+    /// <summary>The overflow button's tooltip and screen-reader name.</summary>
+    public static readonly BindableProperty MoreActionsTextProperty = BindableProperty.Create(
+        nameof(MoreActionsText), typeof(string), typeof(FloatingToolbar), "More actions", propertyChanged: Rebuild);
+
+    /// <inheritdoc cref="MoreActionsTextProperty" />
+    public string MoreActionsText
+    {
+        get => (string)this.GetValue(MoreActionsTextProperty);
+        set => this.SetValue(MoreActionsTextProperty, value);
+    }
+
+
     /// <summary>
     /// Cap on items drawn on the bar. Zero works it out from the room the screen actually has along
     /// the orientation. The cap <b>counts the overflow button</b>.

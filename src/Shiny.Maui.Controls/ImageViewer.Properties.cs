@@ -448,6 +448,23 @@ public partial class ImageViewer
     }
 
 
+    /// <summary>What a screen reader says for the built-in close button.</summary>
+    public static readonly BindableProperty CloseTextProperty = BindableProperty.Create(
+        nameof(CloseText),
+        typeof(string),
+        typeof(ImageViewer),
+        "Close",
+        propertyChanged: (b, _, _) => StyleGuard.WhenReady(b, typeof(ImageViewer), () =>
+            ((ImageViewer)b).ApplyCloseButtonTemplate()));
+
+    /// <inheritdoc cref="CloseTextProperty" />
+    public string CloseText
+    {
+        get => (string)this.GetValue(CloseTextProperty);
+        set => this.SetValue(CloseTextProperty, value);
+    }
+
+
     /// <summary>
     /// Artwork for the built-in close button, in place of <see cref="CloseButtonText"/>. Ignored
     /// once <see cref="CloseButtonTemplate"/> is set.

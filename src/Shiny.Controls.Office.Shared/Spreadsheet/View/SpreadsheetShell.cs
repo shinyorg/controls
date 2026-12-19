@@ -20,31 +20,30 @@ public sealed record SpreadsheetNoteEntry(string Sheet, CellRef Cell, string Tex
 public static class SpreadsheetShell
 {
     /// <summary>"Ready", "Enter" or "Edit".</summary>
-    public static string ModeText(SheetEditMode mode) => mode switch
-    {
-        SheetEditMode.Enter => "Enter",
-        SheetEditMode.Edit => "Edit",
-        _ => "Ready"
-    };
+    public static string ModeText(SheetEditMode mode, SpreadsheetStrings? strings = null)
+        => (strings ?? DefaultStrings).ModeText(mode);
+
+    static readonly SpreadsheetStrings DefaultStrings = new();
 
 
     /// <summary>
     /// Excel's selection summary — "Average: 4  Count: 3  Sum: 12" — or null for a selection that has
     /// nothing to summarise (a single cell, or fewer than two cells holding anything).
     /// </summary>
-    public static string? Aggregates(SelectionStatistics statistics, CultureInfo? culture = null)
+    public static string? Aggregates(SelectionStatistics statistics, CultureInfo? culture = null, OfficeStrings? strings = null)
     {
         ArgumentNullException.ThrowIfNull(statistics);
         culture ??= CultureInfo.CurrentCulture;
+        strings ??= DefaultStrings;
 
         if (!statistics.IsMeaningful)
             return null;
 
         var count = statistics.Count.ToString("N0", culture);
         if (statistics.NumericalCount == 0 || statistics.Average is not { } average)
-            return $"Count: {count}";
+            return string.Format(culture, strings.CountAggregate, count);
 
-        return $"Average: {OfficeStatusText.Number(average, culture)}  Count: {count}  Sum: {OfficeStatusText.Number(statistics.Sum, culture)}";
+        return string.Format(culture, strings.Aggregates, OfficeStatusText.Number(average, culture), count, OfficeStatusText.Number(statistics.Sum, culture));
     }
 
 
@@ -123,10 +122,11 @@ public static class SpreadsheetShell
 
 
     /// <summary>The backstage's Info page: name, where it lives, and the workbook's statistics.</summary>
-    public static OfficeDocumentInfo DocumentInfo(Workbook workbook, string? name, CultureInfo? culture = null)
+    public static OfficeDocumentInfo DocumentInfo(Workbook workbook, string? name, CultureInfo? culture = null, SpreadsheetStrings? strings = null)
     {
         ArgumentNullException.ThrowIfNull(workbook);
         culture ??= CultureInfo.CurrentCulture;
+        strings ??= DefaultStrings;
 
         var cells = 0;
         var formulas = 0;
@@ -148,10 +148,10 @@ public static class SpreadsheetShell
             Location = workbook.Path,
             Statistics =
             [
-                new("Sheets", workbook.Sheets.Count.ToString("N0", culture)),
-                new("Cells with data", cells.ToString("N0", culture)),
-                new("Formulas", formulas.ToString("N0", culture)),
-                new("Notes", notes.ToString("N0", culture))
+                new(strings.Sheets, workbook.Sheets.Count.ToString("N0", culture)),
+                new(strings.CellsWithData, cells.ToString("N0", culture)),
+                new(strings.FormulasCount, formulas.ToString("N0", culture)),
+                new(strings.Notes, notes.ToString("N0", culture))
             ]
         };
     }
@@ -230,13 +230,48 @@ public static class SpreadsheetTemplates
     /// <summary>Every template, blank first.</summary>
     public static IReadOnlyList<OfficeTemplate> All { get; } = [BlankWorkbook, Budget, Invoice, Schedule];
 
+    /// <summary>
+    /// <paramref name="templates"/> with the built-in ones' names, descriptions and categories in
+    /// <paramref name="strings"/>' words. A host's own templates pass through unchanged.
+    /// </summary>
+    public static IReadOnlyList<OfficeTemplate> Localize(IEnumerable<OfficeTemplate> templates, SpreadsheetStrings strings)
+    {
+        ArgumentNullException.ThrowIfNull(templates);
+        ArgumentNullException.ThrowIfNull(strings);
+        return templates.Select(x => Localize(x, strings)).ToList();
+    }
+
+    static OfficeTemplate Localize(OfficeTemplate template, SpreadsheetStrings strings)
+    {
+        (string Name, string? Description, string? Category)? words = template.Id switch
+        {
+            "blank" when template.IsBlank => (strings.BlankWorkbook, template.Description, template.Category),
+            "budget" => (strings.TemplateBudget, strings.TemplateBudgetDescription, strings.TemplateCategoryPersonal),
+            "invoice" => (strings.TemplateInvoice, strings.TemplateInvoiceDescription, strings.TemplateCategoryBusiness),
+            "schedule" => (strings.TemplateSchedule, strings.TemplateScheduleDescription, strings.TemplateCategoryPlanning),
+            _ => null
+        };
+
+        return words is not { } w
+            ? template
+            : new OfficeTemplate(template.Id, w.Name)
+            {
+                Description = w.Description,
+                Category = w.Category,
+                Thumbnail = template.Thumbnail,
+                IsBlank = template.IsBlank,
+                Open = template.Open,
+                Tag = template.Tag
+            };
+    }
+
 
     /// <summary>
     /// Builds the workbook a template stands for. Unknown ids — a host's own templates — get a blank
     /// workbook; open those through <see cref="OfficeTemplate.Open"/> instead.
     /// </summary>
     /// <remarks>The undo history is cleared: a new workbook starts with nothing to undo.</remarks>
-    public static Workbook Create(OfficeTemplate template)
+    public static Workbook Create(OfficeTemplate template, SpreadsheetStrings? strings = null)
     {
         ArgumentNullException.ThrowIfNull(template);
 
@@ -259,7 +294,7 @@ public static class SpreadsheetTemplates
                 break;
 
             default:
-                return Workbook.Create();
+                return Workbook.Create(OfficeStrings.Fill((strings ?? new SpreadsheetStrings()).DefaultSheetName, 1));
         }
 
         workbook.Undo.Clear();

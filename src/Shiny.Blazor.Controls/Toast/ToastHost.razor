@@ -54,7 +54,7 @@
                 if (topDuration > 0)
                 {
                     <div class="shiny-toast-progress shiny-toast-progress-top"
-                         style="animation-duration: @(topDuration)ms;">
+                         style="animation-duration: @(topDuration.ToString(System.Globalization.CultureInfo.InvariantCulture))ms;">
                     </div>
                 }
             }
@@ -71,11 +71,11 @@
                 {
                     var onePass = ToastService.GetOnePassDuration(entry.Config);
                     var loops = entry.Config.MarqueeLoops;
-                    var iterationCount = loops > 0 ? loops.ToString() : "infinite";
+                    var iterationCount = loops > 0 ? loops.ToString(System.Globalization.CultureInfo.InvariantCulture) : "infinite";
 
                     <span class="shiny-toast-text shiny-toast-text-marquee">
                         <span class="shiny-toast-marquee-inner"
-                              style="animation-duration: @(onePass)s; animation-iteration-count: @iterationCount;">
+                              style="animation-duration: @(onePass.ToString(System.Globalization.CultureInfo.InvariantCulture))s; animation-iteration-count: @iterationCount;">
                             @entry.Config.Text
                         </span>
                     </span>
@@ -108,7 +108,7 @@
                 if (progressDuration > 0)
                 {
                     <div class="shiny-toast-progress"
-                         style="animation-duration: @(progressDuration)ms;">
+                         style="animation-duration: @(progressDuration.ToString(System.Globalization.CultureInfo.InvariantCulture))ms;">
                     </div>
                 }
             }

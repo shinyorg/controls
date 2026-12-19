@@ -75,6 +75,7 @@ The popup goes in the page overlay. Any `ContentPage` works, with no `ShinyConte
 
 - **Value types:** `DateRange` (`Days`, `Contains`, `EachDay`, `ToDateTimeRange()` midnight-to-midnight), `TimeRange` (`CrossesMidnight`, `Duration`, `On(date)`) and `DateTimeRange`.
 - **Formatting:** `RangeFormatter.Format(range, culture?, format?, separator?)` gives "Mar 3 – 9, 2026"; `RangeFormatter.FormatDuration(span)` gives "1 hr 30 min".
+- **Other languages:** set `RangePickerStrings.Default = new() { Today = "Aujourd'hui", LastDaysFormat = "{0} derniers jours", ... }` at startup — preset names, duration units, the day count and the calendar's spoken day states. Per control: `PreviousMonthText` / `NextMonthText` / `PresetsText` (calendar + date pickers), Blazor `DateTimeRangePicker.TimeLabelFormat`.
 - **Selection and constraints:** `DateRangeSelector` (the tap state machine) and `DateRangeConstraints.Validate(range)`, which returns a `DateRangeError`.
 - **Times and calendars:** `TimeRangeConstraints.EndSlotsFor(start)` / `EndFor(start, keepDuration)`, `CalendarMath.MonthCells/FirstDayOfWeek`, and `DateRangePresets`.
 

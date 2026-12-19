@@ -96,6 +96,12 @@ public partial class ScratchCard
     /// <summary>The cover cleared - by <see cref="AutoReveal"/> at the threshold, or revealed from code.</summary>
     [Parameter] public EventCallback OnRevealed { get; set; }
 
+    /// <summary>What a screen reader says the cover is for.</summary>
+    [Parameter] public string ScratchHintText { get; set; } = "Scratch to reveal";
+
+    /// <summary>The words on the default silver foil. Ignored by a <see cref="Cover"/>.</summary>
+    [Parameter] public string CoverText { get; set; } = "Scratch here";
+
     [Parameter] public string? Class { get; set; }
 
     [Parameter] public string? Style { get; set; }

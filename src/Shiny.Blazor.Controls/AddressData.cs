@@ -34,6 +34,23 @@ public class NominatimAddressSearchProvider : IAddressSearchProvider
         this.httpClient = httpClient;
     }
 
+    /// <summary>
+    /// The language the results' names come back in, as an Accept-Language value (e.g. "fr" or "de-CH, de;q=0.8").
+    /// Null (the default) asks for the current UI culture, falling back to English.
+    /// </summary>
+    public string? Language { get; set; }
+
+    internal static string ResolveLanguage(string? language)
+    {
+        if (!string.IsNullOrWhiteSpace(language))
+            return language;
+
+        var name = System.Globalization.CultureInfo.CurrentUICulture.Name;
+        return string.IsNullOrEmpty(name) || name.StartsWith("en", StringComparison.OrdinalIgnoreCase)
+            ? "en"
+            : $"{name}, en;q=0.5";
+    }
+
     public async Task<IList<Address>> SearchAsync(string query, string? countryCodes, CancellationToken ct)
     {
         var encoded = Uri.EscapeDataString(query);
@@ -44,7 +61,7 @@ public class NominatimAddressSearchProvider : IAddressSearchProvider
 
         using var request = new HttpRequestMessage(HttpMethod.Get, url);
         request.Headers.Add("User-Agent", "Shiny.Blazor.Controls/1.0");
-        request.Headers.Add("Accept-Language", "en");
+        request.Headers.TryAddWithoutValidation("Accept-Language", ResolveLanguage(this.Language));
 
         var response = await httpClient.SendAsync(request, ct);
         response.EnsureSuccessStatusCode();

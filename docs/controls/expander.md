@@ -25,7 +25,8 @@ yours; leave one alone and it follows the active theme. The indicator is a glyph
 (`IndicatorMode="Rotate"`, the default) or swaps between `CollapsedIcon` and `ExpandedIcon`
 (`"Swap"`), sits at either end (`IndicatorPosition`), or is replaced outright by a view of your own.
 `Header` / `HeaderTemplate` take over the whole header when the built-in `HeaderText` + `HeaderDetail`
-pair is not enough.
+pair is not enough. On MAUI the header's screen-reader hint is `ExpandedHintText` / `CollapsedHintText`
+("Expanded. Activate to collapse." / "Collapsed. Activate to expand."), for an app in another language.
 
 **State.** `IsExpanded` is two-way. `Expanding` and `Collapsing` are cancelable — set `Cancel` to keep a
 section shut until a form validates — and `Expanded`, `Collapsed` and `ExpandedChanged` report what

@@ -26,6 +26,8 @@ public partial class SignaturePad
     [Parameter] public string SignatureBackgroundColor { get; set; } = "#FFFFFF";
     [Parameter] public double StrokeWidth { get; set; } = 3;
 
+    /// <summary>The heading over the signing surface.</summary>
+    [Parameter] public string TitleText { get; set; } = "Draw your signature below";
     [Parameter] public string SignButtonText { get; set; } = "Sign";
     [Parameter] public string CancelButtonText { get; set; } = "Cancel";
     // Mirrored in SignaturePad.razor.css; only a caller-chosen value inlines. See StyleDefaults.

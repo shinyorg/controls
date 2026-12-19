@@ -81,6 +81,9 @@ public partial class ChipGroup<TItem>
     /// <summary>Whether each chip carries a remove affordance. Off by default.</summary>
     [Parameter] public bool AllowRemove { get; set; }
 
+    /// <summary>What a screen reader says for a chip's remove button; <c>{0}</c> is the chip's text.</summary>
+    [Parameter] public string RemoveText { get; set; } = "Remove {0}";
+
     /// <summary>
     /// Keeps the chips crisp and their selection visible but blocks changing it. Unlike
     /// <see cref="Disabled"/>, which also dims the group.

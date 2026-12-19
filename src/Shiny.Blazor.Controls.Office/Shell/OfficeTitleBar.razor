@@ -16,36 +16,36 @@
         @if (this.ShowAutoSave)
         {
             <span class="office-titlebar__autosave">
-                <span class="office-titlebar__autosave-label">AutoSave</span>
+                <span class="office-titlebar__autosave-label">@this.Strings.AutoSave</span>
                 <button type="button"
                         role="switch"
                         class="@(this.EffectiveAutoSave ? "office-titlebar__switch is-on" : "office-titlebar__switch")"
                         aria-checked="@(this.EffectiveAutoSave ? "true" : "false")"
-                        aria-label="AutoSave"
-                        title="@(this.EffectiveAutoSave ? "AutoSave is on" : "AutoSave is off")"
+                        aria-label="@this.Strings.AutoSave"
+                        title="@(this.EffectiveAutoSave ? this.Strings.AutoSaveOn : this.Strings.AutoSaveOff)"
                         @onclick="this.ToggleAutoSaveAsync">
                     <span class="office-titlebar__knob"></span>
-                    <span class="office-titlebar__switch-text">@(this.EffectiveAutoSave ? "On" : "Off")</span>
+                    <span class="office-titlebar__switch-text">@(this.EffectiveAutoSave ? this.Strings.On : this.Strings.Off)</span>
                 </button>
             </span>
         }
 
-        <div class="office-titlebar__qat" role="toolbar" aria-label="Quick Access Toolbar">
+        <div class="office-titlebar__qat" role="toolbar" aria-label="@this.Strings.QuickAccessToolbar">
             @if (this.ShowSave)
             {
-                <button type="button" class="office-titlebar__btn" title="Save (Ctrl+S)" aria-label="Save" @onclick="this.SaveRequested">
+                <button type="button" class="office-titlebar__btn" title="@($"{this.Strings.Save} (Ctrl+S)")" aria-label="@this.Strings.Save" @onclick="this.SaveRequested">
                     <OfficeShellGlyph Icon="OfficeShellIcon.Save" />
                 </button>
             }
             @if (this.ShowUndo)
             {
-                <button type="button" class="office-titlebar__btn" title="Undo (Ctrl+Z)" aria-label="Undo" disabled="@(!this.CanUndo)" @onclick="this.UndoRequested">
+                <button type="button" class="office-titlebar__btn" title="@($"{this.Strings.Undo} (Ctrl+Z)")" aria-label="@this.Strings.Undo" disabled="@(!this.CanUndo)" @onclick="this.UndoRequested">
                     <OfficeShellGlyph Icon="OfficeShellIcon.Undo" />
                 </button>
             }
             @if (this.ShowRedo)
             {
-                <button type="button" class="office-titlebar__btn" title="Redo (Ctrl+Y)" aria-label="Redo" disabled="@(!this.CanRedo)" @onclick="this.RedoRequested">
+                <button type="button" class="office-titlebar__btn" title="@($"{this.Strings.Redo} (Ctrl+Y)")" aria-label="@this.Strings.Redo" disabled="@(!this.CanRedo)" @onclick="this.RedoRequested">
                     <OfficeShellGlyph Icon="OfficeShellIcon.Redo" />
                 </button>
             }
@@ -68,6 +68,7 @@
                         aria-haspopup="true"
                         aria-expanded="@(this.docMenuOpen ? "true" : "false")"
                         title="@this.DocumentName"
+                        aria-label="@this.Strings.DocumentNameAndLocation"
                         @onclick="this.ToggleDocMenu">
                     <span class="office-titlebar__name-text">@this.EffectiveName</span>
                     <OfficeShellGlyph Icon="OfficeShellIcon.ChevronDown" Size="12" />
@@ -81,15 +82,15 @@
                 @if (this.docMenuOpen)
                 {
                     <div class="office-titlebar__backdrop" @onclick="this.CloseDocMenu"></div>
-                    <div class="office-titlebar__docmenu" role="dialog" aria-label="Document">
-                        <label class="office-titlebar__field-label" for="@this.renameId">File name</label>
+                    <div class="office-titlebar__docmenu" role="dialog" aria-label="@this.Strings.DocumentNameAndLocation">
+                        <label class="office-titlebar__field-label" for="@this.renameId">@this.Strings.FileName</label>
                         <input id="@this.renameId"
                                class="office-titlebar__rename"
                                value="@this.renameText"
                                @oninput="e => this.renameText = e.Value?.ToString() ?? string.Empty"
                                @onkeydown="this.OnRenameKeyAsync" />
                         <div class="office-titlebar__docmenu-actions">
-                            <button type="button" class="office-titlebar__primary" @onclick="this.CommitRenameAsync">Rename</button>
+                            <button type="button" class="office-titlebar__primary" @onclick="this.CommitRenameAsync">@this.Strings.Rename</button>
                         </div>
 
                         @if (!string.IsNullOrWhiteSpace(this.DocumentLocation))
@@ -102,7 +103,7 @@
 
                         @if (this.LocationRequested.HasDelegate)
                         {
-                            <button type="button" class="office-titlebar__link" @onclick="this.OnLocationAsync">Open file location</button>
+                            <button type="button" class="office-titlebar__link" @onclick="this.OnLocationAsync">@this.Strings.OpenFileLocation</button>
                         }
                     </div>
                 }
@@ -113,7 +114,7 @@
     <div class="@this.SearchCss">
         @if (this.IsCompact && !this.searchExpanded)
         {
-            <button type="button" class="office-titlebar__btn" title="Search" aria-label="Search" @onclick="this.ExpandSearchAsync">
+            <button type="button" class="office-titlebar__btn" title="@this.Strings.Search" aria-label="@this.Strings.Search" @onclick="this.ExpandSearchAsync">
                 <OfficeShellGlyph Icon="OfficeShellIcon.Search" />
             </button>
         }
@@ -125,8 +126,8 @@
                        type="search"
                        role="combobox"
                        aria-expanded="@(this.ShowResults ? "true" : "false")"
-                       aria-label="Search for tools, help, and more"
-                       placeholder="@this.SearchPlaceholder"
+                       aria-label="@this.Strings.SearchLabel"
+                       placeholder="@(this.SearchPlaceholder ?? this.Strings.SearchPlaceholder)"
                        value="@this.query"
                        @oninput="this.OnQueryInput"
                        @onkeydown="this.OnSearchKeyAsync"
@@ -139,7 +140,7 @@
                 <div class="office-titlebar__results" role="listbox">
                     @if (this.results.Count == 0)
                     {
-                        <div class="office-titlebar__empty">No commands match. Press Enter to search the @this.Info.DocumentNoun.</div>
+                        <div class="office-titlebar__empty">@OfficeStrings.Fill(this.Strings.NoCommandsMatch, this.Strings.DocumentNounFor(this.Info.App))</div>
                     }
                     @for (var i = 0; i < this.results.Count; i++)
                     {
@@ -172,13 +173,13 @@
     <div class="office-titlebar__end">
         @if (this.ShowHelp)
         {
-            <button type="button" class="office-titlebar__btn" title="Help" aria-label="Help" @onclick="this.HelpRequested">
+            <button type="button" class="office-titlebar__btn" title="@this.Strings.Help" aria-label="@this.Strings.Help" @onclick="this.HelpRequested">
                 <OfficeShellGlyph Icon="OfficeShellIcon.Help" />
             </button>
         }
         @if (this.ShowAvatar)
         {
-            <button type="button" class="office-titlebar__avatar" title="@(this.EffectiveUserName ?? "Account")" aria-label="Account" @onclick="this.AccountRequested">
+            <button type="button" class="office-titlebar__avatar" title="@(this.EffectiveUserName ?? this.Strings.Account)" aria-label="@this.Strings.Account" @onclick="this.AccountRequested">
                 @this.EffectiveInitials
             </button>
         }

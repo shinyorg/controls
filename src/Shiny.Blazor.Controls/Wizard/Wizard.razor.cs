@@ -104,6 +104,15 @@ public partial class Wizard
 
     [Parameter] public string CancelText { get; set; } = "Cancel";
 
+    /// <summary>
+    /// The format of the bar progress style's caption, given the step's number, the number of steps and
+    /// the step's title ("Step {0} of {1} — {2}").
+    /// </summary>
+    [Parameter] public string StepCaptionText { get; set; } = "Step {0} of {1} — {2}";
+
+    /// <summary>The screen-reader name of the chevron and dots progress styles.</summary>
+    [Parameter] public string ProgressText { get; set; } = "Progress";
+
     /// <summary>How step content animates in. Defaults to <see cref="StateTransition.Slide"/>.</summary>
     [Parameter] public StateTransition Transition { get; set; } = StateTransition.Slide;
 
@@ -510,7 +519,7 @@ public partial class Wizard
 
     string Caption => this.current == null
         ? string.Empty
-        : $"Step {this.StepNumber} of {this.StepCount} — {this.current.DisplayTitle}";
+        : string.Format(System.Globalization.CultureInfo.CurrentCulture, this.StepCaptionText, this.StepNumber, this.StepCount, this.current.DisplayTitle);
 
     double ProgressPercent => Math.Round(this.ProgressFraction * 100, 2);
 

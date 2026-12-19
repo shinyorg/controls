@@ -37,7 +37,13 @@ sealed class LinuxGlobalHotKeyService : IGlobalHotKeyService, IDisposable
 
     public bool IsSupported => this.backend != null;
 
+    /// <summary>What the GlobalShortcuts portal shows for a hotkey registered without a description.</summary>
+    internal const string DefaultDescription = "Open the quick entry popup";
+
     public IDisposable? Register(string accelerator, Action pressed)
+        => this.Register(accelerator, pressed, DefaultDescription);
+
+    public IDisposable? Register(string accelerator, Action pressed, string description)
     {
         if (this.backend == null)
             return null;
@@ -51,7 +57,7 @@ sealed class LinuxGlobalHotKeyService : IGlobalHotKeyService, IDisposable
 
         // Marshal onto the UI thread here so every backend — including the X11 one, which watches
         // its own connection on a background thread — honours the interface contract.
-        return this.backend.Register(parsed, () => QuickEntryPlatform.BeginInvokeOnMainThread(pressed));
+        return this.backend.Register(parsed, () => QuickEntryPlatform.BeginInvokeOnMainThread(pressed), description);
     }
 
     public void Dispose() => (this.backend as IDisposable)?.Dispose();
@@ -60,5 +66,5 @@ sealed class LinuxGlobalHotKeyService : IGlobalHotKeyService, IDisposable
 /// <summary>One way of claiming a system-wide key on Linux.</summary>
 interface ILinuxHotKeyBackend
 {
-    IDisposable? Register(TrayAccelerator accelerator, Action pressed);
+    IDisposable? Register(TrayAccelerator accelerator, Action pressed, string description);
 }

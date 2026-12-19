@@ -23,8 +23,8 @@
 
         <input type="search"
                class="find-input"
-               placeholder="Find"
-               aria-label="Find"
+               placeholder="@this.Strings.Find"
+               aria-label="@this.Strings.Find"
                autocomplete="off"
                spellcheck="false"
                disabled="@Disabled"
@@ -38,19 +38,22 @@
     <span class="find-count" aria-live="polite">@Status</span>
 
     <OfficeToolbarButton Icon="OfficeIcon.Previous"
-                         Hint="Previous match (Shift+Enter)"
+                         Hint="@($"{this.Strings.PreviousMatch} (Shift+Enter)")"
                          ShowTooltip="ShowTooltips"
                          Disabled="@(!HasMatches)"
                          Clicked="() => Step(forward: false)" />
 
     <OfficeToolbarButton Icon="OfficeIcon.Next"
-                         Hint="Next match (Enter)"
+                         Hint="@($"{this.Strings.NextMatch} (Enter)")"
                          ShowTooltip="ShowTooltips"
                          Disabled="@(!HasMatches)"
                          Clicked="() => Step(forward: true)" />
 </div>
 
 @code {
+    /// <summary>The words this shows. English by default; the editor hosting it passes its own <c>Strings</c>.</summary>
+    [Parameter] public OfficeStrings Strings { get; set; } = new();
+
     IFindController? attached;
 
     /// <summary>

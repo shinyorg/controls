@@ -22,40 +22,43 @@ public static class SheetNames
     /// <summary>Reserved by Excel for the change-tracking sheet, whatever the casing.</summary>
     const string Reserved = "History";
 
+    static readonly SpreadsheetStrings DefaultStrings = new();
+
     /// <summary>
     /// Checks a name against Excel's rules, ignoring uniqueness — which needs the workbook and is
     /// checked separately by <see cref="IsAvailable"/>.
     /// </summary>
-    public static bool IsValid(string? name, out string? error)
+    public static bool IsValid(string? name, out string? error, SpreadsheetStrings? strings = null)
     {
+        strings ??= DefaultStrings;
         if (string.IsNullOrWhiteSpace(name))
         {
-            error = "A sheet needs a name.";
+            error = strings.SheetNameRequired;
             return false;
         }
 
         if (name.Length > MaxLength)
         {
-            error = $"A sheet name cannot be longer than {MaxLength} characters.";
+            error = OfficeStrings.Fill(strings.SheetNameTooLong, MaxLength);
             return false;
         }
 
         if (name.IndexOfAny(InvalidCharacters) >= 0)
         {
-            error = $"A sheet name cannot contain {string.Join(' ', InvalidCharacters)}";
+            error = OfficeStrings.Fill(strings.SheetNameInvalidCharacters, string.Join(' ', InvalidCharacters));
             return false;
         }
 
         // A leading or trailing apostrophe collides with the quoting a formula uses to wrap the name.
         if (name[0] == '\'' || name[^1] == '\'')
         {
-            error = "A sheet name cannot start or end with an apostrophe.";
+            error = strings.SheetNameApostrophe;
             return false;
         }
 
         if (string.Equals(name, Reserved, StringComparison.OrdinalIgnoreCase))
         {
-            error = $"'{Reserved}' is reserved by Excel.";
+            error = OfficeStrings.Fill(strings.SheetNameReserved, Reserved);
             return false;
         }
 
@@ -67,9 +70,9 @@ public static class SheetNames
     /// True when <paramref name="name"/> is both legal and unused. <paramref name="except"/> is the
     /// name being replaced, so renaming a sheet to a different casing of itself is not a clash.
     /// </summary>
-    public static bool IsAvailable(string? name, IEnumerable<string> existing, string? except, out string? error)
+    public static bool IsAvailable(string? name, IEnumerable<string> existing, string? except, out string? error, SpreadsheetStrings? strings = null)
     {
-        if (!IsValid(name, out error))
+        if (!IsValid(name, out error, strings))
             return false;
 
         foreach (var taken in existing)
@@ -79,7 +82,7 @@ public static class SheetNames
 
             if (string.Equals(taken, name, StringComparison.OrdinalIgnoreCase))
             {
-                error = $"There is already a sheet called '{taken}'.";
+                error = OfficeStrings.Fill((strings ?? DefaultStrings).SheetNameTaken, taken);
                 return false;
             }
         }
@@ -92,13 +95,13 @@ public static class SheetNames
     /// The next free <c>SheetN</c>, counting past whatever is already there rather than from the sheet
     /// count — deleting Sheet2 out of three sheets must not offer Sheet3 again.
     /// </summary>
-    public static string NextDefault(IEnumerable<string> existing)
+    public static string NextDefault(IEnumerable<string> existing, SpreadsheetStrings? strings = null)
     {
         var taken = new HashSet<string>(existing, StringComparer.OrdinalIgnoreCase);
 
         for (var n = taken.Count + 1; ; n++)
         {
-            var candidate = $"Sheet{n}";
+            var candidate = OfficeStrings.Fill((strings ?? DefaultStrings).DefaultSheetName, n);
             if (taken.Add(candidate))
                 return candidate;
         }

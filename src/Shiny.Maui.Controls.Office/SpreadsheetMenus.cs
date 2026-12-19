@@ -41,40 +41,42 @@ static class SpreadsheetMenus
     /// host driving the controller from its own chrome, and because <see cref="Formats"/> and
     /// <see cref="Functions"/> are the single definition of what those lists contain.
     /// </remarks>
-    public static async Task<NumberFormatPreset?> PickNumberFormatAsync(Page? page)
+    public static async Task<NumberFormatPreset?> PickNumberFormatAsync(Page? page, SpreadsheetStrings? strings = null)
     {
         if (page is null)
             return null;
 
-        var names = Formats.Select(NumberFormats.DisplayName).ToArray();
-        var picked = await page.DisplayActionSheet("Number format", "Cancel", null, names);
+        var s = strings ?? new SpreadsheetStrings();
+        var names = Formats.Select(s.NumberFormatName).ToArray();
+        var picked = await page.DisplayActionSheet(s.NumberFormat, s.Cancel, null, names);
 
-        if (string.IsNullOrEmpty(picked) || picked == "Cancel")
+        if (string.IsNullOrEmpty(picked) || picked == s.Cancel)
             return null;
 
         foreach (var preset in Formats)
         {
-            if (NumberFormats.DisplayName(preset) == picked)
+            if (s.NumberFormatName(preset) == picked)
                 return preset;
         }
 
         return null;
     }
 
-    public static async Task<AutoFunction?> PickAutoFunctionAsync(Page? page)
+    public static async Task<AutoFunction?> PickAutoFunctionAsync(Page? page, SpreadsheetStrings? strings = null)
     {
         if (page is null)
             return null;
 
-        var names = Functions.Select(AutoFunctions.DisplayName).ToArray();
-        var picked = await page.DisplayActionSheet("Auto function", "Cancel", null, names);
+        var s = strings ?? new SpreadsheetStrings();
+        var names = Functions.Select(s.AutoFunctionName).ToArray();
+        var picked = await page.DisplayActionSheet(s.AutoFunctionTitle, s.Cancel, null, names);
 
-        if (string.IsNullOrEmpty(picked) || picked == "Cancel")
+        if (string.IsNullOrEmpty(picked) || picked == s.Cancel)
             return null;
 
         foreach (var function in Functions)
         {
-            if (AutoFunctions.DisplayName(function) == picked)
+            if (s.AutoFunctionName(function) == picked)
                 return function;
         }
 

@@ -25,6 +25,8 @@ A button that adds photos from the gallery and/or camera, compresses/re-encodes 
 | AllowPhotoEdit | bool | false | Show an Edit button that opens the ImageEditor |
 | PermissionDeniedText | string | "Permission denied…" | Shown when camera/gallery access is denied |
 | GalleryActionText / CameraActionText / CancelActionText | string | "Choose from Gallery" / "Take Photo" / "Cancel" | Labels of the gallery/camera menu shown when both sources are allowed (bindable on MAUI) |
+| NoPhotosText / RemoveText / PreviousText / NextText / EditText / SaveText / EditorCancelText | string | "No photos yet" / "Remove photo" / "Previous photo" / "Next photo" / "Edit" / "Save" / "Cancel" | The empty state, the remove and viewer buttons' screen-reader names, and the edit/editor buttons |
+| PositionText | string | "{0} / {1}" | The viewer's position label (photo number, count) |
 | NoImagesTemplate | DataTemplate? | null | Shown when there are no photos yet |
 | ShowAsCarouselInView | bool | true | Inline carousel (true) vs compact preview + pinch/zoom overlay (false) |
 | MaxPhotos | int | 1 | Maximum photos (added one at a time) |

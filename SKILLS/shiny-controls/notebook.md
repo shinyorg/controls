@@ -60,6 +60,14 @@ On a phone the page list takes about half the width from the canvas, so default 
 <NotebookEditorView Notebook="notebook" @bind-ShowPageList="showPageList" />
 ```
 
+### Strings (localization)
+
+`Strings` (`NotebookEditorStrings`, from `Shiny.Controls.Office`, derives from `OfficeStrings`) on `NotebookEditorView` / `NotebookEditor`, both hosts: every ribbon title, tooltip, pen width, status hint, the page-list date format (`PageDateFormat`, `"d MMM"`) and the names of new pages/sections (`UntitledPage`, `NewSectionTitle`, `FirstSectionTitle`). English defaults; assign a new instance to re-render. `NotebookDocument.Create(strings)` seeds a new notebook in the same words; the controller exposes `Strings`, `StatusText` and `RuleName(rule)`.
+
+```csharp
+view.Strings = new NotebookEditorStrings { Draw = "Dessin", UntitledPage = "Page sans titre" };
+```
+
 ## The model
 
 ```

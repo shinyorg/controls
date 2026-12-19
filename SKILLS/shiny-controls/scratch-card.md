@@ -48,4 +48,4 @@ Both layers are live views. The cover can be anything (an `Image`, a gradient `G
 
 ## Properties (both hosts)
 
-`StrokeWidth` (44, about a fingertip; `ScratchCard.DefaultStrokeWidth`), `ThresholdPercent` (60, 0–100), `AutoReveal` (true), `IsScratchEnabled` (true), `RevealDuration` (300 ms; zero snaps), `IsRevealed`, `ScratchedPercent` (read-only).
+`StrokeWidth` (44, about a fingertip; `ScratchCard.DefaultStrokeWidth`), `ThresholdPercent` (60, 0–100), `AutoReveal` (true), `IsScratchEnabled` (true), `RevealDuration` (300 ms; zero snaps), `IsRevealed`, `ScratchedPercent` (read-only), `CoverText` ("Scratch here", on the default foil), `ScratchHintText` ("Scratch to reveal", the screen-reader hint).

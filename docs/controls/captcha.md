@@ -49,7 +49,7 @@ defaults, and `BadgePosition` places an invisible provider's badge.
 
 The local challenge takes `LocalCaptchaOptions` — `Mode` (`Text` draws distorted characters, `Math`
 asks a small sum), `Length`, `CharacterSet` (look-alikes `0 O 1 I L` already removed), `CaseSensitive`,
-`Width`/`Height`, `ExpirySeconds`, `MaxAttempts`, and all of the wording for localisation. **Math mode
+`Width`/`Height`, `ExpirySeconds`, `MaxAttempts`, and all of the wording for localisation (`Prompt`, `TextPromptText`, `MathPromptText`, `IncorrectText`, `RefreshText`, `PlaceholderText`, and the screen-reader `ImageText` and `QuestionText = "What is {0}?"`). `Captcha.ErrorText` is what shows under a hosted widget that fails without saying why. **Math mode
 renders real text**, so a screen reader can read it — drawn characters cannot be. And be plain about
 what it is: the challenge is generated *and checked* in the browser, so it is a bot speed bump rather
 than a security boundary. For a public form worth attacking, register a hosted provider and verify the

@@ -78,7 +78,7 @@ sealed class GanttTaskPaneRow : Grid
 
         var label = new Label
         {
-            Text = column.GetText(row.Task, this.owner.EffectiveCulture),
+            Text = column.GetText(row.Task, this.owner.EffectiveCulture, this.owner.Strings),
             VerticalOptions = LayoutOptions.Center,
             LineBreakMode = LineBreakMode.TailTruncation,
             HorizontalTextAlignment = column.HorizontalAlignment,

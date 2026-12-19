@@ -148,16 +148,17 @@ export function wrapSelection(textareaEl, before, after, placeholder) {
 }
 
 // Prompt for a URL (and optional text) and insert a markdown link. Returns the new full text.
-export function insertLink(textareaEl) {
+// The prompts' words come from .NET (ChatStrings) so they follow the page's language.
+export function insertLink(textareaEl, urlPrompt, textPrompt) {
     if (!textareaEl) return '';
     const value = textareaEl.value ?? '';
     const start = textareaEl.selectionStart ?? value.length;
     const end = textareaEl.selectionEnd ?? value.length;
     const selected = value.substring(start, end);
 
-    const url = window.prompt('Link URL', 'https://');
+    const url = window.prompt(urlPrompt || 'Link URL', 'https://');
     if (!url) return value;
-    const text = selected || window.prompt('Link text', '') || url;
+    const text = selected || window.prompt(textPrompt || 'Link text', '') || url;
 
     const link = '[' + text + '](' + url + ')';
     const next = value.substring(0, start) + link + value.substring(end);

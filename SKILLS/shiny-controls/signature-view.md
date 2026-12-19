@@ -81,6 +81,7 @@ Inside a bordered container, drop the surface's own outline so the edges do not 
 | ShowSignatureLine | bool | bool | false | "✕ ____" baseline, on screen only |
 | ShowClearButton | bool | bool | true | Shown once something is drawn |
 | ClearButtonText | string | string | "Clear" | |
+| AriaLabel | string | string | "Signature" | Screen-reader name of the surface |
 | IsReadOnly | bool | bool | false | Shows ink, takes no strokes, hides Clear |
 | ShowBorder | bool | bool | true | Turn off inside a container that draws an edge |
 | BorderColor | Color? | string | theme outline-variant | |

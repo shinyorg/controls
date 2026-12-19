@@ -26,6 +26,12 @@ namespace Shiny.Maui.Controls.Office;
 public class MauiOfficeDocumentStore(string? folder = null, TimeProvider? time = null)
     : FileSystemOfficeDocumentStore(folder ?? DefaultFolder, time)
 {
+    /// <summary>
+    /// The words the file picker's title is written in ("Open a document"). English by default; set it
+    /// to show the picker in another language.
+    /// </summary>
+    public OfficeStrings Strings { get; set; } = new();
+
     /// <summary><c>Documents</c> under the app's data directory.</summary>
     public static string DefaultFolder => Path.Combine(FileSystem.AppDataDirectory, "Documents");
 
@@ -37,7 +43,7 @@ public class MauiOfficeDocumentStore(string? folder = null, TimeProvider? time =
         {
             file = await FilePicker.Default.PickAsync(new PickOptions
             {
-                PickerTitle = $"Open a {OfficeAppInfo.For(app).DocumentNoun}",
+                PickerTitle = OfficeStrings.Fill(this.Strings.OpenPickerTitle, this.Strings.DocumentNounFor(app)),
                 FileTypes = PickerFileTypes.Or(() => FileTypesFor(app))
             });
         }

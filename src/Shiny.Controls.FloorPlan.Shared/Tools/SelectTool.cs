@@ -16,7 +16,8 @@ public class SelectTool : IFloorPlanTool
     SKPoint rubberBandStart;
     SKPoint rubberBandEnd;
 
-    public string Name => "Select";
+    /// <summary>The tool's name, for hosts that show the active tool. English by default.</summary>
+    public string Name { get; set; } = "Select";
 
     public void OnActivated(FloorPlanToolContext context)
     {

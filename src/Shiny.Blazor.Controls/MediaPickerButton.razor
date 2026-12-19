@@ -12,7 +12,7 @@
         }
         else
         {
-            <div class="shiny-mediapicker-empty">No photos yet</div>
+            <div class="shiny-mediapicker-empty">@NoPhotosText</div>
         }
     }
     else if (ShowAsCarouselInView)
@@ -26,7 +26,7 @@
                     <img src="@item.DataUri" alt="" />
                     @if (item.CanRemove)
                     {
-                        <button type="button" class="shiny-mediapicker-remove"
+                        <button type="button" class="shiny-mediapicker-remove" aria-label="@RemoveText" title="@RemoveText"
                                 @onclick="() => RemoveAt(index)" @onclick:stopPropagation="true">&#10005;</button>
                     }
                 </div>
@@ -82,16 +82,16 @@
         @if (items.Count > 1)
         {
             <div class="shiny-mediapicker-nav">
-                <button type="button" @onclick="() => Page(-1)">&#8249;</button>
-                <span>@(currentIndex + 1) / @items.Count</span>
-                <button type="button" @onclick="() => Page(1)">&#8250;</button>
+                <button type="button" aria-label="@PreviousText" title="@PreviousText" @onclick="() => Page(-1)">&#8249;</button>
+                <span>@string.Format(System.Globalization.CultureInfo.CurrentCulture, PositionText, currentIndex + 1, items.Count)</span>
+                <button type="button" aria-label="@NextText" title="@NextText" @onclick="() => Page(1)">&#8250;</button>
             </div>
         }
     </HeaderTemplate>
     <FooterTemplate>
         @if (AllowPhotoEdit && CurrentCanEdit)
         {
-            <button type="button" class="shiny-mediapicker-editbtn" @onclick="StartEdit">&#9998; Edit</button>
+            <button type="button" class="shiny-mediapicker-editbtn" @onclick="StartEdit">&#9998; @EditText</button>
         }
     </FooterTemplate>
 </ImageViewer>
@@ -105,8 +105,8 @@
                      AllowTextAnnotation="true" AllowLine="true" AllowArrow="true"
                      AllowRectangle="true" AllowEllipse="true" AllowCircle="true" />
         <div class="shiny-mediapicker-editor-actions">
-            <button type="button" class="shiny-mediapicker-editor-save" @onclick="SaveEditAsync">&#10003; Save</button>
-            <button type="button" class="shiny-mediapicker-editor-cancel" @onclick="() => editing = false">&#10005; Cancel</button>
+            <button type="button" class="shiny-mediapicker-editor-save" @onclick="SaveEditAsync">&#10003; @SaveText</button>
+            <button type="button" class="shiny-mediapicker-editor-cancel" @onclick="() => editing = false">&#10005; @EditorCancelText</button>
         </div>
     </div>
 }

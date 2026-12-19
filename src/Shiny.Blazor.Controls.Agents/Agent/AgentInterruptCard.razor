@@ -6,15 +6,15 @@
     interrupt has one, in a single ResumeAsync call.
 *@
 
-<div class="agent-interrupt" role="group" aria-label="The agent is waiting for you">
+<div class="agent-interrupt" role="group" aria-label="@Strings.InterruptGroupText">
     @foreach (var request in Context.Requests)
     {
         var r = request;
         <div class="@(r.Answer is null ? "agent-interrupt-item" : "agent-interrupt-item is-answered")">
-            <div class="agent-interrupt-message">@r.Message</div>
+            <div class="agent-interrupt-message">@(r.Interrupt.Message ?? r.Interrupt.Reason ?? Strings.InterruptMessageText)</div>
             @if (r.Answer is { } answer)
             {
-                <div class="agent-interrupt-answer">@(answer.Status == ResumeStatus.Cancelled ? "Rejected" : "Answered")</div>
+                <div class="agent-interrupt-answer">@(answer.Status == ResumeStatus.Cancelled ? Strings.RejectedText : Strings.AnsweredText)</div>
             }
             else
             {
@@ -25,8 +25,8 @@
                                    SelectedItems="Picked(r)" SelectedItemsChanged="items => picked[r] = items" />
                         <div class="agent-prompt-actions">
                             <button type="button" class="agent-btn agent-btn--primary" disabled="@(Picked(r).Count == 0)"
-                                    @onclick="() => Answer(r, () => r.Choose(Picked(r).Select(c => c.Id)))">Submit</button>
-                            <button type="button" class="agent-btn agent-btn--quiet" @onclick="() => Answer(r, r.Reject)">Skip</button>
+                                    @onclick="() => Answer(r, () => r.Choose(Picked(r).Select(c => c.Id)))">@Strings.SubmitText</button>
+                            <button type="button" class="agent-btn agent-btn--quiet" @onclick="() => Answer(r, r.Reject)">@Strings.SkipText</button>
                         </div>
                         break;
 
@@ -41,20 +41,20 @@
                         break;
 
                     case AgentInterruptKind.Text:
-                        <input type="text" class="agent-input" aria-label="@r.Message"
+                        <input type="text" class="agent-input" aria-label="@(r.Interrupt.Message ?? r.Interrupt.Reason ?? Strings.InterruptMessageText)"
                                value="@Text(r)" @oninput="e => texts[r] = e.Value?.ToString() ?? string.Empty"
                                @onkeydown="e => OnTextKey(e, r)" />
                         <div class="agent-prompt-actions">
                             <button type="button" class="agent-btn agent-btn--primary" disabled="@string.IsNullOrWhiteSpace(Text(r))"
-                                    @onclick="() => Answer(r, () => r.Reply(Text(r)))">Send</button>
-                            <button type="button" class="agent-btn agent-btn--quiet" @onclick="() => Answer(r, r.Reject)">Skip</button>
+                                    @onclick="() => Answer(r, () => r.Reply(Text(r)))">@Strings.SendText</button>
+                            <button type="button" class="agent-btn agent-btn--quiet" @onclick="() => Answer(r, r.Reject)">@Strings.SkipText</button>
                         </div>
                         break;
 
                     default:
                         <div class="agent-prompt-actions">
-                            <button type="button" class="agent-btn agent-btn--primary" @onclick="() => Answer(r, r.Approve)">Approve</button>
-                            <button type="button" class="agent-btn" @onclick="() => Answer(r, r.Reject)">Reject</button>
+                            <button type="button" class="agent-btn agent-btn--primary" @onclick="() => Answer(r, r.Approve)">@Strings.ApproveText</button>
+                            <button type="button" class="agent-btn" @onclick="() => Answer(r, r.Reject)">@Strings.RejectText</button>
                         </div>
                         break;
                 }
@@ -69,6 +69,9 @@
 
     /// <summary>The pending interrupts.</summary>
     [Parameter, EditorRequired] public AgentInterruptContext Context { get; set; } = default!;
+
+    /// <summary>The card's words, English by default (AgentView passes its own <see cref="AgentView.Strings"/>).</summary>
+    [Parameter] public AgentStrings Strings { get; set; } = new();
 
     IReadOnlyList<AgentInterruptChoice> Picked(AgentInterruptRequest r) => picked.GetValueOrDefault(r) ?? [];
 

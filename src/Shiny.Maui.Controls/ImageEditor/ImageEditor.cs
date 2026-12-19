@@ -660,6 +660,25 @@ public partial class ImageEditor : ContentView
         set => SetValue(SaveCommandProperty, value);
     }
 
+    public static readonly BindableProperty StringsProperty = BindableProperty.Create(
+        nameof(Strings), typeof(ImageEditorStrings), typeof(ImageEditor), null,
+        defaultValueCreator: _ => new ImageEditorStrings(),
+        propertyChanged: (b, _, _) => StyleGuard.WhenReady(b, typeof(ImageEditor), () =>
+            {
+                ((ImageEditor)b).BuildDefaultToolbar();
+            }));
+
+    /// <summary>
+    /// The rest of the editor's words - ribbon tabs, groups and tools, quick-access commands, the crop
+    /// hint, the zoom readout and the text placeholder. English by default; set a new
+    /// <see cref="ImageEditorStrings"/> for an app in another language.
+    /// </summary>
+    public ImageEditorStrings Strings
+    {
+        get => (ImageEditorStrings)GetValue(StringsProperty);
+        set => SetValue(StringsProperty, value ?? new ImageEditorStrings());
+    }
+
     public static readonly BindableProperty SaveTextProperty = BindableProperty.Create(
         nameof(SaveText), typeof(string), typeof(ImageEditor), "Save",
         propertyChanged: (b, _, _) => StyleGuard.WhenReady(b, typeof(ImageEditor), () =>
@@ -936,7 +955,7 @@ public partial class ImageEditor : ContentView
 
         grid.Add(new Label
         {
-            Text = "Drag the edges to crop",
+            Text = Strings.CropHintText,
             TextColor = ChromeForeground,
             FontSize = 13,
             HorizontalTextAlignment = TextAlignment.Center,
@@ -1149,7 +1168,7 @@ public partial class ImageEditor : ContentView
         TintOnAccent(shapeFillIcon, ThemedIconView.IconColorProperty, filled);
         icon.Color = shapeFillIcon.IconColor;
         shapeFillIcon.Invalidate();
-        SemanticProperties.SetDescription(shapeFillToggle, filled ? "Fill on" : "Fill off");
+        SemanticProperties.SetDescription(shapeFillToggle, filled ? Strings.FillOnText : Strings.FillOffText);
     }
 
     FontPickerButton CreateFontPickerButton()
@@ -1158,6 +1177,8 @@ public partial class ImageEditor : ContentView
         {
             AvailableFonts = AvailableFonts,
             SelectedFont = TextFontFamily,
+            Placeholder = Strings.FontText,
+            DoneText = Strings.DoneText,
             CornerRadius = 12,
             HeightRequest = 36,
             VerticalOptions = LayoutOptions.Center
@@ -1172,6 +1193,8 @@ public partial class ImageEditor : ContentView
         {
             AvailableFontSizes = AvailableFontSizes,
             SelectedFontSize = TextFontSize,
+            PointsText = Strings.PointsText,
+            DoneText = Strings.DoneText,
             CornerRadius = 12,
             HeightRequest = 36,
             VerticalOptions = LayoutOptions.Center
@@ -1186,7 +1209,8 @@ public partial class ImageEditor : ContentView
             zoomReadout.Text = FormatZoom(zoomScale);
     }
 
-    static string FormatZoom(float scale) => $"{Math.Round(scale * 100)}%";
+    string FormatZoom(float scale)
+        => string.Format(System.Globalization.CultureInfo.CurrentCulture, Strings.ZoomPercentText, Math.Round(scale * 100));
 
     Color ChromeForeground => Color.FromRgba(255, 255, 255, 0.88f);
 

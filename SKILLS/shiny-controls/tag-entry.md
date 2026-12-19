@@ -31,7 +31,7 @@ void OnTagAdding(object sender, TagAddingEventArgs e) => e.Cancel = e.Tag.Length
 unlimited), `AllowDuplicates` (false), `CaseSensitiveDuplicates` (false), `TrimWhitespace` (true),
 `BackspaceRemovesTag` (true), `CommitOnUnfocus` (true), `IsReadOnly`, `AutoFocus`.
 
-**Text** — `Placeholder`, `PlaceholderColor?`, `TextColor?`, `FontSize`.
+**Text** — `Placeholder`, `PlaceholderColor?`, `TextColor?`, `FontSize`, `RemoveTagText` ("Remove {0}", the remove button's screen-reader name).
 
 **Chrome** — `CornerRadius`, `BorderColor?`, `BorderThickness`, `DisabledOpacity` (0.38).
 

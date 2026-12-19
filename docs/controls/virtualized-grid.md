@@ -38,6 +38,7 @@ A full-featured grouped grid with sticky section headers, virtualization, orient
 | `CellPadding` | `Thickness` | `0` | Padding inside each cell |
 | `ShowLoadMoreButton` | `bool` | `false` | Show a load-more button at the end of the data |
 | `LoadMoreButtonTemplate` | `DataTemplate` | `null` | Custom load-more button template; defaults to a centered "Load More" button |
+| `LoadMoreText` | `string` | `"Load More"` | The default button's text (Blazor also has `LoadingText`, "Loading...", shown while more load) |
 | `IsLoadingMore` | `bool` | `false` | Loading state (OneWayToSource) |
 | `ItemVisibleCommand` | `ICommand` | `null` | Fires when an item becomes visible |
 | `ItemHiddenCommand` | `ICommand` | `null` | Fires when an item scrolls out of view |

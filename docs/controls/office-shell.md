@@ -292,6 +292,25 @@ from the end rather than being sliced mid-word, and a single over-long segment e
 On Android the back button closes what is open before it leaves the page: a ribbon dropdown, an
 `OfficeDialog` (as Cancel), the backstage, then focus mode. `UseShinyControls()` registers the hook.
 
+## Another language
+
+Every word the shell shows — the title bar, backstage, status bar, ribbon actions, zoom dialog, ruler,
+navigation pane, style gallery captions, find bar, insert / highlight / watermark / margins pickers, shape
+names and file format names — comes from an `OfficeStrings` (English by default). Each part has a `Strings`
+property; the editors pass their own (`DocumentEditorStrings`, `SpreadsheetStrings`, …, all subclasses of
+`OfficeStrings`) to every part they host, so setting the editor's `Strings` is enough. Values with `{0}` are
+format strings filled under the current culture. Setting a new `Strings` re-renders (MAUI rebuilds the text).
+The static helpers take one too: `OfficeStatusText.Page(1, 3, strings: s)`, `OfficeBackstageText.Relative(…, strings: s)`,
+`ShapeNames.For(s)`, `OfficeZoomModel.PresetsFor(s)`, `OfficeStyleDescriptors.WordFor(s)`, and the lookups on the
+class itself (`s.ViewModeTextFor(mode)`, `s.DefaultDocumentNameFor(app)`, `s.FileFormatNameFor(format)`).
+`SearchPlaceholder`, `FitToWindowText`, `OkText`, `CancelText` and the gallery's `Text` still override when set.
+`BrowserOfficeDocumentStore.LocationText` / `MauiOfficeDocumentStore.Strings` cover the store's own words.
+
+```csharp
+var s = new DocumentEditorStrings { File = "Fichier", Save = "Enregistrer", PageOfPages = "Page {0} sur {1}" };
+editor.Strings = s;   // Blazor: <DocumentEditorView Strings="s" />
+```
+
 ## Focus mode
 
 `IsFocusMode` hides the title bar, ribbon, rulers, panes and status bar; a floating **Exit Focus**

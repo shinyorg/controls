@@ -155,6 +155,7 @@ Nothing is popped for you — call `Navigation.PopAsync()` when you are done. Or
 
 `BarHeight` (56), `BarPadding` (4,0), `HasShadow` (true), `HasSeparator` (false), `ItemSpacing` (2),
 `IconSize` (22), `MaxVisibleItems` (3), `OverflowIcon` (unset draws the three-dot glyph),
+`BackText` ("Back") / `MoreText` ("More options") — screen-reader names of the bare chevron and the overflow button,
 `MenuTemplate`, `AnimationDuration` (180), `BarIconColor`, `RespectSafeArea` (true),
 `StatusBarStyle` (`Auto`), `StatusBarColor`, `TitleFontSize`/`TitleFontFamily`/`TitleFontAttributes`.
 Everything unset follows the active theme's tokens.

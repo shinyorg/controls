@@ -25,6 +25,21 @@ namespace Shiny.Maui.Controls.Office;
 /// </remarks>
 public sealed class OfficeFindBar : ContentView
 {
+    /// <summary>The words this shows. English by default; the editor hosting it passes its own <c>Strings</c>.</summary>
+    public static readonly BindableProperty StringsProperty = BindableProperty.Create(
+        nameof(Strings),
+        typeof(OfficeStrings),
+        typeof(OfficeFindBar),
+        defaultValueCreator: _ => new OfficeStrings(),
+        propertyChanged: (b, _, _) => ((OfficeFindBar)b).ApplyStrings());
+
+    /// <inheritdoc cref="StringsProperty"/>
+    public OfficeStrings Strings
+    {
+        get => (OfficeStrings)this.GetValue(StringsProperty);
+        set => this.SetValue(StringsProperty, value);
+    }
+
     const double BoxWidth = 150;
 
     readonly Entry entry;
@@ -52,7 +67,6 @@ public sealed class OfficeFindBar : ContentView
 
         this.entry = new Entry
         {
-            Placeholder = "Find",
             FontSize = 13,
             ReturnType = ReturnType.Search,
             ClearButtonVisibility = ClearButtonVisibility.WhileEditing,
@@ -104,8 +118,8 @@ public sealed class OfficeFindBar : ContentView
 
         this.count.SetDynamicResource(Label.TextColorProperty, ShinyThemeKeys.Color.OnSurfaceVariant);
 
-        this.previous = new OfficeToolbarButton(OfficeIcon.Previous, "Previous match (Shift+Enter)") { AutomationId = "OfficeFindPrevious" };
-        this.next = new OfficeToolbarButton(OfficeIcon.Next, "Next match (Enter)") { AutomationId = "OfficeFindNext" };
+        this.previous = new OfficeToolbarButton(OfficeIcon.Previous, string.Empty) { AutomationId = "OfficeFindPrevious" };
+        this.next = new OfficeToolbarButton(OfficeIcon.Next, string.Empty) { AutomationId = "OfficeFindNext" };
 
         this.previous.Clicked += (_, _) => this.Step(forward: false);
         this.next.Clicked += (_, _) => this.Step(forward: true);
@@ -118,6 +132,21 @@ public sealed class OfficeFindBar : ContentView
         };
 
         this.SetDynamicResource(IconColorProperty, ShinyThemeKeys.Color.OnSurfaceVariant);
+        this.ApplyStrings();
+    }
+
+
+    /// <summary>Puts the words from <see cref="Strings"/> on the box and the arrows.</summary>
+    void ApplyStrings()
+    {
+        if (this.next is null)
+            return;
+
+        var s = this.Strings;
+        this.entry.Placeholder = s.Find;
+        SemanticProperties.SetDescription(this.entry, s.Find);
+        this.previous.SetHint($"{s.PreviousMatch} (Shift+Enter)");
+        this.next.SetHint($"{s.NextMatch} (Enter)");
         this.Refresh();
     }
 
@@ -231,10 +260,10 @@ public sealed class OfficeFindBar : ContentView
         SemanticProperties.SetDescription(
             this.count,
             !live || !controller!.IsSearching
-                ? "No search"
+                ? this.Strings.NoSearch
                 : controller.Count == 0
-                    ? "No matches"
-                    : $"Match {controller.ActiveIndex + 1} of {controller.Count}");
+                    ? this.Strings.NoMatches
+                    : OfficeStrings.Fill(this.Strings.MatchOf, controller.ActiveIndex + 1, controller.Count));
 
         if (controller is not null && this.entry.Text != controller.Query)
         {

@@ -89,7 +89,6 @@ class ChipView : ContentView, ITapTarget
 
         var remove = new TapGestureRecognizer { Command = new Command(this.OnRemoveTapped) };
         this.removeHost.GestureRecognizers.Add(remove);
-        SemanticProperties.SetDescription(this.removeHost, "Remove");
 
         this.row = new HorizontalStackLayout
         {
@@ -232,9 +231,19 @@ class ChipView : ContentView, ITapTarget
     public void Bind(object? item, string text)
     {
         this.Item = item;
+        this.Text = text;
         this.label.Text = text;
         SemanticProperties.SetDescription(this, text);
     }
+
+    /// <summary>The chip's display text, for the remove button's description.</summary>
+    public string Text { get; private set; } = String.Empty;
+
+    /// <summary>The remove button's description; <c>{0}</c> is the chip's text.</summary>
+    public string RemoveText { get; set; } = "Remove {0}";
+
+    /// <summary>The hint a screen reader gives a selected chip.</summary>
+    public string SelectedText { get; set; } = "Selected";
 
 
     public void Refresh()
@@ -243,7 +252,9 @@ class ChipView : ContentView, ITapTarget
         this.ApplyColors();
 
         this.check.IsVisible = this.IsSelected && this.ShowCheck;
-        SemanticProperties.SetHint(this, this.IsSelected ? "Selected" : String.Empty);
+        SemanticProperties.SetHint(this, this.IsSelected ? this.SelectedText : String.Empty);
+        SemanticProperties.SetDescription(this.removeHost,
+            String.Format(System.Globalization.CultureInfo.CurrentCulture, this.RemoveText, this.Text));
     }
 
 

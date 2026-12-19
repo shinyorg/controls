@@ -6,9 +6,9 @@
 
 <div class="shiny-cal">
     <div class="shiny-cal-header">
-        <button type="button" class="shiny-cal-nav" disabled="@(!canPrev)" @onclick="() => NavigateMonth(-1)">&lt;</button>
+        <button type="button" class="shiny-cal-nav" disabled="@(!canPrev)" aria-label="@PreviousMonthText" title="@PreviousMonthText" @onclick="() => NavigateMonth(-1)">&lt;</button>
         <div class="shiny-cal-title">@MonthTitle</div>
-        <button type="button" class="shiny-cal-nav" disabled="@(!canNext)" @onclick="() => NavigateMonth(1)">&gt;</button>
+        <button type="button" class="shiny-cal-nav" disabled="@(!canNext)" aria-label="@NextMonthText" title="@NextMonthText" @onclick="() => NavigateMonth(1)">&gt;</button>
     </div>
 
     <div class="shiny-cal-dayheaders">
@@ -40,7 +40,7 @@
                 {
                     @if (dayEvents.Count > 0)
                     {
-                        <div class="shiny-cal-count">@dayEvents.Count event@(dayEvents.Count == 1 ? "" : "s")</div>
+                        <div class="shiny-cal-count">@(dayEvents.Count == 1 ? OneEventText : string.Format(System.Globalization.CultureInfo.CurrentCulture, EventCountText, dayEvents.Count))</div>
                     }
                 }
                 else
@@ -56,7 +56,7 @@
                         }
                         @if (dayEvents.Count > MaxEventsPerCell)
                         {
-                            <div class="shiny-cal-overflow">+@(dayEvents.Count - MaxEventsPerCell) more</div>
+                            <div class="shiny-cal-overflow">@string.Format(System.Globalization.CultureInfo.CurrentCulture, MoreEventsText, dayEvents.Count - MaxEventsPerCell)</div>
                         }
                     </div>
                 }
@@ -66,7 +66,7 @@
 
     @if (isLoading)
     {
-        <div class="shiny-cal-loader">Loading…</div>
+        <div class="shiny-cal-loader">@LoadingText</div>
     }
 </div>
 
@@ -100,11 +100,29 @@
     [Parameter] public DateOnly? MinDate { get; set; }
     [Parameter] public DateOnly? MaxDate { get; set; }
 
+    /// <summary>Shown while events load.</summary>
+    [Parameter] public string LoadingText { get; set; } = "Loading…";
+
+    /// <summary>The format of a cell's overflow line, given how many events did not fit ("+{0} more").</summary>
+    [Parameter] public string MoreEventsText { get; set; } = "+{0} more";
+
+    /// <summary>A cell's count, with <see cref="ShowCalendarCellEventCountOnly"/>, when the day has one event.</summary>
+    [Parameter] public string OneEventText { get; set; } = "1 event";
+
+    /// <summary>The format of a cell's count, with <see cref="ShowCalendarCellEventCountOnly"/>, for any other number of events ("{0} events").</summary>
+    [Parameter] public string EventCountText { get; set; } = "{0} events";
+
+    /// <summary>The tooltip and screen-reader name of the previous-month arrow.</summary>
+    [Parameter] public string PreviousMonthText { get; set; } = "Previous month";
+
+    /// <summary>The tooltip and screen-reader name of the next-month arrow.</summary>
+    [Parameter] public string NextMonthText { get; set; } = "Next month";
+
     ISchedulerEventProvider? lastProvider;
     DateOnly lastDisplayMonth;
     DayOfWeek lastFirstDay;
 
-    string MonthTitle => new DateTime(DisplayMonth.Year, DisplayMonth.Month, 1).ToString("MMMM yyyy");
+    string MonthTitle => new DateTime(DisplayMonth.Year, DisplayMonth.Month, 1).ToString("Y", System.Globalization.CultureInfo.CurrentCulture);
 
     protected override void OnInitialized()
     {

@@ -14,7 +14,7 @@ An address search control built on AutoCompleteEntry that queries a geocoding pr
 | Property | Type | Default | Description |
 |---|---|---|---|
 | SelectedAddress | Address | null | Selected address (TwoWay) |
-| SearchProvider | IAddressSearchProvider? | null | Custom search provider (defaults to Nominatim) |
+| SearchProvider | IAddressSearchProvider? | null | Custom search provider (defaults to Nominatim, whose results come back in the current UI culture's language - set `NominatimAddressSearchProvider.Language` to pick another) |
 | CountryCodes | string? | null | Comma-separated ISO country codes to filter results |
 | Placeholder | string | "Search address..." | Placeholder text |
 | MaxDropDownHeight | double | 250 | Max dropdown height |

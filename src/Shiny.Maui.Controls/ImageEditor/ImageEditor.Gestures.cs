@@ -616,7 +616,7 @@ public partial class ImageEditor
             FontFamily = TextFontFamily,
             TextColor = DrawStrokeColor,
             BackgroundColor = Colors.Transparent,
-            Placeholder = "Type here...",
+            Placeholder = Strings.TextPlaceholder,
             PlaceholderColor = DrawStrokeColor.WithAlpha(0.5f),
             HorizontalOptions = LayoutOptions.Start,
             VerticalOptions = LayoutOptions.Start,

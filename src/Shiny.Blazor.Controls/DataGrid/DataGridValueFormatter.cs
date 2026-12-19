@@ -20,6 +20,7 @@ sealed class DataGridFormatSpec
     public string? TrueText { get; set; }
     public string? FalseText { get; set; }
     public CultureInfo? Culture { get; set; }
+    public string[]? SizeUnits { get; set; }
 }
 
 /// <summary>
@@ -134,8 +135,9 @@ static class DataGridValueFormatter
         var negative = bytes < 0;
         bytes = Math.Abs(bytes);
 
+        var units = spec.SizeUnits is { Length: > 0 } custom ? custom : SizeUnits;
         var unit = 0;
-        while (bytes >= 1024 && unit < SizeUnits.Length - 1)
+        while (bytes >= 1024 && unit < units.Length - 1)
         {
             bytes /= 1024;
             unit++;
@@ -144,7 +146,7 @@ static class DataGridValueFormatter
         // Whole bytes have no fractional part worth showing - "512 B", not "512.0 B".
         var places = spec.Decimals ?? (unit == 0 ? 0 : 1);
         var text = bytes.ToString("N" + places.ToString(CultureInfo.InvariantCulture), culture);
-        return (negative ? "-" : "") + text + " " + SizeUnits[unit];
+        return (negative ? "-" : "") + text + " " + units[unit];
     }
 
     [UnconditionalSuppressMessage("Trimming", "IL2075",

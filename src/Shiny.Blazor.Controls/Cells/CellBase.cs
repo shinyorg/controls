@@ -81,17 +81,17 @@ public abstract class CellBase : ComponentBase
                 : (CellBackgroundColor ?? ParentTableView?.CellBackgroundColor);
 
             if (!string.IsNullOrEmpty(bg)) sb.Append("background-color:").Append(bg).Append(';');
-            if (CellHeight > 0) sb.Append("min-height:").Append(CellHeight).Append("px;");
+            if (CellHeight > 0) sb.Append("min-height:").Append(CellHeight.ToString(System.Globalization.CultureInfo.InvariantCulture)).Append("px;");
             if (!IsEnabled) sb.Append("opacity:0.4;pointer-events:none;");
 
             var bw = ResolveDouble(BorderWidth, ParentTableView?.CellBorderWidth ?? -1, 0);
             var bc = BorderColor ?? ParentTableView?.CellBorderColor;
             var br = ResolveDouble(BorderRadius, ParentTableView?.CellBorderRadius ?? -1, 0);
             if (bw > 0 && !string.IsNullOrEmpty(bc))
-                sb.Append("border:").Append(bw).Append("px solid ").Append(bc).Append(';');
+                sb.Append("border:").Append(bw.ToString(System.Globalization.CultureInfo.InvariantCulture)).Append("px solid ").Append(bc).Append(';');
 
             if (br > 0)
-                sb.Append("border-radius:").Append(br).Append("px;");
+                sb.Append("border-radius:").Append(br.ToString(System.Globalization.CultureInfo.InvariantCulture)).Append("px;");
 
             return sb.ToString();
         }
@@ -138,7 +138,7 @@ public abstract class CellBase : ComponentBase
             var color = ResolveHintColor();
             if (!string.IsNullOrEmpty(color)) sb.Append("color:").Append(color).Append(';');
             var size = ResolveDouble(HintTextFontSize, ParentTableView?.CellHintTextFontSize ?? -1, 12);
-            sb.Append("font-size:").Append(size).Append("px;");
+            sb.Append("font-size:").Append(size.ToString(System.Globalization.CultureInfo.InvariantCulture)).Append("px;");
             return sb.ToString();
         }
     }
@@ -150,9 +150,9 @@ public abstract class CellBase : ComponentBase
             var size = ResolveDouble(IconSize, ParentTableView?.CellIconSize ?? -1, 24);
             var radius = ResolveDouble(IconRadius, ParentTableView?.CellIconRadius ?? -1, 0);
             var sb = new System.Text.StringBuilder();
-            sb.Append("width:").Append(size).Append("px;");
-            sb.Append("height:").Append(size).Append("px;");
-            if (radius > 0) sb.Append("border-radius:").Append(radius).Append("px;overflow:hidden;");
+            sb.Append("width:").Append(size.ToString(System.Globalization.CultureInfo.InvariantCulture)).Append("px;");
+            sb.Append("height:").Append(size.ToString(System.Globalization.CultureInfo.InvariantCulture)).Append("px;");
+            if (radius > 0) sb.Append("border-radius:").Append(radius.ToString(System.Globalization.CultureInfo.InvariantCulture)).Append("px;overflow:hidden;");
             return sb.ToString();
         }
     }

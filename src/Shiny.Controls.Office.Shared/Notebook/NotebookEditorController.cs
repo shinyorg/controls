@@ -119,6 +119,71 @@ public sealed partial class NotebookEditorController : NotebookController
 
     public bool IsReadOnly { get; set; }
 
+    NotebookEditorStrings strings = new();
+
+    /// <summary>
+    /// The words the editor writes into the notebook and the hosts read back for their status line.
+    /// Setting it also hands the notebook its <see cref="NotebookDocument.DefaultPageTitle"/> and
+    /// <see cref="NotebookDocument.DefaultSectionTitle"/>.
+    /// </summary>
+    public NotebookEditorStrings Strings
+    {
+        get => this.strings;
+        set
+        {
+            this.strings = value ?? new NotebookEditorStrings();
+            this.Document.DefaultPageTitle = this.strings.UntitledPage;
+            this.Document.DefaultSectionTitle = this.strings.FirstSectionTitle;
+        }
+    }
+
+    /// <summary>
+    /// The one-line hint the hosts show under the canvas: the page, the zoom, what a press does with
+    /// the current tool and how much is selected, in the words of <see cref="Strings"/>.
+    /// </summary>
+    public string StatusText
+    {
+        get
+        {
+            if (this.Page is not { } page)
+                return string.Empty;
+
+            var s = this.strings;
+            var hint = this.Tool switch
+            {
+                NoteTool.Pen => s.HintPen,
+                NoteTool.Highlighter => s.HintHighlighter,
+                NoteTool.Eraser => s.HintEraser,
+                NoteTool.Lasso => s.HintLasso,
+                NoteTool.Pan => s.HintPan,
+                NoteTool.Text => s.HintText,
+                NoteTool.Shape => s.HintShape,
+                _ => this.IsEditingText ? s.HintTyping : s.HintSelect
+            };
+
+            var culture = System.Globalization.CultureInfo.CurrentCulture;
+            var count = this.SelectedIds.Count;
+            var selection = count switch
+            {
+                0 => string.Empty,
+                1 => string.Format(culture, s.StatusSelection, s.OneItemSelected),
+                _ => string.Format(culture, s.StatusSelection, string.Format(culture, s.ItemsSelected, count))
+            };
+
+            var title = string.IsNullOrWhiteSpace(page.Title) ? s.UntitledPage : page.Title;
+            return string.Format(culture, s.StatusFormat, title, Math.Round(this.Zoom * 100), hint, selection);
+        }
+    }
+
+    /// <summary>The name of a page rule in the words of <see cref="Strings"/>.</summary>
+    public string RuleName(PageRule rule) => rule switch
+    {
+        PageRule.Lines => this.strings.RuleLined,
+        PageRule.Grid => this.strings.RuleGrid,
+        PageRule.Dots => this.strings.RuleDots,
+        _ => this.strings.RuleBlank
+    };
+
     public bool CanUndo => this.Document.Undo.CanUndo;
 
     public bool CanRedo => this.Document.Undo.CanRedo;

@@ -16,8 +16,8 @@ public partial class StaggeredGrid<TItem>
     public IDictionary<string, object>? AdditionalAttributes { get; set; }
 
     string ContainerStyle =>
-        $"column-count:{ColumnCount};column-gap:{ColumnSpacing}px;" +
-        $"--staggered-row-spacing:{RowSpacing}px;";
+        FormattableString.Invariant($"column-count:{ColumnCount};column-gap:{ColumnSpacing}px;") +
+        FormattableString.Invariant($"--staggered-row-spacing:{RowSpacing}px;");
 
     async Task OnItemClicked(int index)
     {

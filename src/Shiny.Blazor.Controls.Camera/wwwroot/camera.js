@@ -11,14 +11,15 @@ const states = new WeakMap();
 // to close it. stop() flags the pending start here instead, and start() releases the stream on arrival.
 const pendingStarts = new WeakMap();
 
-export async function listCameras() {
+// unnamedFormat: what a camera without a label (no permission yet) is called; {0} is its 1-based position
+export async function listCameras(unnamedFormat) {
     if (!navigator.mediaDevices?.enumerateDevices)
         return [];
     // labels are only populated after camera permission has been granted (i.e. after start())
     const devices = await navigator.mediaDevices.enumerateDevices();
     return devices
         .filter(d => d.kind === 'videoinput')
-        .map((d, i) => ({ id: d.deviceId, name: d.label || `Camera ${i + 1}` }));
+        .map((d, i) => ({ id: d.deviceId, name: d.label || (unnamedFormat || 'Camera {0}').replace('{0}', String(i + 1)) }));
 }
 
 export async function start(video, overlay, dotnetRef, facingMode, analyzerKind, showOverlay, deviceId, showBoundingBox, scanWindow) {

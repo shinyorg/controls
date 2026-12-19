@@ -125,7 +125,7 @@ class ChatTypingBubbleView : ContentView
 
         if (showAvatar)
         {
-            this.nameLabel.Text = user?.DisplayName ?? "Unknown";
+            this.nameLabel.Text = user?.DisplayName ?? this.chatView.Strings.UnknownText;
             this.avatarBorder.BackgroundColor = bubbleColor;
 
             if (user?.Avatar is not null)

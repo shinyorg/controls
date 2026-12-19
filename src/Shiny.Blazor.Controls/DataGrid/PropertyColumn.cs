@@ -136,7 +136,8 @@ public sealed class PropertyColumn<TItem, TProperty> : ColumnBase<TItem>
         Suffix = this.Suffix,
         TrueText = this.TrueText,
         FalseText = this.FalseText,
-        Culture = this.Culture
+        Culture = this.Culture,
+        SizeUnits = this.Grid?.Strings.FileSizeUnits
     };
 
 #pragma warning disable CS0618 // Format is the obsolete alias; reading it here is the whole point of keeping it.

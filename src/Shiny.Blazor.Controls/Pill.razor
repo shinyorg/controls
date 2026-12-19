@@ -22,8 +22,9 @@
         get
         {
             var sb = new System.Text.StringBuilder();
-            sb.Append("font-size:").Append(FontSize).Append("px;");
-            sb.Append("border-radius:").Append(CornerRadius).Append("px;");
+            // Invariant: StringBuilder.Append(double) follows the culture, and "12,5px" is not CSS.
+            sb.Append("font-size:").Append(FontSize.ToString("0.###", System.Globalization.CultureInfo.InvariantCulture)).Append("px;");
+            sb.Append("border-radius:").Append(CornerRadius.ToString("0.###", System.Globalization.CultureInfo.InvariantCulture)).Append("px;");
             if (Bold) sb.Append("font-weight:600;");
             if (!string.IsNullOrEmpty(PillColor)) sb.Append("background-color:").Append(PillColor).Append(';');
             if (!string.IsNullOrEmpty(PillTextColor)) sb.Append("color:").Append(PillTextColor).Append(';');

@@ -22,6 +22,21 @@ namespace Shiny.Maui.Controls.Office;
 [ContentProperty(nameof(DialogContent))]
 public class OfficeDialog : ContentView
 {
+    /// <summary>The words this shows. English by default; the editor hosting it passes its own <c>Strings</c>.</summary>
+    public static readonly BindableProperty StringsProperty = BindableProperty.Create(
+        nameof(Strings),
+        typeof(OfficeStrings),
+        typeof(OfficeDialog),
+        defaultValueCreator: _ => new OfficeStrings(),
+        propertyChanged: (b, _, _) => ((OfficeDialog)b).ApplyStrings());
+
+    /// <inheritdoc cref="StringsProperty"/>
+    public OfficeStrings Strings
+    {
+        get => (OfficeStrings)this.GetValue(StringsProperty);
+        set => this.SetValue(StringsProperty, value);
+    }
+
     readonly Label title;
     readonly ContentView body;
     readonly Border cancel;
@@ -37,12 +52,12 @@ public class OfficeDialog : ContentView
         propertyChanged: (b, _, n) => { if (((OfficeDialog)b).body is { } h) h.Content = (View?)n; });
 
     public static readonly BindableProperty OkTextProperty = BindableProperty.Create(
-        nameof(OkText), typeof(string), typeof(OfficeDialog), "OK",
-        propertyChanged: (b, _, n) => { if (((OfficeDialog)b).okLabel is { } l) l.Text = (string)n; });
+        nameof(OkText), typeof(string), typeof(OfficeDialog), null,
+        propertyChanged: (b, _, _) => ((OfficeDialog)b).ApplyStrings());
 
     public static readonly BindableProperty CancelTextProperty = BindableProperty.Create(
-        nameof(CancelText), typeof(string), typeof(OfficeDialog), "Cancel",
-        propertyChanged: (b, _, n) => { if (((OfficeDialog)b).cancelLabel is { } l) l.Text = (string)n; });
+        nameof(CancelText), typeof(string), typeof(OfficeDialog), null,
+        propertyChanged: (b, _, _) => ((OfficeDialog)b).ApplyStrings());
 
     public static readonly BindableProperty ShowCancelProperty = BindableProperty.Create(
         nameof(ShowCancel), typeof(bool), typeof(OfficeDialog), true,
@@ -79,8 +94,8 @@ public class OfficeDialog : ContentView
         this.title = ShellChrome.Text(null, 17, attributes: FontAttributes.Bold);
         this.body = new ContentView();
 
-        var ok = MakeButton("OK", this.Accept, primary: true, out this.okLabel);
-        this.cancel = MakeButton("Cancel", this.Cancel, primary: false, out this.cancelLabel);
+        var ok = MakeButton(this.Strings.Ok, this.Accept, primary: true, out this.okLabel);
+        this.cancel = MakeButton(this.Strings.Cancel, this.Cancel, primary: false, out this.cancelLabel);
 
         var buttons = new HorizontalStackLayout { Spacing = 8, HorizontalOptions = LayoutOptions.End };
         buttons.Children.Add(ok);
@@ -125,16 +140,28 @@ public class OfficeDialog : ContentView
         set => this.SetValue(DialogContentProperty, value);
     }
 
-    public string OkText
+    /// <summary>The accept button. Null takes <see cref="OfficeStrings.Ok"/> from <see cref="Strings"/>.</summary>
+    public string? OkText
     {
-        get => (string)this.GetValue(OkTextProperty);
+        get => (string?)this.GetValue(OkTextProperty);
         set => this.SetValue(OkTextProperty, value);
     }
 
-    public string CancelText
+    /// <summary>The cancel button. Null takes <see cref="OfficeStrings.Cancel"/> from <see cref="Strings"/>.</summary>
+    public string? CancelText
     {
-        get => (string)this.GetValue(CancelTextProperty);
+        get => (string?)this.GetValue(CancelTextProperty);
         set => this.SetValue(CancelTextProperty, value);
+    }
+
+    /// <summary>Puts the words from <see cref="Strings"/> (or <see cref="OkText"/> / <see cref="CancelText"/>) on the dialog.</summary>
+    protected virtual void ApplyStrings()
+    {
+        if (this.okLabel is null)
+            return;
+
+        this.okLabel.Text = this.OkText ?? this.Strings.Ok;
+        this.cancelLabel.Text = this.CancelText ?? this.Strings.Cancel;
     }
 
     public bool ShowCancel
@@ -219,20 +246,19 @@ public class OfficeZoomDialog : OfficeDialog
 
     public OfficeZoomDialog()
     {
-        this.Title = "Zoom";
         this.DialogWidth = 320;
 
         var stack = new VerticalStackLayout { Spacing = 2 };
 
-        foreach (var (preset, text) in OfficeZoomModel.Presets)
+        foreach (var (preset, _) in OfficeZoomModel.Presets)
         {
-            var radio = new RadioButton { Content = text, GroupName = this.group, FontSize = 13 };
+            var radio = new RadioButton { GroupName = this.group, FontSize = 13 };
             radio.SetDynamicResource(RadioButton.TextColorProperty, ShinyThemeKeys.Color.OnSurface);
             this.radios.Add((preset, radio));
             stack.Children.Add(radio);
         }
 
-        this.customRadio = new RadioButton { Content = "Percent:", GroupName = this.group, FontSize = 13 };
+        this.customRadio = new RadioButton { GroupName = this.group, FontSize = 13 };
         this.customRadio.SetDynamicResource(RadioButton.TextColorProperty, ShinyThemeKeys.Color.OnSurface);
 
         this.percent = new Entry { WidthRequest = 90, FontSize = 13, Keyboard = Keyboard.Numeric };
@@ -245,6 +271,22 @@ public class OfficeZoomDialog : OfficeDialog
         stack.Children.Add(custom);
 
         this.DialogContent = stack;
+        this.ApplyStrings();
+    }
+
+
+    /// <inheritdoc/>
+    protected override void ApplyStrings()
+    {
+        base.ApplyStrings();
+        if (this.customRadio is null)
+            return;
+
+        this.Title = this.Strings.Zoom;
+        foreach (var (preset, radio) in this.radios)
+            radio.Content = this.Strings.ZoomPresetTextFor(preset);
+
+        this.customRadio.Content = this.Strings.Percent;
     }
 
 

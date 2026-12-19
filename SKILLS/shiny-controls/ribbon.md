@@ -263,6 +263,7 @@ contextual title like "Shape Format" to make it fit.
 
 The trailing chevron and a second click on the showing tab both toggle Expanded ⇄ Collapsed.
 `AllowCollapse="false"` removes both gestures (code can still set `DisplayMode`).
+Words, English unless set: Ribbon `CollapseText` / `ExpandText`, `GroupSettingsFormat` ("{0} settings"), `ItemOptionsFormat` ("{0} options"); RibbonGallery `PreviousRowText` / `NextRowText` / `MoreText`; RibbonNumberBox `IncreaseText` / `DecreaseText`.
 
 ## Groups that do not fit
 

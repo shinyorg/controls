@@ -43,6 +43,7 @@ MAUI backdrop color/opacity are controlled by `ShinyContentPage.BackdropColor` /
 | Progress | double | 0 | Progress value 0–100 (when determinate) |
 | Message | string? | null | Text displayed below spinner/progress bar |
 | SpinnerColor | Color/string | White | Spinner color |
+| LoadingText | string | "Loading" | What a screen reader says for the spinner |
 
 **Blazor (wrapper pattern):**
 

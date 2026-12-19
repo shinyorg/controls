@@ -12,7 +12,7 @@
         <div class="shiny-loading-overlay">
             @if (IsIndeterminate)
             {
-                <div class="shiny-loading-spinner" style="@SpinnerStyle"></div>
+                <div class="shiny-loading-spinner" style="@SpinnerStyle" role="status" aria-label="@LoadingText"></div>
             }
             else
             {

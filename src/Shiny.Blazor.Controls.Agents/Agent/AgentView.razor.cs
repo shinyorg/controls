@@ -86,6 +86,12 @@ public partial class AgentView : IAsyncDisposable
     /// <summary>The composer's placeholder.</summary>
     [Parameter] public string PlaceholderText { get; set; } = "Ask anything…";
 
+    /// <summary>
+    /// The rest of the view's words (buttons, status words, screen-reader names, the built-in prompts and
+    /// interrupt card, and the A2UI surfaces' chrome), English by default. Pass your own for another language.
+    /// </summary>
+    [Parameter] public AgentStrings Strings { get; set; } = new();
+
     /// <summary>Prompts offered as chips while the conversation is empty.</summary>
     [Parameter] public IReadOnlyList<string>? Suggestions { get; set; }
 
@@ -393,27 +399,27 @@ public partial class AgentView : IAsyncDisposable
             collapsed.Add(key);
     }
 
-    static string ReasoningLabel(AgentReasoningItem r)
+    string ReasoningLabel(AgentReasoningItem r)
     {
         if (r.IsStreaming)
-            return "Thinking…";
+            return Strings.ThinkingText;
         if (r.StartedAt is { } start && r.EndedAt is { } end)
         {
             var seconds = Math.Max(1, (int)Math.Ceiling((end - start).TotalSeconds));
-            return "Thought for " + seconds.ToString(CultureInfo.CurrentCulture) + "s";
+            return AgentStrings.Format(Strings.ThoughtForFormat, seconds);
         }
-        return "Thought";
+        return Strings.ThoughtText;
     }
 
     string StepLabel(AgentStep step)
         => step.SubagentRunId is { } sub && runner?.Thread.FindSubagent(sub) is { } s ? s.Name + " › " + step.Name : step.Name;
 
-    static string SubagentStatus(AgentSubagent s) => s.Status switch
+    string SubagentStatus(AgentSubagent s) => s.Status switch
     {
-        AgentSubagentStatus.Running => "working",
-        AgentSubagentStatus.Completed => "done",
-        AgentSubagentStatus.Suspended => "waiting for you",
-        AgentSubagentStatus.Failed => "failed",
+        AgentSubagentStatus.Running => Strings.StatusWorkingText,
+        AgentSubagentStatus.Completed => Strings.StatusDoneText,
+        AgentSubagentStatus.Suspended => Strings.StatusWaitingForYouText,
+        AgentSubagentStatus.Failed => Strings.StatusFailedText,
         _ => ""
     };
 

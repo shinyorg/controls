@@ -250,6 +250,30 @@ public partial class ShinyNavigationPage
         set => this.SetValue(OverflowIconProperty, value);
     }
 
+    /// <summary>Backing store for <see cref="MoreText"/>.</summary>
+    public static readonly BindableProperty MoreTextProperty = BindableProperty.Create(
+        nameof(MoreText), typeof(string), typeof(ShinyNavigationPage), "More options",
+        propertyChanged: (b, _, _) => Restyle(b));
+
+    /// <inheritdoc cref="ShinyNavBar.MoreText"/>
+    public string MoreText
+    {
+        get => (string)this.GetValue(MoreTextProperty);
+        set => this.SetValue(MoreTextProperty, value);
+    }
+
+    /// <summary>Backing store for <see cref="BackText"/>.</summary>
+    public static readonly BindableProperty BackTextProperty = BindableProperty.Create(
+        nameof(BackText), typeof(string), typeof(ShinyNavigationPage), "Back",
+        propertyChanged: (b, _, _) => Restyle(b));
+
+    /// <inheritdoc cref="ShinyNavBar.BackText"/>
+    public string BackText
+    {
+        get => (string)this.GetValue(BackTextProperty);
+        set => this.SetValue(BackTextProperty, value);
+    }
+
     /// <summary>Backing store for <see cref="MenuTemplate"/>.</summary>
     public static readonly BindableProperty MenuTemplateProperty = BindableProperty.Create(
         nameof(MenuTemplate), typeof(DataTemplate), typeof(ShinyNavigationPage), null,

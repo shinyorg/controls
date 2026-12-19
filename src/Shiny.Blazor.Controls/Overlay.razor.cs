@@ -20,6 +20,21 @@ public partial class Overlay
     [Parameter(CaptureUnmatchedValues = true)]
     public IDictionary<string, object>? AdditionalAttributes { get; set; }
 
+    // Invariant: under a culture with a decimal comma (French, German) "opacity: 0,5" and
+    // "blur(2,5px)" are not CSS, and the browser drops the declaration.
+    string BackdropStyle
+    {
+        get
+        {
+            var style = $"background: {OverlayColor}; opacity: {Num(OverlayOpacity)};";
+            if (BlurRadius > 0)
+                style += $" backdrop-filter: blur({Num(BlurRadius)}px); -webkit-backdrop-filter: blur({Num(BlurRadius)}px);";
+            return style;
+        }
+    }
+
+    static string Num(double value) => value.ToString("0.###", System.Globalization.CultureInfo.InvariantCulture);
+
     public override async Task SetParametersAsync(ParameterView parameters)
     {
         var wasShown = IsShown;

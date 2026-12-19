@@ -135,7 +135,7 @@ builder.Services.AddShinyCaptcha(c => c.UseLocal(o =>
 | `Width` / `Height` | `180` / `60` | Canvas size in CSS pixels |
 | `ExpirySeconds` | `120` | `Expired` then fires and the widget resets. `0` or less disables expiry |
 | `MaxAttempts` | `3` | Wrong answers before the challenge is redrawn |
-| `Prompt` / `IncorrectText` / `RefreshText` / `PlaceholderText` | — | Wording, for localisation |
+| `Prompt` / `TextPromptText` / `MathPromptText` / `IncorrectText` / `RefreshText` / `PlaceholderText` / `ImageText` / `QuestionText` ("What is {0}?") | — | Wording, for localisation |
 
 `LocalCaptchaMode.Math` renders **real text**, not a canvas, so a screen reader can read it — that is the whole reason it exists. Prefer it, or offer it alongside, whenever accessibility is in scope. The answer is checked as soon as enough characters are typed (Enter forces a check), a wrong answer shakes the field, and `MaxAttempts` wrong answers redraw the challenge.
 
@@ -151,6 +151,7 @@ Its token is an opaque `local.<guid>` — the shape matches the hosted providers
 | `LanguageCode` | `string?` | `null` | Two-letter code. Null follows the browser |
 | `BadgePosition` | `CaptchaBadgePosition` | `BottomEnd` | Invisible mode only |
 | `ShowError` | `bool` | `true` | Renders widget failures under the widget |
+| `ErrorText` | `string` | "The captcha widget reported an error." | Shown when a hosted widget fails without a reason |
 | `ResetOnFailedValidation` | `bool` | `true` | |
 | `Validate` | `Func<CaptchaState, Task<bool>>?` | `null` | |
 | `CssClass` | `string?` | `null` | Extra classes on the host element; unmatched attributes splat onto it too |

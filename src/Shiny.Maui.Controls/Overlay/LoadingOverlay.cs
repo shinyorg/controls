@@ -27,6 +27,7 @@ public class LoadingOverlay : Overlay
         };
         // Content sits on the dark Scrim backdrop, so use the inverse-on-surface role.
         spinner.SetDynamicResource(ActivityIndicator.ColorProperty, ShinyThemeKeys.Color.InverseOnSurface);
+        SemanticProperties.SetDescription(spinner, "Loading");
 
         progressBar = new ProgressBar
         {
@@ -104,6 +105,17 @@ public class LoadingOverlay : Overlay
             ThemeProbe.Tint(lo.spinner, ActivityIndicator.ColorProperty, n as Color, ShinyThemeKeys.Color.InverseOnSurface);
         }));
     public Color? SpinnerColor { get => (Color?)GetValue(SpinnerColorProperty); set => SetValue(SpinnerColorProperty, value); }
+
+    // LoadingText
+    public static readonly BindableProperty LoadingTextProperty = BindableProperty.Create(
+        nameof(LoadingText), typeof(string), typeof(LoadingOverlay), "Loading",
+        propertyChanged: (b, _, n) => StyleGuard.WhenReady(b, typeof(LoadingOverlay), () =>
+            {
+                SemanticProperties.SetDescription(((LoadingOverlay)b).spinner, (string?)n);
+            }));
+
+    /// <summary>What a screen reader says for the spinner. English unless the app passes its own.</summary>
+    public string LoadingText { get => (string)GetValue(LoadingTextProperty); set => SetValue(LoadingTextProperty, value); }
 
     void OnModeChanged()
     {

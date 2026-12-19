@@ -62,7 +62,6 @@ class TagChipView : ContentView
         tap.Tapped += this.OnRemoveTapped;
         this.removeHost.GestureRecognizers.Add(tap);
 
-        SemanticProperties.SetDescription(this.removeHost, "Remove tag");
 
         this.row = new HorizontalStackLayout
         {
@@ -139,11 +138,15 @@ class TagChipView : ContentView
     View? custom;
 
 
-    public void Bind(string tag)
+    public void Bind(string tag) => this.Bind(tag, "Remove {0}");
+
+    /// <summary>Shows <paramref name="tag"/>; the remove button is named with <paramref name="removeTagText"/> ("Remove {0}").</summary>
+    public void Bind(string tag, string removeTagText)
     {
         this.Tag = tag;
         this.label.Text = tag;
         SemanticProperties.SetDescription(this, tag);
+        SemanticProperties.SetDescription(this.removeHost, string.Format(System.Globalization.CultureInfo.CurrentCulture, removeTagText, tag));
     }
 
 

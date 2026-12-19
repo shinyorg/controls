@@ -40,20 +40,30 @@ public sealed record SlideChart(SlideChartKind Kind, IReadOnlyList<string> Categ
     public bool ShowLegend { get; init; } = true;
 
     /// <summary>PowerPoint's own sample: four categories, three series.</summary>
-    public static SlideChart Sample(SlideChartKind kind) => new(
-        kind,
-        ["Category 1", "Category 2", "Category 3", "Category 4"],
-        kind == SlideChartKind.Pie
-            ? [new SlideChartSeries("Sales", [8.2, 3.2, 1.4, 1.2])]
-            :
-            [
-                new SlideChartSeries("Series 1", [4.3, 2.5, 3.5, 4.5]),
-                new SlideChartSeries("Series 2", [2.4, 4.4, 1.8, 2.8]),
-                new SlideChartSeries("Series 3", [2, 2, 3, 5])
-            ])
+    public static SlideChart Sample(SlideChartKind kind) => Sample(kind, null);
+
+    /// <summary>PowerPoint's own sample, its names in <paramref name="strings"/>.</summary>
+    public static SlideChart Sample(SlideChartKind kind, SlideEditorStrings? strings)
     {
-        Title = kind == SlideChartKind.Pie ? "Sales" : "Chart Title"
-    };
+        strings ??= new SlideEditorStrings();
+        string Category(int n) => strings.Format(strings.CategoryNumbered, n);
+        string Series(int n) => strings.Format(strings.SeriesNumbered, n);
+
+        return new(
+            kind,
+            [Category(1), Category(2), Category(3), Category(4)],
+            kind == SlideChartKind.Pie
+                ? [new SlideChartSeries(strings.SampleChartSales, [8.2, 3.2, 1.4, 1.2])]
+                :
+                [
+                    new SlideChartSeries(Series(1), [4.3, 2.5, 3.5, 4.5]),
+                    new SlideChartSeries(Series(2), [2.4, 4.4, 1.8, 2.8]),
+                    new SlideChartSeries(Series(3), [2, 2, 3, 5])
+                ])
+        {
+            Title = kind == SlideChartKind.Pie ? strings.SampleChartSales : strings.SampleChartTitle
+        };
+    }
 
     /// <summary>The largest value across every series — the top of a value axis.</summary>
     public double MaxValue => this.Series.SelectMany(x => x.Values).DefaultIfEmpty(0).Max();

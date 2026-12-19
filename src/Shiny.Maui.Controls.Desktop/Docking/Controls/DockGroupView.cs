@@ -26,6 +26,9 @@ public class DockGroupView : ContentView
         set => SetValue(GroupIdProperty, value);
     }
 
+    /// <summary>What a tab whose panel type isn't registered shows; <c>{0}</c> is the type id. Set by the host.</summary>
+    internal string UnknownPanelText { get; set; } = "Unknown panel type '{0}'";
+
     public DockGroup? Group { get; private set; }
     public DockTabStrip TabStrip => strip;
     public Grid ContentHost => content;
@@ -157,9 +160,9 @@ public class DockGroupView : ContentView
         }
     }
 
-    static View MissingPanelView(DockTab tab) => new Label
+    View MissingPanelView(DockTab tab) => new Label
     {
-        Text = $"Unknown panel type '{tab.PanelTypeId}'",
+        Text = string.Format(System.Globalization.CultureInfo.CurrentCulture, UnknownPanelText, tab.PanelTypeId),
         FontSize = 12,
         HorizontalOptions = LayoutOptions.Center,
         VerticalOptions = LayoutOptions.Center

@@ -36,4 +36,11 @@ public interface IGlobalHotKeyService
     /// another application. Registration failure is a normal outcome, not an exception.
     /// </returns>
     IDisposable? Register(string accelerator, Action pressed);
+
+    /// <summary>
+    /// Claim a hotkey, saying what it does. <paramref name="description"/> is what the system shows
+    /// for it where it lists an app's shortcuts - the GlobalShortcuts portal's confirmation prompt and
+    /// keyboard settings on Linux/Wayland - so write it in the user's language. Ignored elsewhere.
+    /// </summary>
+    IDisposable? Register(string accelerator, Action pressed, string description) => this.Register(accelerator, pressed);
 }

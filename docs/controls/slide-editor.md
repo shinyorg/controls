@@ -259,6 +259,28 @@ arrive as `SlideShortcut.ShowFromBeginning` / `ShowFromCurrent` through `SlideEd
 **presenter view**: the current slide beside the next one, the notes, an elapsed timer with pause, and
 black/white screen buttons. The show honours transitions, animations, hidden slides and hyperlinks.
 
+## Language (`Strings`)
+
+Every word the editor shows — ribbon, menus, dialogs, panes, status bar, backstage, command search,
+the slide show's controls — and the text it writes into a deck (the "Click to add title" prompts of
+empty placeholders, a new section's name, a sample chart's series and categories, master page
+names) comes from `Strings`, English by default. `SlideEditorView`, `SlideEditor` and `SlideRail` take a
+`SlideEditorStrings`; `SlideView` takes the smaller `SlideViewStrings` it derives from (the slide
+show, its presenter view and the end screen). Set a new instance to change them; the view hands its
+`Strings` to the shell chrome, the inner editor and the slide show it opens. Changing the prompts
+re-reads the slides without marking the deck changed. Formats (`SlideOfSlides`, `DeleteSlideQuestion`,
+`SlideNumbered`, …) are filled under the current culture. Layout, theme and template slide content is
+the deck's own text and is not translated.
+
+```csharp
+var strings = new SlideEditorStrings { Home = "Accueil", NewSlide = "Nouvelle diapositive", ClickToAddTitle = "Cliquez pour ajouter un titre" };
+// MAUI
+slideEditorView.Strings = strings;
+```
+```razor
+<SlideEditorView Deck="deck" Strings="strings" />
+```
+
 ## Dark mode
 
 `Theme` is nullable and **unset means follow the host** — the app's light/dark appearance on MAUI,

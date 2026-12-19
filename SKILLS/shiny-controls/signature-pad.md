@@ -101,6 +101,7 @@ SignaturePad uses a FloatingPanel internally, so it **must** live inside an `Ove
 | `StrokeColor` | `Color` | `Black` | OneWay | Drawing stroke color |
 | `SignatureBackgroundColor` | `Color` | `White` | OneWay | Canvas background color |
 | `StrokeWidth` | `double` | `3.0` | OneWay | Drawing stroke width |
+| `TitleText` | `string` | `"Draw your signature below"` | OneWay | Heading over the surface |
 | `SignButtonText` | `string` | `"Sign"` | OneWay | Sign button label |
 | `CancelButtonText` | `string` | `"Cancel"` | OneWay | Cancel button label |
 | `SignButtonColor` | `Color` | `Blue` | OneWay | Sign button background |
@@ -125,6 +126,7 @@ SignaturePad uses a FloatingPanel internally, so it **must** live inside an `Ove
 | `StrokeColor` | `string` | `"#000000"` | CSS stroke color |
 | `SignatureBackgroundColor` | `string` | `"#FFFFFF"` | CSS canvas background |
 | `StrokeWidth` | `double` | `3` | Stroke width |
+| `TitleText` | `string` | `"Draw your signature below"` | Heading over the surface |
 | `SignButtonText` | `string` | `"Sign"` | Sign button label |
 | `CancelButtonText` | `string` | `"Cancel"` | Cancel button label |
 | `SignButtonColor` | `string` | `"#6C63FF"` | CSS sign button color |

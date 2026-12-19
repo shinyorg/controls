@@ -7,7 +7,8 @@
         style="@ButtonStyle"
         @onclick="ToggleListening"
         @onclick:stopPropagation
-        title="@(isListening ? "Stop listening" : "Voice input")">
+        title="@(isListening ? StopListeningText : VoiceInputText)"
+        aria-label="@(isListening ? StopListeningText : VoiceInputText)">
     @if (isListening)
     {
         @ListeningText
@@ -29,6 +30,10 @@
     [Parameter] public string ListeningText { get; set; } = "\u23F9";
     [Parameter] public string IdleColor { get; set; } = "#4CAF50";
     [Parameter] public string ListeningColor { get; set; } = "#F44336";
+    /// <summary>The button's tooltip and accessible name while idle. Default "Voice input".</summary>
+    [Parameter] public string VoiceInputText { get; set; } = "Voice input";
+    /// <summary>The button's tooltip and accessible name while listening. Default "Stop listening".</summary>
+    [Parameter] public string StopListeningText { get; set; } = "Stop listening";
     [Parameter] public string? Culture { get; set; }
     [Parameter] public bool Continuous { get; set; }
 

@@ -64,6 +64,27 @@ public partial class TreeView<TItem> : IAsyncDisposable
     // ------------- Layout / visuals -------------
     [Parameter] public double IndentSize { get; set; } = 20;
     [Parameter] public double ChevronSize { get; set; } = 14;
+
+    /// <summary>The tooltip and screen-reader name of a collapsed node's chevron.</summary>
+    [Parameter] public string ExpandText { get; set; } = "Expand";
+
+    /// <summary>The tooltip and screen-reader name of an expanded node's chevron.</summary>
+    [Parameter] public string CollapseText { get; set; } = "Collapse";
+
+    /// <summary>Under a failed root load, and the tooltip and screen-reader name of a failed node's retry glyph.</summary>
+    [Parameter] public string RetryText { get; set; } = "Tap to retry";
+
+    /// <summary>The format of the message shown when the root load fails, given the error's message ("Failed to load: {0}").</summary>
+    [Parameter] public string LoadErrorText { get; set; } = "Failed to load: {0}";
+
+    /// <summary>The screen-reader name of a node's selection check box.</summary>
+    [Parameter] public string SelectText { get; set; } = "Select";
+
+    string? ChevronName(BlazorTreeNode<TItem> node, bool hasChildren)
+        => !hasChildren || node.LoadState == BlazorTreeLoadState.Loading ? null
+            : node.LoadState == BlazorTreeLoadState.Error ? RetryText
+            : node.IsExpanded ? CollapseText
+            : ExpandText;
     // Mirrored in the component stylesheet; only a caller-chosen value inlines. See StyleDefaults.
     internal const string DefaultChevronColor = "var(--shiny-color-on-surface-variant, #3B475B)";
 

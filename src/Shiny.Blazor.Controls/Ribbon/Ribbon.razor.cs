@@ -74,6 +74,18 @@ public partial class Ribbon : ComponentBase, IAsyncDisposable
     /// </summary>
     [Parameter] public string? ApplicationButtonText { get; set; }
 
+    /// <summary>Tooltip and screen-reader name of the chevron while it hides the body. English unless the app passes its own.</summary>
+    [Parameter] public string CollapseText { get; set; } = "Collapse the ribbon";
+
+    /// <summary>Tooltip and screen-reader name of the chevron while it brings the body back. English unless the app passes its own.</summary>
+    [Parameter] public string ExpandText { get; set; } = "Expand the ribbon";
+
+    /// <summary>A group's dialog launcher name when it has no <c>DialogLauncherTooltip</c>, <c>{0}</c> the group's title. Default "{0} settings".</summary>
+    [Parameter] public string GroupSettingsFormat { get; set; } = "{0} settings";
+
+    /// <summary>A split button's arrow name, <c>{0}</c> the button's text. Default "{0} options".</summary>
+    [Parameter] public string ItemOptionsFormat { get; set; } = "{0} options";
+
     /// <summary>Raised when the application button is pressed.</summary>
     [Parameter] public EventCallback ApplicationButtonClicked { get; set; }
 

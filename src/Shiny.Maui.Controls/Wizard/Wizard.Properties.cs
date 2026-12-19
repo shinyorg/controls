@@ -113,6 +113,9 @@ public partial class Wizard
     public static readonly BindableProperty CancelTextProperty = BindableProperty.Create(
         nameof(CancelText), typeof(string), typeof(Wizard), "Cancel", propertyChanged: Rebuild);
 
+    public static readonly BindableProperty StepCaptionTextProperty = BindableProperty.Create(
+        nameof(StepCaptionText), typeof(string), typeof(Wizard), "Step {0} of {1} — {2}", propertyChanged: Rebuild);
+
     public static readonly BindableProperty TransitionProperty = BindableProperty.Create(
         nameof(Transition), typeof(StateTransition), typeof(Wizard), StateTransition.Slide,
         propertyChanged: (b, o, n) => StyleGuard.WhenReady(b, typeof(Wizard), () =>
@@ -315,6 +318,16 @@ public partial class Wizard
     {
         get => (string)this.GetValue(CancelTextProperty);
         set => this.SetValue(CancelTextProperty, value);
+    }
+
+    /// <summary>
+    /// The format of the bar progress style's caption, given the step's number, the number of steps and
+    /// the step's title ("Step {0} of {1} — {2}").
+    /// </summary>
+    public string StepCaptionText
+    {
+        get => (string)this.GetValue(StepCaptionTextProperty);
+        set => this.SetValue(StepCaptionTextProperty, value);
     }
 
     /// <summary>How step content animates. Defaults to <see cref="StateTransition.Slide"/>.</summary>

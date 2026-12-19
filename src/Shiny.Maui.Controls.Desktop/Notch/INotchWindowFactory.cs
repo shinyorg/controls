@@ -26,7 +26,7 @@ public interface INotchWindowFactory
 
 sealed class DesktopNotchWindowFactory(NotchWindowOptions options, IServiceProvider services) : INotchWindowFactory
 {
-    public IReadOnlyList<NotchDisplay> GetDisplays() => NotchWindowPlatform.GetDisplays();
+    public IReadOnlyList<NotchDisplay> GetDisplays() => NotchWindowPlatform.GetDisplays(options.UnnamedDisplayText);
 
     public INotchWindowService Create(string? displayId) => new DesktopNotchWindowService(
         options,

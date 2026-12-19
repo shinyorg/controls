@@ -306,13 +306,14 @@ public enum SlideQuickStyleKind
 /// <summary>One Quick Styles gallery entry: a kind in one of the theme's accents.</summary>
 public sealed record SlideQuickStyle(SlideQuickStyleKind Kind, int Accent)
 {
-    public string Name => $"{this.Kind switch
+    public string Name => this.NameIn(null);
+
+    /// <summary>The gallery name in the given words: "Colored Fill - Accent 1".</summary>
+    public string NameIn(SlideEditorStrings? strings)
     {
-        SlideQuickStyleKind.ColoredFill => "Colored Fill",
-        SlideQuickStyleKind.ColoredOutline => "Colored Outline",
-        SlideQuickStyleKind.SubtleEffect => "Subtle Effect",
-        _ => "Intense Effect"
-    }} - Accent {this.Accent}";
+        strings ??= new SlideEditorStrings();
+        return $"{strings.QuickStyleName(this.Kind)} - {strings.Format(strings.AccentNumbered, this.Accent)}";
+    }
 
     public static IReadOnlyList<SlideQuickStyle> Gallery { get; } =
         Enum.GetValues<SlideQuickStyleKind>()

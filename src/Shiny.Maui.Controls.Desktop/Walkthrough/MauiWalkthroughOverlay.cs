@@ -10,6 +10,8 @@ namespace Shiny.Maui.Controls.Desktop.Walkthrough;
 /// </summary>
 sealed class MauiWalkthroughOverlay : IWalkthroughOverlay
 {
+    public string WindowTitle { get; set; } = "Walkthrough";
+
     Window? window;
     object? native;
     WalkthroughScrim? scrim;
@@ -66,7 +68,7 @@ sealed class MauiWalkthroughOverlay : IWalkthroughOverlay
         var display = WalkthroughPlatform.PrimaryDisplay();
         var w = new Window(page)
         {
-            Title = "Walkthrough",
+            Title = this.WindowTitle,
             Width = display.Size.Width,
             Height = display.Size.Height,
             X = 0,

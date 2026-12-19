@@ -155,6 +155,8 @@ One tool is active at a time and the engine hands it every pointer event.
 
 The middle button pans from any tool, the way every drawing application behaves.
 
+Every tool has a settable `Name` (English by default, "Select", "Draw Room", "Place Desk", ...) for a toolbar that shows the active tool, and `DrawRoomTool` and `PlaceElementTool` have `DefaultLabel` ("Room") for the label a new room starts with. The words the plan draws itself (furniture captions and the floor outlet's "F") come from the view's `Strings`, a `FloorPlanStrings` (`DeskText`, `ChairText`, `TableText`, `BookshelfText`, `SofaText`, `FileCabinetText`, `FloorOutletSymbol`); assign a new instance to draw them in another language.
+
 ```xml
 <!-- Set a tool in XAML... -->
 <fp:FloorPlanView.ActiveTool>

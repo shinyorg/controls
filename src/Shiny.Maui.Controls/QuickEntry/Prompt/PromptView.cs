@@ -80,6 +80,21 @@ public class PromptView : ContentView, IQuickEntryKeyHandler, IQuickEntryPresent
         propertyChanged: (b, _, n) => ((PromptView)b).Apply(v => v.busyLabel.Text = (string?)n)
     );
 
+    public static readonly BindableProperty DictateTextProperty = BindableProperty.Create(
+        nameof(DictateText), typeof(string), typeof(PromptView), "Dictate",
+        propertyChanged: (b, _, _) => ((PromptView)b).Apply(v => v.UpdateButtonNames())
+    );
+
+    public static readonly BindableProperty SubmitTextProperty = BindableProperty.Create(
+        nameof(SubmitText), typeof(string), typeof(PromptView), "Submit",
+        propertyChanged: (b, _, _) => ((PromptView)b).Apply(v => v.UpdateButtonNames())
+    );
+
+    public static readonly BindableProperty StopTextProperty = BindableProperty.Create(
+        nameof(StopText), typeof(string), typeof(PromptView), "Stop",
+        propertyChanged: (b, _, _) => ((PromptView)b).Apply(v => v.UpdateButtonNames())
+    );
+
     public static readonly BindableProperty SuggestionsProperty = BindableProperty.Create(
         nameof(Suggestions), typeof(IEnumerable), typeof(PromptView), null,
         propertyChanged: (b, o, n) => ((PromptView)b).OnSuggestionsChanged(o as IEnumerable, n as IEnumerable)
@@ -542,6 +557,27 @@ public class PromptView : ContentView, IQuickEntryKeyHandler, IQuickEntryPresent
     {
         get => (string)this.GetValue(BusyTextProperty);
         set => this.SetValue(BusyTextProperty, value);
+    }
+
+    /// <summary>What a screen reader says for the microphone button. English unless the app passes its own.</summary>
+    public string DictateText
+    {
+        get => (string)this.GetValue(DictateTextProperty);
+        set => this.SetValue(DictateTextProperty, value);
+    }
+
+    /// <summary>What a screen reader says for the submit button. English unless the app passes its own.</summary>
+    public string SubmitText
+    {
+        get => (string)this.GetValue(SubmitTextProperty);
+        set => this.SetValue(SubmitTextProperty, value);
+    }
+
+    /// <summary>What a screen reader says for the submit button while busy, when it stops the request. English unless the app passes its own.</summary>
+    public string StopText
+    {
+        get => (string)this.GetValue(StopTextProperty);
+        set => this.SetValue(StopTextProperty, value);
     }
 
     /// <summary>
@@ -1084,6 +1120,7 @@ public class PromptView : ContentView, IQuickEntryKeyHandler, IQuickEntryPresent
         this.UpdatePromptMetrics();
         this.busyLabel.Text = this.BusyText;
         this.micButton.IsVisible = this.ShowMicrophone;
+        this.UpdateButtonNames();
         this.UpdateCornerRadius();
         this.UpdateResponse();
         this.dropdownHost.Content = this.DropdownContent;
@@ -1216,7 +1253,14 @@ public class PromptView : ContentView, IQuickEntryKeyHandler, IQuickEntryPresent
         this.busyRow.IsVisible = busy && this.responseHost.Content == null;
         this.submitButton.IsVisible = this.ShowSubmitButton;
         this.submitGlyph.Text = busy ? "■" : "↵";
+        this.UpdateButtonNames();
         this.UpdateBodyVisibility();
+    }
+
+    void UpdateButtonNames()
+    {
+        SemanticProperties.SetDescription(this.micButton, this.DictateText);
+        SemanticProperties.SetDescription(this.submitButton, this.IsBusy ? this.StopText : this.SubmitText);
     }
 
     /// <summary>

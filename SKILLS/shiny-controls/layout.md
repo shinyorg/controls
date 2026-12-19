@@ -169,6 +169,7 @@ Regions are positioned with **CSS grid areas**, so their order in the markup doe
 | `CollapseBelow` | `double` | `0` (off) | Shell width under which the panel compacts |
 | `CollapsedState` | `PanelState` | `Toolbar` | What an expanded panel collapses to |
 | `PersistKey` | `string?` | `null` | Saves state + width to localStorage under `shiny.applayout.<key>` |
+| `ResizeText` / `ResizeHintText` | `string` | "Resize panel" / "Drag to resize" | Resize edge's screen-reader name and tooltip |
 | `Scrollable` | `bool` | `true` | Body scroll region |
 | `Border` / `BorderWidth` / `BorderColor` | | | Divider on the edge facing the content |
 | `Background` / `Padding` | `string?` | | `Padding` applies to the **body**, so a pinned header/footer stays flush |

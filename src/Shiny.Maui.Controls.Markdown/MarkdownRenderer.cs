@@ -5,6 +5,12 @@ namespace Shiny.Maui.Controls.Markdown;
 
 public static class MarkdownRenderer
 {
+    /// <summary>
+    /// What an image is drawn as (images aren't loaded inline); {0} is its alt text. Default "[Image: {0}]".
+    /// Set it once at startup for another language.
+    /// </summary>
+    public static string ImageTextFormat { get; set; } = "[Image: {0}]";
+
     static readonly MarkdownPipeline Pipeline = new MarkdownPipelineBuilder()
         .UseAdvancedExtensions()
         .Build();
@@ -428,7 +434,7 @@ public static class MarkdownRenderer
                         // Images are inline - we add a placeholder text
                         formatted.Spans.Add(new Span
                         {
-                            Text = $"[Image: {link.FirstChild}]",
+                            Text = string.Format(System.Globalization.CultureInfo.CurrentCulture, ImageTextFormat, link.FirstChild),
                             TextColor = theme.MutedTextColor,
                             FontAttributes = FontAttributes.Italic,
                             FontSize = theme.BaseFontSize

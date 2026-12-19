@@ -832,12 +832,30 @@ public partial class TextEntry : ContentView, IKeyboardAccessoryHost
     {
         var bar = Accessory;
         if (bar is null && AccessoryPreset != KeyboardAccessoryPreset.None)
-            bar = presetAccessory ??= KeyboardAccessoryView.FromPreset(AccessoryPreset);
+        {
+            if (presetAccessory is null)
+            {
+                presetAccessory = KeyboardAccessoryView.FromPreset(AccessoryPreset);
+                ApplyPresetAccessoryText();
+            }
+            bar = presetAccessory;
+        }
 
         if (bar is null && accessoryBinder is null)
             return;
 
         AccessoryBinder.SetBar(bar);
+    }
+
+    // The preset bar is built here rather than by the app, so its words come from this field's properties.
+    void ApplyPresetAccessoryText()
+    {
+        if (presetAccessory is null)
+            return;
+
+        presetAccessory.DoneText = AccessoryDoneText;
+        presetAccessory.PreviousFieldText = AccessoryPreviousFieldText;
+        presetAccessory.NextFieldText = AccessoryNextFieldText;
     }
 
     void ResetPresetAccessory()

@@ -36,6 +36,40 @@ public class RibbonGallery : RibbonContentItem
     readonly Border upArrow;
     readonly Border downArrow;
     readonly Border moreArrow;
+
+    public static readonly BindableProperty PreviousRowTextProperty = BindableProperty.Create(
+        nameof(PreviousRowText), typeof(string), typeof(RibbonGallery), "Previous row",
+        propertyChanged: (b, _, _) => ((RibbonGallery)b).ApplyArrowText());
+
+    /// <summary>What a screen reader says for the previous-row arrow. English unless the app passes its own.</summary>
+    public string PreviousRowText
+    {
+        get => (string)this.GetValue(PreviousRowTextProperty);
+        set => this.SetValue(PreviousRowTextProperty, value);
+    }
+
+    public static readonly BindableProperty NextRowTextProperty = BindableProperty.Create(
+        nameof(NextRowText), typeof(string), typeof(RibbonGallery), "Next row",
+        propertyChanged: (b, _, _) => ((RibbonGallery)b).ApplyArrowText());
+
+    /// <summary>What a screen reader says for the next-row arrow. English unless the app passes its own.</summary>
+    public string NextRowText
+    {
+        get => (string)this.GetValue(NextRowTextProperty);
+        set => this.SetValue(NextRowTextProperty, value);
+    }
+
+    public static readonly BindableProperty MoreTextProperty = BindableProperty.Create(
+        nameof(MoreText), typeof(string), typeof(RibbonGallery), "More",
+        propertyChanged: (b, _, _) => ((RibbonGallery)b).ApplyArrowText());
+
+    /// <summary>What a screen reader says for the arrow that opens the whole gallery. English unless the app passes its own.</summary>
+    public string MoreText
+    {
+        get => (string)this.GetValue(MoreTextProperty);
+        set => this.SetValue(MoreTextProperty, value);
+    }
+
     readonly List<(object Item, Border Cell)> cells = [];
     INotifyCollectionChanged? observed;
     int first;
@@ -82,9 +116,9 @@ public class RibbonGallery : RibbonContentItem
     {
         this.strip = new Grid { RowSpacing = 2, ColumnSpacing = 2, Padding = 2 };
 
-        this.upArrow = Arrow(new PointCollection { new(0, 5), new(5, 0), new(10, 5) }, "Previous row", () => this.Scroll(-1));
-        this.downArrow = Arrow(new PointCollection { new(0, 0), new(5, 5), new(10, 0) }, "Next row", () => this.Scroll(1));
-        this.moreArrow = Arrow(new PointCollection { new(0, 2), new(5, 7), new(10, 2) }, "More", this.OpenPanel);
+        this.upArrow = Arrow(new PointCollection { new(0, 5), new(5, 0), new(10, 5) }, this.PreviousRowText, () => this.Scroll(-1));
+        this.downArrow = Arrow(new PointCollection { new(0, 0), new(5, 5), new(10, 0) }, this.NextRowText, () => this.Scroll(1));
+        this.moreArrow = Arrow(new PointCollection { new(0, 2), new(5, 7), new(10, 2) }, this.MoreText, this.OpenPanel);
 
         var arrows = new Grid
         {
@@ -463,6 +497,16 @@ public class RibbonGallery : RibbonContentItem
         ribbon.Present(this.Content, null, body);
     }
 
+
+    void ApplyArrowText()
+    {
+        if (this.upArrow is not null)
+            SemanticProperties.SetDescription(this.upArrow, this.PreviousRowText);
+        if (this.downArrow is not null)
+            SemanticProperties.SetDescription(this.downArrow, this.NextRowText);
+        if (this.moreArrow is not null)
+            SemanticProperties.SetDescription(this.moreArrow, this.MoreText);
+    }
 
     Ribbon? FindRibbon()
     {

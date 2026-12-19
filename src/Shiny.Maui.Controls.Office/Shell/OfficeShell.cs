@@ -45,6 +45,21 @@ namespace Shiny.Maui.Controls.Office;
 [ContentProperty(nameof(ShellContent))]
 public class OfficeShell : ContentView
 {
+    /// <summary>The words this shows. English by default; the editor hosting it passes its own <c>Strings</c>.</summary>
+    public static readonly BindableProperty StringsProperty = BindableProperty.Create(
+        nameof(Strings),
+        typeof(OfficeStrings),
+        typeof(OfficeShell),
+        defaultValueCreator: _ => new OfficeStrings(),
+        propertyChanged: (b, _, _) => ((OfficeShell)b).ApplyStrings());
+
+    /// <inheritdoc cref="StringsProperty"/>
+    public OfficeStrings Strings
+    {
+        get => (OfficeStrings)this.GetValue(StringsProperty);
+        set => this.SetValue(StringsProperty, value);
+    }
+
     readonly Grid root;
     readonly ContentView titleHost = new();
     readonly ContentView ribbonHost = new();
@@ -57,6 +72,8 @@ public class OfficeShell : ContentView
     readonly ContentView backstageHost = new();
     readonly Grid overlay;
     readonly Border focusExit;
+    readonly Label focusExitLabel;
+    bool ownsFileText;
     readonly OfficeZoomDialog zoomDialog = new();
     readonly Shiny.Maui.Controls.Infrastructure.AndroidBackButton back;
     bool shellSimplifiedRibbon;
@@ -140,7 +157,7 @@ public class OfficeShell : ContentView
         body.Add(this.rightHost, 3, 0);
         Grid.SetRowSpan(this.rightHost, 2);
 
-        this.focusExit = ShellChrome.TextButton("Exit Focus", () => this.IsFocusMode = false, OfficeShellIcon.ExitFocus, null, out _);
+        this.focusExit = ShellChrome.TextButton(this.Strings.ExitFocus, () => this.IsFocusMode = false, OfficeShellIcon.ExitFocus, null, out this.focusExitLabel);
         this.focusExit.HorizontalOptions = LayoutOptions.End;
         this.focusExit.VerticalOptions = LayoutOptions.Start;
         this.focusExit.Margin = new Thickness(0, 12, 16, 0);
@@ -246,7 +263,25 @@ public class OfficeShell : ContentView
     // ---------------------------------------------------------------------------------------------
 
     /// <summary>Opens the zoom dialog for a status bar, writing the chosen zoom back to it.</summary>
-    public void ShowZoomDialog(OfficeStatusBar source) => this.zoomDialog.Open(source.Zoom, source);
+    public void ShowZoomDialog(OfficeStatusBar source)
+    {
+        this.zoomDialog.Strings = source.Strings;
+        this.zoomDialog.Open(source.Zoom, source);
+    }
+
+
+    /// <summary>Puts the words from <see cref="Strings"/> on the shell's own chrome.</summary>
+    void ApplyStrings()
+    {
+        if (this.focusExit is null)
+            return;
+
+        ShellChrome.Relabel(this.focusExit, this.focusExitLabel, this.Strings.ExitFocus);
+        this.zoomDialog.Strings = this.Strings;
+
+        if (this.ownsFileText && this.Ribbon is Ribbon ribbon)
+            ribbon.ApplicationButtonText = this.Strings.File;
+    }
 
     public void ToggleFocusMode() => this.IsFocusMode = !this.IsFocusMode;
 
@@ -303,8 +338,9 @@ public class OfficeShell : ContentView
                 if (value is Ribbon ribbon)
                 {
                     ribbon.ApplicationButtonClicked += this.OnApplicationButton;
-                    if (string.IsNullOrWhiteSpace(ribbon.ApplicationButtonText))
-                        ribbon.ApplicationButtonText = "File";
+                    this.ownsFileText = string.IsNullOrWhiteSpace(ribbon.ApplicationButtonText);
+                    if (this.ownsFileText)
+                        ribbon.ApplicationButtonText = this.Strings.File;
                 }
                 break;
 

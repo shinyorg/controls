@@ -36,9 +36,12 @@ public partial class ParallaxList<TItem> : IAsyncDisposable
         ? string.Empty
         : $"height:{Height};";
 
+    // Invariant: "240,5px" under a decimal-comma culture is not CSS, and the hero lost its height.
     string HeroStyle =>
-        $"height:{HeaderHeight}px;" +
-        (CollapseToSticky ? $"min-height:{MinHeaderHeight}px;" : string.Empty);
+        $"height:{Px(HeaderHeight)};" +
+        (CollapseToSticky ? $"min-height:{Px(MinHeaderHeight)};" : string.Empty);
+
+    static string Px(double value) => value.ToString("0.###", System.Globalization.CultureInfo.InvariantCulture) + "px";
 
     async Task OnItemClicked(TItem item)
     {

@@ -11,7 +11,7 @@
 <div class="shiny-slide-rail @Class"
      style="@Style"
      role="listbox"
-     aria-label="Slides"
+     aria-label="@Strings.Slides"
      @ref="host"
      @onwheel="OnWheel"
      @onwheel:preventDefault="true"
@@ -39,6 +39,9 @@
     [Parameter] public SlideEditorController? Controller { get; set; }
 
     /// <summary>The slide canvas colours, forwarded from the editor. Unset follows the page.</summary>
+    /// <summary>The words the rail shows. English by default.</summary>
+    [Parameter] public SlideEditorStrings Strings { get; set; } = new();
+
     [Parameter] public SlideTheme? Theme { get; set; }
 
     /// <summary>Raised after a tap or a drag ends, so a host can put the keyboard focus back where it belongs.</summary>

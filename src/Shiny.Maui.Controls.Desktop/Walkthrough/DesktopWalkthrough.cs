@@ -92,6 +92,12 @@ public sealed class DesktopWalkthrough : IWalkthroughRunHost
 
     public string FinishText { get; set; } = "Done";
 
+    /// <summary>The format of the step counter, given the step's number and the number of steps ("{0} of {1}").</summary>
+    public string StepCounterText { get; set; } = "{0} of {1}";
+
+    /// <summary>The title of the window the tour draws in, which a screen reader or window switcher may show.</summary>
+    public string WindowTitle { get; set; } = "Walkthrough";
+
     /// <summary>A click on the dim moves to the next step.</summary>
     public bool AdvanceOnBackdropTap { get; set; }
 
@@ -214,7 +220,8 @@ public sealed class DesktopWalkthrough : IWalkthroughRunHost
         this.NextText,
         this.BackText,
         this.SkipText,
-        this.FinishText
+        this.FinishText,
+        this.StepCounterText
     );
 
 

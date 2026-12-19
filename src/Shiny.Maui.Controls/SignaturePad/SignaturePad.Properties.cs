@@ -133,6 +133,23 @@ public partial class SignaturePad
         set => SetValue(SignButtonTextProperty, value);
     }
 
+    public static readonly BindableProperty TitleTextProperty = BindableProperty.Create(
+        nameof(TitleText),
+        typeof(string),
+        typeof(SignaturePad),
+        "Draw your signature below",
+        propertyChanged: (b, _, n) => StyleGuard.WhenReady(b, typeof(SignaturePad), () =>
+            {
+                ((SignaturePad)b).titleLabel.Text = (string)n;
+            }));
+
+    /// <summary>The heading over the signing surface.</summary>
+    public string TitleText
+    {
+        get => (string)GetValue(TitleTextProperty);
+        set => SetValue(TitleTextProperty, value);
+    }
+
     public static readonly BindableProperty CancelButtonTextProperty = BindableProperty.Create(
         nameof(CancelButtonText),
         typeof(string),

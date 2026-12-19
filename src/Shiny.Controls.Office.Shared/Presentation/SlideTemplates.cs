@@ -54,6 +54,45 @@ public static class SlideTemplates
     ];
 
 
+    /// <summary>
+    /// <see cref="All"/> named in <paramref name="strings"/> — the backstage's New page in another language.
+    /// The slides a template writes are sample content and stay as they are.
+    /// </summary>
+    public static IReadOnlyList<OfficeTemplate> For(SlideEditorStrings? strings) => Localize(All, strings);
+
+    /// <summary>
+    /// The built-in templates among <paramref name="templates"/> (matched by id, so thumbnailed copies
+    /// count) named in <paramref name="strings"/>; any other template is returned as it is.
+    /// </summary>
+    public static IReadOnlyList<OfficeTemplate> Localize(IEnumerable<OfficeTemplate> templates, SlideEditorStrings? strings)
+    {
+        if (strings is null)
+            return [.. templates];
+
+        return [.. templates.Select(x => x.Id is not (BlankId or ProjectId or PitchId or LessonId) ? x : new OfficeTemplate(x.Id, x.Id switch
+        {
+            ProjectId => strings.ProjectUpdate,
+            PitchId => strings.PitchDeck,
+            LessonId => strings.Lesson,
+            _ => strings.BlankPresentation
+        })
+        {
+            IsBlank = x.IsBlank,
+            Category = strings.Featured,
+            Description = x.Id switch
+            {
+                ProjectId => strings.ProjectUpdateDescription,
+                PitchId => strings.PitchDeckDescription,
+                LessonId => strings.LessonDescription,
+                _ => x.Description
+            },
+            Thumbnail = x.Thumbnail,
+            Tag = x.Tag,
+            Open = x.Open
+        })];
+    }
+
+
     /// <summary>Opens a template as an editable deck — the template's own <see cref="OfficeTemplate.Open"/>, or blank.</summary>
     public static async Task<SlideDeck> OpenAsync(OfficeTemplate? template, CancellationToken cancellationToken = default)
     {

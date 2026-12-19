@@ -73,6 +73,7 @@ The view fills its parent and owns the vertical scroll. Give it a real height (a
 | `ShowReasoning` | `AgentReasoningDisplay` | `Hidden`, `Collapsed` (default, a "Thought for 4s" row) or `Expanded` |
 | `ShowSteps` | `bool` | A breadcrumb of the agent's current step while it runs |
 | `PlaceholderText` | `string` | The composer's placeholder |
+| `Strings` | `AgentStrings` | Every other word the view shows or gives a screen reader (Send/Stop, Retry, "Thought for {0}s", the interrupt card and built-in prompts' buttons, the A2UI surfaces' chrome), English by default. Set the ones you need on a new `AgentStrings` (from `Shiny.Controls.AgentUI`, shared by both hosts) for another language; `…Format` properties take `{0}` placeholders. On MAUI assigning a new instance redraws the conversation. The Blazor `AgentInterruptCard` and `AgentPromptView` take it too |
 | `SendOnEnter` | `bool` | MAUI: Enter in the composer sends (default **true** on the Desktop idiom, **false** on phones and tablets, where Enter adds a line and Send sends). Pasted multi-line text is always kept |
 | `Suggestions` | `IEnumerable<string>` | Chips shown while the conversation is empty |
 | `AdjustForKeyboard` | `bool` | MAUI: keeps the composer above the on-screen keyboard (default **true**). On Android the window switches to `adjustResize` while the view is on screen, and the app's own mode comes back when it leaves; iOS already scrolls the focused composer into view. Set false when the page handles the keyboard itself |

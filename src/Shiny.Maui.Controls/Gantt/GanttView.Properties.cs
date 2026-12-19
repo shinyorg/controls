@@ -116,6 +116,7 @@ public partial class GanttView
     public static readonly BindableProperty PixelsPerDayProperty = Layout(nameof(PixelsPerDay), ThemeTokens.Unset);
     public static readonly BindableProperty PaddingDaysProperty = Layout(nameof(PaddingDays), 2d);
     public static readonly BindableProperty CultureProperty = Layout<CultureInfo>(nameof(Culture));
+    public static readonly BindableProperty StringsProperty = Layout<GanttStrings>(nameof(Strings));
 
     /// <summary>First instant on the timeline. Null derives it from the plan, less <see cref="PaddingDays"/>.</summary>
     public DateTimeOffset? StartDate
@@ -160,6 +161,16 @@ public partial class GanttView
     {
         get => (CultureInfo?)this.GetValue(CultureProperty);
         set => this.SetValue(CultureProperty, value);
+    }
+
+    /// <summary>
+    /// The chart's own words - default column headers, header week/quarter labels and durations.
+    /// English by default; set a new <see cref="GanttStrings"/> for an app in another language.
+    /// </summary>
+    public GanttStrings Strings
+    {
+        get => (GanttStrings?)this.GetValue(StringsProperty) ?? GanttStrings.Default;
+        set => this.SetValue(StringsProperty, value);
     }
 
 

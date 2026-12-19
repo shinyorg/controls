@@ -13,13 +13,13 @@
                     height="@Options.Height"
                     style="width:@(Options.Width)px;height:@(Options.Height)px;"
                     role="img"
-                    aria-label="Verification image. Use the refresh button if you cannot read it."></canvas>
+                    aria-label="@Options.ImageText"></canvas>
         }
         else
         {
             @* Math mode is deliberately real text: a screen reader can read it, which is the whole
                point of offering it as an alternative to the drawn characters. *@
-            <div class="shiny-captcha-math" role="img" aria-label="@($"What is {question}?")">@question</div>
+            <div class="shiny-captcha-math" role="img" aria-label="@QuestionLabel">@question</div>
         }
 
         <button type="button"

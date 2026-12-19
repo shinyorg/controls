@@ -111,7 +111,7 @@ The field text comes from `RangeFormatter`, which drops whatever the two ends sh
 | Across years | Dec 28, 2025 – Jan 3, 2026 |
 | Same day, with times | Mar 3, 2026, 9:00 AM – 5:00 PM |
 
-`RangeFormatter.FormatDuration` writes "1 hr 30 min".
+`RangeFormatter.FormatDuration` writes "1 hr 30 min". The words the pickers compute — preset names, duration units, the "N days" count and a calendar day's spoken state — come from `RangePickerStrings.Default`, English unless the app sets its own at startup. The month buttons' and preset row's screen-reader names are `PreviousMonthText`, `NextMonthText` and `PresetsText` on the calendar and the date pickers; Blazor's `DateTimeRangePicker` also has `TimeLabelFormat` ("{0} time").
 
 ## The engine on its own
 

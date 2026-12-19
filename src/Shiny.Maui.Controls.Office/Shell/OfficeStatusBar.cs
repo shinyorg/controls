@@ -19,10 +19,26 @@ namespace Shiny.Maui.Controls.Office;
 /// </remarks>
 public class OfficeStatusBar : ContentView
 {
+    /// <summary>The words this shows. English by default; the editor hosting it passes its own <c>Strings</c>.</summary>
+    public static readonly BindableProperty StringsProperty = BindableProperty.Create(
+        nameof(Strings),
+        typeof(OfficeStrings),
+        typeof(OfficeStatusBar),
+        defaultValueCreator: _ => new OfficeStrings(),
+        propertyChanged: (b, _, _) => ((OfficeStatusBar)b).ApplyStrings());
+
+    /// <inheritdoc cref="StringsProperty"/>
+    public OfficeStrings Strings
+    {
+        get => (OfficeStrings)this.GetValue(StringsProperty);
+        set => this.SetValue(StringsProperty, value);
+    }
+
     readonly ObservableCollection<OfficeStatusItem> items = new();
     readonly HorizontalStackLayout left;
     readonly HorizontalStackLayout viewModes;
     readonly Border focus;
+    readonly Label focusLabel;
     readonly Border zoomOut;
     readonly Border zoomIn;
     readonly Grid sliderHost;
@@ -102,13 +118,13 @@ public class OfficeStatusBar : ContentView
 
         this.left = new HorizontalStackLayout { Spacing = 0, VerticalOptions = LayoutOptions.Center, Padding = new Thickness(8, 0) };
 
-        this.focus = ShellChrome.TextButton("Focus", () => this.FocusRequested?.Invoke(this, EventArgs.Empty), OfficeShellIcon.Focus, null, out _);
+        this.focus = ShellChrome.TextButton(this.Strings.Focus, () => this.FocusRequested?.Invoke(this, EventArgs.Empty), OfficeShellIcon.Focus, null, out this.focusLabel);
         this.focus.Padding = new Thickness(6, 2);
 
         this.viewModes = new HorizontalStackLayout { Spacing = 0, VerticalOptions = LayoutOptions.Center };
 
-        this.zoomOut = ShellChrome.IconButton(OfficeShellIcon.Minus, "Zoom out", this.ZoomOut, size: 12);
-        this.zoomIn = ShellChrome.IconButton(OfficeShellIcon.Plus, "Zoom in", this.ZoomIn, size: 12);
+        this.zoomOut = ShellChrome.IconButton(OfficeShellIcon.Minus, this.Strings.ZoomOut, this.ZoomOut, size: 12);
+        this.zoomIn = ShellChrome.IconButton(OfficeShellIcon.Plus, this.Strings.ZoomIn, this.ZoomIn, size: 12);
         this.zoomOut.Padding = this.zoomIn.Padding = new Thickness(4);
 
         this.slider = new Microsoft.Maui.Controls.Slider { Minimum = 0, Maximum = 1, WidthRequest = 110, VerticalOptions = LayoutOptions.Center };
@@ -148,7 +164,7 @@ public class OfficeStatusBar : ContentView
             VerticalOptions = LayoutOptions.Center,
             StrokeShape = new RoundRectangle { CornerRadius = 4 }
         };
-        ShellChrome.Hint(this.percentButton, "Zoom level");
+        ShellChrome.Hint(this.percentButton, this.Strings.ZoomLevel);
         ShellChrome.OnTap(this.percentButton, this.OpenZoomDialog);
 
         this.zoomGroup = new HorizontalStackLayout { Spacing = 0, VerticalOptions = LayoutOptions.Center };
@@ -158,7 +174,7 @@ public class OfficeStatusBar : ContentView
         this.zoomGroup.Children.Add(this.percentButton);
 
         // PowerPoint's "Fit slide to current window". Built with the bar and shown by IsVisible.
-        this.fitButton = ShellChrome.IconButton(OfficeShellIcon.FitToWindow, "Fit slide to current window", this.FitToWindow, size: 14);
+        this.fitButton = ShellChrome.IconButton(OfficeShellIcon.FitToWindow, this.Strings.FitSlideToWindow, this.FitToWindow, size: 14);
         this.fitButton.Padding = new Thickness(5, 3);
         this.fitButton.AutomationId = "OfficeStatusFitToWindow";
         this.fitHost = TouchTarget(this.fitButton);
@@ -364,6 +380,31 @@ public class OfficeStatusBar : ContentView
     }
 
 
+    /// <summary>Puts the words from <see cref="Strings"/> on the buttons built once.</summary>
+    void ApplyStrings()
+    {
+        if (this.viewModes is null)
+            return;
+
+        var s = this.Strings;
+        ShellChrome.Relabel(this.focus, this.focusLabel, s.Focus);
+        HintTarget(this.zoomOut, s.ZoomOut);
+        HintTarget(this.zoomIn, s.ZoomIn);
+        ShellChrome.Hint(this.percentButton, s.ZoomLevel);
+        HintTarget(this.fitButton, s.FitSlideToWindow);
+        this.BuildViewModes();
+    }
+
+
+    /// <summary>A button wrapped by <see cref="TouchTarget"/> carries its hint on the wrapper too.</summary>
+    static void HintTarget(View button, string text)
+    {
+        ShellChrome.Hint(button, text);
+        if (button.Parent is View host)
+            ShellChrome.Hint(host, text);
+    }
+
+
     void BuildViewModes()
     {
         if (this.viewModes is null)
@@ -376,7 +417,7 @@ public class OfficeStatusBar : ContentView
         foreach (var mode in this.EffectiveViewModes)
         {
             var m = mode;
-            var button = ShellChrome.IconButton(mode.Icon, mode.Text, () => this.SelectViewMode(m.Id), size: 14);
+            var button = ShellChrome.IconButton(mode.Icon, this.Strings.ViewModeTextFor(mode), () => this.SelectViewMode(m.Id), size: 14);
             button.Padding = new Thickness(5, 3);
             this.modeButtons.Add((mode, button));
             this.viewModes.Children.Add(TouchTarget(button));

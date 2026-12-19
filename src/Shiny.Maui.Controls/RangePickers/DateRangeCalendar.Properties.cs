@@ -196,6 +196,39 @@ public partial class DateRangeCalendar
         set => this.SetValue(PresetsProperty, value);
     }
 
+    public static readonly BindableProperty PreviousMonthTextProperty = BindableProperty.Create(
+        nameof(PreviousMonthText), typeof(string), typeof(DateRangeCalendar), "Previous month",
+        propertyChanged: (b, _, _) => StyleGuard.WhenReady<DateRangeCalendar>(b, c => c.ApplyNavText()));
+
+    /// <summary>What a screen reader says for the previous-month button. English unless the app passes its own.</summary>
+    public string PreviousMonthText
+    {
+        get => (string)this.GetValue(PreviousMonthTextProperty);
+        set => this.SetValue(PreviousMonthTextProperty, value);
+    }
+
+    public static readonly BindableProperty NextMonthTextProperty = BindableProperty.Create(
+        nameof(NextMonthText), typeof(string), typeof(DateRangeCalendar), "Next month",
+        propertyChanged: (b, _, _) => StyleGuard.WhenReady<DateRangeCalendar>(b, c => c.ApplyNavText()));
+
+    /// <summary>What a screen reader says for the next-month button. English unless the app passes its own.</summary>
+    public string NextMonthText
+    {
+        get => (string)this.GetValue(NextMonthTextProperty);
+        set => this.SetValue(NextMonthTextProperty, value);
+    }
+
+    public static readonly BindableProperty PresetsTextProperty = BindableProperty.Create(
+        nameof(PresetsText), typeof(string), typeof(DateRangeCalendar), "Presets",
+        propertyChanged: (b, _, _) => StyleGuard.WhenReady<DateRangeCalendar>(b, c => c.RebuildPresets()));
+
+    /// <summary>What a screen reader calls the row of preset chips. English unless the app passes its own.</summary>
+    public string PresetsText
+    {
+        get => (string)this.GetValue(PresetsTextProperty);
+        set => this.SetValue(PresetsTextProperty, value);
+    }
+
     public static readonly BindableProperty CultureProperty = BindableProperty.Create(
         nameof(Culture), typeof(CultureInfo), typeof(DateRangeCalendar), null, propertyChanged: (b, _, _) => Redraw(b));
 

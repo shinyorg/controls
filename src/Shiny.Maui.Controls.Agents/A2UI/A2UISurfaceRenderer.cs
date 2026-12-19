@@ -170,7 +170,7 @@ sealed class A2UISurfaceRenderer : IDisposable
         }
         else if (!this.Renderers.TryGet(component.Type, out var renderer) || this.Surface.GetDefinition(component) is null)
         {
-            view = A2UIPlaceholders.Unsupported(component.Type);
+            view = A2UIPlaceholders.Unsupported(component.Type, this.View.Strings);
         }
         else
         {
@@ -182,7 +182,7 @@ sealed class A2UISurfaceRenderer : IDisposable
             catch (Exception ex)
             {
                 Debug.WriteLine($"[A2UI] renderer for '{component.Type}' ({component.Id}) threw: {ex}");
-                view = A2UIPlaceholders.Unsupported(component.Type + " (failed)");
+                view = A2UIPlaceholders.Unsupported(component.Type + " (failed)", this.View.Strings);
             }
 
             if (component["@accessibility"] is not null)

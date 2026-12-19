@@ -63,6 +63,21 @@ public partial class Avatar
     /// <summary>Raised when the avatar is clicked. Handling it renders the avatar as a button.</summary>
     [Parameter] public EventCallback<MouseEventArgs> OnClick { get; set; }
 
+    /// <summary>What a screen reader says for the <see cref="AvatarStatus.Online"/> dot, after the name.</summary>
+    [Parameter] public string OnlineText { get; set; } = "Online";
+
+    /// <summary>What a screen reader says for the <see cref="AvatarStatus.Away"/> dot, after the name.</summary>
+    [Parameter] public string AwayText { get; set; } = "Away";
+
+    /// <summary>What a screen reader says for the <see cref="AvatarStatus.Busy"/> dot, after the name.</summary>
+    [Parameter] public string BusyText { get; set; } = "Busy";
+
+    /// <summary>What a screen reader says for the <see cref="AvatarStatus.Offline"/> dot, after the name.</summary>
+    [Parameter] public string OfflineText { get; set; } = "Offline";
+
+    /// <summary>The accessible name of an avatar with neither a name nor initials.</summary>
+    [Parameter] public string EmptyText { get; set; } = "Avatar";
+
     [Parameter] public string? CssClass { get; set; }
 
     [Parameter(CaptureUnmatchedValues = true)]
@@ -96,10 +111,20 @@ public partial class Avatar
         {
             var label = !String.IsNullOrWhiteSpace(Name) ? Name! : DisplayInitials;
             if (Status != AvatarStatus.None)
-                label = String.IsNullOrEmpty(label) ? Status.ToString() : $"{label}, {Status}";
-            return String.IsNullOrEmpty(label) ? "Avatar" : label;
+                label = String.IsNullOrEmpty(label) ? StatusText : $"{label}, {StatusText}";
+            return String.IsNullOrEmpty(label) ? EmptyText : label;
         }
     }
+
+
+    string StatusText => Status switch
+    {
+        AvatarStatus.Online => OnlineText,
+        AvatarStatus.Away => AwayText,
+        AvatarStatus.Busy => BusyText,
+        AvatarStatus.Offline => OfflineText,
+        _ => String.Empty
+    };
 
 
     string StatusClass => Status.ToString().ToLowerInvariant();

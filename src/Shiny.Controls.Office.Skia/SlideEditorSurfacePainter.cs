@@ -306,7 +306,7 @@ public sealed class SlideEditorSurfacePainter(SlidePainter slides) : IDisposable
             DrawBorder = true
         });
 
-        var notes = string.IsNullOrWhiteSpace(slide.Notes) ? "Click to add text" : slide.Notes;
+        var notes = string.IsNullOrWhiteSpace(slide.Notes) ? controller.Strings.ClickToAddText : slide.Notes;
         var style = TextStyle.Default with
         {
             FontSize = Math.Max(8, page.Height * 0.022),

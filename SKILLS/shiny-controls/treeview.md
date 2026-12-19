@@ -56,6 +56,10 @@ swallow the touch and double-toggle), and rows failing `CanSelectSelector` rende
 | `ExpandedIcon` | `ImageSource?` | `null` (falls back to ▼) | Shown when the node is expanded |
 | `CollapsedIcon` | `ImageSource?` | `null` (falls back to ▶) | Shown when the node is collapsed |
 | `RetryIcon` | `ImageSource?` | `null` (falls back to ↻) | Shown when a lazy load fails; tap retries |
+| `ExpandText` / `CollapseText` | `string` | `"Expand"` / `"Collapse"` | The chevron's screen-reader name (Blazor: also its tooltip) |
+| `RetryText` | `string` | `"Tap to retry"` | Under a failed root load, and the retry glyph's name |
+| `LoadErrorText` | `string` | `"Failed to load: {0}"` | Failed root load message, given the error's message |
+| `SelectText` | `string` | `"Select"` | The selection check box's screen-reader name |
 | `ChevronColor` | `Color` | `Gray` | Color of the default glyph chevron |
 | `ChevronSize` | `double` | `16` | Pixel size of the chevron |
 

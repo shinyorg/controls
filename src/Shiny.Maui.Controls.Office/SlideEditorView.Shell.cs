@@ -34,9 +34,9 @@ public partial class SlideEditorView
     readonly OfficeStatusBar officeStatusBar = new() { ShowFocus = false, ShowFitToWindow = true };
     readonly OfficeBackstage backstage = new();
     readonly Image printPreview = new() { Aspect = Aspect.AspectFit, HeightRequest = 420 };
-    readonly OfficeStatusItem slideItem = new("slide", "Slide 1 of 1") { Tooltip = "The slide being edited" };
-    readonly OfficeStatusItem languageItem = new("language", WordShell.LanguageText()) { Tooltip = "Proofing language" };
-    readonly OfficeStatusItem notesItem = new("notes", "Notes") { IsClickable = true, Tooltip = "Show the speaker notes under the slide" };
+    readonly OfficeStatusItem slideItem = new("slide", string.Empty);
+    readonly OfficeStatusItem languageItem = new("language", WordShell.LanguageText());
+    readonly OfficeStatusItem notesItem = new("notes", string.Empty) { IsClickable = true };
 
     bool shellBuilt;
     bool syncingShell;
@@ -103,10 +103,10 @@ public partial class SlideEditorView
         nameof(UserName), typeof(string), typeof(SlideEditorView), null,
         propertyChanged: (b, _, n) => ((SlideEditorView)b).titleBar.UserName = (string?)n);
 
-    /// <summary>The backstage's templates. Null (the default) is <see cref="SlideTemplates.All"/>.</summary>
+    /// <summary>The backstage's templates. Null (the default) is <see cref="SlideTemplates.All"/> in <see cref="Strings"/>.</summary>
     public static readonly BindableProperty TemplatesProperty = BindableProperty.Create(
         nameof(Templates), typeof(IEnumerable<OfficeTemplate>), typeof(SlideEditorView), null,
-        propertyChanged: (b, _, n) => ((SlideEditorView)b).backstage.Templates = (IEnumerable<OfficeTemplate>?)n ?? SlideTemplates.All);
+        propertyChanged: (b, _, n) => ((SlideEditorView)b).backstage.Templates = (IEnumerable<OfficeTemplate>?)n ?? SlideTemplates.For(((SlideEditorView)b).Strings));
 
 
     public static readonly BindableProperty DocumentStoreProperty = BindableProperty.Create(
@@ -189,9 +189,68 @@ public partial class SlideEditorView
     string EffectiveDocumentName
         => this.DocumentName
            ?? (this.Deck?.Path is { } path ? System.IO.Path.GetFileNameWithoutExtension(path) : null)
-           ?? OfficeAppInfo.PowerPoint.DefaultDocumentName;
+           ?? this.Strings.DefaultDocumentNameFor(OfficeApp.PowerPoint);
 
     // ---- building ----
+
+    /// <summary>
+    /// Every word the editor shows — ribbon, menus, dialogs, panes, status bar, backstage, the slide
+    /// show — and the text it writes, such as placeholder prompts and new section names. English by
+    /// default; set a new instance to show it in another language.
+    /// </summary>
+    public static readonly BindableProperty StringsProperty = BindableProperty.Create(
+        nameof(Strings),
+        typeof(SlideEditorStrings),
+        typeof(SlideEditorView),
+        defaultValueCreator: _ => new SlideEditorStrings(),
+        propertyChanged: (b, _, _) => ((SlideEditorView)b).ApplyStrings(rebuild: true));
+
+    /// <inheritdoc cref="StringsProperty"/>
+    public SlideEditorStrings Strings
+    {
+        get => (SlideEditorStrings)this.GetValue(StringsProperty);
+        set => this.SetValue(StringsProperty, value);
+    }
+
+    OfficeQuickAccessItem FromBeginningItem() => new("slides:from-beginning", this.Strings.StartFromBeginning, OfficeShellIcon.SlideShow, () => this.StartPresenting(0))
+    {
+        Shortcut = "F5"
+    };
+
+    /// <summary>Hands <see cref="Strings"/> to every part and rebuilds what was built from the old words.</summary>
+    void ApplyStrings(bool rebuild)
+    {
+        var s = this.Strings;
+        this.editor.Strings = s;
+        this.findBar.Strings = s;
+        this.shell.Strings = s;
+        this.titleBar.Strings = s;
+        this.ribbonActions.Strings = s;
+        this.officeStatusBar.Strings = s;
+        if (this.DocumentName is null && this.Deck?.Path is null)
+            this.titleBar.DocumentName = s.DefaultDocumentNameFor(OfficeApp.PowerPoint);
+        this.backstage.Strings = s;
+
+        if (this.show is not null)
+            this.show.Strings = s;
+
+        this.slideItem.Tooltip = s.TheSlideBeingEdited;
+        this.languageItem.Tooltip = s.ProofingLanguage;
+        this.notesItem.Text = s.Notes;
+
+        var quick = this.titleBar.QuickAccessItems.Select((x, i) => (x, i)).FirstOrDefault(x => x.x.Id == "slides:from-beginning");
+        if (quick.x is not null)
+            this.titleBar.QuickAccessItems[quick.i] = this.FromBeginningItem();
+
+        if (this.Templates is null)
+            this.backstage.Templates = SlideTemplates.Localize(builtInTemplates ?? SlideTemplates.All, s);
+
+        if (rebuild)
+        {
+            this.RetitleItems();
+            this.BuildBar();
+        }
+    }
 
     View BuildShell()
     {
@@ -210,10 +269,7 @@ public partial class SlideEditorView
         this.titleBar.DocumentRenamed += (_, name) => this.DocumentName = name;
         this.titleBar.SearchSubmitted += (_, query) => this.SearchSlides(query);
         this.titleBar.PropertyChanged += this.OnTitleBarPropertyChanged;
-        this.titleBar.QuickAccessItems.Add(new OfficeQuickAccessItem("slides:from-beginning", "Start From Beginning", OfficeShellIcon.SlideShow, () => this.StartPresenting(0))
-        {
-            Shortcut = "F5"
-        });
+        this.titleBar.QuickAccessItems.Add(this.FromBeginningItem());
 
         // Ribbon actions
         this.ribbonActions.EditModeChanged += (_, mode) =>
@@ -238,7 +294,7 @@ public partial class SlideEditorView
         this.officeStatusBar.PropertyChanged += this.OnStatusBarPropertyChanged;
 
         // Backstage
-        this.backstage.Templates = SlideTemplates.All;
+        this.backstage.Templates = SlideTemplates.For(this.Strings);
         this.backstage.SaveAsFormats = SlideExport.SaveAsFormats;
         this.backstage.ExportFormats = SlideExport.ExportFormats;
         this.backstage.PrintPreview = this.printPreview;
@@ -273,14 +329,14 @@ public partial class SlideEditorView
         this.CommandIndex.Clear();
         this.CommandIndex.AddRibbon(this.ribbon);
 
-        this.CommandIndex.Add(new OfficeCommand("Save", this.Save) { Id = "slides:save", Category = "File", IsAvailable = () => this.ShowFileCommands, Shortcut = "Ctrl+S", Keywords = ["store", "pptx"] });
-        this.CommandIndex.Add(new OfficeCommand("New Presentation", () => this.shell.OpenBackstage(OfficeBackstagePage.New)) { Id = "slides:new", Category = "File", IsAvailable = () => this.ShowFileCommands, Keywords = ["template", "blank", "deck"] });
-        this.CommandIndex.Add(new OfficeCommand("Export to PDF", () => this.Export(OfficeFileFormats.Pdf)) { Id = "slides:pdf", Category = "File › Export", IsAvailable = () => this.ShowFileCommands, Keywords = ["pdf"] });
-        this.CommandIndex.Add(new OfficeCommand("Export Slide as PNG", () => this.Export(OfficeFileFormats.Png)) { Id = "slides:png", Category = "File › Export", IsAvailable = () => this.ShowFileCommands, Keywords = ["picture", "image"] });
-        this.CommandIndex.Add(new OfficeCommand("Export All Slides as PNG", () => this.Export(SlideExport.AllSlidesPng)) { Id = "slides:png-all", Category = "File › Export", IsAvailable = () => this.ShowFileCommands, Keywords = ["pictures", "images", "zip"] });
-        this.CommandIndex.Add(new OfficeCommand("Print", () => this.WriteFile(OfficeFileFormats.Pdf, OfficeFileAction.Print)) { Id = "slides:print", Category = "File", IsAvailable = () => this.ShowFileCommands, Shortcut = "Ctrl+P" });
-        this.CommandIndex.Add(new OfficeCommand("Reading View", () => this.StartPresenting()) { Id = "slides:reading", Category = "View › Presentation Views", Keywords = ["read", "present"] });
-        this.CommandIndex.Add(new OfficeCommand("Zoom 100%", () => this.SetZoom(1.0)) { Id = "slides:zoom100", Category = "View › Zoom", Keywords = ["actual size", "reset zoom"] });
+        this.CommandIndex.Add(new OfficeCommand(this.Strings.Save, this.Save) { Id = "slides:save", Category = this.Strings.File, IsAvailable = () => this.ShowFileCommands, Shortcut = "Ctrl+S", Keywords = ["store", "pptx"] });
+        this.CommandIndex.Add(new OfficeCommand(this.Strings.NewPresentation, () => this.shell.OpenBackstage(OfficeBackstagePage.New)) { Id = "slides:new", Category = this.Strings.File, IsAvailable = () => this.ShowFileCommands, Keywords = ["template", "blank", "deck"] });
+        this.CommandIndex.Add(new OfficeCommand(this.Strings.ExportToPDF, () => this.Export(OfficeFileFormats.Pdf)) { Id = "slides:pdf", Category = $"{this.Strings.File} › {this.Strings.Export}", IsAvailable = () => this.ShowFileCommands, Keywords = ["pdf"] });
+        this.CommandIndex.Add(new OfficeCommand(this.Strings.ExportSlideAsPNG, () => this.Export(OfficeFileFormats.Png)) { Id = "slides:png", Category = $"{this.Strings.File} › {this.Strings.Export}", IsAvailable = () => this.ShowFileCommands, Keywords = ["picture", "image"] });
+        this.CommandIndex.Add(new OfficeCommand(this.Strings.ExportAllSlidesAsPNG, () => this.Export(SlideExport.AllSlidesPng)) { Id = "slides:png-all", Category = $"{this.Strings.File} › {this.Strings.Export}", IsAvailable = () => this.ShowFileCommands, Keywords = ["pictures", "images", "zip"] });
+        this.CommandIndex.Add(new OfficeCommand(this.Strings.Print, () => this.WriteFile(OfficeFileFormats.Pdf, OfficeFileAction.Print)) { Id = "slides:print", Category = this.Strings.File, IsAvailable = () => this.ShowFileCommands, Shortcut = "Ctrl+P" });
+        this.CommandIndex.Add(new OfficeCommand(this.Strings.ReadingView, () => this.StartPresenting()) { Id = "slides:reading", Category = $"{this.Strings.View} › {this.Strings.PresentationViews}", Keywords = ["read", "present"] });
+        this.CommandIndex.Add(new OfficeCommand(this.Strings.Zoom100Percent, () => this.SetZoom(1.0)) { Id = "slides:zoom100", Category = $"{this.Strings.View} › {this.Strings.Zoom}", Keywords = ["actual size", "reset zoom"] });
     }
 
     /// <summary>"Bold (Ctrl+B)" becomes Tooltip "Bold" + Shortcut "Ctrl+B", so the search can show the keys too.</summary>
@@ -342,7 +398,7 @@ public partial class SlideEditorView
     void ApplyFileButton()
     {
         var on = (this.shellBuilt && this.ShowShell && this.ShowFileCommands) || this.fileMenuRequested is not null;
-        this.ribbon.ApplicationButtonText = on ? "File" : null;
+        this.ribbon.ApplicationButtonText = on ? this.Strings.File : null;
         // One command for the view's lifetime: a new instance is a new value, and the ribbon rebuilds for it.
         this.ribbon.ApplicationButtonCommand = on ? this.fileCommand ??= new Command(() => this.fileMenuRequested?.Invoke(this, EventArgs.Empty)) : null;
     }
@@ -399,8 +455,8 @@ public partial class SlideEditorView
             return;
 
         var controller = this.editor.Controller;
-        this.slideItem.Text = SlideShell.SlideText(controller?.Index ?? 0, this.Deck?.Slides.Count ?? 0, this.ViewMode);
-        this.notesItem.Tooltip = this.ShowNotes ? "Hide the speaker notes" : "Show the speaker notes under the slide";
+        this.slideItem.Text = SlideShell.SlideText(controller?.Index ?? 0, this.Deck?.Slides.Count ?? 0, this.ViewMode, this.Strings);
+        this.notesItem.Tooltip = this.ShowNotes ? this.Strings.HideTheSpeakerNotes : this.Strings.ShowTheSpeakerNotesUnderTheSlide;
         this.notesItem.IsClickable = this.Deck is not null;
 
         this.syncingShell = true;
@@ -530,7 +586,7 @@ public partial class SlideEditorView
             return;
         }
 
-        this.backstage.DocumentInfo = this.Deck is { } deck ? SlideShell.DocumentInfo(deck, this.EffectiveDocumentName, this.UserName) : null;
+        this.backstage.DocumentInfo = this.Deck is { } deck ? SlideShell.DocumentInfo(deck, this.EffectiveDocumentName, this.UserName, null, this.Strings) : null;
     }
 
     void OnBackstagePropertyChanged(object? sender, PropertyChangedEventArgs e)
@@ -545,7 +601,7 @@ public partial class SlideEditorView
             return;
 
         if (this.backstage.SelectedPage == OfficeBackstagePage.Info && this.Deck is { } deck)
-            this.backstage.DocumentInfo = SlideShell.DocumentInfo(deck, this.EffectiveDocumentName, this.UserName);
+            this.backstage.DocumentInfo = SlideShell.DocumentInfo(deck, this.EffectiveDocumentName, this.UserName, null, this.Strings);
 
         if (this.backstage.SelectedPage == OfficeBackstagePage.Print)
             this.RefreshPrintPreview();
@@ -583,7 +639,7 @@ public partial class SlideEditorView
         }
 
         if (this.Templates is null)
-            this.backstage.Templates = builtInTemplates;
+            this.backstage.Templates = SlideTemplates.Localize(builtInTemplates ?? SlideTemplates.All, this.Strings);
     }
 
     void RefreshPrintPreview()
@@ -617,7 +673,7 @@ public partial class SlideEditorView
         try
         {
             var deck = await SlideTemplates.OpenAsync(template);
-            this.ReplaceDeck(deck, template.IsBlank ? OfficeAppInfo.PowerPoint.DefaultDocumentName : template.Name, null);
+            this.ReplaceDeck(deck, template.IsBlank ? this.Strings.DefaultDocumentNameFor(OfficeApp.PowerPoint) : template.Name, null);
         }
         catch (Exception ex)
         {

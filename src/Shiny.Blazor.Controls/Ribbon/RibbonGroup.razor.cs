@@ -73,7 +73,8 @@ public partial class RibbonGroup : ComponentBase, IDisposable
         => this.Ribbon?.ShowGroupTitles != false
            && this.Ribbon?.DisplayMode != RibbonDisplayMode.Simplified;
 
-    string LauncherHint => this.DialogLauncherTooltip ?? $"{this.Title} settings";
+    string LauncherHint => this.DialogLauncherTooltip
+        ?? string.Format(System.Globalization.CultureInfo.CurrentCulture, this.Ribbon?.GroupSettingsFormat ?? "{0} settings", this.Title);
 
 
     string BoxCss(bool inPopup)

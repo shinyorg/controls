@@ -18,6 +18,9 @@ public class PromptViewState
     string placeholder = "Ask anything…";
     bool isBusy;
     string busyText = "Thinking…";
+    string dictateText = "Dictate";
+    string submitText = "Submit";
+    string stopText = "Stop";
     string? response;
     IEnumerable? suggestions;
     string? icon;
@@ -58,6 +61,27 @@ public class PromptViewState
     {
         get => this.busyText;
         set => this.Set(ref this.busyText, value);
+    }
+
+    /// <summary>Tooltip and screen-reader name of the microphone button.</summary>
+    public string DictateText
+    {
+        get => this.dictateText;
+        set => this.Set(ref this.dictateText, value);
+    }
+
+    /// <summary>Tooltip and screen-reader name of the submit button.</summary>
+    public string SubmitText
+    {
+        get => this.submitText;
+        set => this.Set(ref this.submitText, value);
+    }
+
+    /// <summary>Tooltip and screen-reader name of the submit button while busy, when it stops the request.</summary>
+    public string StopText
+    {
+        get => this.stopText;
+        set => this.Set(ref this.stopText, value);
     }
 
     /// <summary>The answer, as markdown-free text. For rich content, set the host's content instead.</summary>

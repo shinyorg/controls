@@ -15,6 +15,9 @@
 </ModalView>
 
 @code {
+    /// <summary>The words this shows. English by default; the editor hosting it passes its own <c>Strings</c>.</summary>
+    [Parameter] public OfficeStrings Strings { get; set; } = new();
+
     List<ModalButton> buttons = [];
     bool accepted;
 
@@ -27,9 +30,11 @@
 
     [Parameter] public EventCallback<bool> IsOpenChanged { get; set; }
 
-    [Parameter] public string OkText { get; set; } = "OK";
+    /// <summary>The accept button. Null takes <see cref="OfficeStrings.Ok"/> from <see cref="Strings"/>.</summary>
+    [Parameter] public string? OkText { get; set; }
 
-    [Parameter] public string CancelText { get; set; } = "Cancel";
+    /// <summary>The cancel button. Null takes <see cref="OfficeStrings.Cancel"/> from <see cref="Strings"/>.</summary>
+    [Parameter] public string? CancelText { get; set; }
 
     [Parameter] public bool ShowCancel { get; set; } = true;
 
@@ -50,9 +55,9 @@
         this.buttons = [];
 
         if (this.ShowCancel)
-            this.buttons.Add(new ModalButton(this.CancelText) { Appearance = ButtonAppearance.Text, Type = ButtonType.Secondary });
+            this.buttons.Add(new ModalButton(this.CancelText ?? this.Strings.Cancel) { Appearance = ButtonAppearance.Text, Type = ButtonType.Secondary });
 
-        this.buttons.Add(new ModalButton(this.OkText) { Disabled = this.OkDisabled, OnClick = this.AcceptAsync });
+        this.buttons.Add(new ModalButton(this.OkText ?? this.Strings.Ok) { Disabled = this.OkDisabled, OnClick = this.AcceptAsync });
     }
 
 

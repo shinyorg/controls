@@ -29,6 +29,7 @@
             off; turning them all off is still not quite ShowShell="false", which drops the shell entirely.
         *@
         <OfficeShell App="OfficeApp.Excel"
+                     Strings="this.Strings"
                      IsBackstageOpen="this.backstageOpen"
                      IsBackstageOpenChanged="this.OnBackstageOpenChangedAsync"
                      IsRightPaneOpen="this.commentsOpen"
@@ -49,6 +50,7 @@
         @if (this.ShowToolbar && this.controller is not null)
         {
             <SpreadsheetToolbar Controller="this.controller"
+                                Strings="this.Strings"
                                 ReadOnly="this.EffectiveReadOnly"
                                 ShowTooltips="this.ShowTooltips"
                                 ToolbarContent="this.ToolbarContent"
@@ -63,7 +65,7 @@
         @((RenderFragment)this.RenderSheet)
     }
 
-    <SheetDialogHost Dialog="this.dialog" DialogChanged="this.OnDialogChanged" />
+    <SheetDialogHost Dialog="this.dialog" Strings="this.Strings" DialogChanged="this.OnDialogChanged" />
 </div>
 
 @code {
@@ -124,6 +126,15 @@
 
     /// <summary>The workbook to display. Setting it rebuilds the view.</summary>
     [Parameter] public Workbook? Workbook { get; set; }
+
+    /// <summary>
+    /// The words the editor shows — ribbon, menus, dialogs, status bar, sheet tabs and the shell — and
+    /// the names it gives new sheets, tables and charts. English by default; set a new instance to show
+    /// it in another language.
+    /// </summary>
+    [Parameter] public SpreadsheetStrings Strings { get; set; } = new();
+
+    SpreadsheetStrings? appliedStrings;
 
     /// <summary>Name of the sheet to show. Defaults to the first sheet.</summary>
     [Parameter] public string? SheetName { get; set; }
@@ -242,6 +253,12 @@
 
     protected override void OnParametersSet()
     {
+        if (!ReferenceEquals(this.appliedStrings, this.Strings))
+        {
+            this.appliedStrings = this.Strings;
+            this.ApplyStrings();
+        }
+
         if (this.paintedTheme != this.EffectiveTheme)
         {
             this.paintedTheme = this.EffectiveTheme;
@@ -286,6 +303,7 @@
             this.Workbook.Time = this.time;
 
         this.controller = new SpreadsheetController(this.Workbook, sheet);
+        this.controller.Strings = this.Strings;
         this.controller.Changed += this.OnControllerChanged;
         this.controller.EditingChanged += this.OnEditingChanged;
         this.controller.ActiveSheetChanged += this.OnActiveSheetChanged;
@@ -483,6 +501,7 @@
     {
         var info = e.Info;
         this.painter ??= new SpreadsheetPainter();
+        this.painter.Strings = this.Strings;
 
         if (this.controller is null)
         {
@@ -516,6 +535,7 @@
         @if (this.showFormulaBar && this.controller is not null)
         {
             <FormulaBar Controller="this.controller"
+                        Strings="this.Strings"
                         ReadOnly="this.EffectiveReadOnly"
                         Changed="this.OnSheetsChanged" />
         }
@@ -556,6 +576,7 @@
                 <FormulaAssistPopup State="this.assist.State"
                                     IsOpen="this.assist.IsOpen"
                                     Index="this.assist.Index"
+                                    Strings="this.Strings"
                                     OnPick="this.OnEditorPickAsync"
                                     Style="@($"left:{Css(rect.X)}px;top:{Css(rect.Bottom + 2)}px")" />
             }
@@ -577,6 +598,7 @@
     void RenderTitleBar(RenderTreeBuilder __builder)
     {
         <OfficeTitleBar DocumentName="@this.EffectiveDocumentName"
+                        Strings="this.Strings"
                         DocumentNameChanged="this.OnDocumentNameChangedAsync"
                         DocumentLocation="@(this.session.Current?.Location ?? this.Workbook?.Path)"
                         SaveState="this.EffectiveSaveState"
@@ -597,6 +619,7 @@
     void RenderShellRibbon(RenderTreeBuilder __builder)
     {
         <SpreadsheetToolbar @ref="toolbar"
+                            Strings="this.Strings"
                             Controller="this.controller"
                             InShell="true"
                             DisplayMode="@(this.simplifiedRibbon ? RibbonDisplayMode.Simplified : RibbonDisplayMode.Expanded)"
@@ -613,6 +636,7 @@
                 @if (this.ShowRibbonActions)
                 {
                     <OfficeRibbonActions IsCommentsOpen="this.commentsOpen"
+                                         Strings="this.Strings"
                                          IsCommentsOpenChanged="this.OnCommentsOpenChangedAsync"
                                          ShowComments="this.ShowCommentsPane"
                                          EditMode="this.editMode"
@@ -625,11 +649,11 @@
 
     void RenderCommentsPane(RenderTreeBuilder __builder)
     {
-        <OfficeSidePane Title="Comments">
+        <OfficeSidePane Title="@this.Strings.Comments" Strings="this.Strings">
             @{ var notes = this.Workbook is { } book ? SpreadsheetShell.Notes(book) : []; }
             @if (notes.Count == 0)
             {
-                <p class="shiny-spreadsheet-notes__empty">No notes in this workbook. Add one from Review ▸ New Note or the right-click menu.</p>
+                <p class="shiny-spreadsheet-notes__empty">@this.Strings.NoNotes</p>
             }
             else
             {
@@ -638,7 +662,7 @@
                     {
                         var n = note;
                         <li>
-                            <button type="button" class="shiny-spreadsheet-note" title="Go to @n.Address" @onclick="() => this.GoToNote(n)">
+                            <button type="button" class="shiny-spreadsheet-note" title="@OfficeStrings.Fill(this.Strings.GoToAddress, n.Address)" @onclick="() => this.GoToNote(n)">
                                 <span class="shiny-spreadsheet-note__where">@n.Address</span>
                                 @if (!string.IsNullOrWhiteSpace(n.Author))
                                 {
@@ -656,6 +680,7 @@
     void RenderStatusBar(RenderTreeBuilder __builder)
     {
         <OfficeStatusBar Items="this.statusItems"
+                         Strings="this.Strings"
                          SelectedViewMode="@SpreadsheetShell.ViewModeId(this.controller?.ViewMode ?? SheetViewMode.Normal)"
                          SelectedViewModeChanged="this.OnViewModeChanged"
                          Zoom="@(this.controller?.Zoom ?? this.Zoom)"
@@ -666,7 +691,8 @@
     void RenderBackstage(RenderTreeBuilder __builder)
     {
         <OfficeBackstage DocumentName="@this.EffectiveDocumentName"
-                         Templates="@(this.Templates ?? TemplateThumbnailCache.Spreadsheet ?? SpreadsheetTemplates.All)"
+                         Strings="this.Strings"
+                         Templates="@(this.Templates ?? SpreadsheetTemplates.Localize(TemplateThumbnailCache.Spreadsheet ?? SpreadsheetTemplates.All, this.Strings))"
                          RecentFiles="this.storeRecent"
                          DocumentInfo="this.documentInfo"
                          TemplateSelected="this.OnTemplateSelectedAsync"

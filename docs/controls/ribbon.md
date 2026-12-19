@@ -354,7 +354,7 @@ scrolls rather than squeezing them — "Shape Format" on a portrait iPad keeps i
 | `Simplified` | One dense row — every item drawn small, group titles dropped |
 
 The chevron at the trailing end of the strip toggles Expanded ⇄ Collapsed, and so does a second click
-on the tab already showing. `AllowCollapse="false"` removes both; `DisplayMode` still works from code.
+on the tab already showing. `AllowCollapse="false"` removes both; `DisplayMode` still works from code. Its tooltip / screen-reader name is `CollapseText` / `ExpandText` ("Collapse the ribbon" / "Expand the ribbon"). Two more words live on the ribbon as formats: `GroupSettingsFormat` ("{0} settings", a dialog launcher without `DialogLauncherTooltip`) and `ItemOptionsFormat` ("{0} options", a split button's arrow). The gallery's arrows are `PreviousRowText`, `NextRowText` and `MoreText`, the number box's `IncreaseText` and `DecreaseText`, all English unless set.
 
 ## Groups that do not fit
 

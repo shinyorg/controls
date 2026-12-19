@@ -82,7 +82,7 @@ static class A2UIPlaceholders
     public static View Missing() => new BoxView { HeightRequest = 0, WidthRequest = 0, Color = Colors.Transparent };
 
     /// <summary>A component type with no renderer or no catalog definition. The engine already reported it to the agent.</summary>
-    public static View Unsupported(string type)
+    public static View Unsupported(string type, AgentStrings strings)
     {
         var border = new Border
         {
@@ -91,9 +91,9 @@ static class A2UIPlaceholders
             StrokeDashArray = [4, 3],
             StrokeShape = AgentTheme.Corner(ShinyThemeKeys.Shape.CornerSmallRadius),
             HorizontalOptions = LayoutOptions.Start,
-            Content = AgentTheme.Text($"Unsupported component: {type}", ShinyThemeKeys.Type.BodySmallSize, ShinyThemeKeys.Color.OnSurfaceVariant)
+            Content = AgentTheme.Text(AgentStrings.Format(strings.UnsupportedComponentFormat, type), ShinyThemeKeys.Type.BodySmallSize, ShinyThemeKeys.Color.OnSurfaceVariant)
         }.Themed(Border.StrokeProperty, ShinyThemeKeys.Brush.OutlineVariant);
-        SemanticProperties.SetDescription(border, $"Unsupported component {type}");
+        SemanticProperties.SetDescription(border, AgentStrings.Format(strings.UnsupportedComponentFormat, type));
         return border;
     }
 }

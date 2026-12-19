@@ -141,7 +141,7 @@ public partial class MediaElement
     // The local picture goes black while the video plays on a TV, so say where it went instead.
     void BuildExternalPlaybackOverlay()
     {
-        this.externalGlyph = new MediaGlyphButton(MediaGlyph.Cast, "MediaExternalPlaybackGlyph", "Playing on another device")
+        this.externalGlyph = new MediaGlyphButton(MediaGlyph.Cast, "MediaExternalPlaybackGlyph", this.PlayingElsewhereText)
         {
             InputTransparent = true,
             WidthRequest = 44,
@@ -182,7 +182,10 @@ public partial class MediaElement
             return;
 
         var name = this.ExternalPlaybackDeviceName;
-        this.externalLabel.Text = String.IsNullOrWhiteSpace(name) ? "Playing on another device" : $"Playing on {name}";
+        this.externalLabel.Text = String.IsNullOrWhiteSpace(name)
+            ? this.PlayingElsewhereText
+            : String.Format(System.Globalization.CultureInfo.CurrentCulture, this.PlayingOnFormat, name);
+        this.externalGlyph.SetDescription(this.PlayingElsewhereText);
         this.externalOverlay.IsVisible = this.IsExternalPlaybackActive;
     }
 }

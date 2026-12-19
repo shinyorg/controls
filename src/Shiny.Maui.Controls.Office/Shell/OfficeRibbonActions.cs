@@ -18,6 +18,21 @@ namespace Shiny.Maui.Controls.Office;
 /// </remarks>
 public class OfficeRibbonActions : ContentView
 {
+    /// <summary>The words this shows. English by default; the editor hosting it passes its own <c>Strings</c>.</summary>
+    public static readonly BindableProperty StringsProperty = BindableProperty.Create(
+        nameof(Strings),
+        typeof(OfficeStrings),
+        typeof(OfficeRibbonActions),
+        defaultValueCreator: _ => new OfficeStrings(),
+        propertyChanged: (b, _, _) => ((OfficeRibbonActions)b).Apply());
+
+    /// <inheritdoc cref="StringsProperty"/>
+    public OfficeStrings Strings
+    {
+        get => (OfficeStrings)this.GetValue(StringsProperty);
+        set => this.SetValue(StringsProperty, value);
+    }
+
     readonly Border comments;
     readonly Border mode;
     readonly OfficeShellIconView modeIcon;
@@ -56,10 +71,10 @@ public class OfficeRibbonActions : ContentView
 
     public OfficeRibbonActions()
     {
-        this.comments = ShellChrome.TextButton("Comments", this.ToggleComments, OfficeShellIcon.Comments, null, out this.commentsLabel);
+        this.comments = ShellChrome.TextButton(this.Strings.Comments, this.ToggleComments, OfficeShellIcon.Comments, null, out this.commentsLabel);
 
         this.modeIcon = new OfficeShellIconView { Icon = OfficeShellIcon.Editing, VerticalOptions = LayoutOptions.Center };
-        this.modeLabel = ShellChrome.Text("Editing");
+        this.modeLabel = ShellChrome.Text(this.Strings.ModeEditing);
         var chevron = new OfficeShellIconView { Icon = OfficeShellIcon.ChevronDown, WidthRequest = 10, HeightRequest = 10, VerticalOptions = LayoutOptions.Center };
         var modeRow = new HorizontalStackLayout { Spacing = 6, VerticalOptions = LayoutOptions.Center };
         modeRow.Children.Add(this.modeIcon);
@@ -75,10 +90,10 @@ public class OfficeRibbonActions : ContentView
             StrokeShape = new RoundRectangle { CornerRadius = 4 }
         };
         this.mode.SetDynamicResource(Border.StrokeProperty, ShinyThemeKeys.Brush.OutlineVariant);
-        ShellChrome.Hint(this.mode, "Editing mode");
+        ShellChrome.Hint(this.mode, this.Strings.EditingMode);
         ShellChrome.OnTap(this.mode, this.OpenModeMenu);
 
-        this.share = ShellChrome.TextButton("Share", this.Share, OfficeShellIcon.Share, Colors.White, out this.shareLabel);
+        this.share = ShellChrome.TextButton(this.Strings.Share, this.Share, OfficeShellIcon.Share, Colors.White, out this.shareLabel);
 
         var row = new HorizontalStackLayout { Spacing = 6, VerticalOptions = LayoutOptions.Center };
         row.Children.Add(this.comments);
@@ -175,8 +190,8 @@ public class OfficeRibbonActions : ContentView
             var mode = m;
             var icon = new OfficeShellIconView { Icon = OfficeEditModes.Icon(mode), VerticalOptions = LayoutOptions.Start, Margin = new Thickness(0, 2, 0, 0) };
             var texts = new VerticalStackLayout { Spacing = 0 };
-            texts.Children.Add(ShellChrome.Text(OfficeEditModes.Title(mode), 13, attributes: FontAttributes.Bold));
-            texts.Children.Add(ShellChrome.Text(OfficeEditModes.Description(mode), 12, ShinyThemeKeys.Color.OnSurfaceVariant));
+            texts.Children.Add(ShellChrome.Text(this.Strings.EditModeTitleFor(mode), 13, attributes: FontAttributes.Bold));
+            texts.Children.Add(ShellChrome.Text(this.Strings.EditModeDescriptionFor(mode), 12, ShinyThemeKeys.Color.OnSurfaceVariant));
             var line = new HorizontalStackLayout { Spacing = 10, Padding = new Thickness(10, 6) };
             line.Children.Add(icon);
             line.Children.Add(texts);
@@ -241,7 +256,10 @@ public class OfficeRibbonActions : ContentView
 
         this.mode.IsVisible = this.ShowEditMode;
         this.modeIcon.Icon = OfficeEditModes.Icon(this.EditMode);
-        this.modeLabel.Text = OfficeEditModes.Title(this.EditMode);
+        this.modeLabel.Text = this.Strings.EditModeTitleFor(this.EditMode);
+        ShellChrome.Relabel(this.comments, this.commentsLabel, this.Strings.Comments);
+        ShellChrome.Relabel(this.share, this.shareLabel, this.Strings.Share);
+        ShellChrome.Hint(this.mode, this.Strings.EditingMode);
 
         this.share.IsVisible = this.ShowShare;
         this.share.BackgroundColor = accent;

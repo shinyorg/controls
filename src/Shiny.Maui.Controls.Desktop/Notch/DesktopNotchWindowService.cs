@@ -312,7 +312,7 @@ sealed class DesktopNotchWindowService : INotchWindowService, IDisposable
             ?? throw new InvalidOperationException("The notch window needs a running MAUI application.");
 
         var size = this.geometry.HasNotch ? new Size(this.geometry.Width, this.geometry.Height) : new Size(120, 36);
-        var w = new Window(page) { Title = "Notch", Width = size.Width, Height = size.Height };
+        var w = new Window(page) { Title = this.options.WindowTitle, Width = size.Width, Height = size.Height };
         this.window = w;
 
         // As with the quick entry window: the native window arrives through HandlerChanged, and on some

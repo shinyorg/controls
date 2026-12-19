@@ -151,6 +151,9 @@ public partial class Walkthrough
     /// <summary>Replaces <see cref="NextText"/> on the last step.</summary>
     [Parameter] public string FinishText { get; set; } = "Done";
 
+    /// <summary>The format of the step counter, given the step's number and the number of steps ("{0} of {1}").</summary>
+    [Parameter] public string StepCounterText { get; set; } = "{0} of {1}";
+
     /// <summary>
     /// Clicking the dimmed area moves to the next step. Off by default, because a stray click would
     /// otherwise end a tour early.

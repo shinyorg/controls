@@ -1,3 +1,4 @@
+using Shiny.Controls.Office;
 using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Web;
 using Shiny.Controls.Office.Shell;
@@ -44,7 +45,7 @@ public partial class OfficeNavigationPane : ComponentBase
     /// <summary>The Pages tab — the host's page thumbnails.</summary>
     [Parameter] public RenderFragment? PagesContent { get; set; }
 
-    [Parameter] public string SearchPlaceholder { get; set; } = "Search document";
+    [Parameter] public string? SearchPlaceholder { get; set; }
 
     [Parameter] public bool ShowClose { get; set; } = true;
 
@@ -120,4 +121,7 @@ public partial class OfficeNavigationPane : ComponentBase
         else if (this.Shell is { } shell)
             await shell.SetLeftPaneOpenAsync(false);
     }
+
+    /// <summary>The words this shows. English by default; the editor hosting it passes its own <c>Strings</c>.</summary>
+    [Parameter] public OfficeStrings Strings { get; set; } = new();
 }

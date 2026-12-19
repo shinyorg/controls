@@ -1250,7 +1250,7 @@ public sealed partial class DocumentEditorController : DocumentController
         if (existing is { IsEmpty: false })
             content.AddRange(this.Document.ChromeElements(header, kind));
 
-        content.Add(WordPageChrome.PageNumberParagraph(position, format));
+        content.Add(WordPageChrome.PageNumberParagraph(position, format, this.Strings.PageNumberOfCount));
         this.document.Execute(new SetHeaderFooterCommand(header, kind, content));
         this.AfterChromeEdit();
     }

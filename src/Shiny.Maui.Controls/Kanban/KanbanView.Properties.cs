@@ -222,6 +222,11 @@ public partial class KanbanView
     public static readonly BindableProperty DueSoonWindowProperty = Render(nameof(DueSoonWindow), TimeSpan.FromDays(2));
     public static readonly BindableProperty DueDateFormatProperty = Render<string>(nameof(DueDateFormat), "d MMM");
     public static readonly BindableProperty EmptyColumnTextProperty = Render<string>(nameof(EmptyColumnText), "Nothing here");
+    public static readonly BindableProperty AddCardTextProperty = Render<string>(nameof(AddCardText), "Add card");
+    public static readonly BindableProperty AddCardPlaceholderTextProperty = Render<string>(nameof(AddCardPlaceholderText), "Card title");
+    public static readonly BindableProperty ExpandTextProperty = Render<string>(nameof(ExpandText), "Expand");
+    public static readonly BindableProperty CollapseTextProperty = Render<string>(nameof(CollapseText), "Collapse");
+    public static readonly BindableProperty LockedTextProperty = Render<string>(nameof(LockedText), "Locked");
 
     /// <summary>
     /// An over-limit column is styled as over-limit - a tinted header and its count in the error
@@ -287,6 +292,41 @@ public partial class KanbanView
     {
         get => (string)this.GetValue(EmptyColumnTextProperty);
         set => this.SetValue(EmptyColumnTextProperty, value);
+    }
+
+    /// <summary>The add affordance under a column's cards. English unless the app passes its own.</summary>
+    public string AddCardText
+    {
+        get => (string)this.GetValue(AddCardTextProperty);
+        set => this.SetValue(AddCardTextProperty, value);
+    }
+
+    /// <summary>Placeholder of the inline new-card entry. English unless the app passes its own.</summary>
+    public string AddCardPlaceholderText
+    {
+        get => (string)this.GetValue(AddCardPlaceholderTextProperty);
+        set => this.SetValue(AddCardPlaceholderTextProperty, value);
+    }
+
+    /// <summary>What a screen reader says for a collapsed column's chevron. English unless the app passes its own.</summary>
+    public string ExpandText
+    {
+        get => (string)this.GetValue(ExpandTextProperty);
+        set => this.SetValue(ExpandTextProperty, value);
+    }
+
+    /// <summary>What a screen reader says for an expanded column's chevron. English unless the app passes its own.</summary>
+    public string CollapseText
+    {
+        get => (string)this.GetValue(CollapseTextProperty);
+        set => this.SetValue(CollapseTextProperty, value);
+    }
+
+    /// <summary>What a screen reader says for a locked card's padlock. English unless the app passes its own.</summary>
+    public string LockedText
+    {
+        get => (string)this.GetValue(LockedTextProperty);
+        set => this.SetValue(LockedTextProperty, value);
     }
 
     public static readonly BindableProperty CultureProperty = Render<CultureInfo>(nameof(Culture));

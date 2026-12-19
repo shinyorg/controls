@@ -21,6 +21,7 @@ public partial class VirtualizedGridHandler
             [nameof(VirtualizedGrid.ItemTemplateSelector)] = MapItemTemplate,
             [nameof(VirtualizedGrid.ShowLoadMoreButton)] = MapLoadMore,
             [nameof(VirtualizedGrid.LoadMoreButtonTemplate)] = MapLoadMore,
+            [nameof(VirtualizedGrid.LoadMoreText)] = MapLoadMore,
         };
 
     public static CommandMapper<VirtualizedGrid, VirtualizedGridHandler> CommandMapper =

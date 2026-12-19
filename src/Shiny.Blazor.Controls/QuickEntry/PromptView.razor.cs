@@ -51,6 +51,15 @@ public partial class PromptView : ComponentBase, IDisposable
     /// <summary>Status line shown while busy and no response has arrived.</summary>
     [Parameter] public string BusyText { get; set; } = "Thinking…";
 
+    /// <summary>Tooltip and screen-reader name of the microphone button. English unless the app passes its own.</summary>
+    [Parameter] public string DictateText { get; set; } = "Dictate";
+
+    /// <summary>Tooltip and screen-reader name of the submit button. English unless the app passes its own.</summary>
+    [Parameter] public string SubmitText { get; set; } = "Submit";
+
+    /// <summary>Tooltip and screen-reader name of the submit button while busy, when it stops the request. English unless the app passes its own.</summary>
+    [Parameter] public string StopText { get; set; } = "Stop";
+
     /// <summary>Leading glyph in place of the animated orb — an emoji or an icon-font character.</summary>
     [Parameter] public string? Icon { get; set; }
 

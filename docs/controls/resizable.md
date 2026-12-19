@@ -91,6 +91,7 @@ Events: `Collapsed`, `Expanded`. Methods: `Collapse()` / `Expand()` (MAUI), `Col
 | IsEnabled (MAUI) / Disabled (Blazor) | bool | | A disabled handle does not move (and leaves the tab order on Blazor) |
 | LineColor (MAUI) | Color? | theme outline-variant | Primary while hovered or dragged |
 | AriaLabel (Blazor) | string | "Resize" | |
+| ResizeText (MAUI) | string | "Resize" | What a screen reader says for the handle |
 
 On Blazor the line colour is the `--shiny-resizable-handle-color` custom property (default `--shiny-color-outline-variant`).
 

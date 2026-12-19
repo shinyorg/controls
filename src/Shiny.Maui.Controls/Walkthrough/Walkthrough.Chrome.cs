@@ -79,7 +79,8 @@ public partial class Walkthrough
         this.NextText,
         this.BackText,
         this.SkipText,
-        this.FinishText
+        this.FinishText,
+        this.StepCounterText
     );
 
 

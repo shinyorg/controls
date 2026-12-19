@@ -34,6 +34,36 @@ public partial class DockHost : ComponentBase, IDockHost, IAsyncDisposable
 
     [Parameter] public string? BackgroundColor { get; set; }
 
+    /// <summary>Shown in place of the dock while no layout is loaded.</summary>
+    [Parameter] public string NoLayoutText { get; set; } = "No dock layout loaded";
+
+    /// <summary>A floating window's dock-back button.</summary>
+    [Parameter] public string DockText { get; set; } = "Dock";
+
+    /// <summary>A floating window's close button, and the tooltip of a tab's close button.</summary>
+    [Parameter] public string CloseText { get; set; } = "Close";
+
+    /// <summary>What a screen reader says for a tab's close button; <c>{0}</c> is the tab's title.</summary>
+    [Parameter] public string CloseTabText { get; set; } = "Close {0}";
+
+    /// <summary>The float button's tooltip.</summary>
+    [Parameter] public string FloatText { get; set; } = "Float";
+
+    /// <summary>What a screen reader says for the float button.</summary>
+    [Parameter] public string FloatPanelText { get; set; } = "Float panel";
+
+    /// <summary>The collapse button.</summary>
+    [Parameter] public string CollapsePanelText { get; set; } = "Collapse panel";
+
+    /// <summary>The expand button of a collapsed panel.</summary>
+    [Parameter] public string ExpandPanelText { get; set; } = "Expand panel";
+
+    /// <summary>A floating window's title when it has no active tab.</summary>
+    [Parameter] public string FloatingTitleText { get; set; } = "Floating";
+
+    /// <summary>Shown in a tab whose panel type the app doesn't register; <c>{0}</c> is the type id.</summary>
+    [Parameter] public string UnknownPanelText { get; set; } = "Unknown panel type '{0}'";
+
     string HostStyle => string.IsNullOrEmpty(BackgroundColor)
         ? string.Empty
         : $"--shiny-dock-host-bg: {BackgroundColor};";
@@ -602,7 +632,7 @@ public partial class DockHost : ComponentBase, IDockHost, IAsyncDisposable
         => groupId is null ? null : AllGroups().FirstOrDefault(g => g.GroupId == groupId);
 
     string FloatTitle(DockWindowState fw)
-        => ActiveTabOf(fw) is { } active ? GetTabTitle(active) : "Floating";
+        => ActiveTabOf(fw) is { } active ? GetTabTitle(active) : this.FloatingTitleText;
 
     string? FloatIcon(DockWindowState fw)
         => ActiveTabOf(fw) is { } active ? GetTabIcon(active) : null;

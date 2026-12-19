@@ -67,7 +67,7 @@
                             <div class="shiny-walkthrough__counter">
                                 @if (ShowStepCounter && StepCount > 1)
                                 {
-                                    @($"{StepNumber} of {StepCount}")
+                                    @string.Format(System.Globalization.CultureInfo.CurrentCulture, StepCounterText, StepNumber, StepCount)
                                 }
                             </div>
                             <div class="shiny-walkthrough__actions">

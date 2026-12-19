@@ -122,6 +122,9 @@ public partial class DateTimeRangePicker : RangePickerBase
             AllowDisabledDatesInRange = this.AllowDisabledDatesInRange,
             FirstDayOfWeek = this.FirstDayOfWeek,
             Presets = this.Presets,
+            PreviousMonthText = this.PreviousMonthText,
+            NextMonthText = this.NextMonthText,
+            PresetsText = this.PresetsText,
             Culture = this.Culture,
             StartDate = this.StartDateTime?.Date,
             EndDate = this.EndDateTime?.Date

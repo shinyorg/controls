@@ -33,9 +33,6 @@ sealed class OnScreenKey
 
     public bool Repeats { get; init; }
 
-    /// <summary>Spoken name. Glyph-faced keys need one; a letter key does not.</summary>
-    public string? AriaLabel { get; init; }
-
     /// <summary>Modifiers and commands paint darker than the letters, the way every OS keyboard does.</summary>
     public bool IsAccent => this.Kind is not (OnScreenKeyKind.Character or OnScreenKeyKind.Space);
 }
@@ -97,16 +94,37 @@ static class OnScreenKeyboardLayout
     /// <summary>Shared by both layers — only the layer key's own face changes.</summary>
     public static readonly IReadOnlyList<OnScreenKey> BottomRow =
     [
-        new() { Kind = OnScreenKeyKind.Layer, Width = 1.5, AriaLabel = "Switch layer" },
+        new() { Kind = OnScreenKeyKind.Layer, Width = 1.5 },
         Sym(","),
-        new() { Kind = OnScreenKeyKind.Space, Value = " ", Width = 6, Repeats = true, AriaLabel = "Space" },
+        new() { Kind = OnScreenKeyKind.Space, Value = " ", Width = 6, Repeats = true },
         Sym("."),
-        Arrow("left", "◀", "Move caret left"),
-        Arrow("down", "▼", "Move caret down"),
-        Arrow("up", "▲", "Move caret up"),
-        Arrow("right", "▶", "Move caret right"),
-        new() { Kind = OnScreenKeyKind.Hide, Glyph = "⌄", Width = 1.5, AriaLabel = "Hide keyboard" }
+        Arrow("left", "◀"),
+        Arrow("down", "▼"),
+        Arrow("up", "▲"),
+        Arrow("right", "▶"),
+        new() { Kind = OnScreenKeyKind.Hide, Glyph = "⌄", Width = 1.5 }
     ];
+
+    /// <summary>What a screen reader says for a glyph-faced key, in <paramref name="strings"/>' words.</summary>
+    public static string SpokenName(OnScreenKey key, OnScreenKeyboardStrings strings, bool symbols) => key.Kind switch
+    {
+        OnScreenKeyKind.Layer => symbols ? strings.Letters : strings.Symbols,
+        OnScreenKeyKind.Space => strings.Space,
+        OnScreenKeyKind.Backspace => strings.Backspace,
+        OnScreenKeyKind.Enter => strings.Enter,
+        OnScreenKeyKind.Tab => strings.Tab,
+        OnScreenKeyKind.Shift => strings.Shift,
+        OnScreenKeyKind.CapsLock => strings.CapsLock,
+        OnScreenKeyKind.Hide => strings.Hide,
+        OnScreenKeyKind.Arrow => key.Value switch
+        {
+            "left" => strings.MoveLeft,
+            "right" => strings.MoveRight,
+            "up" => strings.MoveUp,
+            _ => strings.MoveDown
+        },
+        _ => key.Value
+    };
 
     static OnScreenKey Letter(string value) => new()
     {
@@ -125,27 +143,26 @@ static class OnScreenKeyboardLayout
         Repeats = true
     };
 
-    static OnScreenKey Arrow(string direction, string glyph, string aria) => new()
+    static OnScreenKey Arrow(string direction, string glyph) => new()
     {
         Kind = OnScreenKeyKind.Arrow,
         Value = direction,
         Glyph = glyph,
-        Repeats = true,
-        AriaLabel = aria
+        Repeats = true
     };
 
     static OnScreenKey Backspace(double width) => new()
-        { Kind = OnScreenKeyKind.Backspace, Glyph = "⌫", Width = width, Repeats = true, AriaLabel = "Backspace" };
+        { Kind = OnScreenKeyKind.Backspace, Glyph = "⌫", Width = width, Repeats = true };
 
     static OnScreenKey Enter(double width) => new()
-        { Kind = OnScreenKeyKind.Enter, Glyph = "⏎", Width = width, AriaLabel = "Enter" };
+        { Kind = OnScreenKeyKind.Enter, Glyph = "⏎", Width = width };
 
     static OnScreenKey Tab(double width) => new()
-        { Kind = OnScreenKeyKind.Tab, Glyph = "⇥", Width = width, AriaLabel = "Tab" };
+        { Kind = OnScreenKeyKind.Tab, Glyph = "⇥", Width = width };
 
     static OnScreenKey Shift(double width) => new()
-        { Kind = OnScreenKeyKind.Shift, Glyph = "⇧", Width = width, AriaLabel = "Shift" };
+        { Kind = OnScreenKeyKind.Shift, Glyph = "⇧", Width = width };
 
     static OnScreenKey Caps(double width) => new()
-        { Kind = OnScreenKeyKind.CapsLock, Glyph = "⇪", Width = width, AriaLabel = "Caps lock" };
+        { Kind = OnScreenKeyKind.CapsLock, Glyph = "⇪", Width = width };
 }

@@ -88,6 +88,7 @@ public sealed class OnScreenKeyboardOptions
     public bool EnterInsertsNewLine    { get; set; }     // textarea only
     public TimeSpan AutoRepeatDelay    { get; set; } = TimeSpan.FromMilliseconds(400);
     public TimeSpan AutoRepeatInterval { get; set; } = TimeSpan.FromMilliseconds(50);
+    public OnScreenKeyboardStrings Strings { get; set; } = new(); // every word: "123"/"ABC" faces, key names for screen readers
 }
 
 public enum OnScreenKeyboardTheme { Auto, Light, Dark }

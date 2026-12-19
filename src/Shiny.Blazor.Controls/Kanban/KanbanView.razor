@@ -86,7 +86,7 @@
                 }
                 else if (c.IsLocked)
                 {
-                    <span class="shiny-kanban-badge" title="Locked">&#128274;</span>
+                    <span class="shiny-kanban-badge" title="@LockedText" aria-label="@LockedText">&#128274;</span>
                 }
             </div>
         }
@@ -127,7 +127,7 @@
                         if (AddCardMode == KanbanAddCardMode.Inline && this.composingLane == key)
                         {
                             <input class="shiny-kanban-add-input"
-                                   placeholder="Card title"
+                                   placeholder="@AddCardPlaceholderText"
                                    value="@this.composingTitle"
                                    @oninput="e => { this.composingTitle = e.Value?.ToString() ?? string.Empty; }"
                                    @onkeydown="e => this.OnComposerKeyDown(e, column, swimlane)"
@@ -139,7 +139,7 @@
                             <button type="button"
                                     class="shiny-kanban-add"
                                     @onclick="() => this.OnAddPressed(column, swimlane)">
-                                +&nbsp;&nbsp;Add card
+                                +&nbsp;&nbsp;@AddCardText
                             </button>
                         }
                     }
@@ -190,7 +190,8 @@
                                     {
                                         <button type="button"
                                                 class="shiny-kanban-chevron"
-                                                title="@(column.IsCollapsed ? "Expand" : "Collapse")"
+                                                title="@(column.IsCollapsed ? ExpandText : CollapseText)"
+                                                aria-label="@(column.IsCollapsed ? ExpandText : CollapseText)"
                                                 aria-expanded="@((!column.IsCollapsed).ToString().ToLowerInvariant())"
                                                 @onclick="() => this.ToggleColumn(column)">
                                             @(column.IsCollapsed ? "›" : "‹")
@@ -223,6 +224,7 @@
                                 {
                                     <button type="button"
                                             class="shiny-kanban-chevron"
+                                            aria-label="@(swimlane.IsCollapsed ? ExpandText : CollapseText)"
                                             aria-expanded="@((!swimlane.IsCollapsed).ToString().ToLowerInvariant())"
                                             @onclick="() => this.ToggleSwimlane(swimlane)">
                                         @(swimlane.IsCollapsed ? "›" : "⌄")

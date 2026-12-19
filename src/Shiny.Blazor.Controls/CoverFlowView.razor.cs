@@ -102,7 +102,15 @@ public partial class CoverFlowView<TItem> : IAsyncDisposable
     /// <summary>Allow pointer drag and horizontal wheel/trackpad scrolling.</summary>
     [Parameter] public bool IsSwipeEnabled { get; set; } = true;
 
-    [Parameter] public string? AriaLabel { get; set; }
+    [Parameter] public string? AriaLabel { get; set; } = "Cover flow";
+
+    /// <summary>Shown when there are no items and no <see cref="EmptyTemplate"/>.</summary>
+    [Parameter] public string EmptyText { get; set; } = "No items";
+
+    /// <summary>Each slide's accessible name; <c>{0}</c> is its number, <c>{1}</c> the count.</summary>
+    [Parameter] public string SlideText { get; set; } = "{0} of {1}";
+
+    string SlideLabel(int index) => string.Format(System.Globalization.CultureInfo.CurrentCulture, SlideText, index + 1, Count);
 
     // ----- Binding / events -----
 

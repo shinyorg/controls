@@ -80,6 +80,15 @@ public class DockTabStrip : ContentView
     /// Direction of the collapse chevron, or null to hide it. The host picks it from where the
     /// group is docked.
     /// </summary>
+    /// <summary>The float tool's tooltip and screen-reader name. Set by the host.</summary>
+    internal string FloatText { get; set; } = "Float";
+
+    /// <summary>The collapse tool's tooltip and screen-reader name. Set by the host.</summary>
+    internal string CollapseText { get; set; } = "Collapse";
+
+    /// <summary>A tab's close button's tooltip and screen-reader name. Set by the host.</summary>
+    internal string CloseText { get; set; } = "Close";
+
     public DockArea? CollapseDirection
     {
         get => collapseDirection;
@@ -148,11 +157,11 @@ public class DockTabStrip : ContentView
     {
         tools.Children.Clear();
         if (showFloatButton)
-            tools.Children.Add(DockChrome.ChromeButton(DockChrome.FloatIcon, Keys.Brush.OnSurfaceVariant, "Float",
+            tools.Children.Add(DockChrome.ChromeButton(DockChrome.FloatIcon, Keys.Brush.OnSurfaceVariant, FloatText,
                 () => FloatTapped?.Invoke(this, EventArgs.Empty)));
         if (collapseDirection is { } dir)
             tools.Children.Add(DockChrome.ChromeButton(k => DockChrome.ChevronIcon(dir, k), Keys.Brush.OnSurfaceVariant,
-                "Collapse", () => CollapseTapped?.Invoke(this, EventArgs.Empty)));
+                CollapseText, () => CollapseTapped?.Invoke(this, EventArgs.Empty)));
         tools.IsVisible = tools.Children.Count > 0;
     }
 
@@ -209,7 +218,7 @@ public class DockTabStrip : ContentView
             if (!isLocked && canClose(tab))
             {
                 // revealed on the active tab and on hover, the way VS keeps idle strips calm
-                close = DockChrome.ChromeButton(DockChrome.CloseIcon, Keys.Brush.OnSurfaceVariant, "Close",
+                close = DockChrome.ChromeButton(DockChrome.CloseIcon, Keys.Brush.OnSurfaceVariant, CloseText,
                     () => TabCloseTapped?.Invoke(this, tab));
                 close.WidthRequest = close.HeightRequest = 18;
                 close.Opacity = isActive ? 1 : 0;

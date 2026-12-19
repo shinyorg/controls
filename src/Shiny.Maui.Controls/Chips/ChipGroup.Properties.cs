@@ -182,6 +182,26 @@ public partial class ChipGroup
         set => this.SetValue(AllowRemoveProperty, value);
     }
 
+    public static readonly BindableProperty RemoveTextProperty = BindableProperty.Create(
+        nameof(RemoveText), typeof(string), typeof(ChipGroup), "Remove {0}",
+        propertyChanged: (b, _, _) => Ready(b, x => x.RefreshChips()));
+    /// <summary>What a screen reader says for a chip's remove button; <c>{0}</c> is the chip's text.</summary>
+    public string RemoveText
+    {
+        get => (string)this.GetValue(RemoveTextProperty);
+        set => this.SetValue(RemoveTextProperty, value);
+    }
+
+    public static readonly BindableProperty SelectedTextProperty = BindableProperty.Create(
+        nameof(SelectedText), typeof(string), typeof(ChipGroup), "Selected",
+        propertyChanged: (b, _, _) => Ready(b, x => x.RefreshChips()));
+    /// <summary>The hint a screen reader gives a selected chip.</summary>
+    public string SelectedText
+    {
+        get => (string)this.GetValue(SelectedTextProperty);
+        set => this.SetValue(SelectedTextProperty, value);
+    }
+
     public static readonly BindableProperty IsReadOnlyProperty = BindableProperty.Create(
         nameof(IsReadOnly), typeof(bool), typeof(ChipGroup), false,
         propertyChanged: (b, _, _) => Ready(b, x => x.RefreshChips()));

@@ -128,7 +128,8 @@ layout (already written to the two-way `ControllerLayout` / `@bind-ControllerLay
 ## Other properties
 
 `Preset` (Nes, Snes, Standard, TwinStick, Arcade), `FaceStyle` (Xbox, PlayStation, Nintendo,
-SuperNintendo, Nes; null = preset's), `Sizing`, `ControllerScale`, `DPadMode` (EightWay, FourWay),
+SuperNintendo, Nes; null = preset's), `ButtonLabels` (`Func<GamepadButton, string?>`, a label in place of
+the face style's word labels such as View/Menu/SELECT/START, for another language), `Sizing`, `ControllerScale`, `DPadMode` (EightWay, FourWay),
 `TurboRate`, `StickClickEnabled`, `HideWhenControllerConnected`, `IdleOpacity`, `IdleDelay`,
 `PassThrough`, `ShowBody`, `PlayerIndex`, `GamepadId`, `GamepadName`, colours `ButtonColor`,
 `PressedColor`, `LabelColor`, `OutlineColor`, `BodyColor`, `AccentColor` (MAUI `Color`, Blazor CSS

@@ -20,11 +20,63 @@ namespace Shiny.Maui.Controls.Office;
 /// <remarks>A <see cref="RibbonGallery"/> over <see cref="OfficeStyleDescriptor"/>s; applying the style is the editor's job.</remarks>
 public class OfficeStyleGallery : RibbonGallery
 {
+    /// <summary>The words this shows. English by default; the editor hosting it passes its own <c>Strings</c>.</summary>
+    public static readonly BindableProperty StringsProperty = BindableProperty.Create(
+        nameof(Strings),
+        typeof(OfficeStrings),
+        typeof(OfficeStyleGallery),
+        defaultValueCreator: _ => new OfficeStrings(),
+        propertyChanged: (b, _, _) => ((OfficeStyleGallery)b).ApplyStrings());
+
+    /// <inheritdoc cref="StringsProperty"/>
+    public OfficeStrings Strings
+    {
+        get => (OfficeStrings)this.GetValue(StringsProperty);
+        set => this.SetValue(StringsProperty, value);
+    }
+
     bool syncing;
+    string? appliedText;
+    IReadOnlyList<OfficeStyleDescriptor>? localizedFrom;
+    OfficeStrings? localizedWith;
+    IReadOnlyList<OfficeStyleDescriptor> localized = [];
+
+
+    /// <summary>The styles with the built-in quick styles' captions in <see cref="Strings"/>, rebuilt only when either changes.</summary>
+    IReadOnlyList<OfficeStyleDescriptor> EffectiveStyles
+    {
+        get
+        {
+            var source = this.Styles ?? OfficeStyleDescriptors.Word;
+            if (!ReferenceEquals(source, this.localizedFrom) || !ReferenceEquals(this.Strings, this.localizedWith))
+            {
+                this.localized = OfficeStyleDescriptors.Localize(source, this.Strings);
+                this.localizedFrom = source;
+                this.localizedWith = this.Strings;
+            }
+
+            return this.localized;
+        }
+    }
+
+
+    /// <summary>Re-captions the styles and, unless a host set its own, the gallery's name.</summary>
+    void ApplyStrings()
+    {
+        if (this.Text == this.appliedText)
+            this.Text = this.Strings.Styles;
+
+        if (this.Tooltip == this.appliedText)
+            this.Tooltip = this.Strings.Styles;
+
+        this.appliedText = this.Strings.Styles;
+        this.ItemsSource = this.EffectiveStyles;
+        this.SyncFromId();
+    }
 
     public static readonly BindableProperty StylesProperty = BindableProperty.Create(
         nameof(Styles), typeof(IReadOnlyList<OfficeStyleDescriptor>), typeof(OfficeStyleGallery), null,
-        propertyChanged: (b, _, n) => ((OfficeStyleGallery)b).ItemsSource = (IReadOnlyList<OfficeStyleDescriptor>?)n ?? OfficeStyleDescriptors.Word);
+        propertyChanged: (b, _, _) => ((OfficeStyleGallery)b).ApplyStrings());
 
     public static readonly BindableProperty SelectedStyleIdProperty = BindableProperty.Create(
         nameof(SelectedStyleId), typeof(string), typeof(OfficeStyleGallery), null, BindingMode.TwoWay,
@@ -33,13 +85,14 @@ public class OfficeStyleGallery : RibbonGallery
 
     public OfficeStyleGallery()
     {
-        this.Text = "Styles";
-        this.Tooltip = "Styles";
+        this.appliedText = this.Strings.Styles;
+        this.Text = this.appliedText;
+        this.Tooltip = this.appliedText;
         this.ItemWidth = 78;
         this.ItemHeight = 60;
         this.ItemText = x => (x as OfficeStyleDescriptor)?.Name;
         this.ItemTemplate = new DataTemplate(() => new StylePreview());
-        this.ItemsSource = OfficeStyleDescriptors.Word;
+        this.ItemsSource = this.EffectiveStyles;
 
         this.PropertyChanged += (_, e) =>
         {
@@ -80,7 +133,7 @@ public class OfficeStyleGallery : RibbonGallery
     /// <summary>Picks the style with this id as a tap would. Test seam.</summary>
     public void PickStyle(string id)
     {
-        var list = this.Styles ?? OfficeStyleDescriptors.Word;
+        var list = this.EffectiveStyles;
         var index = OfficeStyleDescriptors.IndexOf(list, id);
         if (index >= 0)
             this.Pick(list[index]);
@@ -92,7 +145,7 @@ public class OfficeStyleGallery : RibbonGallery
         if (this.syncing)
             return;
 
-        var list = this.Styles ?? OfficeStyleDescriptors.Word;
+        var list = this.EffectiveStyles;
         var index = OfficeStyleDescriptors.IndexOf(list, this.SelectedStyleId);
 
         this.syncing = true;

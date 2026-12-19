@@ -1,10 +1,11 @@
 @namespace Shiny.Blazor.Controls.Docking
+@using System.Globalization
 
 <div class="shiny-dock-host" style="@HostStyle" @ref="hostRef">
     @if (layout is null)
     {
         <div class="shiny-dock-host__placeholder">
-            No dock layout loaded
+            @NoLayoutText
         </div>
     }
     else
@@ -54,12 +55,12 @@
                     {
                         <span class="shiny-dock-float__actions" @ondblclick:stopPropagation="true">
                             <button type="button" class="shiny-dock-btn" data-dock-float-btn
-                                    title="Dock" aria-label="Dock"
+                                    title="@DockText" aria-label="@DockText"
                                     @onclick="() => DockFloatingAsync(windowIndex)">@DockIcons.DockBack</button>
                             @if (CanCloseFloating(fw))
                             {
                                 <button type="button" class="shiny-dock-btn shiny-dock-btn--close" data-dock-float-btn
-                                        title="Close" aria-label="Close"
+                                        title="@CloseText" aria-label="@CloseText"
                                         @onclick="() => CloseFloatingAsync(windowIndex)">@DockIcons.Close</button>
                             }
                         </span>
@@ -175,9 +176,9 @@
                                 @if (!IsLocked && CanCloseTab(tab))
                                 {
                                     <span class="shiny-dock-tab__close"
-                                          title="Close"
+                                          title="@CloseText"
                                           role="button"
-                                          aria-label="Close @GetTabTitle(tab)"
+                                          aria-label="@string.Format(CultureInfo.CurrentCulture, CloseTabText, GetTabTitle(tab))"
                                           @onclick="() => HidePanelAsync(tab.PanelInstanceId)"
                                           @onclick:stopPropagation="true"
                                           @ondblclick:stopPropagation="true">@DockIcons.Close</span>
@@ -190,20 +191,20 @@
                             <span class="shiny-dock-tabs__tools">
                                 @if (!isFloating && group.Tabs.Count > 0)
                                 {
-                                    <button type="button" class="shiny-dock-btn" title="Float" aria-label="Float panel"
+                                    <button type="button" class="shiny-dock-btn" title="@FloatText" aria-label="@FloatPanelText"
                                             @onclick="() => FloatPanelAsync(group.Tabs[activeIndex].PanelInstanceId)">@DockIcons.Float</button>
                                 }
                                 @* one collapse button, collapsing toward where the panel is docked *@
                                 @if (rail is { } railArea)
                                 {
-                                    <button type="button" class="shiny-dock-btn" title="Collapse panel" aria-label="Collapse panel"
+                                    <button type="button" class="shiny-dock-btn" title="@CollapsePanelText" aria-label="@CollapsePanelText"
                                             @onclick="() => CollapseActiveTabAsync(railArea, group)">@DockIcons.Chevron(railArea)</button>
                                 }
                                 else if (inSplit || group.IsCollapsed)
                                 {
                                     <button type="button" class="shiny-dock-btn"
-                                            title="@(group.IsCollapsed ? "Expand panel" : "Collapse panel")"
-                                            aria-label="@(group.IsCollapsed ? "Expand panel" : "Collapse panel")"
+                                            title="@(group.IsCollapsed ? ExpandPanelText : CollapsePanelText)"
+                                            aria-label="@(group.IsCollapsed ? ExpandPanelText : CollapsePanelText)"
                                             @onclick="() => ToggleGroupCollapsedAsync(group)">@DockIcons.Chevron(group.IsCollapsed ? DockArea.Right : DockArea.Bottom)</button>
                                 }
                             </span>
@@ -221,7 +222,7 @@
                                 }
                                 else
                                 {
-                                    <div class="shiny-dock-missing">Unknown panel type '@tab.PanelTypeId'</div>
+                                    <div class="shiny-dock-missing">@string.Format(CultureInfo.CurrentCulture, UnknownPanelText, tab.PanelTypeId)</div>
                                 }
                             </div>
                         }

@@ -11,7 +11,7 @@
          class="shiny-media-host @CssClass"
          role="dialog"
          aria-modal="true"
-         aria-label="@(opts.Title ?? DefaultLabel(s))"
+         aria-label="@(opts.Title ?? opts.DialogTitleText)"
          tabindex="-1"
          @onkeydown="e => OnKeyDown(s, e)">
 
@@ -29,7 +29,7 @@
 
             @if (s.PendingPhoto is { } pending)
             {
-                <img class="shiny-media-review" src="@pending.Url" alt="Captured photo" />
+                <img class="shiny-media-review" src="@pending.Url" alt="@opts.CapturedPhotoText" />
             }
 
             @if (!string.IsNullOrEmpty(s.Error))
@@ -60,7 +60,7 @@
 
             @if (opts.AllowCameraSwitch && !reviewing && !s.IsRecording)
             {
-                <button type="button" class="shiny-media-icon" aria-label="Switch camera" title="Switch camera" @onclick="() => Media.Flip(s)">
+                <button type="button" class="shiny-media-icon" aria-label="@opts.SwitchCameraText" title="@opts.SwitchCameraText" @onclick="() => Media.Flip(s)">
                     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9a8 8 0 0 1 14.5-3M20 4v4h-4M20 15a8 8 0 0 1-14.5 3M4 20v-4h4" /></svg>
                 </button>
             }
@@ -73,7 +73,7 @@
         <div class="shiny-media-bottom">
             @if (s.EffectChoices.Count > 0 && !reviewing)
             {
-                <div class="shiny-media-effects" role="listbox" aria-label="Looks">
+                <div class="shiny-media-effects" role="listbox" aria-label="@opts.LooksText">
                     @foreach (var choice in s.EffectChoices)
                     {
                         var selected = ReferenceEquals(choice, s.SelectedEffect);
@@ -89,7 +89,8 @@
             @if (s.Kind == MediaSessionKind.Scan && opts is MediaScanOptions scan && scan.ShowResultCount && s.ResultCount > 0)
             {
                 <div class="shiny-media-results" aria-live="polite">
-                    <strong>@s.ResultCount</strong> scanned
+                    @{ var countParts = opts.ResultCountFormat.Split("{0}", 2); }
+                    @countParts[0]<strong>@s.ResultCount.ToString(System.Globalization.CultureInfo.CurrentCulture)</strong>@(countParts.Length > 1 ? countParts[1] : null)
                     @if (!string.IsNullOrEmpty(s.LastResult))
                     {
                         <span class="shiny-media-last">· @s.LastResult</span>
@@ -106,16 +107,16 @@
                 @switch (s.Kind)
                 {
                     case MediaSessionKind.Photo when reviewing:
-                        <button type="button" class="shiny-media-round" aria-label="Retake" title="Retake" disabled="@s.IsBusy" @onclick="() => Media.RetakeAsync(s)">
+                        <button type="button" class="shiny-media-round" aria-label="@opts.RetakeText" title="@opts.RetakeText" disabled="@s.IsBusy" @onclick="() => Media.RetakeAsync(s)">
                             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
                         </button>
-                        <button type="button" class="shiny-media-round is-accept" aria-label="Use photo" title="Use photo" disabled="@s.IsBusy" @onclick="() => Media.AcceptAsync(s)">
+                        <button type="button" class="shiny-media-round is-accept" aria-label="@opts.UsePhotoText" title="@opts.UsePhotoText" disabled="@s.IsBusy" @onclick="() => Media.AcceptAsync(s)">
                             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
                         </button>
                         break;
 
                     case MediaSessionKind.Photo:
-                        <button type="button" class="shiny-media-shutter" aria-label="Take photo" title="Take photo"
+                        <button type="button" class="shiny-media-shutter" aria-label="@opts.TakePhotoText" title="@opts.TakePhotoText"
                                 disabled="@(s.IsBusy || !IsReady(s))" @onclick="() => Media.ShutterAsync(s)">
                             <span></span>
                         </button>
@@ -123,7 +124,7 @@
 
                     case MediaSessionKind.Video:
                         <button type="button" class="shiny-media-shutter is-video @(s.IsRecording ? "is-recording" : null)"
-                                aria-label="@(s.IsRecording ? "Stop recording" : "Start recording")"
+                                aria-label="@(s.IsRecording ? opts.StopRecordingText : opts.StartRecordingText)"
                                 aria-pressed="@(s.IsRecording ? "true" : "false")"
                                 disabled="@(s.IsBusy || !IsReady(s))" @onclick="() => Media.ToggleRecordingAsync(s)">
                             <span></span>
@@ -131,7 +132,7 @@
                         break;
 
                     case MediaSessionKind.Scan when opts is MediaScanOptions { ShowDoneButton: true }:
-                        <button type="button" class="shiny-media-round is-accept" aria-label="Done" title="Done" @onclick="() => Media.Done(s)">
+                        <button type="button" class="shiny-media-round is-accept" aria-label="@opts.DoneText" title="@opts.DoneText" @onclick="() => Media.Done(s)">
                             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
                         </button>
                         break;

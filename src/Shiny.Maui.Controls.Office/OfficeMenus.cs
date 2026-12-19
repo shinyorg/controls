@@ -51,45 +51,47 @@ static class OfficeMenus
     /// Two out-parameters in effect — "did they choose" and "what did they choose" — because null is a
     /// real answer here: it means remove the highlight, which is not the same as backing out.
     /// </remarks>
-    public static async Task<(bool Chosen, ArgbColor? Color)> PickHighlightAsync(Page? page)
+    /// <param name="page">The page to ask on.</param>
+    /// <param name="strings">The words to ask in; null is English.</param>
+    public static async Task<(bool Chosen, ArgbColor? Color)> PickHighlightAsync(Page? page, OfficeStrings? strings = null)
     {
         if (page is null)
             return (false, null);
 
-        const string none = "No colour";
+        strings ??= new OfficeStrings();
+        var none = strings.NoColor;
 
-        var names = HighlightPalette.Swatches.Select(x => x.DisplayName).Prepend(none).ToArray();
-        var picked = await page.DisplayActionSheet("Highlight", "Cancel", null, names);
+        var names = HighlightPalette.Swatches.Select(strings.HighlightNameFor).Prepend(none).ToArray();
+        var picked = await page.DisplayActionSheet(strings.Highlight, strings.Cancel, null, names);
 
-        if (string.IsNullOrEmpty(picked) || picked == "Cancel")
+        if (string.IsNullOrEmpty(picked) || picked == strings.Cancel)
             return (false, null);
 
         if (picked == none)
             return (true, null);
 
-        foreach (var swatch in HighlightPalette.Swatches)
-        {
-            if (swatch.DisplayName == picked)
-                return (true, swatch.Color);
-        }
-
-        return (false, null);
+        var match = HighlightPalette.Swatches.FirstOrDefault(x => strings.HighlightNameFor(x) == picked);
+        return match is null ? (false, null) : (true, match.Color);
     }
 
     /// <summary>The shapes on offer. Shared with the Blazor gallery so the two cannot drift.</summary>
     public static IReadOnlyList<(ShapeGeometry Geometry, string Name)> Shapes => ShapeNames.All;
 
-    public static async Task<ShapeGeometry?> PickShapeAsync(Page? page)
+    /// <param name="page">The page to ask on.</param>
+    /// <param name="strings">The words to ask in; null is English.</param>
+    public static async Task<ShapeGeometry?> PickShapeAsync(Page? page, OfficeStrings? strings = null)
     {
         if (page is null)
             return null;
 
-        var picked = await page.DisplayActionSheet("Shape", "Cancel", null, Shapes.Select(x => x.Name).ToArray());
+        strings ??= new OfficeStrings();
+        var shapes = ShapeNames.For(strings);
+        var picked = await page.DisplayActionSheet(strings.Shape, strings.Cancel, null, shapes.Select(x => x.Name).ToArray());
 
-        if (string.IsNullOrEmpty(picked) || picked == "Cancel")
+        if (string.IsNullOrEmpty(picked) || picked == strings.Cancel)
             return null;
 
-        foreach (var (geometry, name) in Shapes)
+        foreach (var (geometry, name) in shapes)
         {
             if (name == picked)
                 return geometry;
@@ -111,15 +113,18 @@ static class OfficeMenus
         (2, 2), (2, 3), (3, 2), (3, 3), (3, 4), (4, 3), (4, 4), (5, 3), (5, 5), (6, 4)
     ];
 
-    public static async Task<(int Rows, int Columns)?> PickTableAsync(Page? page)
+    /// <param name="page">The page to ask on.</param>
+    /// <param name="strings">The words to ask in; null is English.</param>
+    public static async Task<(int Rows, int Columns)?> PickTableAsync(Page? page, OfficeStrings? strings = null)
     {
         if (page is null)
             return null;
 
-        var labels = TableSizes.Select(x => $"{x.Rows} × {x.Columns}").ToArray();
-        var picked = await page.DisplayActionSheet("Table size", "Cancel", null, labels);
+        strings ??= new OfficeStrings();
+        var labels = TableSizes.Select(x => OfficeStrings.Fill(strings.TableDimensions, x.Rows, x.Columns)).ToArray();
+        var picked = await page.DisplayActionSheet(strings.TableSize, strings.Cancel, null, labels);
 
-        if (string.IsNullOrEmpty(picked) || picked == "Cancel")
+        if (string.IsNullOrEmpty(picked) || picked == strings.Cancel)
             return null;
 
         for (var i = 0; i < labels.Length; i++)
@@ -139,15 +144,18 @@ static class OfficeMenus
     /// sheet and the Blazor gallery offer the same four with the same measurements. The measurements
     /// are on the label because "Moderate" says nothing on its own.
     /// </remarks>
-    public static async Task<PageMargins?> PickPageMarginsAsync(Page? page)
+    /// <param name="page">The page to ask on.</param>
+    /// <param name="strings">The words to ask in; null is English.</param>
+    public static async Task<PageMargins?> PickPageMarginsAsync(Page? page, OfficeStrings? strings = null)
     {
         if (page is null)
             return null;
 
-        var labels = PageMarginPresets.All.Select(x => $"{x.Name} — {x.Description}").ToArray();
-        var picked = await page.DisplayActionSheet("Page margins", "Cancel", null, labels);
+        strings ??= new OfficeStrings();
+        var labels = PageMarginPresets.All.Select(x => $"{strings.MarginPresetNameFor(x)} — {strings.MarginPresetDescriptionFor(x)}").ToArray();
+        var picked = await page.DisplayActionSheet(strings.PageMargins, strings.Cancel, null, labels);
 
-        if (string.IsNullOrEmpty(picked) || picked == "Cancel")
+        if (string.IsNullOrEmpty(picked) || picked == strings.Cancel)
             return null;
 
         for (var i = 0; i < labels.Length; i++)
@@ -186,14 +194,15 @@ static class OfficeMenus
     /// a share or a download is still a file.
     /// </para>
     /// </remarks>
-    public static async Task<(OfficePickedImage? Image, OfficeDropRejected? Rejected)> PickImageAsync(Page? page = null)
+    public static async Task<(OfficePickedImage? Image, OfficeDropRejected? Rejected)> PickImageAsync(Page? page = null, OfficeStrings? strings = null)
     {
+        strings ??= new OfficeStrings();
         FileResult? file;
         try
         {
             file = UsesGallery && page is not null
-                ? await PickFromDeviceAsync(page)
-                : await BrowseForImageAsync();
+                ? await PickFromDeviceAsync(page, strings)
+                : await BrowseForImageAsync(strings);
         }
         catch (Exception)
         {
@@ -205,7 +214,7 @@ static class OfficeMenus
             return (null, null);
 
         if (ImageContentTypes.Resolve(file.FileName, file.ContentType) is not { } contentType)
-            return (null, new OfficeDropRejected(file.FileName, "That picture is in a format a document cannot store."));
+            return (null, new OfficeDropRejected(file.FileName, strings.UnsupportedPictureFormat));
 
         try
         {
@@ -214,7 +223,7 @@ static class OfficeMenus
             await stream.CopyToAsync(buffer);
 
             if (buffer.Length > OfficeFileDrop.MaxBytes)
-                return (null, new OfficeDropRejected(file.FileName, "The file is too large to embed."));
+                return (null, new OfficeDropRejected(file.FileName, strings.FileTooLargeToEmbed));
 
             return (new OfficePickedImage(file.FileName, contentType, buffer.ToArray()), null);
         }
@@ -235,24 +244,27 @@ static class OfficeMenus
         => DeviceInfo.Platform == DevicePlatform.iOS ||
            DeviceInfo.Platform == DevicePlatform.Android;
 
-    static async Task<FileResult?> PickFromDeviceAsync(Page page)
+    static async Task<FileResult?> PickFromDeviceAsync(Page page, OfficeStrings strings)
     {
-        var options = new List<string> { "Photo Library" };
+        var options = new List<string> { strings.PhotoLibrary };
 
         if (MediaPicker.Default.IsCaptureSupported)
-            options.Insert(0, "Take Photo");
+            options.Insert(0, strings.TakePhoto);
 
-        options.Add("Browse Files");
+        options.Add(strings.BrowseFiles);
 
-        var choice = await page.DisplayActionSheetAsync("Add a picture", "Cancel", null, [.. options]);
+        var choice = await page.DisplayActionSheetAsync(strings.AddAPicture, strings.Cancel, null, [.. options]);
 
-        return choice switch
-        {
-            "Take Photo" => await MediaPicker.Default.CapturePhotoAsync(),
-            "Photo Library" => await MediaPicker.Default.PickPhotoAsync(),
-            "Browse Files" => await BrowseForImageAsync(),
-            _ => null
-        };
+        if (choice == strings.TakePhoto)
+            return await MediaPicker.Default.CapturePhotoAsync();
+
+        if (choice == strings.PhotoLibrary)
+            return await MediaPicker.Default.PickPhotoAsync();
+
+        if (choice == strings.BrowseFiles)
+            return await BrowseForImageAsync(strings);
+
+        return null;
     }
 
     /// <summary>
@@ -271,14 +283,14 @@ static class OfficeMenus
     /// it, and the Picture button did nothing at all with no error to explain why.
     /// </para>
     /// </remarks>
-    static async Task<FileResult?> BrowseForImageAsync()
+    static async Task<FileResult?> BrowseForImageAsync(OfficeStrings strings)
     {
 #if MACOS
-        return await PickWithOpenPanelAsync();
+        return await PickWithOpenPanelAsync(strings);
 #else
         return await FilePicker.Default.PickAsync(new PickOptions
         {
-            PickerTitle = "Choose a picture",
+            PickerTitle = strings.ChooseAPicture,
             FileTypes = PickerFileTypes.Or(ImageFileTypes)
         });
 #endif
@@ -313,7 +325,7 @@ static class OfficeMenus
 
 #if MACOS
     /// <summary>AppKit's open panel, which is the standard file picker on this head.</summary>
-    static Task<FileResult?> PickWithOpenPanelAsync()
+    static Task<FileResult?> PickWithOpenPanelAsync(OfficeStrings strings)
     {
         var completion = new TaskCompletionSource<FileResult?>();
 
@@ -324,7 +336,7 @@ static class OfficeMenus
             {
                 var panel = new AppKit.NSOpenPanel
                 {
-                    Title = "Choose a picture",
+                    Title = strings.ChooseAPicture,
                     CanChooseFiles = true,
                     CanChooseDirectories = false,
                     AllowsMultipleSelection = false,

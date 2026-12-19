@@ -378,7 +378,7 @@ public partial class FloatingToolbar : ContentView
 
 
     ShinyToolbarItem? BuildOverflowItem()
-        => this.OverflowEnabled ? new ShinyToolbarItem { Text = "⋯", Tooltip = "More actions" } : null;
+        => this.OverflowEnabled ? new ShinyToolbarItem { Text = "⋯", Tooltip = this.MoreActionsText } : null;
 
 
     /// <summary>

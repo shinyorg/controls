@@ -79,7 +79,9 @@ Targets are `{x:Reference}` on MAUI — prefer it, because it is checked when th
 control breaks the build instead of quietly producing a tour that highlights nothing — or a CSS selector on
 Blazor. `Walkthrough` renders nothing where it sits, so put it anywhere on the page. Blazor adds keyboard
 navigation (arrows and Enter move, Escape leaves) and a scroll lock, both on by default; register the
-`localStorage` store with `builder.Services.AddShinyWalkthrough()`.
+`localStorage` store with `builder.Services.AddShinyWalkthrough()`. The buttons say `NextText`, `BackText`,
+`SkipText` and `FinishText` (Next / Back / Skip / Done) and the counter reads `StepCounterText` ("{0} of {1}"),
+so a page in another language passes its own words.
 
 On MAUI a `Stop()` that lands while the tour is still starting (before the first step shows) ends it as
 `Stopped`, so nothing is remembered and an auto-start will show it again. A `Start()` made while a run is

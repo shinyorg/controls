@@ -1,3 +1,4 @@
+using Shiny.Controls.Office;
 using Shiny.Controls.Office.Icons;
 using Shiny.Controls.Office.Shell;
 using System.ComponentModel;
@@ -85,7 +86,7 @@ public partial class OfficeTitleBar : ComponentBase, IDisposable
     /// <summary>What the search box searches. Null shows the box but finds nothing.</summary>
     [Parameter] public OfficeCommandIndex? CommandIndex { get; set; }
 
-    [Parameter] public string SearchPlaceholder { get; set; } = "Search for tools, help, and more (Alt + Q)";
+    [Parameter] public string? SearchPlaceholder { get; set; }
 
     /// <summary>Raised when Enter is pressed on a query no command matches — the host's cue to search the document.</summary>
     [Parameter] public EventCallback<string> SearchSubmitted { get; set; }
@@ -125,9 +126,9 @@ public partial class OfficeTitleBar : ComponentBase, IDisposable
 
     internal bool IsCompact => this.Compact ?? this.Shell?.ShellLayout.IsCompact ?? false;
 
-    string EffectiveName => string.IsNullOrWhiteSpace(this.DocumentName) ? this.Info.DefaultDocumentName : this.DocumentName!;
+    string EffectiveName => string.IsNullOrWhiteSpace(this.DocumentName) ? this.Strings.DefaultDocumentNameFor(this.Info.App) : this.DocumentName!;
 
-    internal string? SaveStatus => this.SaveStatusText ?? OfficeSaveStateText.For(this.SaveState);
+    internal string? SaveStatus => this.SaveStatusText ?? this.Strings.SaveStateFor(this.SaveState);
 
     bool EffectiveAutoSave => this.Options?.AutoSave ?? this.AutoSave;
 
@@ -324,4 +325,7 @@ public partial class OfficeTitleBar : ComponentBase, IDisposable
         if (this.observedOptions is not null)
             this.observedOptions.PropertyChanged -= this.OnOptionsChanged;
     }
+
+    /// <summary>The words this shows. English by default; the editor hosting it passes its own <c>Strings</c>.</summary>
+    [Parameter] public OfficeStrings Strings { get; set; } = new();
 }

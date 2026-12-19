@@ -262,7 +262,19 @@ public enum PasswordStrengthTextKey
     DurationCenturies,
 
     /// <summary>"more than a million years" — anything past 10,000 centuries.</summary>
-    DurationEons
+    DurationEons,
+
+    /// <summary>"Password strength" — what a screen reader calls the meter.</summary>
+    MeterLabel,
+
+    /// <summary>"Empty" — what a screen reader says for the meter before anything is typed.</summary>
+    LevelEmpty,
+
+    /// <summary>", met" — read after a satisfied rule's text.</summary>
+    RuleMet,
+
+    /// <summary>", not met" — read after an unsatisfied rule's text.</summary>
+    RuleNotMet
 }
 
 

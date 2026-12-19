@@ -565,6 +565,10 @@ public partial class Gauge
             Duration = this.AnimationDuration.TotalSeconds,
             Damping = this.SpringDamping,
             Decimals = this.Decimals,
+            // The readout is first written by .NET in the current culture; the animation keeps
+            // rewriting it in JS, which must use the same separators or "12,5" turns into "12.5".
+            DecimalSeparator = CultureInfo.CurrentCulture.NumberFormat.NumberDecimalSeparator,
+            NegativeSign = CultureInfo.CurrentCulture.NumberFormat.NegativeSign,
             SweepOnLoad = this.SweepOnLoad,
             ArcColor = String.IsNullOrWhiteSpace(this.ValueArcColor) ? null : this.ValueArcColor,
             // Primitive arrays rather than an array of DTOs: the trimmer keeps a single object's
@@ -589,6 +593,8 @@ sealed class GaugeJsConfig : IEquatable<GaugeJsConfig>
     public double Duration { get; init; }
     public double Damping { get; init; }
     public int Decimals { get; init; }
+    public string DecimalSeparator { get; init; } = ".";
+    public string NegativeSign { get; init; } = "-";
     public bool SweepOnLoad { get; init; }
     public string? ArcColor { get; init; }
     public double[] RangeStarts { get; init; } = [];
@@ -606,6 +612,8 @@ sealed class GaugeJsConfig : IEquatable<GaugeJsConfig>
             && this.Duration.Equals(other.Duration)
             && this.Damping.Equals(other.Damping)
             && this.Decimals == other.Decimals
+            && this.DecimalSeparator == other.DecimalSeparator
+            && this.NegativeSign == other.NegativeSign
             && this.SweepOnLoad == other.SweepOnLoad
             && this.ArcColor == other.ArcColor
             && this.RangeStarts.AsSpan().SequenceEqual(other.RangeStarts)

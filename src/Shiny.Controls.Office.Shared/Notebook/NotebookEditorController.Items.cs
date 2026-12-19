@@ -231,12 +231,13 @@ public sealed partial class NotebookEditorController
     }
 
     /// <summary>Adds a page after the current one and navigates to it.</summary>
-    public NotebookPage? AddPage(string title = "Untitled page")
+    /// <param name="title">The new page's title; null takes <see cref="NotebookEditorStrings.UntitledPage"/> from <see cref="Strings"/>.</param>
+    public NotebookPage? AddPage(string? title = null)
     {
         if (this.IsReadOnly || this.Section is not { } section)
             return null;
 
-        var page = this.Document.NewPage(title);
+        var page = this.Document.NewPage(title ?? this.strings.UntitledPage);
         this.Document.Execute(new AddPageCommand(section.Id, page, this.Address.Page + 1));
         this.GoToPage(page.Id);
 
@@ -257,12 +258,14 @@ public sealed partial class NotebookEditorController
             this.Document.Execute(new MovePageCommand(pageId, targetSectionId, index));
     }
 
-    public NotebookSection? AddSection(string title = "New section")
+    /// <summary>Adds a section at the end and navigates to it.</summary>
+    /// <param name="title">The new section's title; null takes <see cref="NotebookEditorStrings.NewSectionTitle"/> from <see cref="Strings"/>.</param>
+    public NotebookSection? AddSection(string? title = null)
     {
         if (this.IsReadOnly)
             return null;
 
-        var section = this.Document.NewSection(title);
+        var section = this.Document.NewSection(title ?? this.strings.NewSectionTitle);
         this.Document.Execute(new AddSectionCommand(section));
         this.Address = new PageAddress(this.Document.Sections.Count - 1, 0);
 

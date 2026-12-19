@@ -93,7 +93,7 @@ public partial class SpreadsheetView : ContentView, IDisposable
         this.formulaBar.FormulaTextChanged += (_, entry) => this.UpdateAssist(entry);
         this.formulaBar.FormulaEditingEnded += (_, _) => this.assist.Hide();
 
-        this.toolbar = new SpreadsheetToolbar();
+        this.toolbar = new SpreadsheetToolbar(this.Strings);
         this.toolbar.Changed += this.OnSheetTabsChanged;
         this.toolbar.WatermarkPicked += (_, mark) =>
         {
@@ -137,6 +137,26 @@ public partial class SpreadsheetView : ContentView, IDisposable
         this.canvas.SizeChanged += this.OnCanvasSizeChanged;
 
         this.Content = this.layout;
+        this.ApplyStrings();
+    }
+
+    /// <summary>
+    /// The words the editor shows — ribbon, menus, dialogs, status bar, sheet tabs and the shell — and the
+    /// names it gives new sheets, tables and charts. English by default; set a new instance to show it in
+    /// another language.
+    /// </summary>
+    public static readonly BindableProperty StringsProperty = BindableProperty.Create(
+        nameof(Strings),
+        typeof(SpreadsheetStrings),
+        typeof(SpreadsheetView),
+        defaultValueCreator: _ => new SpreadsheetStrings(),
+        propertyChanged: (b, _, _) => ((SpreadsheetView)b).OnStringsChanged());
+
+    /// <inheritdoc cref="StringsProperty"/>
+    public SpreadsheetStrings Strings
+    {
+        get => (SpreadsheetStrings)this.GetValue(StringsProperty);
+        set => this.SetValue(StringsProperty, value);
     }
 
     public static readonly BindableProperty WorkbookProperty = BindableProperty.Create(
@@ -370,7 +390,7 @@ public partial class SpreadsheetView : ContentView, IDisposable
 
         this.DetachController();
         this.ApplyClock(workbook);
-        this.controller = new SpreadsheetController(workbook, sheet);
+        this.controller = new SpreadsheetController(workbook, sheet) { Strings = this.Strings };
         this.controller.Changed += this.OnControllerChanged;
         this.controller.EditingChanged += this.OnEditingChanged;
         this.controller.ActiveSheetChanged += this.OnActiveSheetChanged;

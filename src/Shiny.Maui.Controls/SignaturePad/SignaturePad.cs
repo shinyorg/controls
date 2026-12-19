@@ -28,6 +28,7 @@ public partial class SignaturePad : ContentView
     readonly SignatureView signatureView;
     readonly Button signButton;
     readonly Button cancelButton;
+    readonly Label titleLabel;
     readonly FloatingPanel.FloatingPanel floatingPanel;
     bool isSyncing;
 
@@ -50,7 +51,7 @@ public partial class SignaturePad : ContentView
 
         signButton = new Button
         {
-            Text = "Sign",
+            Text = SignButtonText,
             IsEnabled = false,
             CornerRadius = 8,
             HorizontalOptions = LayoutOptions.Fill
@@ -61,7 +62,7 @@ public partial class SignaturePad : ContentView
 
         cancelButton = new Button
         {
-            Text = "Cancel",
+            Text = CancelButtonText,
             CornerRadius = 8,
             HorizontalOptions = LayoutOptions.Fill
         }.Neutralize();
@@ -85,9 +86,9 @@ public partial class SignaturePad : ContentView
         buttonBar.Children.Add(signButton);
         Grid.SetColumn(signButton, 1);
 
-        var titleLabel = new Label
+        titleLabel = new Label
         {
-            Text = "Draw your signature below",
+            Text = TitleText,
             FontAttributes = FontAttributes.Bold,
             HorizontalTextAlignment = TextAlignment.Center,
             Margin = new Thickness(0, 12, 0, 4)

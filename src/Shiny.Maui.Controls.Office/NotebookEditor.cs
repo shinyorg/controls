@@ -91,6 +91,20 @@ public class NotebookEditor : ContentView, IDisposable
         typeof(NotebookEditor),
         propertyChanged: (b, _, _) => ((NotebookEditor)b).Rebuild());
 
+    /// <summary>
+    /// The words the editor writes into the notebook — new page and section names. English by default.
+    /// </summary>
+    public static readonly BindableProperty StringsProperty = BindableProperty.Create(
+        nameof(Strings),
+        typeof(NotebookEditorStrings),
+        typeof(NotebookEditor),
+        defaultValueCreator: _ => new NotebookEditorStrings(),
+        propertyChanged: (b, _, value) =>
+        {
+            if (((NotebookEditor)b).controller is { } controller)
+                controller.Strings = (NotebookEditorStrings)value;
+        });
+
     public static readonly BindableProperty ThemeProperty = BindableProperty.Create(
         nameof(Theme),
         typeof(NotebookTheme),
@@ -141,6 +155,13 @@ public class NotebookEditor : ContentView, IDisposable
     {
         get => (NotebookDocument?)this.GetValue(NotebookProperty);
         set => this.SetValue(NotebookProperty, value);
+    }
+
+    /// <inheritdoc cref="StringsProperty"/>
+    public NotebookEditorStrings Strings
+    {
+        get => (NotebookEditorStrings)this.GetValue(StringsProperty);
+        set => this.SetValue(StringsProperty, value);
     }
 
     /// <summary>
@@ -205,7 +226,8 @@ public class NotebookEditor : ContentView, IDisposable
         this.controller = new NotebookEditorController(this.Notebook, this.measurer)
         {
             IsReadOnly = this.IsReadOnly,
-            Tool = this.Tool
+            Tool = this.Tool,
+            Strings = this.Strings
         };
 
         this.controller.Changed += this.OnControllerChanged;

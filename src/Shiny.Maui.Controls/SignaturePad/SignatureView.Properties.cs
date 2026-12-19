@@ -106,6 +106,17 @@ public partial class SignatureView
         set => SetValue(ClearButtonTextProperty, value);
     }
 
+    public static readonly BindableProperty AriaLabelProperty = BindableProperty.Create(
+        nameof(AriaLabel), typeof(string), typeof(SignatureView), "Signature",
+        propertyChanged: (b, _, n) => StyleGuard.WhenReady(b, typeof(SignatureView), () => SemanticProperties.SetDescription(((SignatureView)b).surface, (string)n)));
+
+    /// <summary>What a screen reader says for the signing surface (the same name as the Blazor parameter).</summary>
+    public string AriaLabel
+    {
+        get => (string)GetValue(AriaLabelProperty);
+        set => SetValue(AriaLabelProperty, value);
+    }
+
     public static readonly BindableProperty IsReadOnlyProperty = BindableProperty.Create(
         nameof(IsReadOnly), typeof(bool), typeof(SignatureView), false,
         propertyChanged: (b, _, _) => StyleGuard.WhenReady(b, typeof(SignatureView), () =>

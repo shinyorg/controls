@@ -476,6 +476,56 @@ public class SchedulerAgendaView : ContentView
         set => SetValue(LoaderTemplateProperty, value);
     }
 
+    public static readonly BindableProperty LoadingTextProperty = BindableProperty.Create(
+        nameof(LoadingText), typeof(string), typeof(SchedulerAgendaView), "Loading…",
+        propertyChanged: (b, _, _) => StyleGuard.WhenReady(b, typeof(SchedulerAgendaView), () =>
+            {
+                ((SchedulerAgendaView)b).ResetLoader();
+            }));
+
+    /// <summary>The default loader's caption. Ignored by a <see cref="LoaderTemplate"/>.</summary>
+    public string LoadingText
+    {
+        get => (string)GetValue(LoadingTextProperty);
+        set => SetValue(LoadingTextProperty, value);
+    }
+
+    public static readonly BindableProperty LockedTextProperty = BindableProperty.Create(
+        nameof(LockedText), typeof(string), typeof(SchedulerAgendaView), "Locked",
+        propertyChanged: (b, _, _) => StyleGuard.WhenReady(b, typeof(SchedulerAgendaView), () =>
+            {
+                ((SchedulerAgendaView)b).Relayout();
+            }));
+
+    /// <summary>What a screen reader says for the lock glyph on a locked event.</summary>
+    public string LockedText
+    {
+        get => (string)GetValue(LockedTextProperty);
+        set => SetValue(LockedTextProperty, value);
+    }
+
+    public static readonly BindableProperty PreviousMonthTextProperty = BindableProperty.Create(
+        nameof(PreviousMonthText), typeof(string), typeof(SchedulerAgendaView), "Previous month",
+        propertyChanged: (b, _, n) => StyleGuard.WhenReady(b, typeof(SchedulerAgendaView), () => ((SchedulerAgendaView)b).calendarSheetPicker.PreviousMonthText = (string)n));
+
+    /// <summary>What a screen reader says for the calendar date picker's previous-month arrow.</summary>
+    public string PreviousMonthText
+    {
+        get => (string)GetValue(PreviousMonthTextProperty);
+        set => SetValue(PreviousMonthTextProperty, value);
+    }
+
+    public static readonly BindableProperty NextMonthTextProperty = BindableProperty.Create(
+        nameof(NextMonthText), typeof(string), typeof(SchedulerAgendaView), "Next month",
+        propertyChanged: (b, _, n) => StyleGuard.WhenReady(b, typeof(SchedulerAgendaView), () => ((SchedulerAgendaView)b).calendarSheetPicker.NextMonthText = (string)n));
+
+    /// <summary>What a screen reader says for the calendar date picker's next-month arrow.</summary>
+    public string NextMonthText
+    {
+        get => (string)GetValue(NextMonthTextProperty);
+        set => SetValue(NextMonthTextProperty, value);
+    }
+
     public Color CurrentTimeMarkerColor
     {
         get => (Color)GetValue(CurrentTimeMarkerColorProperty);
@@ -984,7 +1034,7 @@ public class SchedulerAgendaView : ContentView
 
         // Day headers
         var today = DateOnly.FromDateTime(ShinyTime.For(this).Today());
-        var format = DayHeaderFormat ?? (DaysToShow > 1 ? DefaultMultiDayHeaderFormat : DefaultDayHeaderFormat);
+        var format = DayHeaderFormat ?? (DaysToShow > 1 ? SchedulerFormats.MultiDayHeader() : SchedulerFormats.DayHeader());
         var fontSize = DayHeaderFontSize > 0 ? DayHeaderFontSize : DaysToShow > 1 ? 12 : 16;
         for (var i = 0; i < DaysToShow; i++)
         {
@@ -994,7 +1044,7 @@ public class SchedulerAgendaView : ContentView
 
             var headerLabel = new Label
             {
-                Text = date.ToString(format),
+                Text = date.ToString(format, System.Globalization.CultureInfo.CurrentCulture),
                 FontSize = fontSize,
                 FontAttributes = FontAttributes.Bold,
                 Padding = new Thickness(8, 8),
@@ -1014,10 +1064,17 @@ public class SchedulerAgendaView : ContentView
         NameDays();
     }
 
-    /// <summary>The day heading's format for one day, when <see cref="DayHeaderFormat"/> is not set.</summary>
+    /// <summary>
+    /// The day heading's format for one day under en-US. When <see cref="DayHeaderFormat"/> is not set the
+    /// heading uses the current culture's long date, which is this in English.
+    /// </summary>
     public const string DefaultDayHeaderFormat = "dddd, MMMM d, yyyy";
 
-    /// <summary>The day headings' format for several days, short enough to fit a column, when <see cref="DayHeaderFormat"/> is not set.</summary>
+    /// <summary>
+    /// The day headings' format for several days under en-US, short enough to fit a column. When
+    /// <see cref="DayHeaderFormat"/> is not set the headings use the short day name and the current
+    /// culture's month-and-day order, which is this in English.
+    /// </summary>
     public const string DefaultMultiDayHeaderFormat = "ddd, MMM d";
 
     /// <summary>The width of the column of hours (and of each additional timezone's).</summary>
@@ -1127,6 +1184,7 @@ public class SchedulerAgendaView : ContentView
                 // panels were built is the one asked.
                 CanChangeEvent = e => Provider?.CanChangeEvent(e) == true,
                 ShowLockedIndicator = ShowLockedIndicator,
+                LockedText = LockedText,
                 MinResizableEventHeight = MinResizableEventHeight
             };
             panels.Add(panel);
@@ -1305,7 +1363,7 @@ public class SchedulerAgendaView : ContentView
     {
         if (show && loaderOverlay.Content == null)
         {
-            var template = LoaderTemplate ?? DefaultTemplates.CreateLoaderTemplate();
+            var template = LoaderTemplate ?? DefaultTemplates.CreateLoaderTemplate(LoadingText);
             loaderOverlay.Content = (View)template.CreateContent();
         }
         loaderOverlay.IsVisible = show;

@@ -129,17 +129,18 @@ public partial class ChatView
         if (this.UseFeedback)
             FeedbackHelper.Execute(this, "AttachImage");
 
-        var options = new List<string> { "Gallery" };
+        var strings = this.Strings;
+        var options = new List<string> { strings.GalleryText };
         if (MediaPicker.Default.IsCaptureSupported)
-            options.Add("Camera");
+            options.Add(strings.CameraText);
 
-        var choice = await page.DisplayActionSheet("Attach Image", "Cancel", null, options.ToArray());
+        var choice = await page.DisplayActionSheet(strings.AttachImageText, strings.CancelText, null, options.ToArray());
         FileResult? file = null;
         try
         {
-            if (choice == "Gallery")
+            if (choice == strings.GalleryText)
                 file = await MediaPicker.Default.PickPhotoAsync();
-            else if (choice == "Camera")
+            else if (choice == strings.CameraText)
                 file = await MediaPicker.Default.CapturePhotoAsync();
         }
         catch
@@ -200,8 +201,9 @@ public partial class ChatView
         if (titles.Length == 0)
             return;
 
-        var choice = await page.DisplayActionSheet(null, "Cancel", null, titles);
-        if (string.IsNullOrEmpty(choice) || choice == "Cancel")
+        var cancel = this.Strings.CancelText;
+        var choice = await page.DisplayActionSheet(null, cancel, null, titles);
+        if (string.IsNullOrEmpty(choice) || choice == cancel)
             return;
 
         var match = actions.FirstOrDefault(a => a.Text == choice);
@@ -215,11 +217,12 @@ public partial class ChatView
         if (page is null)
             return;
 
-        var text = await page.DisplayPromptAsync("Link", "Display text", initialValue: string.Empty);
+        var strings = this.Strings;
+        var text = await page.DisplayPromptAsync(strings.LinkText, strings.LinkDisplayText, cancel: strings.CancelText, initialValue: string.Empty);
         if (text is null)
             return; // cancelled
 
-        var url = await page.DisplayPromptAsync("Link", "URL", initialValue: "https://");
+        var url = await page.DisplayPromptAsync(strings.LinkText, strings.LinkUrlText, cancel: strings.CancelText, initialValue: "https://");
         if (string.IsNullOrWhiteSpace(url))
             return;
 
@@ -245,55 +248,40 @@ public partial class ChatView
         var info = this.session?.Info;
         var own = this.IsOwnMessage(message);
 
-        const string React = "React", Edit = "Edit", Delete = "Delete", Copy = "Copy", Retry = "Retry";
-        var actions = new List<string>();
+        var strings = this.Strings;
+        // Matched by position, not by text: a translated built-in can share its words with a custom action.
+        var actions = new List<(string Text, Func<Task> Run)>();
 
         if (info is not null
             && info.Permissions.HasFlag(ChatSessionPermissions.CanReactToMessages)
             && info.PermittedEmojis is not { Length: 0 })
-            actions.Add(React);
+            actions.Add((strings.ReactText, () => this.ReactAsync(message)));
 
         if (own && info is not null && info.Permissions.HasFlag(ChatSessionPermissions.CanEditMessages) && !string.IsNullOrEmpty(message.Body))
-            actions.Add(Edit);
+            actions.Add((strings.EditText, () => { this.BeginEdit(message); return Task.CompletedTask; }));
 
         if (own && info is not null && info.Permissions.HasFlag(ChatSessionPermissions.CanDeleteMessages))
-            actions.Add(Delete);
+            actions.Add((strings.DeleteText, () => this.DeleteAsync(message, page)));
 
         if (own && message.Status == MessageStatus.Failed)
-            actions.Add(Retry);
+            actions.Add((strings.RetryText, () => this.ResendAsync(message)));
 
-        actions.Add(Copy);
+        actions.Add((strings.CopyText, () => CopyAsync(message)));
 
         var custom = this.CustomBubbleActions;
         if (custom is not null)
         {
-            foreach (var a in custom)
-            {
-                if (!string.IsNullOrEmpty(a.Text))
-                    actions.Add(a.Text!);
-            }
+            foreach (var a in custom.Where(a => !string.IsNullOrEmpty(a.Text)))
+                actions.Add((a.Text!, () => a.InvokeAsync(message)));
         }
 
-        var choice = await page.DisplayActionSheet(null, "Cancel", null, actions.ToArray());
-        if (string.IsNullOrEmpty(choice) || choice == "Cancel")
+        var choice = await page.DisplayActionSheet(null, strings.CancelText, null, actions.Select(a => a.Text).ToArray());
+        if (string.IsNullOrEmpty(choice) || choice == strings.CancelText)
             return;
 
-        switch (choice)
-        {
-            case React: await this.ReactAsync(message); break;
-            case Edit: this.BeginEdit(message); break;
-            case Delete: await this.DeleteAsync(message, page); break;
-            case Retry: await this.ResendAsync(message); break;
-            case Copy: await CopyAsync(message); break;
-            default:
-                if (custom is not null)
-                {
-                    var match = custom.FirstOrDefault(a => a.Text == choice);
-                    if (match is not null)
-                        await match.InvokeAsync(message);
-                }
-                break;
-        }
+        var picked = actions.FindIndex(a => a.Text == choice);
+        if (picked >= 0)
+            await actions[picked].Run();
     }
 
     async Task ReactAsync(ChatMessage message)
@@ -324,7 +312,8 @@ public partial class ChatView
 
     async Task DeleteAsync(ChatMessage message, Page page)
     {
-        var confirm = await page.DisplayAlert("Delete", "Delete this message?", "Delete", "Cancel");
+        var strings = this.Strings;
+        var confirm = await page.DisplayAlert(strings.DeleteText, strings.DeleteConfirmText, strings.DeleteText, strings.CancelText);
         if (!confirm)
             return;
         try { if (this.session is not null) await this.session.DeleteMessageAsync(message.MessageId); }

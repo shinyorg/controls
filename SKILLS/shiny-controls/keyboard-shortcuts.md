@@ -74,6 +74,8 @@ Code — `IKeyboardShortcutService` (singleton, registered by `UseShinyControls(
 IDisposable reg = shortcuts.Register("Primary+Shift+P", e => OpenPalette(), b => { b.Description = "Command palette"; b.Released = e => { }; }, window: null);
 shortcuts.GetActiveShortcuts();          // highest precedence first; skip x.IsShadowed for a cheat sheet
 shortcuts.Format("Primary+S");           // "Ctrl+S" or "⌘S"
+// Another language: set the words once at startup (both hosts, hints, DisplayText, cheat sheets)
+KeyNames.DisplayNames = new KeyDisplayNames { Control = "Strg", Shift = "Umschalt", Delete = "Entf" };
 shortcuts.IsSupported; shortcuts.Platform; shortcuts.ChordTimeout = TimeSpan.FromSeconds(2);
 shortcuts.IsChordPending; shortcuts.PendingChords; shortcuts.ChordStateChanged; shortcuts.ShortcutInvoked;
 ```

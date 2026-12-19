@@ -110,6 +110,7 @@ Inherits all Overlay properties plus:
 | Progress | double | 0 | Progress 0–100 (TwoWay, used when determinate) |
 | Message | string? | null | Text below spinner/progress bar |
 | SpinnerColor | Color | White | ActivityIndicator color |
+| LoadingText | string | "Loading" | What a screen reader says for the spinner |
 
 ## Blazor
 
@@ -164,6 +165,7 @@ The Blazor `Overlay` wraps child content and overlays when `IsShown` is true. Cu
 | Progress | double | 0 | Progress 0–100 |
 | Message | string? | null | Text below loading indicator |
 | SpinnerColor | string | "#FFFFFF" | CSS color for spinner border |
+| LoadingText | string | "Loading" | What a screen reader says for the spinner |
 | SpinnerSize | double | 48 | Spinner diameter in px |
 | ProgressBarColor | string | "#FFFFFF" | Progress bar fill color |
 | ProgressTrackColor | string | "rgba(255,255,255,0.2)" | Progress bar track color |

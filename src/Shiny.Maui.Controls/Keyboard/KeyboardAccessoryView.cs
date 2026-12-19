@@ -148,6 +148,45 @@ public class KeyboardAccessoryView : ContentView
         set => SetValue(ItemSpacingProperty, value);
     }
 
+    public static readonly BindableProperty DoneTextProperty = BindableProperty.Create(
+        nameof(DoneText), typeof(string), typeof(KeyboardAccessoryView), "Done",
+        propertyChanged: (b, _, _) => ((KeyboardAccessoryView)b).RefreshItemText());
+
+    /// <summary>The word on a <see cref="KeyboardDismissItem"/> that has no text of its own. English unless the app passes its own.</summary>
+    public string DoneText
+    {
+        get => (string)GetValue(DoneTextProperty);
+        set => SetValue(DoneTextProperty, value);
+    }
+
+    public static readonly BindableProperty PreviousFieldTextProperty = BindableProperty.Create(
+        nameof(PreviousFieldText), typeof(string), typeof(KeyboardAccessoryView), "Previous field",
+        propertyChanged: (b, _, _) => ((KeyboardAccessoryView)b).RefreshItemText());
+
+    /// <summary>What a screen reader says for the previous-field arrow. English unless the app passes its own.</summary>
+    public string PreviousFieldText
+    {
+        get => (string)GetValue(PreviousFieldTextProperty);
+        set => SetValue(PreviousFieldTextProperty, value);
+    }
+
+    public static readonly BindableProperty NextFieldTextProperty = BindableProperty.Create(
+        nameof(NextFieldText), typeof(string), typeof(KeyboardAccessoryView), "Next field",
+        propertyChanged: (b, _, _) => ((KeyboardAccessoryView)b).RefreshItemText());
+
+    /// <summary>What a screen reader says for the next-field arrow. English unless the app passes its own.</summary>
+    public string NextFieldText
+    {
+        get => (string)GetValue(NextFieldTextProperty);
+        set => SetValue(NextFieldTextProperty, value);
+    }
+
+    void RefreshItemText()
+    {
+        foreach (var item in EnumerateItems().OfType<KeyboardAccessoryItem>().Where(x => ReferenceEquals(x.Bar, this)))
+            item.OnOwnerChanged(CurrentOwner);
+    }
+
     /// <summary>
     /// The field the bar is serving right now — a <see cref="TextEntry"/>, an
     /// <see cref="Cells.EntryCell"/>, or anything else implementing

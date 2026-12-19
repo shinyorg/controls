@@ -82,6 +82,7 @@ No registration call.
 ```
 
 Parameters mirror MAUI: `Document`, `Mode`, `ShowGrid`, `SnapToGrid`, `ActiveTool`, `Theme`,
+`Strings` (a `FloorPlanStrings`: furniture captions `DeskText`…`FileCabinetText` and `FloorOutletSymbol`, English by default),
 `@bind-SelectedElement`, `FitOnLoad` (default true; on Blazor it refits on every canvas resize until the user first presses, wheels or zooms), `Class`, `Style`. Callbacks are
 `OnElementTapped`, `OnSelectionChanged`, `OnElementAdded`, `OnElementsRemoved`.
 
@@ -177,11 +178,14 @@ Source-generated (`FloorPlanJsonContext`), so it survives trimming and Native AO
 | --- | --- |
 | `SelectTool` | Default. Pick, drag, resize (8 handles), rubber-band. Shift adds to the selection |
 | `PanTool` | Drags the camera |
-| `DrawRoomTool` | Drag out a room. `MinimumSize` (20) rejects a stray click; `DefaultLabel` |
+| `DrawRoomTool` | Drag out a room. `MinimumSize` (20) rejects a stray click; `DefaultLabel` ("Room") |
 | `DrawWallTool` | One click per end. `Chained` (default true) starts the next where the last ended; right-click ends the run. `Thickness` |
 | `PlaceElementTool` | Drops an element per click, with a ghost of the real thing under the pointer |
 
 The middle button pans from any tool.
+
+Every built-in tool's `Name` is settable (English default) for a toolbar in another language;
+`PlaceElementTool` also has `DefaultLabel` ("Room").
 
 ```csharp
 new PlaceElementTool(FurnitureKind.Chair)

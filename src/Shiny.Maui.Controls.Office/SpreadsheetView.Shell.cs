@@ -26,7 +26,7 @@ public partial class SpreadsheetView
     static readonly OfficeZoomModel ShellZoom = new(SpreadsheetController.MinZoom, SpreadsheetController.MaxZoom, 1.0);
 
     readonly OfficeCommandIndex commands = new();
-    readonly OfficeStatusItem modeItem = new("mode", "Ready");
+    readonly OfficeStatusItem modeItem = new("mode", string.Empty);
     readonly OfficeStatusItem aggregateItem = new("aggregates") { IsVisible = false };
 
     OfficeShell shell = null!;
@@ -66,7 +66,11 @@ public partial class SpreadsheetView
 
     public static readonly BindableProperty TemplatesProperty = BindableProperty.Create(
         nameof(Templates), typeof(IEnumerable<OfficeTemplate>), typeof(SpreadsheetView), null,
-        propertyChanged: (b, _, n) => ((SpreadsheetView)b).backstage.Templates = (IEnumerable<OfficeTemplate>?)n ?? TemplateThumbnailCache.SpreadsheetReady ?? SpreadsheetTemplates.All);
+        propertyChanged: (b, _, _) => ((SpreadsheetView)b).ApplyTemplates());
+
+    /// <summary>The backstage's templates: the app's own, or the built-in ones in <see cref="Strings"/>' words.</summary>
+    void ApplyTemplates()
+        => this.backstage.Templates = this.Templates ?? SpreadsheetTemplates.Localize(TemplateThumbnailCache.SpreadsheetReady ?? SpreadsheetTemplates.All, this.Strings);
 
 
     public static readonly BindableProperty DocumentStoreProperty = BindableProperty.Create(
@@ -152,7 +156,7 @@ public partial class SpreadsheetView
     string EffectiveDocumentName
         => this.DocumentName
            ?? (this.Workbook?.Path is { } path ? System.IO.Path.GetFileNameWithoutExtension(path) : null)
-           ?? OfficeAppInfo.Excel.DefaultDocumentName;
+           ?? this.Strings.NewWorkbookName;
 
 
     // ---- construction ----
@@ -180,7 +184,8 @@ public partial class SpreadsheetView
         };
         this.statusBar.PropertyChanged += this.OnStatusBarPropertyChanged;
 
-        this.backstage = new OfficeBackstage { Templates = TemplateThumbnailCache.SpreadsheetReady ?? SpreadsheetTemplates.All };
+        this.backstage = new OfficeBackstage();
+        this.ApplyTemplates();
         this.backstage.PropertyChanged += (_, e) =>
         {
             if (e.PropertyName == nameof(OfficeBackstage.IsOpen) && this.backstage.IsOpen)
@@ -200,7 +205,7 @@ public partial class SpreadsheetView
         this.notesList = new VerticalStackLayout { Spacing = 6, Padding = new Thickness(8, 4, 8, 12) };
         this.notesEmpty = new Label
         {
-            Text = "No notes in this workbook. Add one from Review ▸ New Note or the right-click menu.",
+            Text = this.Strings.NoNotes,
             FontSize = 13,
             Margin = new Thickness(12),
             LineBreakMode = LineBreakMode.WordWrap
@@ -210,7 +215,7 @@ public partial class SpreadsheetView
         var notes = new VerticalStackLayout();
         notes.Children.Add(this.notesEmpty);
         notes.Children.Add(this.notesList);
-        this.commentsPane = new OfficeSidePane { Title = "Comments", PaneContent = new ScrollView { Content = notes } };
+        this.commentsPane = new OfficeSidePane { Title = this.Strings.Comments, PaneContent = new ScrollView { Content = notes } };
 
         this.ribbonActions = new OfficeRibbonActions();
         this.ribbonActions.PropertyChanged += this.OnRibbonActionsPropertyChanged;
@@ -235,17 +240,61 @@ public partial class SpreadsheetView
         return this.shell;
     }
 
+    void OnStringsChanged()
+    {
+        this.toolbar.Strings = this.Strings;
+        this.ApplyStrings();
+        this.RebuildNotes();
+    }
+
+    /// <summary>Hands <see cref="Strings"/> to everything this view draws through: the controller, the painter, the overlays and the shell chrome.</summary>
+    void ApplyStrings()
+    {
+        var s = this.Strings;
+        if (this.controller is { } c)
+            c.Strings = s;
+
+        this.painter.Strings = s;
+        this.dialogs.Strings = s;
+        this.menus.Strings = s;
+        this.assist.Strings = s;
+
+        if (this.shell is null)
+            return;
+
+        this.shell.Strings = s;
+        this.titleBar.Strings = s;
+        this.statusBar.Strings = s;
+        this.backstage.Strings = s;
+        this.ribbonActions.Strings = s;
+        this.commentsPane.Strings = s;
+        this.commentsPane.Title = s.Comments;
+        this.notesEmpty.Text = s.NoNotes;
+        this.ApplyTemplates();
+        this.AddShellCommands();
+        this.ApplyShellVisibility();
+        this.UpdateStatus();
+        this.Invalidate();
+    }
+
+    static readonly string[] ShellCommandIds = ["sheet:save", "sheet:new", "sheet:pdf", "sheet:csv", "sheet:print", "sheet:comments", "sheet:normal", "sheet:pagelayout", "sheet:pagebreak"];
+
+    /// <summary>Adds the File and View commands to the command search, or re-adds them in new words.</summary>
     void AddShellCommands()
     {
-        this.commands.Add(new OfficeCommand("Save", this.SaveAsync) { Id = "sheet:save", Category = "File", IsAvailable = () => this.ShowFileCommands, Shortcut = "Ctrl+S" });
-        this.commands.Add(new OfficeCommand("New Workbook", () => this.shell.OpenBackstage(OfficeBackstagePage.New)) { Id = "sheet:new", Category = "File", IsAvailable = () => this.ShowFileCommands, Keywords = ["template", "blank"] });
-        this.commands.Add(new OfficeCommand("Export to PDF", () => this.WriteFileAsync(OfficeFileFormats.Pdf, OfficeFileAction.Export)) { Id = "sheet:pdf", Category = "File › Export", IsAvailable = () => this.ShowFileCommands });
-        this.commands.Add(new OfficeCommand("Export to CSV", () => this.WriteFileAsync(OfficeFileFormats.Csv, OfficeFileAction.Export)) { Id = "sheet:csv", Category = "File › Export", IsAvailable = () => this.ShowFileCommands, Keywords = ["comma"] });
-        this.commands.Add(new OfficeCommand("Print", () => this.WriteFileAsync(OfficeFileFormats.Pdf, OfficeFileAction.Print)) { Id = "sheet:print", Category = "File", IsAvailable = () => this.ShowFileCommands, Shortcut = "Ctrl+P" });
-        this.commands.Add(new OfficeCommand("Comments", () => this.shell.IsRightPaneOpen = !this.shell.IsRightPaneOpen) { Id = "sheet:comments", Category = "Review", Keywords = ["notes"] });
-        this.commands.Add(new OfficeCommand("Normal View", () => this.statusBar.SelectViewMode(OfficeViewModes.Normal.Id)) { Id = "sheet:normal", Category = "View" });
-        this.commands.Add(new OfficeCommand("Page Layout", () => this.statusBar.SelectViewMode(OfficeViewModes.PageLayout.Id)) { Id = "sheet:pagelayout", Category = "View", Keywords = ["print", "pages"] });
-        this.commands.Add(new OfficeCommand("Page Break Preview", () => this.statusBar.SelectViewMode(OfficeViewModes.PageBreak.Id)) { Id = "sheet:pagebreak", Category = "View", Keywords = ["print", "pages"] });
+        foreach (var id in ShellCommandIds)
+            this.commands.Remove(id);
+
+        var s = this.Strings;
+        this.commands.Add(new OfficeCommand(s.Save, this.SaveAsync) { Id = "sheet:save", Category = s.File, IsAvailable = () => this.ShowFileCommands, Shortcut = "Ctrl+S" });
+        this.commands.Add(new OfficeCommand(s.NewWorkbook, () => this.shell.OpenBackstage(OfficeBackstagePage.New)) { Id = "sheet:new", Category = s.File, IsAvailable = () => this.ShowFileCommands, Keywords = ["template", "blank"] });
+        this.commands.Add(new OfficeCommand(s.ExportToPdf, () => this.WriteFileAsync(OfficeFileFormats.Pdf, OfficeFileAction.Export)) { Id = "sheet:pdf", Category = s.FileExportCategory, IsAvailable = () => this.ShowFileCommands });
+        this.commands.Add(new OfficeCommand(s.ExportToCsv, () => this.WriteFileAsync(OfficeFileFormats.Csv, OfficeFileAction.Export)) { Id = "sheet:csv", Category = s.FileExportCategory, IsAvailable = () => this.ShowFileCommands, Keywords = ["comma"] });
+        this.commands.Add(new OfficeCommand(s.Print, () => this.WriteFileAsync(OfficeFileFormats.Pdf, OfficeFileAction.Print)) { Id = "sheet:print", Category = s.File, IsAvailable = () => this.ShowFileCommands, Shortcut = "Ctrl+P" });
+        this.commands.Add(new OfficeCommand(s.Comments, () => this.shell.IsRightPaneOpen = !this.shell.IsRightPaneOpen) { Id = "sheet:comments", Category = s.Review, Keywords = ["notes"] });
+        this.commands.Add(new OfficeCommand(s.NormalViewCommand, () => this.statusBar.SelectViewMode(OfficeViewModes.Normal.Id)) { Id = "sheet:normal", Category = s.View });
+        this.commands.Add(new OfficeCommand(s.PageLayout, () => this.statusBar.SelectViewMode(OfficeViewModes.PageLayout.Id)) { Id = "sheet:pagelayout", Category = s.View, Keywords = ["print", "pages"] });
+        this.commands.Add(new OfficeCommand(s.PageBreakPreview, () => this.statusBar.SelectViewMode(OfficeViewModes.PageBreak.Id)) { Id = "sheet:pagebreak", Category = s.View, Keywords = ["print", "pages"] });
     }
 
     void ApplyShellVisibility()
@@ -265,7 +314,7 @@ public partial class SpreadsheetView
         var files = this.ShowFileCommands;
         this.titleBar.ShowSave = files;
         this.titleBar.ShowAutoSave = files;
-        this.toolbar.Ribbon.ApplicationButtonText = files ? "File" : null;
+        this.toolbar.Ribbon.ApplicationButtonText = files ? this.Strings.File : null;
 
         if (!(on && this.ShowCommentsPane))
             this.shell.IsRightPaneOpen = false;
@@ -332,9 +381,9 @@ public partial class SpreadsheetView
     void UpdateStatus()
     {
         var c = this.controller;
-        this.modeItem.Text = SpreadsheetShell.ModeText(c?.EditMode ?? SheetEditMode.Ready);
+        this.modeItem.Text = this.Strings.ModeText(c?.EditMode ?? SheetEditMode.Ready);
 
-        var text = c is null ? null : SpreadsheetShell.Aggregates(c.SelectionStatistics);
+        var text = c is null ? null : SpreadsheetShell.Aggregates(c.SelectionStatistics, strings: this.Strings);
         this.aggregateItem.Text = text;
         this.aggregateItem.IsVisible = text is not null;
     }
@@ -369,7 +418,7 @@ public partial class SpreadsheetView
             var target = note;
             var tap = new TapGestureRecognizer { Command = new Command(() => this.GoToNote(target)) };
             card.GestureRecognizers.Add(tap);
-            SemanticProperties.SetDescription(card, $"Note at {note.Address}: {note.Text}");
+            SemanticProperties.SetDescription(card, OfficeStrings.Fill(this.Strings.NoteAt, note.Address, note.Text));
 
             this.notesList.Children.Add(card);
         }
@@ -388,7 +437,7 @@ public partial class SpreadsheetView
     void OnShellPropertyChanged(object? sender, PropertyChangedEventArgs e)
     {
         if (e.PropertyName == nameof(OfficeShell.IsBackstageOpen) && this.shell.IsBackstageOpen && this.Workbook is { } book)
-            this.backstage.DocumentInfo = SpreadsheetShell.DocumentInfo(book, this.EffectiveDocumentName);
+            this.backstage.DocumentInfo = SpreadsheetShell.DocumentInfo(book, this.EffectiveDocumentName, strings: this.Strings);
 
         if (e.PropertyName == nameof(OfficeShell.IsRightPaneOpen) && !this.syncingPane)
         {
@@ -451,9 +500,9 @@ public partial class SpreadsheetView
 
         var templates = await TemplateThumbnailCache.Spreadsheet;
         if (this.Dispatcher is { IsDispatchRequired: true } dispatcher)
-            dispatcher.Dispatch(() => this.backstage.Templates = this.Templates ?? templates);
+            dispatcher.Dispatch(() => this.backstage.Templates = this.Templates ?? SpreadsheetTemplates.Localize(templates, this.Strings));
         else
-            this.backstage.Templates = this.Templates ?? templates;
+            this.backstage.Templates = this.Templates ?? SpreadsheetTemplates.Localize(templates, this.Strings);
     }
 
     async Task OnTemplateSelectedAsync(OfficeTemplate template)
@@ -472,10 +521,10 @@ public partial class SpreadsheetView
         }
         else
         {
-            next = SpreadsheetTemplates.Create(template);
+            next = SpreadsheetTemplates.Create(template, this.Strings);
         }
 
-        this.ReplaceWorkbook(next, template.IsBlank ? OfficeAppInfo.Excel.DefaultDocumentName : template.Name, null);
+        this.ReplaceWorkbook(next, template.IsBlank ? this.Strings.NewWorkbookName : template.Name, null);
     }
 
     /// <summary>Shows a workbook this view built or opened, taking ownership of it and disposing the one it replaces.</summary>

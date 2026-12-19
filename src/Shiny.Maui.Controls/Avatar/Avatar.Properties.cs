@@ -78,6 +78,30 @@ public partial class Avatar
     /// <summary>The presence dot on the bottom-right corner.</summary>
     public AvatarStatus Status { get => (AvatarStatus)GetValue(StatusProperty); set => SetValue(StatusProperty, value); }
 
+    public static readonly BindableProperty OnlineTextProperty = BindableProperty.Create(
+        nameof(OnlineText), typeof(string), typeof(Avatar), "Online",
+        propertyChanged: (b, _, _) => StyleGuard.WhenReady(b, typeof(Avatar), () => ((Avatar)b).UpdateSemantics()));
+    /// <summary>What a screen reader says for the <see cref="AvatarStatus.Online"/> dot, after the name.</summary>
+    public string OnlineText { get => (string)GetValue(OnlineTextProperty); set => SetValue(OnlineTextProperty, value); }
+
+    public static readonly BindableProperty AwayTextProperty = BindableProperty.Create(
+        nameof(AwayText), typeof(string), typeof(Avatar), "Away",
+        propertyChanged: (b, _, _) => StyleGuard.WhenReady(b, typeof(Avatar), () => ((Avatar)b).UpdateSemantics()));
+    /// <summary>What a screen reader says for the <see cref="AvatarStatus.Away"/> dot, after the name.</summary>
+    public string AwayText { get => (string)GetValue(AwayTextProperty); set => SetValue(AwayTextProperty, value); }
+
+    public static readonly BindableProperty BusyTextProperty = BindableProperty.Create(
+        nameof(BusyText), typeof(string), typeof(Avatar), "Busy",
+        propertyChanged: (b, _, _) => StyleGuard.WhenReady(b, typeof(Avatar), () => ((Avatar)b).UpdateSemantics()));
+    /// <summary>What a screen reader says for the <see cref="AvatarStatus.Busy"/> dot, after the name.</summary>
+    public string BusyText { get => (string)GetValue(BusyTextProperty); set => SetValue(BusyTextProperty, value); }
+
+    public static readonly BindableProperty OfflineTextProperty = BindableProperty.Create(
+        nameof(OfflineText), typeof(string), typeof(Avatar), "Offline",
+        propertyChanged: (b, _, _) => StyleGuard.WhenReady(b, typeof(Avatar), () => ((Avatar)b).UpdateSemantics()));
+    /// <summary>What a screen reader says for the <see cref="AvatarStatus.Offline"/> dot, after the name.</summary>
+    public string OfflineText { get => (string)GetValue(OfflineTextProperty); set => SetValue(OfflineTextProperty, value); }
+
     public static readonly BindableProperty StatusColorProperty = BindableProperty.Create(
         nameof(StatusColor), typeof(Color), typeof(Avatar), null,
         propertyChanged: (b, _, _) => StyleGuard.WhenReady(b, typeof(Avatar), () =>

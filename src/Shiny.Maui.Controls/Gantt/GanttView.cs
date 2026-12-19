@@ -410,11 +410,11 @@ public partial class GanttView : ContentView, IDisposable
 
         this.LowerTicks = GanttGeometry.GenerateTicks(
             this.RangeStart, this.RangeEnd, lower, this.RangeStart, this.EffectivePixelsPerDay,
-            this.EffectiveCulture, calendar, this.Now
+            this.EffectiveCulture, calendar, this.Now, strings: this.Strings
         );
         this.UpperTicks = GanttGeometry.GenerateTicks(
             this.RangeStart, this.RangeEnd, upper, this.RangeStart, this.EffectivePixelsPerDay,
-            this.EffectiveCulture, calendar, this.Now
+            this.EffectiveCulture, calendar, this.Now, strings: this.Strings
         );
 
         this.NonWorkingIntervals = this.ShowNonWorkingShading
@@ -591,9 +591,9 @@ public partial class GanttView : ContentView, IDisposable
 
         return
         [
-            new GanttColumn { Header = "Task", Field = GanttColumn.NameField, Width = 160, ShowHierarchy = true },
-            new GanttColumn { Header = "Start", Field = GanttColumn.StartField, Width = 90 },
-            new GanttColumn { Header = "Finish", Field = GanttColumn.EndField, Width = 90 }
+            new GanttColumn { Header = this.Strings.TaskHeaderText, Field = GanttColumn.NameField, Width = 160, ShowHierarchy = true },
+            new GanttColumn { Header = this.Strings.StartHeaderText, Field = GanttColumn.StartField, Width = 90 },
+            new GanttColumn { Header = this.Strings.FinishHeaderText, Field = GanttColumn.EndField, Width = 90 }
         ];
     }
 

@@ -39,6 +39,13 @@ public partial class DataGrid<TItem> : IAsyncDisposable
     [Parameter] public bool Loading { get; set; }
     [Parameter] public RenderFragment? LoadingContent { get; set; }
     [Parameter] public string NoRecordsText { get; set; } = "No records";
+
+    /// <summary>
+    /// The rest of the grid's own words - search and filter prompts, the filter menu, the edit buttons,
+    /// the pager, header tooltips and file-size units. English by default; pass a new
+    /// <see cref="DataGridStrings"/> for a page in another language.
+    /// </summary>
+    [Parameter] public DataGridStrings Strings { get; set; } = new();
     [Parameter] public RenderFragment? NoRecordsContent { get; set; }
 
     // --- Events ---
@@ -738,24 +745,11 @@ public partial class DataGrid<TItem> : IAsyncDisposable
         return new[] { DataGridFilterOperator.Equals, DataGridFilterOperator.NotEquals, DataGridFilterOperator.GreaterThan, DataGridFilterOperator.GreaterThanOrEqual, DataGridFilterOperator.LessThan, DataGridFilterOperator.LessThanOrEqual };
     }
 
-    internal static string OperatorLabel(DataGridFilterOperator op) => op switch
-    {
-        DataGridFilterOperator.Contains => "contains",
-        DataGridFilterOperator.NotContains => "not contains",
-        DataGridFilterOperator.Equals => "equals",
-        DataGridFilterOperator.NotEquals => "not equals",
-        DataGridFilterOperator.StartsWith => "starts with",
-        DataGridFilterOperator.EndsWith => "ends with",
-        DataGridFilterOperator.Empty => "is empty",
-        DataGridFilterOperator.NotEmpty => "is not empty",
-        DataGridFilterOperator.GreaterThan => ">",
-        DataGridFilterOperator.GreaterThanOrEqual => "≥",
-        DataGridFilterOperator.LessThan => "<",
-        DataGridFilterOperator.LessThanOrEqual => "≤",
-        DataGridFilterOperator.Is => "is",
-        DataGridFilterOperator.IsNot => "is not",
-        _ => op.ToString()
-    };
+    internal string OperatorLabel(DataGridFilterOperator op) => this.Strings.OperatorLabel(op);
+
+    // The indent is a double, and a culture with a decimal comma would write "12,5px", which CSS drops.
+    static string IndentStyle(double width)
+        => string.Create(CultureInfo.InvariantCulture, $"width:{width:0.##}px");
 
     static DataGridFilterOperator DefaultOperator(Type type)
         => type == typeof(string) ? DataGridFilterOperator.Contains

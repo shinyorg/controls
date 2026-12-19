@@ -75,6 +75,8 @@ builder
         o.MaxWidth = 520;                 // points
         o.UseHardwareNotch = true;        // false = floating island under the menu bar
         o.Configure = notch => notch.ContentPadding = new Thickness(18, notch.ContentPadding.Top, 18, 16);
+        o.WindowTitle = "Notch";          // window title (screen readers, window switchers); English default
+        o.UnnamedDisplayText = "Display {0}"; // NotchDisplay.Name for a display the OS has no name for
     }));
 
 // inject INotchWindowService

@@ -14,7 +14,7 @@
     @if (!this.coverGone)
     {
         <div class="shiny-scratch-card__cover @(this.CanScratch ? "is-scratchable" : null)"
-             aria-label="Scratch to reveal"
+             aria-label="@ScratchHintText"
              role="img">
             @if (Cover is not null)
             {
@@ -22,7 +22,7 @@
             }
             else
             {
-                <div class="shiny-scratch-card__foil"><span>Scratch here</span></div>
+                <div class="shiny-scratch-card__foil"><span>@CoverText</span></div>
             }
         </div>
     }

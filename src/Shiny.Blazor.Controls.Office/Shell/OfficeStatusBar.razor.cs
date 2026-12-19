@@ -1,3 +1,4 @@
+using Shiny.Controls.Office;
 using System.Collections.Specialized;
 using System.ComponentModel;
 using System.Globalization;
@@ -76,8 +77,8 @@ public partial class OfficeStatusBar : ComponentBase, IDisposable
     /// <summary>Draws the fit button pressed: the zoom is following the window rather than a set percentage.</summary>
     [Parameter] public bool IsFitted { get; set; }
 
-    /// <summary>The fit button's tooltip.</summary>
-    [Parameter] public string FitToWindowText { get; set; } = "Fit slide to current window";
+    /// <summary>The fit button's tooltip. Null takes <see cref="OfficeStrings.FitSlideToWindow"/> from <see cref="Strings"/>.</summary>
+    [Parameter] public string? FitToWindowText { get; set; }
 
     /// <summary>The fit button was pressed. The host works out the zoom and feeds it back through <see cref="Zoom"/>.</summary>
     [Parameter] public EventCallback FitToWindowRequested { get; set; }
@@ -211,4 +212,7 @@ public partial class OfficeStatusBar : ComponentBase, IDisposable
     }
 
     public void Dispose() => this.Unobserve();
+
+    /// <summary>The words this shows. English by default; the editor hosting it passes its own <c>Strings</c>.</summary>
+    [Parameter] public OfficeStrings Strings { get; set; } = new();
 }

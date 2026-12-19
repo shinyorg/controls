@@ -25,7 +25,7 @@ public abstract class A2UIRendererBase : ComponentBase
     protected (A2UICheckResult Result, string? Visible) RunChecks()
     {
         var result = Context.Checks();
-        return (result, Touched && !result.IsValid ? result.FirstMessage ?? "Invalid value" : null);
+        return (result, Touched && !result.IsValid ? result.FirstMessage ?? Context.Strings.InvalidValueText : null);
     }
 
     /// <summary>Marks the input touched (on blur).</summary>

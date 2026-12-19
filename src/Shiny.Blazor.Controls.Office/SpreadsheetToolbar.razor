@@ -35,7 +35,7 @@
 *@
 <Ribbon @ref="ribbon"
         ShowTabStrip="ShowTabs"
-        ApplicationButtonText="@(this.FileMenuRequested.HasDelegate ? "File" : null)"
+        ApplicationButtonText="@(this.FileMenuRequested.HasDelegate ? S.File : null)"
         ApplicationButtonClicked="this.OnFileAsync"
         HeaderBackgroundColor="@(this.InShell ? null : AccentBackground)"
         HeaderForegroundColor="@(this.InShell ? null : AccentInk)"
@@ -49,15 +49,15 @@
         @if (!this.InShell)
         {
             @* Undo and redo apply whatever the selection is, so they sit outside the groups. *@
-            <RibbonButton Size="RibbonItemSize.Small" Tooltip="Undo" Shortcut="Ctrl+Z" Icon="@Ico(OfficeIcon.Undo)"
+            <RibbonButton Size="RibbonItemSize.Small" Tooltip="@S.Undo" Shortcut="Ctrl+Z" Icon="@Ico(OfficeIcon.Undo)"
                           Disabled="@(Disabled || !(Controller?.CanUndo ?? false))" Clicked="() => Run(c => c.Undo())" />
-            <RibbonButton Size="RibbonItemSize.Small" Tooltip="Redo" Shortcut="Ctrl+Y" Icon="@Ico(OfficeIcon.Redo)"
+            <RibbonButton Size="RibbonItemSize.Small" Tooltip="@S.Redo" Shortcut="Ctrl+Y" Icon="@Ico(OfficeIcon.Redo)"
                           Disabled="@(Disabled || !(Controller?.CanRedo ?? false))" Clicked="() => Run(c => c.Redo())" />
         }
     </QuickAccess>
 
     <ChildContent>
-        <RibbonTab Title="Home" Key="home">
+        <RibbonTab Title="@S.Home" Key="home">
             @HomeGroups
 
             @if (!ShowTabs)
@@ -76,11 +76,11 @@
 
         @if (ShowTabs)
         {
-            <RibbonTab Title="Insert" Key="insert">@InsertGroups</RibbonTab>
-            <RibbonTab Title="Formulas" Key="formulas">@FormulaGroups</RibbonTab>
-            <RibbonTab Title="Data" Key="data">@DataGroups</RibbonTab>
-            <RibbonTab Title="Review" Key="review">@ReviewGroups</RibbonTab>
-            <RibbonTab Title="View" Key="view">@ViewGroups</RibbonTab>
+            <RibbonTab Title="@S.Insert" Key="insert">@InsertGroups</RibbonTab>
+            <RibbonTab Title="@S.Formulas" Key="formulas">@FormulaGroups</RibbonTab>
+            <RibbonTab Title="@S.Data" Key="data">@DataGroups</RibbonTab>
+            <RibbonTab Title="@S.Review" Key="review">@ReviewGroups</RibbonTab>
+            <RibbonTab Title="@S.View" Key="view">@ViewGroups</RibbonTab>
         }
     </ChildContent>
 </Ribbon>
@@ -119,6 +119,11 @@
 
     /// <summary>Shows the current formatting but refuses to change it.</summary>
     [Parameter] public bool ReadOnly { get; set; }
+
+    /// <summary>The words the bar shows. English by default; <see cref="SpreadsheetView"/> passes its own.</summary>
+    [Parameter] public SpreadsheetStrings Strings { get; set; } = new();
+
+    SpreadsheetStrings S => this.Strings;
 
     /// <summary>Whether the icon-only buttons carry a hover tooltip.</summary>
     [Parameter] public bool ShowTooltips { get; set; } = true;
@@ -290,19 +295,19 @@
         get
         {
             var entries = Presets
-                .Select(preset => this.Entry($"{NumberFormats.DisplayName(preset)}   {this.SampleOf(preset)}", c => c.SetNumberFormat(preset), this.Preset == preset))
+                .Select(preset => this.Entry($"{S.NumberFormatName(preset)}   {this.SampleOf(preset)}", c => c.SetNumberFormat(preset), this.Preset == preset))
                 .ToList();
 
             entries.Add(Separator);
-            entries.Add(this.DialogEntry("More Number Formats...", SpreadsheetDialogs.FormatCells));
+            entries.Add(this.DialogEntry(S.MoreNumberFormats, SpreadsheetDialogs.FormatCells));
             return entries;
         }
     }
 
     List<RibbonMenuEntry> FunctionMenu => Functions
-        .Select(function => this.Entry($"{AutoFunctions.DisplayName(function)}   {AutoFunctions.NameOf(function)}", c => c.ApplyAutoFunction(function)))
+        .Select(function => this.Entry(OfficeStrings.Fill(S.AutoFunctionEntry, S.AutoFunctionName(function), AutoFunctions.NameOf(function)), c => c.ApplyAutoFunction(function)))
         .Append(Separator)
-        .Append(this.DialogEntry("More Functions...", c => SpreadsheetDialogs.InsertFunction(c)))
+        .Append(this.DialogEntry(S.MoreFunctionsEllipsis, c => SpreadsheetDialogs.InsertFunction(c)))
         .ToList();
 
     /// <summary>The Borders dropdown: presets, then the line style and colour they draw with.</summary>
@@ -311,7 +316,7 @@
         get
         {
             RibbonMenuEntry Preset(BorderPreset preset, OfficeIcon? icon = null)
-                => this.Entry(BorderPresets.NameOf(preset), c =>
+                => this.Entry(S.GalleryName(BorderPresets.NameOf(preset)), c =>
                 {
                     this.lastBorder = preset;
                     c.ApplyBorders(preset);
@@ -320,17 +325,17 @@
             var line = this.Controller?.BorderLine ?? BorderEdge.Thin();
             var styles = new (string Name, CellBorderStyle Style)[]
             {
-                ("Thin", CellBorderStyle.Thin), ("Medium", CellBorderStyle.Medium), ("Thick", CellBorderStyle.Thick),
-                ("Dashed", CellBorderStyle.Dashed), ("Dotted", CellBorderStyle.Dotted), ("Double", CellBorderStyle.Double)
+                (S.LineThin, CellBorderStyle.Thin), (S.LineMedium, CellBorderStyle.Medium), (S.LineThick, CellBorderStyle.Thick),
+                (S.LineDashed, CellBorderStyle.Dashed), (S.LineDotted, CellBorderStyle.Dotted), (S.LineDouble, CellBorderStyle.Double)
             };
 
             var colors = new List<RibbonMenuEntry>
             {
-                this.Entry("Automatic", c => c.BorderLine = c.BorderLine with { Color = ArgbColor.Transparent }, line.Color.IsTransparent, viewOnly: true)
+                this.Entry(S.Automatic, c => c.BorderLine = c.BorderLine with { Color = ArgbColor.Transparent }, line.Color.IsTransparent, viewOnly: true)
             };
 
             colors.AddRange(SheetField.Palette.Select(p =>
-                this.Entry(p.Name, c => c.BorderLine = c.BorderLine with { Color = p.Color }, line.Color == p.Color, viewOnly: true, icon: Swatch(p.Color))));
+                this.Entry(S.GalleryName(p.Name), c => c.BorderLine = c.BorderLine with { Color = p.Color }, line.Color == p.Color, viewOnly: true, icon: Swatch(p.Color))));
 
             return
             [
@@ -348,8 +353,8 @@
                 Preset(BorderPreset.ThickBottom),
                 Preset(BorderPreset.TopAndBottom),
                 Separator,
-                Sub("Line Style", styles.Select(s => this.Entry(s.Name, c => c.BorderLine = c.BorderLine with { Style = s.Style }, line.Style == s.Style, viewOnly: true)).ToList()),
-                Sub("Line Color", colors)
+                Sub(S.LineStyle, styles.Select(s => this.Entry(s.Name, c => c.BorderLine = c.BorderLine with { Style = s.Style }, line.Style == s.Style, viewOnly: true)).ToList()),
+                Sub(S.LineColor, colors)
             ];
         }
     }
@@ -364,18 +369,18 @@
 
     List<RibbonMenuEntry> MergeMenu =>
     [
-        this.Entry("Merge & Center", c => c.MergeCells(MergeMode.MergeAndCenter)),
-        this.Entry("Merge Across", c => c.MergeCells(MergeMode.MergeAcross)),
-        this.Entry("Merge Cells", c => c.MergeCells(MergeMode.MergeCells)),
-        this.Entry("Unmerge Cells", c => c.UnmergeCells(), enabled: this.Controller?.IsActiveCellMerged ?? false)
+        this.Entry(S.MergeAndCenter, c => c.MergeCells(MergeMode.MergeAndCenter)),
+        this.Entry(S.MergeAcross, c => c.MergeCells(MergeMode.MergeAcross)),
+        this.Entry(S.MergeCells, c => c.MergeCells(MergeMode.MergeCells)),
+        this.Entry(S.UnmergeCells, c => c.UnmergeCells(), enabled: this.Controller?.IsActiveCellMerged ?? false)
     ];
 
     RibbonMenuEntry Conditional(ConditionalDialogKind kind)
-        => this.DialogEntry(SpreadsheetDialogs.TitleOf(kind) + "...", c => SpreadsheetDialogs.Conditional(c, kind));
+        => this.DialogEntry(S.ConditionalTitle(kind) + "...", c => SpreadsheetDialogs.Conditional(c, kind));
 
     List<RibbonMenuEntry> ConditionalMenu =>
     [
-        Sub("Highlight Cells Rules",
+        Sub(S.HighlightCellsRules,
         [
             this.Conditional(ConditionalDialogKind.GreaterThan),
             this.Conditional(ConditionalDialogKind.LessThan),
@@ -384,7 +389,7 @@
             this.Conditional(ConditionalDialogKind.TextContains),
             this.Conditional(ConditionalDialogKind.DuplicateValues)
         ]),
-        Sub("Top/Bottom Rules",
+        Sub(S.TopBottomRules,
         [
             this.Conditional(ConditionalDialogKind.Top10Items),
             this.Conditional(ConditionalDialogKind.Top10Percent),
@@ -393,17 +398,17 @@
             this.Conditional(ConditionalDialogKind.AboveAverage),
             this.Conditional(ConditionalDialogKind.BelowAverage)
         ]),
-        Sub("Data Bars", ConditionalPresets.DataBars
-            .Select(bar => this.Entry(bar.Name, c => c.AddConditionalFormat(ConditionalFormatRule.Bar(bar.Color)), icon: Swatch(bar.Color)))
+        Sub(S.DataBars, ConditionalPresets.DataBars
+            .Select(bar => this.Entry(S.GalleryName(bar.Name), c => c.AddConditionalFormat(ConditionalFormatRule.Bar(bar.Color)), icon: Swatch(bar.Color)))
             .ToList()),
-        Sub("Color Scales", ConditionalPresets.ColorScales
-            .Select(scale => this.Entry(scale.Name, c => c.AddConditionalFormat(scale.Rule), icon: Swatch(scale.Rule.Scale.Select(x => x.Color).ToArray())))
+        Sub(S.ColorScales, ConditionalPresets.ColorScales
+            .Select(scale => this.Entry(S.GalleryName(scale.Name), c => c.AddConditionalFormat(scale.Rule), icon: Swatch(scale.Rule.Scale.Select(x => x.Color).ToArray())))
             .ToList()),
         Separator,
-        Sub("Clear Rules",
+        Sub(S.ClearRules,
         [
-            this.Entry("Clear Rules from Selected Cells", c => c.ClearConditionalFormats()),
-            this.Entry("Clear Rules from Entire Sheet", c => c.ClearConditionalFormats(entireSheet: true))
+            this.Entry(S.ClearRulesFromSelection, c => c.ClearConditionalFormats()),
+            this.Entry(S.ClearRulesFromSheet, c => c.ClearConditionalFormats(entireSheet: true))
         ])
     ];
 
@@ -418,11 +423,11 @@
             var table = this.Controller?.ActiveTable;
             var entries = new List<RibbonMenuEntry>();
 
-            foreach (var family in new[] { "Light", "Medium", "Dark" })
+            foreach (var (family, familyName) in new[] { ("Light", S.TableStyleLight), ("Medium", S.TableStyleMedium), ("Dark", S.TableStyleDark) })
             {
-                entries.Add(Sub(family, SheetTables.GalleryStyles
+                entries.Add(Sub(familyName, SheetTables.GalleryStyles
                     .Where(x => x.Contains(family, StringComparison.Ordinal))
-                    .Select(style => this.Entry(StyleName(style), c =>
+                    .Select(style => this.Entry(S.TableStyle(style), c =>
                     {
                         if (c.ActiveTable is not null)
                             c.FormatAsTable(style);
@@ -433,13 +438,10 @@
             }
 
             entries.Add(Separator);
-            entries.Add(this.Entry("Convert to Range", c => c.ConvertTableToRange(), enabled: table is not null));
+            entries.Add(this.Entry(S.ConvertToRange, c => c.ConvertTableToRange(), enabled: table is not null));
             return entries;
         }
     }
-
-    static string StyleName(string style)
-        => style.StartsWith("TableStyle", StringComparison.Ordinal) ? "Table Style " + style["TableStyle".Length..].Replace("Light", "Light ").Replace("Medium", "Medium ").Replace("Dark", "Dark ") : style;
 
     /// <summary>A header-and-band preview of a table style, from the same palette the grid paints it with.</summary>
     string? TableSwatch(string style)
@@ -456,25 +458,25 @@
     /// <summary>Cell Styles, grouped the way Excel's gallery is.</summary>
     List<RibbonMenuEntry> CellStylesMenu => CellStylePresets.All
         .GroupBy(x => x.Group)
-        .Select(group => Sub(group.Key, group
-            .Select(preset => this.Entry(preset.Name, c => c.ApplyCellStyle(preset), icon: Swatch(preset.Preview.Background.IsTransparent ? new ArgbColor(255, 255, 255, 255) : preset.Preview.Background)))
+        .Select(group => Sub(S.GalleryName(group.Key), group
+            .Select(preset => this.Entry(S.GalleryName(preset.Name), c => c.ApplyCellStyle(preset), icon: Swatch(preset.Preview.Background.IsTransparent ? new ArgbColor(255, 255, 255, 255) : preset.Preview.Background)))
             .ToList()))
         .ToList();
 
     List<RibbonMenuEntry> InsertCellsMenu =>
     [
-        this.Entry("Insert Sheet Rows", c => c.InsertRows(Math.Clamp(c.Selection.Range.RowCount, 1, 1000)), icon: Ico(OfficeIcon.InsertRow)),
-        this.Entry("Insert Sheet Columns", c => c.InsertColumns(Math.Clamp(c.Selection.Range.ColumnCount, 1, 1000)), icon: Ico(OfficeIcon.InsertColumn)),
+        this.Entry(S.InsertSheetRows, c => c.InsertRows(Math.Clamp(c.Selection.Range.RowCount, 1, 1000)), icon: Ico(OfficeIcon.InsertRow)),
+        this.Entry(S.InsertSheetColumns, c => c.InsertColumns(Math.Clamp(c.Selection.Range.ColumnCount, 1, 1000)), icon: Ico(OfficeIcon.InsertColumn)),
         Separator,
-        this.Entry("Insert Sheet", c => c.AddSheet())
+        this.Entry(S.InsertSheet, c => c.AddSheet())
     ];
 
     List<RibbonMenuEntry> DeleteCellsMenu =>
     [
-        this.Entry("Delete Sheet Rows", c => c.DeleteRows(Math.Clamp(c.Selection.Range.RowCount, 1, 1000)), icon: Ico(OfficeIcon.DeleteRow)),
-        this.Entry("Delete Sheet Columns", c => c.DeleteColumns(Math.Clamp(c.Selection.Range.ColumnCount, 1, 1000)), icon: Ico(OfficeIcon.DeleteColumn)),
+        this.Entry(S.DeleteSheetRows, c => c.DeleteRows(Math.Clamp(c.Selection.Range.RowCount, 1, 1000)), icon: Ico(OfficeIcon.DeleteRow)),
+        this.Entry(S.DeleteSheetColumns, c => c.DeleteColumns(Math.Clamp(c.Selection.Range.ColumnCount, 1, 1000)), icon: Ico(OfficeIcon.DeleteColumn)),
         Separator,
-        this.Entry("Delete Sheet", c =>
+        this.Entry(S.DeleteSheet, c =>
         {
             if (c.CanRemoveFromView(c.Sheet))
                 c.DeleteSheet(c.Sheet);
@@ -483,34 +485,34 @@
 
     List<RibbonMenuEntry> FormatCellsMenu =>
     [
-        this.DialogEntry("Row Height...", SpreadsheetDialogs.RowHeight, icon: Ico(OfficeIcon.RowHeight)),
-        this.Entry("AutoFit Column Width", c => c.AutoFitColumns(), icon: Ico(OfficeIcon.ColumnWidth)),
-        this.DialogEntry("Column Width...", SpreadsheetDialogs.ColumnWidth),
-        Sub("Default Width", ColumnWidthPresets.All
-            .Select(preset => this.Entry($"{preset.Name}   {ColumnWidthPresets.PixelsOf(preset.Characters):0} px", c => c.SetColumnWidth(ColumnWidthPresets.PixelsOf(preset.Characters))))
+        this.DialogEntry(S.RowHeightEllipsis, SpreadsheetDialogs.RowHeight, icon: Ico(OfficeIcon.RowHeight)),
+        this.Entry(S.AutoFitColumnWidth, c => c.AutoFitColumns(), icon: Ico(OfficeIcon.ColumnWidth)),
+        this.DialogEntry(S.ColumnWidthEllipsis, SpreadsheetDialogs.ColumnWidth),
+        Sub(S.DefaultWidth, ColumnWidthPresets.All
+            .Select(preset => this.Entry(OfficeStrings.Fill(S.ColumnWidthPreset, S.GalleryName(preset.Name), Math.Round(ColumnWidthPresets.PixelsOf(preset.Characters))), c => c.SetColumnWidth(ColumnWidthPresets.PixelsOf(preset.Characters))))
             .ToList()),
         Separator,
-        this.Entry("Hide Rows", c => c.SetRowsHidden(true), icon: Ico(OfficeIcon.Hide)),
-        this.Entry("Hide Columns", c => c.SetColumnsHidden(true)),
-        this.Entry("Unhide Rows", c => c.SetRowsHidden(false), icon: Ico(OfficeIcon.Unhide)),
-        this.Entry("Unhide Columns", c => c.SetColumnsHidden(false)),
+        this.Entry(S.HideRows, c => c.SetRowsHidden(true), icon: Ico(OfficeIcon.Hide)),
+        this.Entry(S.HideColumns, c => c.SetColumnsHidden(true)),
+        this.Entry(S.UnhideRows, c => c.SetRowsHidden(false), icon: Ico(OfficeIcon.Unhide)),
+        this.Entry(S.UnhideColumns, c => c.SetColumnsHidden(false)),
         Separator,
-        this.DialogEntry("Format Cells...", SpreadsheetDialogs.FormatCells, icon: Ico(OfficeIcon.FormatCells))
+        this.DialogEntry(S.FormatCellsEllipsis, SpreadsheetDialogs.FormatCells, icon: Ico(OfficeIcon.FormatCells))
     ];
 
     List<RibbonMenuEntry> FillMenu =>
     [
-        this.Entry("Down", c => c.FillDown(), icon: Ico(OfficeIcon.FillDown)),
-        this.Entry("Right", c => c.FillRight())
+        this.Entry(S.FillDown, c => c.FillDown(), icon: Ico(OfficeIcon.FillDown)),
+        this.Entry(S.FillRight, c => c.FillRight())
     ];
 
     List<RibbonMenuEntry> ClearMenu =>
     [
-        this.Entry("Clear All", c => c.ClearAll()),
-        this.Entry("Clear Formats", c => c.ClearFormatting(), icon: Ico(OfficeIcon.ClearFormat)),
-        this.Entry("Clear Contents", c => c.ClearSelection(), icon: Ico(OfficeIcon.Delete)),
-        this.Entry("Clear Notes", c => c.ClearNotes()),
-        this.Entry("Clear Hyperlinks", c => c.ClearHyperlinks())
+        this.Entry(S.ClearAll, c => c.ClearAll()),
+        this.Entry(S.ClearFormats, c => c.ClearFormatting(), icon: Ico(OfficeIcon.ClearFormat)),
+        this.Entry(S.ClearContents, c => c.ClearSelection(), icon: Ico(OfficeIcon.Delete)),
+        this.Entry(S.ClearNotes, c => c.ClearNotes()),
+        this.Entry(S.ClearHyperlinks, c => c.ClearHyperlinks())
     ];
 
     List<RibbonMenuEntry> SortFilterMenu
@@ -520,23 +522,23 @@
             var filtering = this.Controller?.Sheet.AutoFilters.Any(x => x.IsFiltering) ?? false;
             return
             [
-                this.Entry("Sort A to Z", c => c.SortAscending(), icon: Ico(OfficeIcon.SortAscending)),
-                this.Entry("Sort Z to A", c => c.SortDescending(), icon: Ico(OfficeIcon.SortDescending)),
-                this.DialogEntry("Custom Sort...", SpreadsheetDialogs.CustomSort, icon: Ico(OfficeIcon.CustomSort)),
+                this.Entry(S.SortAToZ, c => c.SortAscending(), icon: Ico(OfficeIcon.SortAscending)),
+                this.Entry(S.SortZToA, c => c.SortDescending(), icon: Ico(OfficeIcon.SortDescending)),
+                this.DialogEntry(S.CustomSortEllipsis, SpreadsheetDialogs.CustomSort, icon: Ico(OfficeIcon.CustomSort)),
                 Separator,
-                this.Entry("Filter", c => c.ToggleAutoFilter(), isChecked: this.Controller?.HasAutoFilter ?? false, icon: Ico(OfficeIcon.Filter)),
-                this.Entry("Clear", c => c.ClearFilters(), enabled: filtering, icon: Ico(OfficeIcon.FilterClear)),
-                this.Entry("Reapply", c => c.ReapplyFilters(), enabled: filtering)
+                this.Entry(S.Filter, c => c.ToggleAutoFilter(), isChecked: this.Controller?.HasAutoFilter ?? false, icon: Ico(OfficeIcon.Filter)),
+                this.Entry(S.Clear, c => c.ClearFilters(), enabled: filtering, icon: Ico(OfficeIcon.FilterClear)),
+                this.Entry(S.Reapply, c => c.ReapplyFilters(), enabled: filtering)
             ];
         }
     }
 
     List<RibbonMenuEntry> FreezeMenu =>
     [
-        this.Entry("Freeze Panes", c => c.FreezePanes(), viewOnly: false),
-        this.Entry("Freeze Top Row", c => c.FreezeTopRow()),
-        this.Entry("Freeze First Column", c => c.FreezeFirstColumn()),
-        this.Entry("Unfreeze Panes", c => c.UnfreezePanes(), enabled: this.Controller?.HasFrozenPanes ?? false)
+        this.Entry(S.FreezePanes, c => c.FreezePanes(), viewOnly: false),
+        this.Entry(S.FreezeTopRow, c => c.FreezeTopRow()),
+        this.Entry(S.FreezeFirstColumn, c => c.FreezeFirstColumn()),
+        this.Entry(S.UnfreezePanes, c => c.UnfreezePanes(), enabled: this.Controller?.HasFrozenPanes ?? false)
     ];
 
     List<RibbonMenuEntry> CategoryMenu(string category) => FunctionCatalog.InCategory(category)
@@ -545,8 +547,8 @@
 
     List<RibbonMenuEntry> MoreFunctionsMenu =>
     [
-        Sub(FunctionCatalog.Statistical, this.CategoryMenu(FunctionCatalog.Statistical)),
-        Sub(FunctionCatalog.Information, this.CategoryMenu(FunctionCatalog.Information))
+        Sub(S.FunctionCategory(FunctionCatalog.Statistical), this.CategoryMenu(FunctionCatalog.Statistical)),
+        Sub(S.FunctionCategory(FunctionCatalog.Information), this.CategoryMenu(FunctionCatalog.Information))
     ];
 
     /// <summary>The workbook's names, each inserted into the active cell's formula.</summary>
@@ -556,7 +558,7 @@
         {
             var names = this.Controller?.Workbook.VisibleNames.Select(x => x.Name).Distinct(StringComparer.OrdinalIgnoreCase).ToList() ?? [];
             if (names.Count == 0)
-                return [new RibbonMenuEntry { Text = "(no names defined)", IsDisabled = true }];
+                return [new RibbonMenuEntry { Text = S.NoNamesDefined, IsDisabled = true }];
 
             return names.Select(name => this.Entry(name, c =>
             {
@@ -597,19 +599,19 @@
     RenderFragment HomeGroups => @<text>
         @* Clipboard leads, as it does in Excel: cut/copy/paste apply to whatever is selected and are
            reached far more often than any formatting command. *@
-        <RibbonGroup Title="Clipboard" Priority="110">
-            <RibbonButton Text="Paste" Tooltip="Paste" Shortcut="Ctrl+V"
+        <RibbonGroup Title="@S.Clipboard" Priority="110">
+            <RibbonButton Text="@S.Paste" Tooltip="@S.Paste" Shortcut="Ctrl+V"
                           Icon="@Ico(OfficeIcon.Paste)"
                           Disabled="@(Disabled || !(Controller?.CanPaste ?? false))"
                           Clicked="() => Run(c => c.Paste())" />
-            <RibbonButton Size="RibbonItemSize.Small" Tooltip="Cut" Shortcut="Ctrl+X" Icon="@Ico(OfficeIcon.Cut)"
+            <RibbonButton Size="RibbonItemSize.Small" Tooltip="@S.Cut" Shortcut="Ctrl+X" Icon="@Ico(OfficeIcon.Cut)"
                           Disabled="Disabled" Clicked="() => Run(c => c.Cut())" />
-            <RibbonButton Size="RibbonItemSize.Small" Tooltip="Copy" Shortcut="Ctrl+C" Icon="@Ico(OfficeIcon.Copy)"
+            <RibbonButton Size="RibbonItemSize.Small" Tooltip="@S.Copy" Shortcut="Ctrl+C" Icon="@Ico(OfficeIcon.Copy)"
                           Disabled="Disabled" Clicked="() => Run(c => c.Copy())" />
         </RibbonGroup>
 
         @* The launcher in the corner opens Format Cells, as Font, Alignment and Number do in Excel. *@
-        <RibbonGroup Title="Font" Priority="100" ShowDialogLauncher="true" DialogLauncherTooltip="Format Cells (Ctrl+1)"
+        <RibbonGroup Title="@S.Font" Priority="100" ShowDialogLauncher="true" DialogLauncherTooltip="@($"{S.FormatCells} (Ctrl+1)")"
                      DialogLauncherClicked="FormatCellsLauncher">
             <RibbonRow>
                 <RibbonContent Size="RibbonItemSize.Small">
@@ -627,26 +629,26 @@
             </RibbonRow>
 
             <RibbonRow>
-                <RibbonToggleButton Size="RibbonItemSize.Small" Tooltip="Bold" Shortcut="Ctrl+B" Icon="@Ico(OfficeIcon.Bold)"
+                <RibbonToggleButton Size="RibbonItemSize.Small" Tooltip="@S.Bold" Shortcut="Ctrl+B" Icon="@Ico(OfficeIcon.Bold)"
                                     Checked="Format.Bold" Disabled="Disabled" Clicked="_ => Run(c => c.ToggleBold())" />
-                <RibbonToggleButton Size="RibbonItemSize.Small" Tooltip="Italic" Shortcut="Ctrl+I" Icon="@Ico(OfficeIcon.Italic)"
+                <RibbonToggleButton Size="RibbonItemSize.Small" Tooltip="@S.Italic" Shortcut="Ctrl+I" Icon="@Ico(OfficeIcon.Italic)"
                                     Checked="Format.Italic" Disabled="Disabled" Clicked="_ => Run(c => c.ToggleItalic())" />
-                <RibbonToggleButton Size="RibbonItemSize.Small" Tooltip="Underline" Shortcut="Ctrl+U" Icon="@Ico(OfficeIcon.Underline)"
+                <RibbonToggleButton Size="RibbonItemSize.Small" Tooltip="@S.Underline" Shortcut="Ctrl+U" Icon="@Ico(OfficeIcon.Underline)"
                                     Checked="Format.Underline" Disabled="Disabled" Clicked="_ => Run(c => c.ToggleUnderline())" />
-                <RibbonToggleButton Size="RibbonItemSize.Small" Tooltip="Strikethrough" Shortcut="Ctrl+5" Icon="@Ico(OfficeIcon.Strikethrough)"
+                <RibbonToggleButton Size="RibbonItemSize.Small" Tooltip="@S.Strikethrough" Shortcut="Ctrl+5" Icon="@Ico(OfficeIcon.Strikethrough)"
                                     Checked="Format.Strike" Disabled="Disabled" Clicked="_ => Run(c => c.ToggleStrikethrough())" />
 
                 <RibbonSeparator />
 
                 @* The face applies the last border picked, as Excel's does; the chevron picks another,
                    and sets the line style and colour every preset draws with. *@
-                <RibbonSplitButton Size="RibbonItemSize.Small" Tooltip="@($"{BorderPresets.NameOf(lastBorder)}")"
+                <RibbonSplitButton Size="RibbonItemSize.Small" Tooltip="@S.GalleryName(BorderPresets.NameOf(lastBorder))"
                                    Icon="@Ico(BorderIcon)" Disabled="Disabled"
                                    Clicked="() => Run(c => c.ApplyBorders(lastBorder))"
                                    Menu="BorderMenu" />
 
                 <RibbonContent Size="RibbonItemSize.Small">
-                    <ColorPickerButton Text="Text colour"
+                    <ColorPickerButton Text="@S.TextColor"
                                        SelectedColor="@ColorHex"
                                        ShowOpacity="false"
                                        Disabled="Disabled"
@@ -655,6 +657,7 @@
                 </RibbonContent>
                 <RibbonContent Size="RibbonItemSize.Small">
                     <SpreadsheetFillButton Current="FillOrNull"
+                                           Strings="S"
                                            Disabled="Disabled"
                                            ShowTooltips="ShowTooltips"
                                            Picked="OnFillPicked" />
@@ -662,110 +665,111 @@
             </RibbonRow>
         </RibbonGroup>
 
-        <RibbonGroup Title="Alignment" Priority="90" ShowDialogLauncher="true" DialogLauncherTooltip="Format Cells: Alignment"
+        <RibbonGroup Title="@S.Alignment" Priority="90" ShowDialogLauncher="true" DialogLauncherTooltip="@OfficeStrings.Fill(S.FormatCellsTab, S.Alignment)"
                      DialogLauncherClicked="FormatCellsLauncher">
             <RibbonRow>
-                <RibbonToggleButton Size="RibbonItemSize.Small" Tooltip="Top Align" Icon="@Ico(OfficeIcon.AlignTop)"
+                <RibbonToggleButton Size="RibbonItemSize.Small" Tooltip="@S.TopAlign" Icon="@Ico(OfficeIcon.AlignTop)"
                                     Checked="@(Format.VerticalAlignment == CellVerticalAlignment.Top)" Disabled="Disabled"
                                     Clicked="_ => Run(c => c.SetVerticalAlignment(CellVerticalAlignment.Top))" />
-                <RibbonToggleButton Size="RibbonItemSize.Small" Tooltip="Middle Align" Icon="@Ico(OfficeIcon.AlignMiddle)"
+                <RibbonToggleButton Size="RibbonItemSize.Small" Tooltip="@S.MiddleAlign" Icon="@Ico(OfficeIcon.AlignMiddle)"
                                     Checked="@(Format.VerticalAlignment == CellVerticalAlignment.Center)" Disabled="Disabled"
                                     Clicked="_ => Run(c => c.SetVerticalAlignment(CellVerticalAlignment.Center))" />
-                <RibbonToggleButton Size="RibbonItemSize.Small" Tooltip="Bottom Align" Icon="@Ico(OfficeIcon.AlignBottom)"
+                <RibbonToggleButton Size="RibbonItemSize.Small" Tooltip="@S.BottomAlign" Icon="@Ico(OfficeIcon.AlignBottom)"
                                     Checked="@(Format.VerticalAlignment == CellVerticalAlignment.Bottom)" Disabled="Disabled"
                                     Clicked="_ => Run(c => c.SetVerticalAlignment(CellVerticalAlignment.Bottom))" />
                 <RibbonSeparator />
-                <RibbonToggleButton Size="RibbonItemSize.Small" Tooltip="Wrap Text" Icon="@Ico(OfficeIcon.WrapText)"
+                <RibbonToggleButton Size="RibbonItemSize.Small" Tooltip="@S.WrapText" Icon="@Ico(OfficeIcon.WrapText)"
                                     Checked="Format.WrapText" Disabled="Disabled" Clicked="_ => Run(c => c.ToggleWrapText())" />
             </RibbonRow>
 
             <RibbonRow>
-                <RibbonToggleButton Size="RibbonItemSize.Small" Tooltip="Align Left" Icon="@Ico(OfficeIcon.AlignLeft)"
+                <RibbonToggleButton Size="RibbonItemSize.Small" Tooltip="@S.AlignLeft" Icon="@Ico(OfficeIcon.AlignLeft)"
                                     Checked="@(Format.HorizontalAlignment == CellHorizontalAlignment.Left)" Disabled="Disabled"
                                     Clicked="_ => Run(c => c.SetAlignment(CellHorizontalAlignment.Left))" />
-                <RibbonToggleButton Size="RibbonItemSize.Small" Tooltip="Center" Icon="@Ico(OfficeIcon.AlignCenter)"
+                <RibbonToggleButton Size="RibbonItemSize.Small" Tooltip="@S.Center" Icon="@Ico(OfficeIcon.AlignCenter)"
                                     Checked="@(Format.HorizontalAlignment == CellHorizontalAlignment.Center)" Disabled="Disabled"
                                     Clicked="_ => Run(c => c.SetAlignment(CellHorizontalAlignment.Center))" />
-                <RibbonToggleButton Size="RibbonItemSize.Small" Tooltip="Align Right" Icon="@Ico(OfficeIcon.AlignRight)"
+                <RibbonToggleButton Size="RibbonItemSize.Small" Tooltip="@S.AlignRight" Icon="@Ico(OfficeIcon.AlignRight)"
                                     Checked="@(Format.HorizontalAlignment == CellHorizontalAlignment.Right)" Disabled="Disabled"
                                     Clicked="_ => Run(c => c.SetAlignment(CellHorizontalAlignment.Right))" />
                 <RibbonSeparator />
-                <RibbonButton Size="RibbonItemSize.Small" Tooltip="Decrease Indent" Icon="@Ico(OfficeIcon.Outdent)"
+                <RibbonButton Size="RibbonItemSize.Small" Tooltip="@S.DecreaseIndent" Icon="@Ico(OfficeIcon.Outdent)"
                               Disabled="Disabled" Clicked="() => Run(c => c.AdjustIndent(-1))" />
-                <RibbonButton Size="RibbonItemSize.Small" Tooltip="Increase Indent" Icon="@Ico(OfficeIcon.Indent)"
+                <RibbonButton Size="RibbonItemSize.Small" Tooltip="@S.IncreaseIndent" Icon="@Ico(OfficeIcon.Indent)"
                               Disabled="Disabled" Clicked="() => Run(c => c.AdjustIndent(1))" />
                 <RibbonSeparator />
 
                 @* Merge & Center is a toggle on its face, as it is in Excel: pressing it on a merged cell
                    unmerges. The chevron has the other three ways to merge. *@
-                <RibbonSplitButton Size="RibbonItemSize.Small" Text="Merge"
-                                   Tooltip="@((Controller?.IsActiveCellMerged ?? false) ? "Unmerge Cells" : "Merge & Center")"
+                <RibbonSplitButton Size="RibbonItemSize.Small" Text="@S.Merge"
+                                   Tooltip="@((Controller?.IsActiveCellMerged ?? false) ? S.UnmergeCells : S.MergeAndCenter)"
                                    Icon="@Ico(OfficeIcon.MergeCells)" Disabled="Disabled"
                                    Clicked="() => Run(c => c.ToggleMergeAndCenter())"
                                    Menu="MergeMenu" />
             </RibbonRow>
         </RibbonGroup>
 
-        <RibbonGroup Title="Number" Priority="80" ShowDialogLauncher="true" DialogLauncherTooltip="Format Cells: Number"
+        <RibbonGroup Title="@S.Number" Priority="80" ShowDialogLauncher="true" DialogLauncherTooltip="@OfficeStrings.Fill(S.FormatCellsTab, S.Number)"
                      DialogLauncherClicked="FormatCellsLauncher">
             <RibbonRow>
-                <RibbonMenuButton Size="RibbonItemSize.Small" Text="Formats" Tooltip="Number Format"
+                <RibbonMenuButton Size="RibbonItemSize.Small" Text="@S.Formats" Tooltip="@S.NumberFormat"
                                   Disabled="Disabled" Menu="FormatMenu" />
             </RibbonRow>
 
             <RibbonRow>
-                <RibbonToggleButton Size="RibbonItemSize.Small" Tooltip="Currency" Icon="@Ico(OfficeIcon.Currency)"
+                <RibbonToggleButton Size="RibbonItemSize.Small" Tooltip="@S.Currency" Icon="@Ico(OfficeIcon.Currency)"
                                     Checked="@(Preset == NumberFormatPreset.Currency)" Disabled="Disabled"
                                     Clicked="_ => Run(c => c.SetNumberFormat(NumberFormatPreset.Currency))" />
-                <RibbonToggleButton Size="RibbonItemSize.Small" Tooltip="Percent Style" Icon="@Ico(OfficeIcon.Percent)"
+                <RibbonToggleButton Size="RibbonItemSize.Small" Tooltip="@S.PercentStyle" Icon="@Ico(OfficeIcon.Percent)"
                                     Checked="@(Preset == NumberFormatPreset.Percent)" Disabled="Disabled"
                                     Clicked="_ => Run(c => c.SetNumberFormat(NumberFormatPreset.Percent))" />
-                <RibbonButton Size="RibbonItemSize.Small" Tooltip="Decrease Decimal" Icon="@Ico(OfficeIcon.DecimalDecrease)"
+                <RibbonButton Size="RibbonItemSize.Small" Tooltip="@S.DecreaseDecimal" Icon="@Ico(OfficeIcon.DecimalDecrease)"
                               Disabled="Disabled" Clicked="() => Run(c => c.AdjustDecimals(-1))" />
-                <RibbonButton Size="RibbonItemSize.Small" Tooltip="Increase Decimal" Icon="@Ico(OfficeIcon.DecimalIncrease)"
+                <RibbonButton Size="RibbonItemSize.Small" Tooltip="@S.IncreaseDecimal" Icon="@Ico(OfficeIcon.DecimalIncrease)"
                               Disabled="Disabled" Clicked="() => Run(c => c.AdjustDecimals(1))" />
             </RibbonRow>
         </RibbonGroup>
 
-        <RibbonGroup Title="Styles" Priority="75">
-            <RibbonMenuButton Size="RibbonItemSize.Small" Text="Conditional Formatting" Tooltip="Conditional Formatting"
+        <RibbonGroup Title="@S.Styles" Priority="75">
+            <RibbonMenuButton Size="RibbonItemSize.Small" Text="@S.ConditionalFormatting" Tooltip="@S.ConditionalFormatting"
                               Icon="@Ico(OfficeIcon.ConditionalFormat)" Disabled="Disabled" Menu="ConditionalMenu" />
-            <RibbonMenuButton Size="RibbonItemSize.Small" Text="Format as Table" Tooltip="Format as Table"
+            <RibbonMenuButton Size="RibbonItemSize.Small" Text="@S.FormatAsTable" Tooltip="@S.FormatAsTable"
                               Icon="@Ico(OfficeIcon.FormatAsTable)" Disabled="Disabled" Menu="TableMenu" />
-            <RibbonMenuButton Size="RibbonItemSize.Small" Text="Cell Styles" Tooltip="Cell Styles"
+            <RibbonMenuButton Size="RibbonItemSize.Small" Text="@S.CellStyles" Tooltip="@S.CellStyles"
                               Icon="@Ico(OfficeIcon.CellStyles)" Disabled="Disabled" Menu="CellStylesMenu" />
         </RibbonGroup>
 
-        <RibbonGroup Title="Cells" Priority="72">
-            <RibbonMenuButton Size="RibbonItemSize.Small" Text="Insert" Tooltip="Insert Cells"
+        <RibbonGroup Title="@S.Cells" Priority="72">
+            <RibbonMenuButton Size="RibbonItemSize.Small" Text="@S.Insert" Tooltip="@S.InsertCells"
                               Icon="@Ico(OfficeIcon.InsertRow)" Disabled="Disabled" Menu="InsertCellsMenu" />
-            <RibbonMenuButton Size="RibbonItemSize.Small" Text="Delete" Tooltip="Delete Cells"
+            <RibbonMenuButton Size="RibbonItemSize.Small" Text="@S.Delete" Tooltip="@S.DeleteCells"
                               Icon="@Ico(OfficeIcon.DeleteRow)" Disabled="Disabled" Menu="DeleteCellsMenu" />
-            <RibbonMenuButton Size="RibbonItemSize.Small" Text="Format" Tooltip="Format"
+            <RibbonMenuButton Size="RibbonItemSize.Small" Text="@S.Format" Tooltip="@S.Format"
                               Icon="@Ico(OfficeIcon.FormatCells)" Disabled="Disabled" Menu="FormatCellsMenu" />
         </RibbonGroup>
 
-        <RibbonGroup Title="Editing" Priority="70">
+        <RibbonGroup Title="@S.Editing" Priority="70">
             @* AutoSum stays a split button: totalling a column is the common case by a wide margin. *@
-            <RibbonSplitButton Text="AutoSum" Tooltip="AutoSum" Shortcut="Alt+="
+            <RibbonSplitButton Text="@S.AutoSum" Tooltip="@S.AutoSum" Shortcut="Alt+="
                                Icon="@Ico(OfficeIcon.Sum)" Disabled="Disabled"
                                Clicked="() => Run(c => c.ApplyAutoFunction(AutoFunction.Sum))"
                                Menu="FunctionMenu" />
 
-            <RibbonMenuButton Size="RibbonItemSize.Small" Tooltip="Fill" Icon="@Ico(OfficeIcon.FillDown)"
+            <RibbonMenuButton Size="RibbonItemSize.Small" Tooltip="@S.FillLabel" Icon="@Ico(OfficeIcon.FillDown)"
                               Disabled="Disabled" Menu="FillMenu" />
-            <RibbonMenuButton Size="RibbonItemSize.Small" Tooltip="Clear" Icon="@Ico(OfficeIcon.ClearFormat)"
+            <RibbonMenuButton Size="RibbonItemSize.Small" Tooltip="@S.Clear" Icon="@Ico(OfficeIcon.ClearFormat)"
                               Disabled="Disabled" Menu="ClearMenu" />
-            <RibbonMenuButton Size="RibbonItemSize.Small" Tooltip="Sort &amp; Filter" Icon="@Ico(OfficeIcon.Filter)"
+            <RibbonMenuButton Size="RibbonItemSize.Small" Tooltip="@S.SortAndFilter" Icon="@Ico(OfficeIcon.Filter)"
                               Disabled="Disabled" Menu="SortFilterMenu" />
-            <RibbonButton Size="RibbonItemSize.Small" Tooltip="Go To" Shortcut="Ctrl+G" Icon="@Ico(OfficeIcon.GoTo)"
+            <RibbonButton Size="RibbonItemSize.Small" Tooltip="@S.GoTo" Shortcut="Ctrl+G" Icon="@Ico(OfficeIcon.GoTo)"
                           Disabled="@(Controller is null)" Clicked="() => View(c => c.ShowDialog(SpreadsheetDialogs.GoTo(c)))" />
         </RibbonGroup>
 
         @* Not gated on Disabled: a read-only workbook can still be searched. *@
-        <RibbonGroup Title="Find" Priority="65">
+        <RibbonGroup Title="@S.Find" Priority="65">
             <RibbonContent>
                 <OfficeFindBar Find="@Controller?.Find"
+                               Strings="S"
                                ShowTooltips="ShowTooltips"
                                Moved="StateHasChanged" />
             </RibbonContent>
@@ -783,38 +787,39 @@
     // ---- Insert ----
 
     RenderFragment InsertGroups => @<text>
-        <RibbonGroup Title="Tables" Priority="60">
-            <RibbonButton Text="Table" Tooltip="Table"
+        <RibbonGroup Title="@S.Tables" Priority="60">
+            <RibbonButton Text="@S.Table" Tooltip="@S.Table"
                           Icon="@Ico(OfficeIcon.FormatAsTable)" Disabled="Disabled"
                           Clicked="@(() => Run(c => c.ShowDialog(SpreadsheetDialogs.CreateTable(c, "TableStyleMedium2"))))" />
         </RibbonGroup>
 
         @* Each chart type is one press: Excel's recommended-chart gallery comes later; what matters is
            that a selection becomes a chart without a trip through a dialog. *@
-        <RibbonGroup Title="Charts" Priority="58">
+        <RibbonGroup Title="@S.Charts" Priority="58">
             @foreach (var (kind, name) in SheetCharts.Gallery)
             {
-                <RibbonButton Size="RibbonItemSize.Small" Text="@ShortChartName(kind)" Tooltip="@($"Insert {name} Chart")"
+                <RibbonButton Size="RibbonItemSize.Small" Text="@S.ChartShortName(kind)" Tooltip="@OfficeStrings.Fill(S.InsertChartOf, S.ChartName(kind))"
                               Icon="@Ico(ChartIcon(kind))" Disabled="Disabled"
                               Clicked="() => Run(c => c.InsertChart(kind))" />
             }
         </RibbonGroup>
 
-        <RibbonGroup Title="Links" Priority="56">
-            <RibbonButton Text="Link" Tooltip="Insert Link" Shortcut="Ctrl+K"
+        <RibbonGroup Title="@S.Links" Priority="56">
+            <RibbonButton Text="@S.Link" Tooltip="@S.InsertLink" Shortcut="Ctrl+K"
                           Icon="@Ico(OfficeIcon.Hyperlink)" Disabled="Disabled"
                           Clicked="() => Run(c => c.ShowDialog(SpreadsheetDialogs.Hyperlink(c)))" />
         </RibbonGroup>
 
-        <RibbonGroup Title="Notes" Priority="54">
-            <RibbonButton Text="Note" Tooltip="New Note" Shortcut="Shift+F2"
+        <RibbonGroup Title="@S.Notes" Priority="54">
+            <RibbonButton Text="@S.Note" Tooltip="@S.NewNote" Shortcut="Shift+F2"
                           Icon="@Ico(OfficeIcon.NewNote)" Disabled="Disabled"
                           Clicked="() => Run(c => c.ShowDialog(SpreadsheetDialogs.Note(c)))" />
         </RibbonGroup>
 
-        <RibbonGroup Title="Watermark" Priority="40">
+        <RibbonGroup Title="@S.Watermark" Priority="40">
             <RibbonContent>
                 <OfficeWatermarkButton Disabled="Disabled"
+                                       Strings="S"
                                        ShowTooltips="ShowTooltips"
                                        HasWatermark="@(Watermark is not null)"
                                        Picked="WatermarkChanged" />
@@ -831,52 +836,42 @@
         _ => OfficeIcon.ChartColumn
     };
 
-    static string ShortChartName(ChartKind kind) => kind switch
-    {
-        ChartKind.Column => "Column",
-        ChartKind.Bar => "Bar",
-        ChartKind.Line => "Line",
-        ChartKind.Pie => "Pie",
-        ChartKind.Area => "Area",
-        _ => kind.ToString()
-    };
-
     // ---- Formulas ----
 
     RenderFragment FormulaGroups => @<text>
-        <RibbonGroup Title="Function Library" Priority="60">
-            <RibbonButton Text="Insert Function" Tooltip="Insert Function" Shortcut="Shift+F3"
+        <RibbonGroup Title="@S.FunctionLibrary" Priority="60">
+            <RibbonButton Text="@S.InsertFunction" Tooltip="@S.InsertFunction" Shortcut="Shift+F3"
                           Icon="@Ico(OfficeIcon.Function)" Disabled="Disabled"
                           Clicked="() => Run(c => c.ShowDialog(SpreadsheetDialogs.InsertFunction(c)))" />
-            <RibbonSplitButton Size="RibbonItemSize.Small" Text="AutoSum" Tooltip="AutoSum"
+            <RibbonSplitButton Size="RibbonItemSize.Small" Text="@S.AutoSum" Tooltip="@S.AutoSum"
                                Icon="@Ico(OfficeIcon.Sum)" Disabled="Disabled"
                                Clicked="() => Run(c => c.ApplyAutoFunction(AutoFunction.Sum))"
                                Menu="FunctionMenu" />
             @foreach (var category in new[] { FunctionCatalog.Financial, FunctionCatalog.Logical, FunctionCatalog.Text, FunctionCatalog.DateTime, FunctionCatalog.Lookup, FunctionCatalog.Math })
             {
-                <RibbonMenuButton Size="RibbonItemSize.Small" Text="@category" Tooltip="@category"
+                <RibbonMenuButton Size="RibbonItemSize.Small" Text="@S.FunctionCategory(category)" Tooltip="@S.FunctionCategory(category)"
                                   Disabled="Disabled" Menu="@CategoryMenu(category)" />
             }
-            <RibbonMenuButton Size="RibbonItemSize.Small" Text="More Functions" Tooltip="More Functions"
+            <RibbonMenuButton Size="RibbonItemSize.Small" Text="@S.MoreFunctions" Tooltip="@S.MoreFunctions"
                               Disabled="Disabled" Menu="MoreFunctionsMenu" />
         </RibbonGroup>
 
-        <RibbonGroup Title="Defined Names" Priority="55">
-            <RibbonButton Text="Name Manager" Tooltip="Name Manager" Shortcut="Ctrl+F3"
+        <RibbonGroup Title="@S.DefinedNames" Priority="55">
+            <RibbonButton Text="@S.NameManager" Tooltip="@S.NameManager" Shortcut="Ctrl+F3"
                           Icon="@Ico(OfficeIcon.NameManager)" Disabled="Disabled"
                           Clicked="() => Run(c => c.ShowDialog(SpreadsheetDialogs.NameManager(c)))" />
-            <RibbonButton Size="RibbonItemSize.Small" Text="Define Name" Tooltip="Define Name"
+            <RibbonButton Size="RibbonItemSize.Small" Text="@S.DefineName" Tooltip="@S.DefineName"
                           Icon="@Ico(OfficeIcon.DefineName)" Disabled="Disabled"
                           Clicked="() => Run(c => c.ShowDialog(SpreadsheetDialogs.DefineName(c, null)))" />
-            <RibbonMenuButton Size="RibbonItemSize.Small" Text="Use in Formula" Tooltip="Use in Formula"
+            <RibbonMenuButton Size="RibbonItemSize.Small" Text="@S.UseInFormula" Tooltip="@S.UseInFormula"
                               Disabled="Disabled" Menu="UseInFormulaMenu" />
         </RibbonGroup>
 
-        <RibbonGroup Title="Calculation" Priority="50">
-            <RibbonButton Size="RibbonItemSize.Small" Text="Calculate Now" Tooltip="Calculate Now" Shortcut="F9"
+        <RibbonGroup Title="@S.Calculation" Priority="50">
+            <RibbonButton Size="RibbonItemSize.Small" Text="@S.CalculateNow" Tooltip="@S.CalculateNow" Shortcut="F9"
                           Icon="@Ico(OfficeIcon.Calculate)" Disabled="@(Controller is null)"
                           Clicked="() => View(c => c.CalculateNow())" />
-            <RibbonToggleButton Size="RibbonItemSize.Small" Text="Show Formulas" Tooltip="Show Formulas" Shortcut="Ctrl+`"
+            <RibbonToggleButton Size="RibbonItemSize.Small" Text="@S.ShowFormulas" Tooltip="@S.ShowFormulas" Shortcut="Ctrl+`"
                                 Icon="@Ico(OfficeIcon.ShowFormulas)" Checked="@(Controller?.ShowFormulas ?? false)"
                                 Disabled="@(Controller is null)" Clicked="_ => View(c => c.ToggleShowFormulas())" />
         </RibbonGroup>
@@ -885,29 +880,29 @@
     // ---- Data ----
 
     RenderFragment DataGroups => @<text>
-        <RibbonGroup Title="Sort &amp; Filter" Priority="60">
-            <RibbonButton Size="RibbonItemSize.Small" Tooltip="Sort A to Z" Icon="@Ico(OfficeIcon.SortAscending)"
+        <RibbonGroup Title="@S.SortAndFilter" Priority="60">
+            <RibbonButton Size="RibbonItemSize.Small" Tooltip="@S.SortAToZ" Icon="@Ico(OfficeIcon.SortAscending)"
                           Disabled="Disabled" Clicked="() => Run(c => c.SortAscending())" />
-            <RibbonButton Size="RibbonItemSize.Small" Tooltip="Sort Z to A" Icon="@Ico(OfficeIcon.SortDescending)"
+            <RibbonButton Size="RibbonItemSize.Small" Tooltip="@S.SortZToA" Icon="@Ico(OfficeIcon.SortDescending)"
                           Disabled="Disabled" Clicked="() => Run(c => c.SortDescending())" />
-            <RibbonButton Text="Sort" Tooltip="Custom Sort"
+            <RibbonButton Text="@S.Sort" Tooltip="@S.CustomSort"
                           Icon="@Ico(OfficeIcon.CustomSort)" Disabled="Disabled"
                           Clicked="() => Run(c => c.ShowDialog(SpreadsheetDialogs.CustomSort(c)))" />
-            <RibbonToggleButton Text="Filter" Tooltip="Filter" Shortcut="Ctrl+Shift+L"
+            <RibbonToggleButton Text="@S.Filter" Tooltip="@S.Filter" Shortcut="Ctrl+Shift+L"
                                 Icon="@Ico(OfficeIcon.Filter)" Checked="@(Controller?.HasAutoFilter ?? false)"
                                 Disabled="Disabled" Clicked="_ => Run(c => c.ToggleAutoFilter())" />
-            <RibbonButton Size="RibbonItemSize.Small" Text="Clear" Tooltip="Clear Filters"
+            <RibbonButton Size="RibbonItemSize.Small" Text="@S.Clear" Tooltip="@S.ClearFilters"
                           Icon="@Ico(OfficeIcon.FilterClear)" Disabled="Disabled"
                           Clicked="() => Run(c => c.ClearFilters())" />
-            <RibbonButton Size="RibbonItemSize.Small" Text="Reapply" Tooltip="Reapply Filters"
+            <RibbonButton Size="RibbonItemSize.Small" Text="@S.Reapply" Tooltip="@S.ReapplyFilters"
                           Disabled="Disabled" Clicked="() => Run(c => c.ReapplyFilters())" />
         </RibbonGroup>
 
-        <RibbonGroup Title="Data Tools" Priority="55">
-            <RibbonButton Text="Data Validation" Tooltip="Data Validation"
+        <RibbonGroup Title="@S.DataTools" Priority="55">
+            <RibbonButton Text="@S.DataValidation" Tooltip="@S.DataValidation"
                           Icon="@Ico(OfficeIcon.DataValidation)" Disabled="Disabled"
                           Clicked="() => Run(c => c.ShowDialog(SpreadsheetDialogs.DataValidation(c)))" />
-            <RibbonButton Size="RibbonItemSize.Small" Text="Clear Validation" Tooltip="Clear Validation"
+            <RibbonButton Size="RibbonItemSize.Small" Text="@S.ClearValidation" Tooltip="@S.ClearValidation"
                           Disabled="@(Disabled || Controller?.ActiveValidation is null)"
                           Clicked="() => Run(c => c.SetValidation(null))" />
         </RibbonGroup>
@@ -916,20 +911,20 @@
     // ---- Review ----
 
     RenderFragment ReviewGroups => @<text>
-        <RibbonGroup Title="Notes" Priority="60">
-            <RibbonButton Text="@(Controller?.ActiveNote is null ? "New Note" : "Edit Note")" Tooltip="Note" Shortcut="Shift+F2"
+        <RibbonGroup Title="@S.Notes" Priority="60">
+            <RibbonButton Text="@(Controller?.ActiveNote is null ? S.NewNote : S.EditNote)" Tooltip="@S.Note" Shortcut="Shift+F2"
                           Icon="@Ico(OfficeIcon.NewNote)" Disabled="Disabled"
                           Clicked="() => Run(c => c.ShowDialog(SpreadsheetDialogs.Note(c)))" />
-            <RibbonButton Size="RibbonItemSize.Small" Text="Delete" Tooltip="Delete Note"
+            <RibbonButton Size="RibbonItemSize.Small" Text="@S.Delete" Tooltip="@S.DeleteNote"
                           Icon="@Ico(OfficeIcon.DeleteNote)" Disabled="@(Disabled || Controller?.ActiveNote is null)"
                           Clicked="() => Run(c => c.DeleteNote())" />
-            <RibbonButton Size="RibbonItemSize.Small" Text="Previous" Tooltip="Previous Note"
+            <RibbonButton Size="RibbonItemSize.Small" Text="@S.Previous" Tooltip="@S.PreviousNote"
                           Icon="@Ico(OfficeIcon.Previous)" Disabled="@(Controller is null)"
                           Clicked="() => View(c => c.NextNote(backwards: true))" />
-            <RibbonButton Size="RibbonItemSize.Small" Text="Next" Tooltip="Next Note"
+            <RibbonButton Size="RibbonItemSize.Small" Text="@S.Next" Tooltip="@S.NextNote"
                           Icon="@Ico(OfficeIcon.Next)" Disabled="@(Controller is null)"
                           Clicked="() => View(c => c.NextNote())" />
-            <RibbonToggleButton Size="RibbonItemSize.Small" Text="Show All Notes" Tooltip="Show All Notes"
+            <RibbonToggleButton Size="RibbonItemSize.Small" Text="@S.ShowAllNotes" Tooltip="@S.ShowAllNotes"
                                 Icon="@Ico(OfficeIcon.ShowNotes)" Checked="@(Controller?.ShowAllNotes ?? false)"
                                 Disabled="@(Controller is null)" Clicked="_ => View(c => c.ShowAllNotes = !c.ShowAllNotes)" />
         </RibbonGroup>
@@ -938,35 +933,35 @@
     // ---- View ----
 
     RenderFragment ViewGroups => @<text>
-        <RibbonGroup Title="Show" Priority="60">
-            <RibbonToggleButton Size="RibbonItemSize.Small" Text="Gridlines" Tooltip="Gridlines"
+        <RibbonGroup Title="@S.Show" Priority="60">
+            <RibbonToggleButton Size="RibbonItemSize.Small" Text="@S.Gridlines" Tooltip="@S.Gridlines"
                                 Icon="@Ico(OfficeIcon.Gridlines)" Checked="@(Controller?.ShowGridlines ?? true)"
                                 Disabled="@(Controller is null)" Clicked="_ => View(c => c.ShowGridlines = !c.ShowGridlines)" />
-            <RibbonToggleButton Size="RibbonItemSize.Small" Text="Headings" Tooltip="Headings"
+            <RibbonToggleButton Size="RibbonItemSize.Small" Text="@S.Headings" Tooltip="@S.Headings"
                                 Icon="@Ico(OfficeIcon.Headings)" Checked="@(Controller?.ShowHeadings ?? true)"
                                 Disabled="@(Controller is null)" Clicked="_ => View(c => c.ShowHeadings = !c.ShowHeadings)" />
-            <RibbonToggleButton Size="RibbonItemSize.Small" Text="Formula Bar" Tooltip="Formula Bar"
+            <RibbonToggleButton Size="RibbonItemSize.Small" Text="@S.FormulaBar" Tooltip="@S.FormulaBar"
                                 Icon="@Ico(OfficeIcon.FormulaBar)" Checked="ShowFormulaBar"
                                 Disabled="@(Controller is null)" Clicked="_ => ToggleFormulaBar()" />
-            <RibbonToggleButton Size="RibbonItemSize.Small" Text="Formulas" Tooltip="Show Formulas" Shortcut="Ctrl+`"
+            <RibbonToggleButton Size="RibbonItemSize.Small" Text="@S.Formulas" Tooltip="@S.ShowFormulas" Shortcut="Ctrl+`"
                                 Icon="@Ico(OfficeIcon.ShowFormulas)" Checked="@(Controller?.ShowFormulas ?? false)"
                                 Disabled="@(Controller is null)" Clicked="_ => View(c => c.ToggleShowFormulas())" />
         </RibbonGroup>
 
-        <RibbonGroup Title="Zoom" Priority="55">
-            <RibbonButton Text="Zoom" Tooltip="Zoom"
+        <RibbonGroup Title="@S.Zoom" Priority="55">
+            <RibbonButton Text="@S.Zoom" Tooltip="@S.Zoom"
                           Icon="@Ico(OfficeIcon.ZoomIn)" Disabled="@(Controller is null)"
                           Clicked="() => View(c => c.ShowDialog(SpreadsheetDialogs.Zoom(c, c.Viewport.Width * c.Zoom, c.Viewport.Height * c.Zoom)))" />
-            <RibbonButton Size="RibbonItemSize.Small" Text="100%" Tooltip="Zoom to 100%"
+            <RibbonButton Size="RibbonItemSize.Small" Text="100%" Tooltip="@S.ZoomTo100"
                           Icon="@Ico(OfficeIcon.Zoom100)" Disabled="@(Controller is null)"
                           Clicked="() => View(c => c.Zoom = 1)" />
-            <RibbonButton Size="RibbonItemSize.Small" Text="Zoom to Selection" Tooltip="Zoom to Selection"
+            <RibbonButton Size="RibbonItemSize.Small" Text="@S.ZoomToSelection" Tooltip="@S.ZoomToSelection"
                           Disabled="@(Controller is null)"
                           Clicked="() => View(ZoomToSelection)" />
         </RibbonGroup>
 
-        <RibbonGroup Title="Window" Priority="50">
-            <RibbonMenuButton Text="Freeze Panes" Tooltip="Freeze Panes"
+        <RibbonGroup Title="@S.Window" Priority="50">
+            <RibbonMenuButton Text="@S.FreezePanes" Tooltip="@S.FreezePanes"
                               Icon="@Ico(OfficeIcon.FreezePanes)" Disabled="Disabled" Menu="FreezeMenu" />
         </RibbonGroup>
     </text>;

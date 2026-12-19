@@ -16,11 +16,11 @@
     ways to make your own sheet unreadable.
 *@
 <div class="shiny-office-picker" data-popover-host>
-    <Tooltip Text="@($"Fill colour ({this.NameOf(this.selected)})")" Placement="TooltipPlacement.Bottom" Trigger="@this.TooltipTriggerMode">
+    <Tooltip Text="@OfficeStrings.Fill(this.Strings.FillColorOf, this.NameOf(this.selected))" Placement="TooltipPlacement.Bottom" Trigger="@this.TooltipTriggerMode">
         <button type="button"
                 class="@(this.Current is not null ? "shiny-office-btn on" : "shiny-office-btn")"
-                aria-label="@($"Fill colour ({this.NameOf(this.selected)})")"
-                title="@(this.ShowTooltips ? null : $"Fill colour ({this.NameOf(this.selected)})")"
+                aria-label="@OfficeStrings.Fill(this.Strings.FillColorOf, this.NameOf(this.selected))"
+                title="@(this.ShowTooltips ? null : OfficeStrings.Fill(this.Strings.FillColorOf, this.NameOf(this.selected)))"
                 disabled="@this.Disabled"
                 @onclick="this.ApplySelectedAsync">
             <span class="fill-glyph" style="@($"--fill-swatch:{Css(this.selected)}")">
@@ -29,11 +29,11 @@
         </button>
     </Tooltip>
 
-    <Tooltip Text="Fill colours" Placement="TooltipPlacement.Bottom" Trigger="@this.TooltipTriggerMode">
+    <Tooltip Text="@this.Strings.FillColors" Placement="TooltipPlacement.Bottom" Trigger="@this.TooltipTriggerMode">
         <button type="button"
                 class="shiny-office-btn shiny-office-btn-chevron"
-                aria-label="Fill colours"
-                title="@(this.ShowTooltips ? null : "Fill colours")"
+                aria-label="@this.Strings.FillColors"
+                title="@(this.ShowTooltips ? null : this.Strings.FillColors)"
                 aria-haspopup="true"
                 aria-expanded="@this.open"
                 disabled="@this.Disabled"
@@ -49,20 +49,20 @@
         *@
         <div class="shiny-office-backdrop" @onclick="() => this.open = false"></div>
 
-        <div class="shiny-office-panel" popover="manual" data-popover role="dialog" aria-label="Fill colours">
+        <div class="shiny-office-panel" popover="manual" data-popover role="dialog" aria-label="@this.Strings.FillColors">
             <div class="fill-grid">
                 @foreach (var swatch in HighlightPalette.Swatches)
                 {
                     <button type="button"
                             class="@(swatch.Color == this.Current ? "fill-swatch on" : "fill-swatch")"
                             style="@($"background:{Css(swatch.Color)}")"
-                            title="@swatch.DisplayName"
-                            aria-label="@swatch.DisplayName"
+                            title="@this.Strings.HighlightNameFor(swatch)"
+                            aria-label="@this.Strings.HighlightNameFor(swatch)"
                             @onclick="() => this.PickAsync(swatch.Color)"></button>
                 }
             </div>
 
-            <button type="button" class="fill-clear" @onclick="() => this.PickAsync(null)">No fill</button>
+            <button type="button" class="fill-clear" @onclick="() => this.PickAsync(null)">@this.Strings.NoFill</button>
         </div>
     }
 </div>
@@ -83,6 +83,9 @@
     [Parameter] public ArgbColor? Current { get; set; }
 
     [Parameter] public bool Disabled { get; set; }
+
+    /// <summary>The words the button shows. English by default; the toolbar passes its own.</summary>
+    [Parameter] public SpreadsheetStrings Strings { get; set; } = new();
 
     [Parameter] public bool ShowTooltips { get; set; } = true;
 
@@ -112,10 +115,10 @@
         foreach (var swatch in HighlightPalette.Swatches)
         {
             if (swatch.Color == color)
-                return swatch.DisplayName;
+                return this.Strings.HighlightNameFor(swatch);
         }
 
-        return "Custom";
+        return this.Strings.CustomColor;
     }
 
     static string Css(ArgbColor color) => $"#{color.R:X2}{color.G:X2}{color.B:X2}";

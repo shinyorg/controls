@@ -51,6 +51,7 @@ public class MarkdownEditor : ContentView, IKeyboardAccessoryHost
             VerticalOptions = LayoutOptions.Center
         }.Neutralize();
         toggleButton.Clicked += OnTogglePreview;
+        SemanticProperties.SetDescription(toggleButton, ShowPreviewText);
 
         toolbarRow = new Grid
         {
@@ -155,6 +156,36 @@ public class MarkdownEditor : ContentView, IKeyboardAccessoryHost
     {
         get => (string)GetValue(PlaceholderProperty);
         set => SetValue(PlaceholderProperty, value);
+    }
+
+    /// <summary>What a screen reader says for the preview toggle while editing. Default "Show preview".</summary>
+    public static readonly BindableProperty ShowPreviewTextProperty = BindableProperty.Create(
+        nameof(ShowPreviewText),
+        typeof(string),
+        typeof(MarkdownEditor),
+        "Show preview",
+        propertyChanged: (b, _, _) => ((MarkdownEditor)b).SetPreviewMode(((MarkdownEditor)b).isPreviewMode));
+
+    /// <inheritdoc cref="ShowPreviewTextProperty"/>
+    public string ShowPreviewText
+    {
+        get => (string)GetValue(ShowPreviewTextProperty);
+        set => SetValue(ShowPreviewTextProperty, value);
+    }
+
+    /// <summary>What a screen reader says for the preview toggle while previewing. Default "Show editor".</summary>
+    public static readonly BindableProperty ShowEditorTextProperty = BindableProperty.Create(
+        nameof(ShowEditorText),
+        typeof(string),
+        typeof(MarkdownEditor),
+        "Show editor",
+        propertyChanged: (b, _, _) => ((MarkdownEditor)b).SetPreviewMode(((MarkdownEditor)b).isPreviewMode));
+
+    /// <inheritdoc cref="ShowEditorTextProperty"/>
+    public string ShowEditorText
+    {
+        get => (string)GetValue(ShowEditorTextProperty);
+        set => SetValue(ShowEditorTextProperty, value);
     }
 
     public static readonly BindableProperty ToolbarItemsProperty = BindableProperty.Create(
@@ -546,12 +577,14 @@ public class MarkdownEditor : ContentView, IKeyboardAccessoryHost
             previewView.IsVisible = true;
             editorContainer.IsVisible = false;
             toggleButton.Text = "\u270F\uFE0F";
+            SemanticProperties.SetDescription(toggleButton, ShowEditorText);
         }
         else
         {
             previewView.IsVisible = false;
             editorContainer.IsVisible = true;
             toggleButton.Text = "\uD83D\uDC41\uFE0F";
+            SemanticProperties.SetDescription(toggleButton, ShowPreviewText);
         }
     }
 }

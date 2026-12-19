@@ -148,6 +148,21 @@ public partial class KanbanView : ComponentBase, IAsyncDisposable
     /// <summary>Shown when the board has no columns at all.</summary>
     [Parameter] public string EmptyBoardText { get; set; } = "No columns";
 
+    /// <summary>The add affordance under a column's cards. English unless the app passes its own.</summary>
+    [Parameter] public string AddCardText { get; set; } = "Add card";
+
+    /// <summary>Placeholder of the inline new-card input. English unless the app passes its own.</summary>
+    [Parameter] public string AddCardPlaceholderText { get; set; } = "Card title";
+
+    /// <summary>Tooltip and screen-reader name of a collapsed column's or swimlane's chevron. English unless the app passes its own.</summary>
+    [Parameter] public string ExpandText { get; set; } = "Expand";
+
+    /// <summary>Tooltip and screen-reader name of an expanded column's or swimlane's chevron. English unless the app passes its own.</summary>
+    [Parameter] public string CollapseText { get; set; } = "Collapse";
+
+    /// <summary>Tooltip and screen-reader name of a locked card's padlock. English unless the app passes its own.</summary>
+    [Parameter] public string LockedText { get; set; } = "Locked";
+
     /// <summary>Culture for the due date and the column counts. Null takes the current culture.</summary>
     [Parameter] public CultureInfo? Culture { get; set; }
 

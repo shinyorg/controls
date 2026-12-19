@@ -41,20 +41,20 @@
                     BodyBackgroundColor="@ChosenToolbarBackground">
 
                 <QuickAccess>
-                    <RibbonButton Size="RibbonItemSize.Small" Tooltip="Undo (Ctrl+Z)" Icon="@Ico(OfficeIcon.Undo)"
+                    <RibbonButton Size="RibbonItemSize.Small" Tooltip="@Strings.Undo" Shortcut="Ctrl+Z" Icon="@Ico(OfficeIcon.Undo)"
                                   Disabled="@(Disabled || !(Controller?.CanUndo ?? false))"
                                   Clicked="() => Run(c => c.Undo())" />
-                    <RibbonButton Size="RibbonItemSize.Small" Tooltip="Redo (Ctrl+Shift+Z)" Icon="@Ico(OfficeIcon.Redo)"
+                    <RibbonButton Size="RibbonItemSize.Small" Tooltip="@Strings.Redo" Shortcut="Ctrl+Shift+Z" Icon="@Ico(OfficeIcon.Redo)"
                                   Disabled="@(Disabled || !(Controller?.CanRedo ?? false))"
                                   Clicked="() => Run(c => c.Redo())" />
                 </QuickAccess>
 
                 <ChildContent>
-                    <RibbonTab Title="Home" Key="home">
+                    <RibbonTab Title="@Strings.Home" Key="home">
 
                         @* Rows: the two boxes on top, the run of marks underneath - the same shape the
                            document and slide editors draw, so the three bars are learned once. *@
-                        <RibbonGroup Title="Font" Priority="100">
+                        <RibbonGroup Title="@Strings.Font" Priority="100">
                             <RibbonRow>
                             <RibbonContent Size="RibbonItemSize.Small">
                                 <FontPickerButton AvailableFonts="FontFamilies"
@@ -72,13 +72,13 @@
                             </RibbonRow>
 
                             <RibbonRow>
-                            <RibbonToggleButton Size="RibbonItemSize.Small" Tooltip="Bold (Ctrl+B)" Icon="@Ico(OfficeIcon.Bold)"
+                            <RibbonToggleButton Size="RibbonItemSize.Small" Tooltip="@Strings.Bold" Shortcut="Ctrl+B" Icon="@Ico(OfficeIcon.Bold)"
                                                 Checked="Format.Bold" Disabled="@(!HasText)" Clicked="_ => Run(c => c.ToggleBold())" />
-                            <RibbonToggleButton Size="RibbonItemSize.Small" Tooltip="Italic (Ctrl+I)" Icon="@Ico(OfficeIcon.Italic)"
+                            <RibbonToggleButton Size="RibbonItemSize.Small" Tooltip="@Strings.Italic" Shortcut="Ctrl+I" Icon="@Ico(OfficeIcon.Italic)"
                                                 Checked="Format.Italic" Disabled="@(!HasText)" Clicked="_ => Run(c => c.ToggleItalic())" />
-                            <RibbonToggleButton Size="RibbonItemSize.Small" Tooltip="Underline (Ctrl+U)" Icon="@Ico(OfficeIcon.Underline)"
+                            <RibbonToggleButton Size="RibbonItemSize.Small" Tooltip="@Strings.Underline" Shortcut="Ctrl+U" Icon="@Ico(OfficeIcon.Underline)"
                                                 Checked="Format.Underline" Disabled="@(!HasText)" Clicked="_ => Run(c => c.ToggleUnderline())" />
-                            <RibbonToggleButton Size="RibbonItemSize.Small" Tooltip="Strikethrough" Icon="@Ico(OfficeIcon.Strikethrough)"
+                            <RibbonToggleButton Size="RibbonItemSize.Small" Tooltip="@Strings.Strikethrough" Icon="@Ico(OfficeIcon.Strikethrough)"
                                                 Checked="Format.Strike" Disabled="@(!HasText)" Clicked="_ => Run(c => c.ToggleStrikethrough())" />
 
                             <RibbonSeparator />
@@ -87,7 +87,7 @@
                                the picker's own 30px beside 16px glyphs it read as the one thing on the
                                ribbon that had gone wrong. *@
                             <RibbonContent Size="RibbonItemSize.Small">
-                                <ColorPickerButton Text="Text colour"
+                                <ColorPickerButton Text="@Strings.TextColor"
                                                    SelectedColor="@TextColorHex"
                                                    ShowOpacity="false"
                                                    Disabled="@(!HasText)"
@@ -96,6 +96,7 @@
                             </RibbonContent>
                             <RibbonContent Size="RibbonItemSize.Small">
                                 <OfficeHighlightButton Current="Format.Highlight"
+                                                       Strings="Strings"
                                                        Disabled="@(!HasText)"
                                                        ShowTooltips="ShowToolbarTooltips"
                                                        Picked="OnHighlightPicked" />
@@ -103,28 +104,28 @@
                             </RibbonRow>
                         </RibbonGroup>
 
-                        <RibbonGroup Title="Paragraph" Priority="90">
+                        <RibbonGroup Title="@Strings.Paragraph" Priority="90">
                             <RibbonRow>
-                                <RibbonToggleButton Size="RibbonItemSize.Small" Tooltip="Bulleted list" Icon="@Ico(OfficeIcon.BulletList)"
+                                <RibbonToggleButton Size="RibbonItemSize.Small" Tooltip="@Strings.BulletedList" Icon="@Ico(OfficeIcon.BulletList)"
                                                     Checked="@(Format.List == ListStyle.Bullet)" Disabled="@(!HasText)"
                                                     Clicked="_ => Run(c => c.ToggleBulletList())" />
-                                <RibbonToggleButton Size="RibbonItemSize.Small" Tooltip="Numbered list" Icon="@Ico(OfficeIcon.NumberedList)"
+                                <RibbonToggleButton Size="RibbonItemSize.Small" Tooltip="@Strings.NumberedList" Icon="@Ico(OfficeIcon.NumberedList)"
                                                     Checked="@(Format.List == ListStyle.Numbered)" Disabled="@(!HasText)"
                                                     Clicked="_ => Run(c => c.ToggleNumberedList())" />
-                                <RibbonButton Size="RibbonItemSize.Small" Tooltip="Outdent (Shift+Tab)" Icon="@Ico(OfficeIcon.Outdent)"
+                                <RibbonButton Size="RibbonItemSize.Small" Tooltip="@Strings.Outdent" Shortcut="Shift+Tab" Icon="@Ico(OfficeIcon.Outdent)"
                                               Disabled="@(!HasText || Format.Level == 0)" Clicked="() => Run(c => c.ShiftLevel(-1))" />
-                                <RibbonButton Size="RibbonItemSize.Small" Tooltip="Indent (Tab)" Icon="@Ico(OfficeIcon.Indent)"
+                                <RibbonButton Size="RibbonItemSize.Small" Tooltip="@Strings.Indent" Shortcut="Tab" Icon="@Ico(OfficeIcon.Indent)"
                                               Disabled="@(!HasText)" Clicked="() => Run(c => c.ShiftLevel(1))" />
                             </RibbonRow>
 
                             <RibbonRow>
-                                <RibbonToggleButton Size="RibbonItemSize.Small" Tooltip="Align left" Icon="@Ico(OfficeIcon.AlignLeft)"
+                                <RibbonToggleButton Size="RibbonItemSize.Small" Tooltip="@Strings.AlignLeft" Icon="@Ico(OfficeIcon.AlignLeft)"
                                                     Checked="@(Format.Alignment == TextAlignment.Left)" Disabled="@(!HasText)"
                                                     Clicked="_ => Align(TextAlignment.Left)" />
-                                <RibbonToggleButton Size="RibbonItemSize.Small" Tooltip="Centre" Icon="@Ico(OfficeIcon.AlignCenter)"
+                                <RibbonToggleButton Size="RibbonItemSize.Small" Tooltip="@Strings.Center" Icon="@Ico(OfficeIcon.AlignCenter)"
                                                     Checked="@(Format.Alignment == TextAlignment.Center)" Disabled="@(!HasText)"
                                                     Clicked="_ => Align(TextAlignment.Center)" />
-                                <RibbonToggleButton Size="RibbonItemSize.Small" Tooltip="Align right" Icon="@Ico(OfficeIcon.AlignRight)"
+                                <RibbonToggleButton Size="RibbonItemSize.Small" Tooltip="@Strings.AlignRight" Icon="@Ico(OfficeIcon.AlignRight)"
                                                     Checked="@(Format.Alignment == TextAlignment.Right)" Disabled="@(!HasText)"
                                                     Clicked="_ => Align(TextAlignment.Right)" />
                             </RibbonRow>
@@ -133,18 +134,18 @@
                     @* Ordering and duplicating on one row; deleting on its own underneath, which says
                        "this one is different" better than the rule that used to sit beside it in a
                        column flow that put delete under bring-to-front anyway. *@
-                    <RibbonGroup Title="Arrange" Priority="70">
+                    <RibbonGroup Title="@Strings.Arrange" Priority="70">
                             <RibbonRow>
-                                <RibbonButton Size="RibbonItemSize.Small" Tooltip="Bring to front" Icon="@Ico(OfficeIcon.BringToFront)"
+                                <RibbonButton Size="RibbonItemSize.Small" Tooltip="@Strings.BringToFront" Icon="@Ico(OfficeIcon.BringToFront)"
                                               Disabled="@(!HasSelection)" Clicked="() => Run(c => c.BringToFront())" />
-                                <RibbonButton Size="RibbonItemSize.Small" Tooltip="Send to back" Icon="@Ico(OfficeIcon.SendToBack)"
+                                <RibbonButton Size="RibbonItemSize.Small" Tooltip="@Strings.SendToBack" Icon="@Ico(OfficeIcon.SendToBack)"
                                               Disabled="@(!HasSelection)" Clicked="() => Run(c => c.SendToBack())" />
-                                <RibbonButton Size="RibbonItemSize.Small" Tooltip="Duplicate (Ctrl+D)" Icon="@Ico(OfficeIcon.Duplicate)"
+                                <RibbonButton Size="RibbonItemSize.Small" Tooltip="@Strings.Duplicate" Shortcut="Ctrl+D" Icon="@Ico(OfficeIcon.Duplicate)"
                                               Disabled="@(!HasSelection)" Clicked="() => Run(c => c.DuplicateSelection())" />
                             </RibbonRow>
 
                             <RibbonRow>
-                                <RibbonButton Size="RibbonItemSize.Small" Text="Delete" Tooltip="Delete the selection"
+                                <RibbonButton Size="RibbonItemSize.Small" Text="@Strings.Delete" Tooltip="@Strings.DeleteSelection"
                                               Icon="@Ico(OfficeIcon.Delete)"
                                               Disabled="@(!HasSelection)" Clicked="() => Run(c => c.DeleteSelection())" />
                             </RibbonRow>
@@ -157,34 +158,34 @@
                         Centre they read as commands, and a user who picks up the pen and then wonders
                         why clicking a word no longer selects it has been misled by the layout.
                     *@
-                    <RibbonTab Title="Draw" Key="draw">
-                        <RibbonGroup Title="Tools" Priority="100">
-                            <RibbonToggleButton Size="RibbonItemSize.Small" Tooltip="Select" Icon="@Ico(OfficeIcon.Pointer)"
+                    <RibbonTab Title="@Strings.Draw" Key="draw">
+                        <RibbonGroup Title="@Strings.Tools" Priority="100">
+                            <RibbonToggleButton Size="RibbonItemSize.Small" Tooltip="@Strings.Select" Icon="@Ico(OfficeIcon.Pointer)"
                                                 Checked="@(Tool == NoteTool.Select)" Disabled="Disabled"
                                                 Clicked="_ => PickTool(NoteTool.Select)" />
-                            <RibbonToggleButton Size="RibbonItemSize.Small" Tooltip="Lasso select" Icon="@Ico(OfficeIcon.Lasso)"
+                            <RibbonToggleButton Size="RibbonItemSize.Small" Tooltip="@Strings.LassoSelect" Icon="@Ico(OfficeIcon.Lasso)"
                                                 Checked="@(Tool == NoteTool.Lasso)" Disabled="Disabled"
                                                 Clicked="_ => PickTool(NoteTool.Lasso)" />
-                            <RibbonToggleButton Size="RibbonItemSize.Small" Tooltip="Pan" Icon="@Ico(OfficeIcon.Hand)"
+                            <RibbonToggleButton Size="RibbonItemSize.Small" Tooltip="@Strings.Pan" Icon="@Ico(OfficeIcon.Hand)"
                                                 Checked="@(Tool == NoteTool.Pan)" Disabled="Disabled"
                                                 Clicked="_ => PickTool(NoteTool.Pan)" />
 
                             <RibbonSeparator />
 
-                            <RibbonToggleButton Size="RibbonItemSize.Small" Tooltip="Pen" Icon="@Ico(OfficeIcon.Pen)"
+                            <RibbonToggleButton Size="RibbonItemSize.Small" Tooltip="@Strings.Pen" Icon="@Ico(OfficeIcon.Pen)"
                                                 Checked="@(Tool == NoteTool.Pen)" Disabled="Disabled"
                                                 Clicked="_ => PickTool(NoteTool.Pen)" />
-                            <RibbonToggleButton Size="RibbonItemSize.Small" Tooltip="Highlighter" Icon="@Ico(OfficeIcon.Highlight)"
+                            <RibbonToggleButton Size="RibbonItemSize.Small" Tooltip="@Strings.Highlighter" Icon="@Ico(OfficeIcon.Highlight)"
                                                 Checked="@(Tool == NoteTool.Highlighter)" Disabled="Disabled"
                                                 Clicked="_ => PickTool(NoteTool.Highlighter)" />
-                            <RibbonToggleButton Size="RibbonItemSize.Small" Tooltip="Eraser" Icon="@Ico(OfficeIcon.Eraser)"
+                            <RibbonToggleButton Size="RibbonItemSize.Small" Tooltip="@Strings.Eraser" Icon="@Ico(OfficeIcon.Eraser)"
                                                 Checked="@(Tool == NoteTool.Eraser)" Disabled="Disabled"
                                                 Clicked="_ => PickTool(NoteTool.Eraser)" />
                         </RibbonGroup>
 
-                        <RibbonGroup Title="Pen" Priority="90">
+                        <RibbonGroup Title="@Strings.Pen" Priority="90">
                             <RibbonContent Size="RibbonItemSize.Small">
-                                <ColorPickerButton Text="Pen colour"
+                                <ColorPickerButton Text="@Strings.PenColor"
                                                    SelectedColor="@PenColorHex"
                                                    ShowOpacity="false"
                                                    Disabled="Disabled"
@@ -192,34 +193,35 @@
                             </RibbonContent>
                             <RibbonContent Size="RibbonItemSize.Small">
                                 <select class="notebook-width" disabled="@Disabled" value="@nibIndex"
-                                        @onchange="OnNibChanged" aria-label="Pen width">
-                                    <option value="0">Fine</option>
-                                    <option value="1">Medium</option>
-                                    <option value="2">Bold</option>
-                                    <option value="3">Marker</option>
+                                        @onchange="OnNibChanged" aria-label="@Strings.PenWidth">
+                                    <option value="0">@Strings.NibFine</option>
+                                    <option value="1">@Strings.NibMedium</option>
+                                    <option value="2">@Strings.NibBold</option>
+                                    <option value="3">@Strings.NibMarker</option>
                                 </select>
                             </RibbonContent>
                         </RibbonGroup>
 
-                        <RibbonGroup Title="Eraser" Priority="80">
-                            <RibbonToggleButton Size="RibbonItemSize.Small" Tooltip="Erase whole strokes" Icon="@Ico(OfficeIcon.Eraser)"
+                        <RibbonGroup Title="@Strings.Eraser" Priority="80">
+                            <RibbonToggleButton Size="RibbonItemSize.Small" Tooltip="@Strings.EraseWholeStrokes" Icon="@Ico(OfficeIcon.Eraser)"
                                                 Checked="@(EraseMode == EraseMode.Stroke)" Disabled="Disabled"
                                                 Clicked="_ => PickEraseMode(EraseMode.Stroke)" />
-                            <RibbonToggleButton Size="RibbonItemSize.Small" Tooltip="Erase through a stroke" Icon="@Ico(OfficeIcon.ClearFormat)"
+                            <RibbonToggleButton Size="RibbonItemSize.Small" Tooltip="@Strings.EraseThroughStroke" Icon="@Ico(OfficeIcon.ClearFormat)"
                                                 Checked="@(EraseMode == EraseMode.Point)" Disabled="Disabled"
                                                 Clicked="_ => PickEraseMode(EraseMode.Point)" />
                         </RibbonGroup>
                     </RibbonTab>
 
-                    <RibbonTab Title="Insert" Key="insert">
-                        <RibbonGroup Title="Insert" Priority="100">
-                            <RibbonButton Size="RibbonItemSize.Small" Tooltip="Add a text container" Icon="@Ico(OfficeIcon.TextBox)"
+                    <RibbonTab Title="@Strings.Insert" Key="insert">
+                        <RibbonGroup Title="@Strings.Insert" Priority="100">
+                            <RibbonButton Size="RibbonItemSize.Small" Tooltip="@Strings.AddTextContainer" Icon="@Ico(OfficeIcon.TextBox)"
                                           Disabled="Disabled" Clicked="AddTextBox" />
                             <RibbonContent Size="RibbonItemSize.Small">
                                 @* Shapes come from the Shapes tab, and a page has no tables — so this
                                    is here for the picture button, which needs an InputFile inside the
                                    thing that is clicked and cannot be an ordinary ribbon button. *@
                                 <OfficeInsertMenu Disabled="Disabled"
+                                                  Strings="Strings"
                                                   ShowTooltips="ShowToolbarTooltips"
                                                   ShowShapes="false"
                                                   ShowTable="false"
@@ -228,35 +230,35 @@
                             </RibbonContent>
                         </RibbonGroup>
 
-                        <RibbonGroup Title="Pages" Priority="90">
-                            <RibbonButton Size="RibbonItemSize.Small" Tooltip="Add a page" Icon="@Ico(OfficeIcon.NewPage)"
+                        <RibbonGroup Title="@Strings.Pages" Priority="90">
+                            <RibbonButton Size="RibbonItemSize.Small" Tooltip="@Strings.AddPage" Icon="@Ico(OfficeIcon.NewPage)"
                                           Disabled="Disabled" Clicked="() => Run(c => c.AddPage())" />
-                            <RibbonButton Size="RibbonItemSize.Small" Tooltip="Add a section" Icon="@Ico(OfficeIcon.NewSection)"
+                            <RibbonButton Size="RibbonItemSize.Small" Tooltip="@Strings.AddSection" Icon="@Ico(OfficeIcon.NewSection)"
                                           Disabled="Disabled" Clicked="() => Run(c => c.AddSection())" />
                         </RibbonGroup>
                     </RibbonTab>
 
-                    <OfficeShapesTab Disabled="Disabled" Picked="OnShapePicked" />
+                    <OfficeShapesTab Strings="Strings" Disabled="Disabled" Picked="OnShapePicked" />
 
-                    <RibbonTab Title="View" Key="view">
-                        <RibbonGroup Title="View" Priority="100">
-                            <RibbonButton Size="RibbonItemSize.Small" Tooltip="Zoom out" Icon="@Ico(OfficeIcon.ZoomOut)"
+                    <RibbonTab Title="@Strings.View" Key="view">
+                        <RibbonGroup Title="@Strings.View" Priority="100">
+                            <RibbonButton Size="RibbonItemSize.Small" Tooltip="@Strings.ZoomOut" Icon="@Ico(OfficeIcon.ZoomOut)"
                                           Disabled="@(Notebook is null)" Clicked="() => { editor?.ZoomOut(); }" />
-                            <RibbonButton Size="RibbonItemSize.Small" Tooltip="Zoom in" Icon="@Ico(OfficeIcon.ZoomIn)"
+                            <RibbonButton Size="RibbonItemSize.Small" Tooltip="@Strings.ZoomIn" Icon="@Ico(OfficeIcon.ZoomIn)"
                                           Disabled="@(Notebook is null)" Clicked="() => { editor?.ZoomIn(); }" />
-                            <RibbonButton Size="RibbonItemSize.Small" Tooltip="Actual size" Icon="@Ico(OfficeIcon.FitWidth)"
+                            <RibbonButton Size="RibbonItemSize.Small" Tooltip="@Strings.ActualSize" Icon="@Ico(OfficeIcon.FitWidth)"
                                           Disabled="@(Notebook is null)" Clicked="() => { editor?.ResetZoom(); }" />
 
                             <RibbonSeparator />
 
-                            <RibbonButton Size="RibbonItemSize.Small" Tooltip="@($"Page rule — {PageRuleName}")" Icon="@Ico(OfficeIcon.PageRule)"
+                            <RibbonButton Size="RibbonItemSize.Small" Tooltip="@(string.Format(System.Globalization.CultureInfo.CurrentCulture, Strings.PageRuleFormat, PageRuleName))" Icon="@Ico(OfficeIcon.PageRule)"
                                           Disabled="Disabled" Clicked="CyclePageRule" />
                         </RibbonGroup>
 
                         @if (ShowNavigation)
                         {
-                            <RibbonGroup Title="Show" Priority="90">
-                                <RibbonToggleButton Size="RibbonItemSize.Small" Tooltip="Page list" Text="Page list"
+                            <RibbonGroup Title="@Strings.Show" Priority="90">
+                                <RibbonToggleButton Size="RibbonItemSize.Small" Tooltip="@Strings.PageList" Text="@Strings.PageList"
                                                     Icon="@Ico(WordIcons.NavigationPane)"
                                                     Checked="ShowPageList"
                                                     Clicked="_ => TogglePageList()" />
@@ -293,6 +295,7 @@
         <div class="notebook-surface">
             <NotebookEditor @ref="editor"
                             Notebook="Notebook"
+                            Strings="Strings"
                             Theme="Theme"
                             Tool="Tool"
                             ToolChanged="OnToolChanged"
@@ -315,8 +318,8 @@
                     <button type="button"
                             class="@(current ? "notebook-page is-current" : "notebook-page")"
                             @onclick="() => GoToPage(index)">
-                        <span class="notebook-page-title">@(string.IsNullOrWhiteSpace(page.Title) ? "Untitled page" : page.Title)</span>
-                        <span class="notebook-page-when">@(page.Modified.ToLocalTime().ToString("d MMM"))</span>
+                        <span class="notebook-page-title">@(string.IsNullOrWhiteSpace(page.Title) ? Strings.UntitledPage : page.Title)</span>
+                        <span class="notebook-page-when">@(page.Modified.ToLocalTime().ToString(Strings.PageDateFormat, System.Globalization.CultureInfo.CurrentCulture))</span>
                     </button>
                 }
             </div>
@@ -335,6 +338,12 @@
 
     /// <summary>The notebook to edit.</summary>
     [Parameter] public NotebookDocument? Notebook { get; set; }
+
+    /// <summary>
+    /// Every word the editor shows — ribbon, tooltips, status line, page list — and the names it gives
+    /// new pages and sections. English by default; a new instance re-renders.
+    /// </summary>
+    [Parameter] public NotebookEditorStrings Strings { get; set; } = new();
 
     /// <summary>Forwarded to the surface. Unset there means "follow the page's scheme".</summary>
     [Parameter] public NotebookTheme? Theme { get; set; }
@@ -463,46 +472,9 @@
         ? OfficeColors.ToHex(c.Tool == NoteTool.Highlighter ? c.HighlighterColor with { A = 255 } : c.PenColor)
         : "#1A1A1A";
 
-    string PageRuleName => (this.Controller?.Page?.Rule ?? PageRule.Blank) switch
-    {
-        PageRule.Lines => "lined",
-        PageRule.Grid => "grid",
-        PageRule.Dots => "dots",
-        _ => "blank"
-    };
+    string PageRuleName => this.Controller?.RuleName(this.Controller.Page?.Rule ?? PageRule.Blank) ?? this.Strings.RuleBlank;
 
-    string StatusText
-    {
-        get
-        {
-            if (this.Controller is not { Page: { } page } controller)
-                return string.Empty;
-
-            var tool = controller.Tool switch
-            {
-                NoteTool.Pen => "Pen — drag to draw",
-                NoteTool.Highlighter => "Highlighter — drag to mark",
-                NoteTool.Eraser => "Eraser — drag over ink to remove it",
-                NoteTool.Lasso => "Lasso — circle what you want to select",
-                NoteTool.Pan => "Pan — drag to move the page",
-                NoteTool.Text => "Text — click to start writing",
-                NoteTool.Shape => "Shape — drag out the shape",
-                _ => controller.IsEditingText
-                    ? "Typing — Esc leaves the container"
-                    : "Select — click to pick, double-click to write, drag empty space to marquee"
-            };
-
-            var count = controller.SelectedIds.Count;
-            var selection = count switch
-            {
-                0 => string.Empty,
-                1 => "  ·  1 item selected",
-                _ => $"  ·  {count} items selected"
-            };
-
-            return $"{page.Title}  ·  {Math.Round(controller.Zoom * 100)}%  ·  {tool}{selection}";
-        }
-    }
+    string StatusText => this.Controller?.StatusText ?? string.Empty;
 
     /// <summary>
     /// The tab's colour bar.

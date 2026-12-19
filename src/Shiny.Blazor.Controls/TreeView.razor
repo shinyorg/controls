@@ -21,8 +21,8 @@
     else if (rootError is not null)
     {
         <div class="shiny-treeview-error" @onclick="ReloadAsync">
-            Failed to load: @rootError.Message<br/>
-            <span class="shiny-treeview-retry">Tap to retry</span>
+            @string.Format(System.Globalization.CultureInfo.CurrentCulture, LoadErrorText, rootError.Message)<br/>
+            <span class="shiny-treeview-retry">@RetryText</span>
         </div>
     }
     else if (Virtualize)
@@ -83,7 +83,7 @@
         var hasChildren = HasChildren(node.Item);
         var canExpand = CanExpand(node.Item);
         var canSelect = CanSelect(node.Item);
-        var indent = $"padding-left: {node.Depth * IndentSize}px;";
+        var indent = FormattableString.Invariant($"padding-left: {node.Depth * IndentSize}px;");
         var showCheck = ShowSelectionCheckBoxes && SelectionMode == BlazorTreeSelectionMode.Multiple;
 
             @* drag/drop is wired natively in tree-view.js — Blazor's synthetic drag
@@ -99,12 +99,14 @@
                 {
                     for (var d = 0; d < node.Depth; d++)
                     {
-                        <span class="shiny-treeview-guide" style="@($"left: {(d * IndentSize) + (IndentSize / 2)}px;")"></span>
+                        <span class="shiny-treeview-guide" style="@(FormattableString.Invariant($"left: {(d * IndentSize) + (IndentSize / 2)}px;"))"></span>
                     }
                 }
 
                 <span class="shiny-treeview-chevron"
-                      style="@($"width:{ChevronSize + 6}px;height:{ChevronSize + 6}px;{StyleDefaults.Override("color", ChevronColor, DefaultChevronColor)}opacity:{(canExpand ? 1 : 0.35)};")"
+                      style="@(FormattableString.Invariant($"width:{ChevronSize + 6}px;height:{ChevronSize + 6}px;{StyleDefaults.Override("color", ChevronColor, DefaultChevronColor)}opacity:{(canExpand ? 1 : 0.35)};"))"
+                      title="@ChevronName(node, hasChildren)"
+                      aria-label="@ChevronName(node, hasChildren)"
                       @onclick="@(e => OnChevronClick(e, node, hasChildren, canExpand))"
                       @onclick:stopPropagation="true">
                     @if (!hasChildren)
@@ -113,7 +115,7 @@
                     }
                     else if (node.LoadState == BlazorTreeLoadState.Loading)
                     {
-                        <span class="shiny-treeview-spinner" style="@($"width:{ChevronSize}px;height:{ChevronSize}px;")"></span>
+                        <span class="shiny-treeview-spinner" style="@(FormattableString.Invariant($"width:{ChevronSize}px;height:{ChevronSize}px;"))"></span>
                     }
                     else if (node.LoadState == BlazorTreeLoadState.Error)
                     {
@@ -123,7 +125,7 @@
                         }
                         else
                         {
-                            <span style="@($"font-size:{ChevronSize * 0.9}px;line-height:1;")">↻</span>
+                            <span style="@(FormattableString.Invariant($"font-size:{ChevronSize * 0.9}px;line-height:1;"))">↻</span>
                         }
                     }
                     else if (node.IsExpanded)
@@ -134,7 +136,7 @@
                         }
                         else
                         {
-                            <span style="@($"font-size:{ChevronSize * 0.75}px;line-height:1;")">▼</span>
+                            <span style="@(FormattableString.Invariant($"font-size:{ChevronSize * 0.75}px;line-height:1;"))">▼</span>
                         }
                     }
                     else
@@ -145,7 +147,7 @@
                         }
                         else
                         {
-                            <span style="@($"font-size:{ChevronSize * 0.75}px;line-height:1;")">▶</span>
+                            <span style="@(FormattableString.Invariant($"font-size:{ChevronSize * 0.75}px;line-height:1;"))">▶</span>
                         }
                     }
                 </span>
@@ -155,7 +157,7 @@
                     <input type="checkbox" class="shiny-treeview-check"
                            checked="@node.IsSelected"
                            disabled="@(!canSelect)"
-                           aria-label="Select"
+                           aria-label="@SelectText"
                            @onchange="@(e => OnCheckChanged(node, canSelect, e))"
                            @onclick:stopPropagation="true" />
                 }

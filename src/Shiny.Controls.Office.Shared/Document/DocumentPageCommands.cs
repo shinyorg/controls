@@ -486,20 +486,37 @@ public static class WordPageChrome
     /// are valid and Word reads either; the simple form is one element instead of five and cannot be
     /// left half-written by an edit that goes wrong in the middle.
     /// </remarks>
-    public static Paragraph PageNumberParagraph(PageNumberPosition alignment, PageNumberFormat format)
+    /// <param name="alignment">Where on the line it sits.</param>
+    /// <param name="format">The number alone, or with the page count.</param>
+    /// <param name="pageOfCount">
+    /// The wording of <see cref="PageNumberFormat.PageOfCount"/>, with <c>{0}</c> where the page number
+    /// goes and <c>{1}</c> where the count goes. "Page {0} of {1}" when null.
+    /// </param>
+    public static Paragraph PageNumberParagraph(PageNumberPosition alignment, PageNumberFormat format, string? pageOfCount = null)
     {
         var paragraph = new Paragraph();
         paragraph.AppendChild(new ParagraphProperties(new Justification { Val = JustificationOf(alignment) }));
 
-        if (format == PageNumberFormat.PageOfCount)
-            paragraph.AppendChild(new Run(new WText("Page ") { Space = SpaceProcessingModeValues.Preserve }));
-
-        paragraph.AppendChild(Field(" PAGE ", "1"));
-
-        if (format == PageNumberFormat.PageOfCount)
+        if (format != PageNumberFormat.PageOfCount)
         {
-            paragraph.AppendChild(new Run(new WText(" of ") { Space = SpaceProcessingModeValues.Preserve }));
-            paragraph.AppendChild(Field(" NUMPAGES ", "1"));
+            paragraph.AppendChild(Field(" PAGE ", "1"));
+            return paragraph;
+        }
+
+        // The wording around the two fields, split at {0} and {1} so either order works.
+        var pattern = string.IsNullOrEmpty(pageOfCount) ? "Page {0} of {1}" : pageOfCount;
+        var parts = System.Text.RegularExpressions.Regex.Split(pattern, @"(\{[01]\})");
+
+        foreach (var part in parts.Where(x => x.Length > 0))
+        {
+            var element = part switch
+            {
+                "{0}" => Field(" PAGE ", "1"),
+                "{1}" => Field(" NUMPAGES ", "1"),
+                _ => (OpenXmlElement)new Run(new WText(part) { Space = SpaceProcessingModeValues.Preserve })
+            };
+
+            paragraph.AppendChild(element);
         }
 
         return paragraph;

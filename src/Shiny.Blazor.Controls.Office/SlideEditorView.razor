@@ -24,7 +24,7 @@
             PowerPoint's window. Every slot is filled by a method in this file, so its markup - and with
             it this file's scoped CSS - is authored here even where another component renders it.
         *@
-        <OfficeShell App="OfficeApp.PowerPoint"
+        <OfficeShell Strings="Strings" App="OfficeApp.PowerPoint"
                      AccentColor="@ShellAccent"
                      IsBackstageOpen="backstageOpen"
                      IsBackstageOpenChanged="OnBackstageOpenChanged"
@@ -57,7 +57,7 @@
     *@
     @if (Deck is not null)
     {
-        <SlideView @ref="show"
+        <SlideView Strings="Strings" @ref="show"
                    Deck="Deck"
                    Watermark="Watermark"
                    SlideIndex="SlideIndex"
@@ -95,7 +95,7 @@
                 SelectedKeyChanged="OnTabChanged"
                 DisplayMode="ribbonMode"
                 DisplayModeChanged="m => this.ribbonMode = m"
-                ApplicationButtonText="@((ShellOn && ShowFileCommands) || FileMenuRequested.HasDelegate ? "File" : null)"
+                ApplicationButtonText="@((ShellOn && ShowFileCommands) || FileMenuRequested.HasDelegate ? Strings.File : null)"
                 ApplicationButtonClicked="OnFileClicked"
                 QuickAccess="@(ShellOn && ShowTitleBar ? null : QuickAccessSlot)"
                 HeaderEnd="@(ShellOn && ShowRibbonActions ? HeaderEndSlot : null)"
@@ -106,46 +106,46 @@
 
             <ChildContent>
                 @* ---------------------------------------------------------------- Home *@
-                <RibbonTab Title="Home" Key="home">
-                    <RibbonGroup Title="Clipboard" Priority="95">
-                        <RibbonButton Size="RibbonItemSize.Large" Text="Paste" Tooltip="Paste the copied shapes" Shortcut="Ctrl+V"
+                <RibbonTab Title="@Strings.Home" Key="home">
+                    <RibbonGroup Title="@Strings.Clipboard" Priority="95">
+                        <RibbonButton Size="RibbonItemSize.Large" Text="@Strings.Paste" Tooltip="@Strings.PasteTheCopiedShapes" Shortcut="Ctrl+V"
                                       Icon="@Ico(OfficeIcon.Paste)"
                                       Disabled="@(Disabled || !(Controller?.CanPaste ?? false))"
                                       Clicked="() => Run(c => c.Paste())" />
-                        <RibbonButton Size="RibbonItemSize.Small" Text="Cut" Tooltip="Cut" Shortcut="Ctrl+X" Icon="@Ico(OfficeIcon.Cut)"
+                        <RibbonButton Size="RibbonItemSize.Small" Text="@Strings.Cut" Tooltip="@Strings.Cut" Shortcut="Ctrl+X" Icon="@Ico(OfficeIcon.Cut)"
                                       Disabled="@(!CanCopyShape)" Clicked="() => Run(c => c.CutShape())" />
-                        <RibbonButton Size="RibbonItemSize.Small" Text="Copy" Tooltip="Copy" Shortcut="Ctrl+C" Icon="@Ico(OfficeIcon.Copy)"
+                        <RibbonButton Size="RibbonItemSize.Small" Text="@Strings.Copy" Tooltip="@Strings.Copy" Shortcut="Ctrl+C" Icon="@Ico(OfficeIcon.Copy)"
                                       Disabled="@(!CanCopyShape)" Clicked="() => Run(c => c.CopyShape())" />
-                        <RibbonButton Size="RibbonItemSize.Small" Text="Duplicate" Tooltip="Duplicate" Shortcut="Ctrl+D" Icon="@Ico(OfficeIcon.Duplicate)"
+                        <RibbonButton Size="RibbonItemSize.Small" Text="@Strings.Duplicate" Tooltip="@Strings.Duplicate" Shortcut="Ctrl+D" Icon="@Ico(OfficeIcon.Duplicate)"
                                       Disabled="@(!CanCopyShape)" Clicked="() => Run(c => c.DuplicateShape())" />
                     </RibbonGroup>
 
-                    <RibbonGroup Title="Slides" Priority="105">
-                        <RibbonButton Size="RibbonItemSize.Large" Text="New Slide" Tooltip="Add a slide after this one" Shortcut="Ctrl+M"
+                    <RibbonGroup Title="@Strings.Slides" Priority="105">
+                        <RibbonButton Size="RibbonItemSize.Large" Text="@Strings.NewSlide" Tooltip="@Strings.AddASlideAfterThisOne" Shortcut="Ctrl+M"
                                       Icon="@Ico(OfficeIcon.NewSlide)" Disabled="Disabled"
                                       Clicked="() => Run(c => c.NewSlide())" />
                         <RibbonRow>
-                            <RibbonMenuButton Size="RibbonItemSize.Small" Text="Layout" Tooltip="Change this slide's layout, or add a slide with one"
+                            <RibbonMenuButton Size="RibbonItemSize.Small" Text="@Strings.Layout" Tooltip="@Strings.ChangeThisSlideSLayoutOrAdd"
                                               Icon="@Ico(OfficeIcon.SlideLayout)" Disabled="@(Disabled || SlideCount == 0)" Menu="LayoutMenu" />
-                            <RibbonButton Size="RibbonItemSize.Small" Text="Reset" Tooltip="Reset the background to the layout's"
+                            <RibbonButton Size="RibbonItemSize.Small" Text="@Strings.Reset" Tooltip="@Strings.ResetTheBackgroundToTheLayoutS"
                                           Icon="@Ico(SlideIcon.FormatBackground)" Disabled="@(Disabled || SlideCount == 0)"
                                           Clicked="() => Run(c => c.ResetBackground())" />
-                            <RibbonMenuButton Size="RibbonItemSize.Small" Text="Section" Tooltip="Organize slides into sections"
+                            <RibbonMenuButton Size="RibbonItemSize.Small" Text="@Strings.Section" Tooltip="@Strings.OrganizeSlidesIntoSections"
                                               Icon="@Ico(SlideIcon.Section)" Disabled="@(Disabled || SlideCount == 0)" Menu="SectionMenu" />
                         </RibbonRow>
                         <RibbonRow>
-                            <RibbonButton Size="RibbonItemSize.Small" Tooltip="Duplicate this slide" Icon="@Ico(OfficeIcon.Duplicate)"
+                            <RibbonButton Size="RibbonItemSize.Small" Tooltip="@Strings.DuplicateThisSlide" Icon="@Ico(OfficeIcon.Duplicate)"
                                           Disabled="@(Disabled || SlideCount == 0)" Clicked="() => Run(c => c.DuplicateSlide())" />
-                            <RibbonButton Size="RibbonItemSize.Small" Tooltip="Delete this slide" Icon="@Ico(OfficeIcon.Delete)"
+                            <RibbonButton Size="RibbonItemSize.Small" Tooltip="@Strings.DeleteThisSlide" Icon="@Ico(OfficeIcon.Delete)"
                                           Disabled="@(Disabled || !(Controller?.CanDeleteSlide ?? false))" Clicked="RequestDeleteSlide" />
-                            <RibbonButton Size="RibbonItemSize.Small" Tooltip="Move this slide earlier" Icon="@Ico(OfficeIcon.MoveSlideEarlier)"
+                            <RibbonButton Size="RibbonItemSize.Small" Tooltip="@Strings.MoveThisSlideEarlier" Icon="@Ico(OfficeIcon.MoveSlideEarlier)"
                                           Disabled="@(Disabled || !(Controller?.CanMoveSlideEarlier ?? false))" Clicked="() => Run(c => c.MoveSlideEarlier())" />
-                            <RibbonButton Size="RibbonItemSize.Small" Tooltip="Move this slide later" Icon="@Ico(OfficeIcon.MoveSlideLater)"
+                            <RibbonButton Size="RibbonItemSize.Small" Tooltip="@Strings.MoveThisSlideLater" Icon="@Ico(OfficeIcon.MoveSlideLater)"
                                           Disabled="@(Disabled || !(Controller?.CanMoveSlideLater ?? false))" Clicked="() => Run(c => c.MoveSlideLater())" />
                         </RibbonRow>
                     </RibbonGroup>
 
-                    <RibbonGroup Title="Font" Priority="100">
+                    <RibbonGroup Title="@Strings.Font" Priority="100">
                         <RibbonRow>
                             <RibbonContent Size="RibbonItemSize.Small">
                                 <FontPickerButton AvailableFonts="FontFamilies" SelectedFont="@Format.FontFamily"
@@ -155,113 +155,113 @@
                                 <FontSizePickerButton AvailableFontSizes="FontSizes" SelectedFontSize="Format.FontSize"
                                                       Disabled="@(!HasTextOrShape)" SelectedFontSizeChanged="OnSizeChanged" />
                             </RibbonContent>
-                            <RibbonButton Size="RibbonItemSize.Small" Tooltip="Increase font size" Shortcut="Ctrl+Shift+&gt;" Icon="@Ico(SlideIcon.GrowFont)"
+                            <RibbonButton Size="RibbonItemSize.Small" Tooltip="@Strings.IncreaseFontSize" Shortcut="Ctrl+Shift+&gt;" Icon="@Ico(SlideIcon.GrowFont)"
                                           Disabled="@(!HasTextOrShape)" Clicked="() => Run(c => c.GrowFont(1))" />
-                            <RibbonButton Size="RibbonItemSize.Small" Tooltip="Decrease font size" Shortcut="Ctrl+Shift+&lt;" Icon="@Ico(SlideIcon.ShrinkFont)"
+                            <RibbonButton Size="RibbonItemSize.Small" Tooltip="@Strings.DecreaseFontSize" Shortcut="Ctrl+Shift+&lt;" Icon="@Ico(SlideIcon.ShrinkFont)"
                                           Disabled="@(!HasTextOrShape)" Clicked="() => Run(c => c.GrowFont(-1))" />
-                            <RibbonButton Size="RibbonItemSize.Small" Tooltip="Clear all formatting" Shortcut="Ctrl+Space" Icon="@Ico(OfficeIcon.ClearFormat)"
+                            <RibbonButton Size="RibbonItemSize.Small" Tooltip="@Strings.ClearAllFormatting" Shortcut="Ctrl+Space" Icon="@Ico(OfficeIcon.ClearFormat)"
                                           Disabled="@(!HasTextOrShape)" Clicked="() => Run(c => c.ClearFormatting())" />
                         </RibbonRow>
                         <RibbonRow>
-                            <RibbonToggleButton Size="RibbonItemSize.Small" Tooltip="Bold" Shortcut="Ctrl+B" Icon="@Ico(OfficeIcon.Bold)"
+                            <RibbonToggleButton Size="RibbonItemSize.Small" Tooltip="@Strings.Bold" Shortcut="Ctrl+B" Icon="@Ico(OfficeIcon.Bold)"
                                                 Checked="Format.Bold" Disabled="@(!HasText)" Clicked="_ => Run(c => c.ToggleBold())" />
-                            <RibbonToggleButton Size="RibbonItemSize.Small" Tooltip="Italic" Shortcut="Ctrl+I" Icon="@Ico(OfficeIcon.Italic)"
+                            <RibbonToggleButton Size="RibbonItemSize.Small" Tooltip="@Strings.Italic" Shortcut="Ctrl+I" Icon="@Ico(OfficeIcon.Italic)"
                                                 Checked="Format.Italic" Disabled="@(!HasText)" Clicked="_ => Run(c => c.ToggleItalic())" />
-                            <RibbonToggleButton Size="RibbonItemSize.Small" Tooltip="Underline" Shortcut="Ctrl+U" Icon="@Ico(OfficeIcon.Underline)"
+                            <RibbonToggleButton Size="RibbonItemSize.Small" Tooltip="@Strings.Underline" Shortcut="Ctrl+U" Icon="@Ico(OfficeIcon.Underline)"
                                                 Checked="Format.Underline" Disabled="@(!HasText)" Clicked="_ => Run(c => c.ToggleUnderline())" />
-                            <RibbonToggleButton Size="RibbonItemSize.Small" Tooltip="Strikethrough" Icon="@Ico(OfficeIcon.Strikethrough)"
+                            <RibbonToggleButton Size="RibbonItemSize.Small" Tooltip="@Strings.Strikethrough" Icon="@Ico(OfficeIcon.Strikethrough)"
                                                 Checked="Format.Strike" Disabled="@(!HasText)" Clicked="_ => Run(c => c.ToggleStrikethrough())" />
-                            <RibbonToggleButton Size="RibbonItemSize.Small" Tooltip="Subscript" Shortcut="Ctrl+=" Icon="@Ico(SlideIcon.Subscript)"
+                            <RibbonToggleButton Size="RibbonItemSize.Small" Tooltip="@Strings.Subscript" Shortcut="Ctrl+=" Icon="@Ico(SlideIcon.Subscript)"
                                                 Checked="@(Format.Baseline < 0)" Disabled="@(!HasText)" Clicked="_ => Run(c => c.ToggleSubscript())" />
-                            <RibbonToggleButton Size="RibbonItemSize.Small" Tooltip="Superscript" Shortcut="Ctrl+Shift+=" Icon="@Ico(SlideIcon.Superscript)"
+                            <RibbonToggleButton Size="RibbonItemSize.Small" Tooltip="@Strings.Superscript" Shortcut="Ctrl+Shift+=" Icon="@Ico(SlideIcon.Superscript)"
                                                 Checked="@(Format.Baseline > 0)" Disabled="@(!HasText)" Clicked="_ => Run(c => c.ToggleSuperscript())" />
-                            <RibbonMenuButton Size="RibbonItemSize.Small" Tooltip="Change case" Icon="@Ico(SlideIcon.ChangeCase)"
+                            <RibbonMenuButton Size="RibbonItemSize.Small" Tooltip="@Strings.ChangeCase" Icon="@Ico(SlideIcon.ChangeCase)"
                                               Disabled="@(!HasText)" Menu="CaseMenu" />
-                            <RibbonMenuButton Size="RibbonItemSize.Small" Tooltip="Character spacing" Text="AV"
+                            <RibbonMenuButton Size="RibbonItemSize.Small" Tooltip="@Strings.CharacterSpacing" Text="AV"
                                               Disabled="@(!HasText)" Menu="SpacingMenu" />
                             <RibbonSeparator />
                             <RibbonContent Size="RibbonItemSize.Small">
-                                <ColorPickerButton Text="Font color" SelectedColor="@ColorHex" ShowOpacity="false"
+                                <ColorPickerButton Text="@Strings.FontColor" SelectedColor="@ColorHex" ShowOpacity="false"
                                                    Disabled="@(!HasText)" Style="--shiny-picker-height: 24px"
                                                    SelectedColorChanged="OnColorChanged" />
                             </RibbonContent>
                             <RibbonContent Size="RibbonItemSize.Small">
-                                <OfficeHighlightButton Current="Format.Highlight" Disabled="@(!HasText)"
+                                <OfficeHighlightButton Strings="Strings" Current="Format.Highlight" Disabled="@(!HasText)"
                                                        ShowTooltips="ShowToolbarTooltips" Picked="OnHighlightPicked" />
                             </RibbonContent>
                         </RibbonRow>
                     </RibbonGroup>
 
-                    <RibbonGroup Title="Paragraph" Priority="90">
+                    <RibbonGroup Title="@Strings.Paragraph" Priority="90">
                         <RibbonRow>
-                            <RibbonToggleButton Size="RibbonItemSize.Small" Tooltip="Bullets" Icon="@Ico(OfficeIcon.BulletList)"
+                            <RibbonToggleButton Size="RibbonItemSize.Small" Tooltip="@Strings.Bullets" Icon="@Ico(OfficeIcon.BulletList)"
                                                 Checked="@(Format.List == ListStyle.Bullet)" Disabled="@(!HasText)"
                                                 Clicked="_ => Run(c => c.ToggleBulletList())" />
-                            <RibbonToggleButton Size="RibbonItemSize.Small" Tooltip="Numbering" Icon="@Ico(OfficeIcon.NumberedList)"
+                            <RibbonToggleButton Size="RibbonItemSize.Small" Tooltip="@Strings.Numbering" Icon="@Ico(OfficeIcon.NumberedList)"
                                                 Checked="@(Format.List == ListStyle.Numbered)" Disabled="@(!HasText)"
                                                 Clicked="_ => Run(c => c.ToggleNumberedList())" />
-                            <RibbonButton Size="RibbonItemSize.Small" Tooltip="Decrease list level" Shortcut="Shift+Tab" Icon="@Ico(OfficeIcon.Outdent)"
+                            <RibbonButton Size="RibbonItemSize.Small" Tooltip="@Strings.DecreaseListLevel" Shortcut="Shift+Tab" Icon="@Ico(OfficeIcon.Outdent)"
                                           Disabled="@(!HasText || Format.Level == 0)" Clicked="() => Run(c => c.ShiftLevel(-1))" />
-                            <RibbonButton Size="RibbonItemSize.Small" Tooltip="Increase list level (Tab)" Icon="@Ico(OfficeIcon.Indent)"
+                            <RibbonButton Size="RibbonItemSize.Small" Tooltip="@($"{Strings.IncreaseListLevel} (Tab)")" Icon="@Ico(OfficeIcon.Indent)"
                                           Disabled="@(!HasText)" Clicked="() => Run(c => c.ShiftLevel(1))" />
-                            <RibbonMenuButton Size="RibbonItemSize.Small" Tooltip="Line spacing" Icon="@Ico(SlideIcon.LineSpacing)"
+                            <RibbonMenuButton Size="RibbonItemSize.Small" Tooltip="@Strings.LineSpacing" Icon="@Ico(SlideIcon.LineSpacing)"
                                               Disabled="@(!HasTextOrShape)" Menu="LineSpacingMenu" />
                         </RibbonRow>
                         <RibbonRow>
-                            <RibbonToggleButton Size="RibbonItemSize.Small" Tooltip="Align left" Shortcut="Ctrl+L" Icon="@Ico(OfficeIcon.AlignLeft)"
+                            <RibbonToggleButton Size="RibbonItemSize.Small" Tooltip="@Strings.AlignLeft" Shortcut="Ctrl+L" Icon="@Ico(OfficeIcon.AlignLeft)"
                                                 Checked="@(Format.Alignment == TextAlignment.Left)" Disabled="@(!HasTextOrShape)"
                                                 Clicked="_ => Align(TextAlignment.Left)" />
-                            <RibbonToggleButton Size="RibbonItemSize.Small" Tooltip="Center" Shortcut="Ctrl+E" Icon="@Ico(OfficeIcon.AlignCenter)"
+                            <RibbonToggleButton Size="RibbonItemSize.Small" Tooltip="@Strings.Center" Shortcut="Ctrl+E" Icon="@Ico(OfficeIcon.AlignCenter)"
                                                 Checked="@(Format.Alignment == TextAlignment.Center)" Disabled="@(!HasTextOrShape)"
                                                 Clicked="_ => Align(TextAlignment.Center)" />
-                            <RibbonToggleButton Size="RibbonItemSize.Small" Tooltip="Align right" Shortcut="Ctrl+R" Icon="@Ico(OfficeIcon.AlignRight)"
+                            <RibbonToggleButton Size="RibbonItemSize.Small" Tooltip="@Strings.AlignRight" Shortcut="Ctrl+R" Icon="@Ico(OfficeIcon.AlignRight)"
                                                 Checked="@(Format.Alignment == TextAlignment.Right)" Disabled="@(!HasTextOrShape)"
                                                 Clicked="_ => Align(TextAlignment.Right)" />
-                            <RibbonToggleButton Size="RibbonItemSize.Small" Tooltip="Justify" Shortcut="Ctrl+J" Icon="@Ico(OfficeIcon.AlignJustify)"
+                            <RibbonToggleButton Size="RibbonItemSize.Small" Tooltip="@Strings.Justify" Shortcut="Ctrl+J" Icon="@Ico(OfficeIcon.AlignJustify)"
                                                 Checked="@(Format.Alignment == TextAlignment.Justify)" Disabled="@(!HasTextOrShape)"
                                                 Clicked="_ => Align(TextAlignment.Justify)" />
-                            <RibbonMenuButton Size="RibbonItemSize.Small" Tooltip="Text direction" Icon="@Ico(SlideIcon.TextDirection)"
+                            <RibbonMenuButton Size="RibbonItemSize.Small" Tooltip="@Strings.TextDirection" Icon="@Ico(SlideIcon.TextDirection)"
                                               Disabled="@(!CanFormat)" Menu="DirectionMenu" />
-                            <RibbonMenuButton Size="RibbonItemSize.Small" Tooltip="Align text (vertical) and autofit" Icon="@Ico(SlideIcon.AlignText)"
+                            <RibbonMenuButton Size="RibbonItemSize.Small" Tooltip="@Strings.AlignTextVerticalAndAutofit" Icon="@Ico(SlideIcon.AlignText)"
                                               Disabled="@(!CanFormat)" Menu="AlignTextMenu" />
                         </RibbonRow>
                     </RibbonGroup>
 
-                    <RibbonGroup Title="Drawing" Priority="80">
-                        <RibbonMenuButton Size="RibbonItemSize.Large" Text="Shapes" Tooltip="Insert a shape" Icon="@Ico(OfficeIcon.Shape)"
+                    <RibbonGroup Title="@Strings.Drawing" Priority="80">
+                        <RibbonMenuButton Size="RibbonItemSize.Large" Text="@Strings.Shapes" Tooltip="@Strings.InsertAShape" Icon="@Ico(OfficeIcon.Shape)"
                                           Disabled="Disabled" Menu="ShapesMenu" />
-                        <RibbonMenuButton Size="RibbonItemSize.Large" Text="Arrange" Tooltip="Order, group, align and rotate" Icon="@Ico(OfficeIcon.BringToFront)"
+                        <RibbonMenuButton Size="RibbonItemSize.Large" Text="@Strings.Arrange" Tooltip="@Strings.OrderGroupAlignAndRotate" Icon="@Ico(OfficeIcon.BringToFront)"
                                           Disabled="@(!CanArrange)" Menu="ArrangeMenu" />
-                        <RibbonMenuButton Size="RibbonItemSize.Large" Text="Quick Styles" Tooltip="Shape styles" Icon="@Ico(SlideIcon.QuickStyles)"
+                        <RibbonMenuButton Size="RibbonItemSize.Large" Text="@Strings.QuickStyles" Tooltip="@Strings.ShapeStyles" Icon="@Ico(SlideIcon.QuickStyles)"
                                           Disabled="@(!CanFormat)" Menu="QuickStyleMenu" />
                         <RibbonRow>
-                            <RibbonMenuButton Size="RibbonItemSize.Small" Text="Fill" Tooltip="Shape fill" Icon="@Ico(SlideIcon.ShapeFill)"
+                            <RibbonMenuButton Size="RibbonItemSize.Small" Text="@Strings.FillLabel" Tooltip="@Strings.ShapeFill" Icon="@Ico(SlideIcon.ShapeFill)"
                                               Disabled="@(!CanFormat)" Menu="FillMenu" />
                         </RibbonRow>
                         <RibbonRow>
-                            <RibbonMenuButton Size="RibbonItemSize.Small" Text="Outline" Tooltip="Shape outline" Icon="@Ico(SlideIcon.ShapeOutline)"
+                            <RibbonMenuButton Size="RibbonItemSize.Small" Text="@Strings.Outline" Tooltip="@Strings.ShapeOutline" Icon="@Ico(SlideIcon.ShapeOutline)"
                                               Disabled="@(!HasShape)" Menu="OutlineMenu" />
                         </RibbonRow>
                     </RibbonGroup>
 
-                    <RibbonGroup Title="Editing" Priority="60">
+                    <RibbonGroup Title="@Strings.Editing" Priority="60">
                         <RibbonContent>
-                            <OfficeFindBar Find="@Controller?.Find" ShowTooltips="ShowToolbarTooltips" Moved="StateHasChanged" />
+                            <OfficeFindBar Strings="Strings" Find="@Controller?.Find" ShowTooltips="ShowToolbarTooltips" Moved="StateHasChanged" />
                         </RibbonContent>
                         <RibbonRow>
-                            <RibbonToggleButton Size="RibbonItemSize.Small" Text="Replace" Tooltip="Replace text" Shortcut="Ctrl+H"
+                            <RibbonToggleButton Size="RibbonItemSize.Small" Text="@Strings.Replace" Tooltip="@Strings.ReplaceText" Shortcut="Ctrl+H"
                                                 Icon="@Ico(SlideIcon.Replace)" Checked="showReplace" Disabled="@(Deck is null)"
                                                 Clicked="_ => showReplace = !showReplace" />
-                            <RibbonMenuButton Size="RibbonItemSize.Small" Text="Select" Tooltip="Select shapes" Icon="@Ico(OfficeIcon.Pointer)"
+                            <RibbonMenuButton Size="RibbonItemSize.Small" Text="@Strings.Select" Tooltip="@Strings.SelectShapes" Icon="@Ico(OfficeIcon.Pointer)"
                                               Disabled="Disabled" Menu="SelectMenu" />
                         </RibbonRow>
                         @if (showReplace)
                         {
                             <RibbonContent Size="RibbonItemSize.Small">
                                 <div class="slide-replace">
-                                    <input type="text" placeholder="Replace with" aria-label="Replace with" @bind="replacement" @bind:event="oninput" />
-                                    <button type="button" class="shiny-office-btn" @onclick="ReplaceOne">Replace</button>
-                                    <button type="button" class="shiny-office-btn" @onclick="ReplaceAll">All</button>
+                                    <input type="text" placeholder="@Strings.ReplaceWith" aria-label="@Strings.ReplaceWith" @bind="replacement" @bind:event="oninput" />
+                                    <button type="button" class="shiny-office-btn" @onclick="ReplaceOne">@Strings.Replace</button>
+                                    <button type="button" class="shiny-office-btn" @onclick="ReplaceAll">@Strings.All</button>
                                 </div>
                             </RibbonContent>
                         }
@@ -276,48 +276,48 @@
                 </RibbonTab>
 
                 @* ---------------------------------------------------------------- Insert *@
-                <RibbonTab Title="Insert" Key="insert">
-                    <RibbonGroup Title="Slides" Priority="100">
-                        <RibbonButton Size="RibbonItemSize.Large" Text="New Slide" Icon="@Ico(OfficeIcon.NewSlide)" Tooltip="Add a slide" Shortcut="Ctrl+M"
+                <RibbonTab Title="@Strings.Insert" Key="insert">
+                    <RibbonGroup Title="@Strings.Slides" Priority="100">
+                        <RibbonButton Size="RibbonItemSize.Large" Text="@Strings.NewSlide" Icon="@Ico(OfficeIcon.NewSlide)" Tooltip="@Strings.AddASlide" Shortcut="Ctrl+M"
                                       Disabled="Disabled" Clicked="() => Run(c => c.NewSlide())" />
                     </RibbonGroup>
-                    <RibbonGroup Title="Tables &amp; Images" Priority="95">
+                    <RibbonGroup Title="@Strings.TablesAndImages" Priority="95">
                         <RibbonContent Size="RibbonItemSize.Small">
-                            <OfficeInsertMenu Disabled="Disabled" ShowTooltips="ShowToolbarTooltips" ShowShapes="false"
+                            <OfficeInsertMenu Strings="Strings" Disabled="Disabled" ShowTooltips="ShowToolbarTooltips" ShowShapes="false"
                                               TablePicked="OnTablePicked" ImagePicked="OnImagePicked" ImageRejected="DropRejected" />
                         </RibbonContent>
                     </RibbonGroup>
-                    <RibbonGroup Title="Illustrations" Priority="90">
-                        <RibbonMenuButton Size="RibbonItemSize.Large" Text="Shapes" Icon="@Ico(OfficeIcon.Shape)" Disabled="Disabled" Menu="ShapesMenu" />
-                        <RibbonMenuButton Size="RibbonItemSize.Large" Text="Icons" Icon="@Ico(SlideIcon.Icons)" Disabled="Disabled" Menu="IconsMenu" />
-                        <RibbonMenuButton Size="RibbonItemSize.Large" Text="Chart" Icon="@Ico(SlideIcon.Chart)" Disabled="Disabled" Menu="ChartMenu" />
+                    <RibbonGroup Title="@Strings.Illustrations" Priority="90">
+                        <RibbonMenuButton Size="RibbonItemSize.Large" Text="@Strings.Shapes" Icon="@Ico(OfficeIcon.Shape)" Disabled="Disabled" Menu="ShapesMenu" />
+                        <RibbonMenuButton Size="RibbonItemSize.Large" Text="@Strings.Icons" Icon="@Ico(SlideIcon.Icons)" Disabled="Disabled" Menu="IconsMenu" />
+                        <RibbonMenuButton Size="RibbonItemSize.Large" Text="@Strings.Chart" Icon="@Ico(SlideIcon.Chart)" Disabled="Disabled" Menu="ChartMenu" />
                     </RibbonGroup>
-                    <RibbonGroup Title="Links" Priority="85">
-                        <RibbonButton Size="RibbonItemSize.Large" Text="Link" Tooltip="Insert a link" Shortcut="Ctrl+K" Icon="@Ico(SlideIcon.Hyperlink)"
+                    <RibbonGroup Title="@Strings.Links" Priority="85">
+                        <RibbonButton Size="RibbonItemSize.Large" Text="@Strings.Link" Tooltip="@Strings.InsertALink" Shortcut="Ctrl+K" Icon="@Ico(SlideIcon.Hyperlink)"
                                       Disabled="@(Disabled || Controller?.SelectedShape < 0)" Clicked="OpenLinkDialog" />
                     </RibbonGroup>
-                    <RibbonGroup Title="Text" Priority="80">
-                        <RibbonButton Size="RibbonItemSize.Large" Text="Text Box" Icon="@Ico(OfficeIcon.TextBox)" Disabled="Disabled" Clicked="AddTextBox" />
+                    <RibbonGroup Title="@Strings.Text" Priority="80">
+                        <RibbonButton Size="RibbonItemSize.Large" Text="@Strings.TextBox" Icon="@Ico(OfficeIcon.TextBox)" Disabled="Disabled" Clicked="AddTextBox" />
                         <RibbonRow>
-                            <RibbonButton Size="RibbonItemSize.Small" Text="Header &amp; Footer" Icon="@Ico(SlideIcon.HeaderFooter)"
+                            <RibbonButton Size="RibbonItemSize.Small" Text="@Strings.HeaderAndFooter" Icon="@Ico(SlideIcon.HeaderFooter)"
                                           Disabled="@(Disabled || SlideCount == 0)" Clicked="OpenHeaderFooter" />
                         </RibbonRow>
                         <RibbonRow>
-                            <RibbonMenuButton Size="RibbonItemSize.Small" Text="Date" Tooltip="Insert date and time" Icon="@Ico(SlideIcon.DateTime)"
+                            <RibbonMenuButton Size="RibbonItemSize.Small" Text="@Strings.Date" Tooltip="@Strings.InsertDateAndTime" Icon="@Ico(SlideIcon.DateTime)"
                                               Disabled="@(Disabled || SlideCount == 0)" Menu="DateMenu" />
-                            <RibbonButton Size="RibbonItemSize.Small" Text="Number" Tooltip="Insert slide number" Icon="@Ico(SlideIcon.SlideNumber)"
+                            <RibbonButton Size="RibbonItemSize.Small" Text="@Strings.Number" Tooltip="@Strings.InsertSlideNumber" Icon="@Ico(SlideIcon.SlideNumber)"
                                           Disabled="@(Disabled || SlideCount == 0)" Clicked="InsertSlideNumber" />
                         </RibbonRow>
                     </RibbonGroup>
-                    <RibbonGroup Title="Media" Priority="70">
+                    <RibbonGroup Title="@Strings.Media" Priority="70">
                         <RibbonContent>
                             <div class="slide-media">
-                                <label class="shiny-office-btn @(Disabled ? "is-disabled" : null)" title="Insert a video">
-                                    @OfficeToolbarIcons.Get(SlideIcons.Shapes(SlideIcon.Video))<span>Video</span>
+                                <label class="shiny-office-btn @(Disabled ? "is-disabled" : null)" title="@Strings.InsertAVideo">
+                                    @OfficeToolbarIcons.Get(SlideIcons.Shapes(SlideIcon.Video))<span>@Strings.Video</span>
                                     <InputFile accept="video/*" disabled="@Disabled" OnChange="e => OnMediaPicked(e, true)" />
                                 </label>
-                                <label class="shiny-office-btn @(Disabled ? "is-disabled" : null)" title="Insert audio">
-                                    @OfficeToolbarIcons.Get(SlideIcons.Shapes(SlideIcon.Audio))<span>Audio</span>
+                                <label class="shiny-office-btn @(Disabled ? "is-disabled" : null)" title="@Strings.InsertAudio">
+                                    @OfficeToolbarIcons.Get(SlideIcons.Shapes(SlideIcon.Audio))<span>@Strings.Audio</span>
                                     <InputFile accept="audio/*" disabled="@Disabled" OnChange="e => OnMediaPicked(e, false)" />
                                 </label>
                             </div>
@@ -326,10 +326,10 @@
                 </RibbonTab>
 
                 @* ---------------------------------------------------------------- Design *@
-                <RibbonTab Title="Design" Key="design">
-                    <RibbonGroup Title="Themes" Priority="100">
+                <RibbonTab Title="@Strings.Design" Key="design">
+                    <RibbonGroup Title="@Strings.Themes" Priority="100">
                         <RibbonContent>
-                            <div class="slide-gallery" role="listbox" aria-label="Themes">
+                            <div class="slide-gallery" role="listbox" aria-label="@Strings.Themes">
                                 @foreach (var theme in SlideThemeDefinition.BuiltIn)
                                 {
                                     <button type="button" class="slide-gallery-item @(Controller?.ThemeName == theme.Name ? "on" : null)"
@@ -348,9 +348,9 @@
                             </div>
                         </RibbonContent>
                     </RibbonGroup>
-                    <RibbonGroup Title="Variants" Priority="90">
+                    <RibbonGroup Title="@Strings.Variants" Priority="90">
                         <RibbonContent>
-                            <div class="slide-gallery" role="listbox" aria-label="Variants">
+                            <div class="slide-gallery" role="listbox" aria-label="@Strings.Variants">
                                 @foreach (var variant in CurrentVariants)
                                 {
                                     <button type="button" class="slide-gallery-item" title="@variant.Name" disabled="@Disabled"
@@ -368,58 +368,58 @@
                             </div>
                         </RibbonContent>
                     </RibbonGroup>
-                    <RibbonGroup Title="Customize" Priority="80">
-                        <RibbonMenuButton Size="RibbonItemSize.Large" Text="Slide Size" Icon="@Ico(SlideIcon.SlideSize)" Disabled="Disabled" Menu="SlideSizeMenu" />
-                        <RibbonButton Size="RibbonItemSize.Large" Text="Format Background" Icon="@Ico(SlideIcon.FormatBackground)"
+                    <RibbonGroup Title="@Strings.Customize" Priority="80">
+                        <RibbonMenuButton Size="RibbonItemSize.Large" Text="@Strings.SlideSize" Icon="@Ico(SlideIcon.SlideSize)" Disabled="Disabled" Menu="SlideSizeMenu" />
+                        <RibbonButton Size="RibbonItemSize.Large" Text="@Strings.FormatBackground" Icon="@Ico(SlideIcon.FormatBackground)"
                                       Disabled="@(Disabled || SlideCount == 0)" Clicked="() => OpenBackground(master: false)" />
                     </RibbonGroup>
-                    <RibbonGroup Title="Watermark" Priority="70">
+                    <RibbonGroup Title="@Strings.Watermark" Priority="70">
                         <RibbonContent>
-                            <OfficeWatermarkButton Disabled="Disabled" ShowTooltips="ShowToolbarTooltips" HasWatermark="@(Watermark is not null)"
+                            <OfficeWatermarkButton Strings="Strings" Disabled="Disabled" ShowTooltips="ShowToolbarTooltips" HasWatermark="@(Watermark is not null)"
                                                    Picked="OnWatermarkPicked" Rejected="DropRejected" />
                         </RibbonContent>
                     </RibbonGroup>
                 </RibbonTab>
 
                 @* ---------------------------------------------------------------- Transitions *@
-                <RibbonTab Title="Transitions" Key="transitions">
-                    <RibbonGroup Title="Preview" Priority="100">
-                        <RibbonButton Size="RibbonItemSize.Large" Text="Preview" Icon="@Ico(SlideIcon.Preview)"
+                <RibbonTab Title="@Strings.Transitions" Key="transitions">
+                    <RibbonGroup Title="@Strings.Preview" Priority="100">
+                        <RibbonButton Size="RibbonItemSize.Large" Text="@Strings.Preview" Icon="@Ico(SlideIcon.Preview)"
                                       Disabled="@(SlideCount == 0)" Clicked="PreviewSlide" />
                     </RibbonGroup>
-                    <RibbonGroup Title="Transition to This Slide" Priority="95">
+                    <RibbonGroup Title="@Strings.TransitionToThisSlide" Priority="95">
                         <RibbonContent>
-                            <div class="slide-gallery slide-gallery-tall" role="listbox" aria-label="Transitions">
+                            <div class="slide-gallery slide-gallery-tall" role="listbox" aria-label="@Strings.Transitions">
                                 @foreach (var kind in TransitionKinds)
                                 {
                                     <button type="button" class="slide-gallery-item slide-gallery-word @((Transition?.Kind ?? SlideTransitionKind.None) == kind ? "on" : null)"
                                             disabled="@Disabled" @onclick="() => Run(c => c.SetTransitionKind(kind))">
                                         @OfficeToolbarIcons.Get(SlideIcons.Shapes(kind == SlideTransitionKind.None ? SlideIcon.Close : SlideIcon.Transition))
-                                        <span>@SlideTransition.NameOf(kind)</span>
+                                        <span>@Strings.TransitionName(kind)</span>
                                     </button>
                                 }
                             </div>
                         </RibbonContent>
-                        <RibbonMenuButton Size="RibbonItemSize.Large" Text="Effect Options" Icon="@Ico(SlideIcon.EffectOptions)"
+                        <RibbonMenuButton Size="RibbonItemSize.Large" Text="@Strings.EffectOptions" Icon="@Ico(SlideIcon.EffectOptions)"
                                           Disabled="@(Disabled || TransitionDirections.Count == 0)" Menu="TransitionOptionsMenu" />
                     </RibbonGroup>
-                    <RibbonGroup Title="Timing" Priority="90">
+                    <RibbonGroup Title="@Strings.Timing" Priority="90">
                         <RibbonRow>
                             <RibbonContent Size="RibbonItemSize.Small">
-                                <label class="slide-field">Duration
+                                <label class="slide-field">@Strings.Duration
                                     <input type="number" min="0" max="60" step="0.25" disabled="@(Disabled || Transition is null)"
                                            value="@(Seconds(Transition?.Duration))" @onchange="OnTransitionDuration" />
                                 </label>
                             </RibbonContent>
-                            <RibbonButton Size="RibbonItemSize.Small" Text="Apply To All" Icon="@Ico(SlideIcon.Transition)"
+                            <RibbonButton Size="RibbonItemSize.Small" Text="@Strings.ApplyToAll" Icon="@Ico(SlideIcon.Transition)"
                                           Disabled="@(Disabled || SlideCount == 0)" Clicked="() => Run(c => c.ApplyTransitionToAll())" />
                         </RibbonRow>
                         <RibbonRow>
                             <RibbonContent Size="RibbonItemSize.Small">
-                                <label class="slide-field"><input type="checkbox" disabled="@Disabled" checked="@(Transition?.AdvanceOnClick ?? true)" @onchange="OnAdvanceOnClick" /> On Mouse Click</label>
+                                <label class="slide-field"><input type="checkbox" disabled="@Disabled" checked="@(Transition?.AdvanceOnClick ?? true)" @onchange="OnAdvanceOnClick" /> @Strings.OnMouseClick</label>
                             </RibbonContent>
                             <RibbonContent Size="RibbonItemSize.Small">
-                                <label class="slide-field"><input type="checkbox" disabled="@Disabled" checked="@(Transition?.AdvanceAfter is not null)" @onchange="OnAdvanceAfterToggled" /> After
+                                <label class="slide-field"><input type="checkbox" disabled="@Disabled" checked="@(Transition?.AdvanceAfter is not null)" @onchange="OnAdvanceAfterToggled" /> @Strings.After
                                     <input type="number" min="0" step="0.5" disabled="@(Disabled || Transition?.AdvanceAfter is null)"
                                            value="@(Seconds(Transition?.AdvanceAfter))" @onchange="OnAdvanceAfter" />
                                 </label>
@@ -429,62 +429,62 @@
                 </RibbonTab>
 
                 @* ---------------------------------------------------------------- Animations *@
-                <RibbonTab Title="Animations" Key="animations">
-                    <RibbonGroup Title="Preview" Priority="100">
-                        <RibbonButton Size="RibbonItemSize.Large" Text="Preview" Icon="@Ico(SlideIcon.Preview)"
+                <RibbonTab Title="@Strings.Animations" Key="animations">
+                    <RibbonGroup Title="@Strings.Preview" Priority="100">
+                        <RibbonButton Size="RibbonItemSize.Large" Text="@Strings.Preview" Icon="@Ico(SlideIcon.Preview)"
                                       Disabled="@(SlideCount == 0)" Clicked="PreviewSlide" />
                     </RibbonGroup>
-                    <RibbonGroup Title="Animation" Priority="95">
+                    <RibbonGroup Title="@Strings.Animation" Priority="95">
                         <RibbonContent>
-                            <div class="slide-gallery slide-gallery-tall" role="listbox" aria-label="Animations">
+                            <div class="slide-gallery slide-gallery-tall" role="listbox" aria-label="@Strings.Animations">
                                 <button type="button" class="slide-gallery-item slide-gallery-word" disabled="@(!HasShape)" @onclick="() => Run(c => c.RemoveAnimations())">
-                                    @OfficeToolbarIcons.Get(SlideIcons.Shapes(SlideIcon.Close))<span>None</span>
+                                    @OfficeToolbarIcons.Get(SlideIcons.Shapes(SlideIcon.Close))<span>@Strings.None</span>
                                 </button>
                                 @foreach (var effect in SlideAnimation.Gallery)
                                 {
                                     <button type="button" class="slide-gallery-item slide-gallery-word slide-anim-@SlideAnimation.ClassOf(effect).ToString().ToLowerInvariant() @(SelectedEffect == effect ? "on" : null)"
                                             disabled="@(!HasShape)" @onclick="() => Run(c => c.Animate(effect))">
-                                        @OfficeToolbarIcons.Get(SlideIcons.Shapes(SlideIcon.Animation))<span>@SlideAnimation.NameOf(effect)</span>
+                                        @OfficeToolbarIcons.Get(SlideIcons.Shapes(SlideIcon.Animation))<span>@Strings.AnimationName(effect)</span>
                                     </button>
                                 }
                             </div>
                         </RibbonContent>
-                        <RibbonMenuButton Size="RibbonItemSize.Large" Text="Effect Options" Icon="@Ico(SlideIcon.EffectOptions)"
+                        <RibbonMenuButton Size="RibbonItemSize.Large" Text="@Strings.EffectOptions" Icon="@Ico(SlideIcon.EffectOptions)"
                                           Disabled="@(SelectedAnimationIndex is null || !SlideAnimation.HasDirection(SelectedAnimation!.Effect))" Menu="AnimationOptionsMenu" />
                     </RibbonGroup>
-                    <RibbonGroup Title="Advanced Animation" Priority="90">
-                        <RibbonMenuButton Size="RibbonItemSize.Large" Text="Add Animation" Icon="@Ico(SlideIcon.Animation)" Disabled="@(!HasShape)" Menu="AddAnimationMenu" />
-                        <RibbonToggleButton Size="RibbonItemSize.Large" Text="Animation Pane" Icon="@Ico(SlideIcon.AnimationPane)"
+                    <RibbonGroup Title="@Strings.AdvancedAnimation" Priority="90">
+                        <RibbonMenuButton Size="RibbonItemSize.Large" Text="@Strings.AddAnimation" Icon="@Ico(SlideIcon.Animation)" Disabled="@(!HasShape)" Menu="AddAnimationMenu" />
+                        <RibbonToggleButton Size="RibbonItemSize.Large" Text="@Strings.AnimationPane" Icon="@Ico(SlideIcon.AnimationPane)"
                                             Checked="showAnimationPane" Disabled="@(Deck is null)" Clicked="_ => showAnimationPane = !showAnimationPane" />
                     </RibbonGroup>
-                    <RibbonGroup Title="Timing" Priority="85">
+                    <RibbonGroup Title="@Strings.Timing" Priority="85">
                         <RibbonRow>
                             <RibbonContent Size="RibbonItemSize.Small">
-                                <label class="slide-field">Start
+                                <label class="slide-field">@Strings.Start
                                     <select disabled="@(Disabled || SelectedAnimationIndex is null)" value="@(SelectedAnimation?.Trigger.ToString())" @onchange="OnAnimationTrigger">
-                                        <option value="OnClick">On Click</option>
-                                        <option value="WithPrevious">With Previous</option>
-                                        <option value="AfterPrevious">After Previous</option>
+                                        <option value="OnClick">@Strings.OnClick</option>
+                                        <option value="WithPrevious">@Strings.WithPrevious</option>
+                                        <option value="AfterPrevious">@Strings.AfterPrevious</option>
                                     </select>
                                 </label>
                             </RibbonContent>
-                            <RibbonButton Size="RibbonItemSize.Small" Text="Move Earlier" Icon="@Ico(OfficeIcon.MoveSlideEarlier)"
+                            <RibbonButton Size="RibbonItemSize.Small" Text="@Strings.MoveEarlier" Icon="@Ico(OfficeIcon.MoveSlideEarlier)"
                                           Disabled="@(Disabled || SelectedAnimationIndex is not > 0)" Clicked="() => MoveAnimation(-1)" />
                         </RibbonRow>
                         <RibbonRow>
                             <RibbonContent Size="RibbonItemSize.Small">
-                                <label class="slide-field">Duration
+                                <label class="slide-field">@Strings.Duration
                                     <input type="number" min="0" step="0.25" disabled="@(Disabled || SelectedAnimationIndex is null)"
                                            value="@(Seconds(SelectedAnimation?.Duration))" @onchange="OnAnimationDuration" />
                                 </label>
                             </RibbonContent>
                             <RibbonContent Size="RibbonItemSize.Small">
-                                <label class="slide-field">Delay
+                                <label class="slide-field">@Strings.Delay
                                     <input type="number" min="0" step="0.25" disabled="@(Disabled || SelectedAnimationIndex is null)"
                                            value="@(Seconds(SelectedAnimation?.Delay))" @onchange="OnAnimationDelay" />
                                 </label>
                             </RibbonContent>
-                            <RibbonButton Size="RibbonItemSize.Small" Text="Move Later" Icon="@Ico(OfficeIcon.MoveSlideLater)"
+                            <RibbonButton Size="RibbonItemSize.Small" Text="@Strings.MoveLater" Icon="@Ico(OfficeIcon.MoveSlideLater)"
                                           Disabled="@(Disabled || SelectedAnimationIndex is null || SelectedAnimationIndex >= (Controller?.Animations.Count ?? 0) - 1)"
                                           Clicked="() => MoveAnimation(1)" />
                         </RibbonRow>
@@ -492,116 +492,116 @@
                 </RibbonTab>
 
                 @* ---------------------------------------------------------------- Slide Show *@
-                <RibbonTab Title="Slide Show" Key="slideshow">
-                    <RibbonGroup Title="Start Slide Show" Priority="100">
-                        <RibbonButton Size="RibbonItemSize.Large" Text="From Beginning" Tooltip="Start the show from the first slide" Shortcut="F5" Icon="@Ico(SlideIcon.FromBeginning)"
+                <RibbonTab Title="@Strings.SlideShow" Key="slideshow">
+                    <RibbonGroup Title="@Strings.StartSlideShow" Priority="100">
+                        <RibbonButton Size="RibbonItemSize.Large" Text="@Strings.FromBeginning" Tooltip="@Strings.StartTheShowFromTheFirstSlide" Shortcut="F5" Icon="@Ico(SlideIcon.FromBeginning)"
                                       Disabled="@(Deck is null)" Clicked="() => StartPresentingAsync(0)" />
-                        <RibbonButton Size="RibbonItemSize.Large" Text="From Current Slide" Tooltip="Start the show from this slide" Shortcut="Shift+F5" Icon="@Ico(SlideIcon.FromCurrent)"
+                        <RibbonButton Size="RibbonItemSize.Large" Text="@Strings.FromCurrentSlide" Tooltip="@Strings.StartTheShowFromThisSlide" Shortcut="Shift+F5" Icon="@Ico(SlideIcon.FromCurrent)"
                                       Disabled="@(Deck is null)" Clicked="() => StartPresentingAsync()" />
-                        <RibbonButton Size="RibbonItemSize.Large" Text="Presenter View" Tooltip="Present with the next slide, notes and a timer"
+                        <RibbonButton Size="RibbonItemSize.Large" Text="@Strings.PresenterView" Tooltip="@Strings.PresentWithTheNextSlideNotesAnd"
                                       Icon="@Ico(SlideIcon.PresenterView)" Disabled="@(Deck is null)" Clicked="() => StartPresentingAsync(null, presenterView: true)" />
                     </RibbonGroup>
-                    <RibbonGroup Title="Set Up" Priority="90">
-                        <RibbonToggleButton Size="RibbonItemSize.Large" Text="Hide Slide" Icon="@Ico(SlideIcon.HideSlide)"
+                    <RibbonGroup Title="@Strings.SetUp" Priority="90">
+                        <RibbonToggleButton Size="RibbonItemSize.Large" Text="@Strings.HideSlide" Icon="@Ico(SlideIcon.HideSlide)"
                                             Checked="@(Controller?.Current?.IsHidden == true)" Disabled="@(Disabled || SlideCount == 0)"
                                             Clicked="_ => Run(c => c.ToggleHideSlide())" />
                     </RibbonGroup>
                     @if (ShowFileCommands)
                     {
-                        <RibbonGroup Title="Export" Priority="70">
-                            <RibbonButton Size="RibbonItemSize.Large" Text="PDF" Tooltip="Export the deck as a PDF, a page per slide"
+                        <RibbonGroup Title="@Strings.Export" Priority="70">
+                            <RibbonButton Size="RibbonItemSize.Large" Text="@Strings.PDF" Tooltip="@Strings.ExportTheDeckAsAPDFA"
                                           Icon="@Ico(SlideIcon.Export)" Disabled="@(Deck is null)"
                                           Clicked="() => ExportAsync(OfficeFileFormats.Pdf)" />
-                            <RibbonMenuButton Size="RibbonItemSize.Large" Text="Pictures" Tooltip="Export slides as pictures"
+                            <RibbonMenuButton Size="RibbonItemSize.Large" Text="@Strings.Pictures" Tooltip="@Strings.ExportSlidesAsPictures"
                                               Icon="@Ico(OfficeIcon.Picture)" Disabled="@(SlideCount == 0)" Menu="ExportPictureMenu" />
                         </RibbonGroup>
                     }
                 </RibbonTab>
 
                 @* ---------------------------------------------------------------- View *@
-                <RibbonTab Title="View" Key="view">
-                    <RibbonGroup Title="Presentation Views" Priority="100">
-                        <RibbonToggleButton Size="RibbonItemSize.Large" Text="Normal" Icon="@Ico(SlideIcon.NormalView)"
+                <RibbonTab Title="@Strings.View" Key="view">
+                    <RibbonGroup Title="@Strings.PresentationViews" Priority="100">
+                        <RibbonToggleButton Size="RibbonItemSize.Large" Text="@Strings.Normal" Icon="@Ico(SlideIcon.NormalView)"
                                             Checked="@(ViewMode == SlideEditorViewMode.Normal)" Disabled="@(Deck is null)" Clicked="_ => SetViewModeAsync(SlideEditorViewMode.Normal)" />
-                        <RibbonToggleButton Size="RibbonItemSize.Large" Text="Outline View" Icon="@Ico(SlideIcon.OutlineView)"
+                        <RibbonToggleButton Size="RibbonItemSize.Large" Text="@Strings.OutlineView" Icon="@Ico(SlideIcon.OutlineView)"
                                             Checked="@(ViewMode == SlideEditorViewMode.Outline)" Disabled="@(Deck is null)" Clicked="_ => SetViewModeAsync(SlideEditorViewMode.Outline)" />
-                        <RibbonToggleButton Size="RibbonItemSize.Large" Text="Slide Sorter" Icon="@Ico(SlideIcon.SlideSorter)"
+                        <RibbonToggleButton Size="RibbonItemSize.Large" Text="@Strings.SlideSorter" Icon="@Ico(SlideIcon.SlideSorter)"
                                             Checked="@(ViewMode == SlideEditorViewMode.SlideSorter)" Disabled="@(Deck is null)" Clicked="_ => SetViewModeAsync(SlideEditorViewMode.SlideSorter)" />
-                        <RibbonToggleButton Size="RibbonItemSize.Large" Text="Notes Page" Icon="@Ico(SlideIcon.NotesPage)"
+                        <RibbonToggleButton Size="RibbonItemSize.Large" Text="@Strings.NotesPage" Icon="@Ico(SlideIcon.NotesPage)"
                                             Checked="@(ViewMode == SlideEditorViewMode.NotesPage)" Disabled="@(Deck is null)" Clicked="_ => SetViewModeAsync(SlideEditorViewMode.NotesPage)" />
                     </RibbonGroup>
-                    <RibbonGroup Title="Master Views" Priority="95">
-                        <RibbonToggleButton Size="RibbonItemSize.Large" Text="Slide Master" Icon="@Ico(SlideIcon.SlideMaster)"
+                    <RibbonGroup Title="@Strings.MasterViews" Priority="95">
+                        <RibbonToggleButton Size="RibbonItemSize.Large" Text="@Strings.SlideMaster" Icon="@Ico(SlideIcon.SlideMaster)"
                                             Checked="@(ViewMode == SlideEditorViewMode.SlideMaster)" Disabled="@(Deck is null)" Clicked="_ => SetViewModeAsync(SlideEditorViewMode.SlideMaster)" />
                     </RibbonGroup>
-                    <RibbonGroup Title="Show" Priority="90">
+                    <RibbonGroup Title="@Strings.Show" Priority="90">
                         <RibbonRow>
-                            <RibbonToggleButton Size="RibbonItemSize.Small" Text="Ruler" Icon="@Ico(SlideIcon.Ruler)"
+                            <RibbonToggleButton Size="RibbonItemSize.Small" Text="@Strings.Ruler" Icon="@Ico(SlideIcon.Ruler)"
                                                 Checked="@(Controller?.ShowRuler == true)" Clicked="_ => Toggle(c => c.ShowRuler = !c.ShowRuler)" />
-                            <RibbonToggleButton Size="RibbonItemSize.Small" Text="Gridlines" Icon="@Ico(SlideIcon.Gridlines)"
+                            <RibbonToggleButton Size="RibbonItemSize.Small" Text="@Strings.Gridlines" Icon="@Ico(SlideIcon.Gridlines)"
                                                 Checked="@(Controller?.ShowGridlines == true)" Clicked="_ => Toggle(c => c.ShowGridlines = !c.ShowGridlines)" />
                         </RibbonRow>
                         <RibbonRow>
-                            <RibbonToggleButton Size="RibbonItemSize.Small" Text="Guides" Icon="@Ico(SlideIcon.Guides)"
+                            <RibbonToggleButton Size="RibbonItemSize.Small" Text="@Strings.Guides" Icon="@Ico(SlideIcon.Guides)"
                                                 Checked="@(Controller?.ShowGuides == true)" Clicked="_ => Toggle(c => c.ShowGuides = !c.ShowGuides)" />
-                            <RibbonToggleButton Size="RibbonItemSize.Small" Text="Notes" Icon="@Ico(OfficeIcon.Notes)"
+                            <RibbonToggleButton Size="RibbonItemSize.Small" Text="@Strings.Notes" Icon="@Ico(OfficeIcon.Notes)"
                                                 Checked="ShowNotes" Disabled="@(Deck is null)" Clicked="_ => ToggleNotesAsync()" />
                         </RibbonRow>
                     </RibbonGroup>
-                    <RibbonGroup Title="Zoom" Priority="85">
-                        <RibbonMenuButton Size="RibbonItemSize.Large" Text="Zoom" Icon="@Ico(OfficeIcon.ZoomIn)" Disabled="@(Deck is null)" Menu="ZoomMenu" />
-                        <RibbonButton Size="RibbonItemSize.Large" Text="Fit to Window" Icon="@Ico(SlideIcon.FitToWindow)" Disabled="@(Deck is null)"
+                    <RibbonGroup Title="@Strings.Zoom" Priority="85">
+                        <RibbonMenuButton Size="RibbonItemSize.Large" Text="@Strings.Zoom" Icon="@Ico(OfficeIcon.ZoomIn)" Disabled="@(Deck is null)" Menu="ZoomMenu" />
+                        <RibbonButton Size="RibbonItemSize.Large" Text="@Strings.FitToWindow" Icon="@Ico(SlideIcon.FitToWindow)" Disabled="@(Deck is null)"
                                       Clicked="() => SetZoomAsync(null)" />
                     </RibbonGroup>
                 </RibbonTab>
 
-                <OfficeShapesTab Disabled="Disabled" Picked="OnShapePicked" />
+                <OfficeShapesTab Strings="Strings" Disabled="Disabled" Picked="OnShapePicked" />
 
                 @* ---------------------------------------------------------------- contextual tabs *@
-                <RibbonTab Title="Shape Format" Key="shapeformat" ContextTitle="Drawing Tools" ContextColor="#C43E1C" Visible="@HasShape">
-                    <RibbonGroup Title="Insert Shapes" Priority="60">
-                        <RibbonMenuButton Size="RibbonItemSize.Large" Text="Shapes" Icon="@Ico(OfficeIcon.Shape)" Disabled="Disabled" Menu="ShapesMenu" />
+                <RibbonTab Title="@Strings.ShapeFormat" Key="shapeformat" ContextTitle="@Strings.DrawingTools" ContextColor="#C43E1C" Visible="@HasShape">
+                    <RibbonGroup Title="@Strings.InsertShapes" Priority="60">
+                        <RibbonMenuButton Size="RibbonItemSize.Large" Text="@Strings.Shapes" Icon="@Ico(OfficeIcon.Shape)" Disabled="Disabled" Menu="ShapesMenu" />
                     </RibbonGroup>
-                    <RibbonGroup Title="Shape Styles" Priority="100">
-                        <RibbonMenuButton Size="RibbonItemSize.Large" Text="Quick Styles" Icon="@Ico(SlideIcon.QuickStyles)" Disabled="@(!CanFormat)" Menu="QuickStyleMenu" />
+                    <RibbonGroup Title="@Strings.ShapeStyles" Priority="100">
+                        <RibbonMenuButton Size="RibbonItemSize.Large" Text="@Strings.QuickStyles" Icon="@Ico(SlideIcon.QuickStyles)" Disabled="@(!CanFormat)" Menu="QuickStyleMenu" />
                         <RibbonRow>
-                            <RibbonMenuButton Size="RibbonItemSize.Small" Text="Shape Fill" Icon="@Ico(SlideIcon.ShapeFill)" Disabled="@(!CanFormat)" Menu="FillMenu" />
+                            <RibbonMenuButton Size="RibbonItemSize.Small" Text="@Strings.ShapeFill" Icon="@Ico(SlideIcon.ShapeFill)" Disabled="@(!CanFormat)" Menu="FillMenu" />
                             <RibbonContent Size="RibbonItemSize.Small">
-                                <ColorPickerButton Text="Fill" SelectedColor="@FillHex" ShowOpacity="false" Disabled="@(!CanFormat)"
+                                <ColorPickerButton Text="@Strings.FillLabel" SelectedColor="@FillHex" ShowOpacity="false" Disabled="@(!CanFormat)"
                                                    Style="--shiny-picker-height: 24px" SelectedColorChanged="OnFillColor" />
                             </RibbonContent>
                         </RibbonRow>
                         <RibbonRow>
-                            <RibbonMenuButton Size="RibbonItemSize.Small" Text="Shape Outline" Icon="@Ico(SlideIcon.ShapeOutline)" Disabled="@(!HasShape)" Menu="OutlineMenu" />
+                            <RibbonMenuButton Size="RibbonItemSize.Small" Text="@Strings.ShapeOutline" Icon="@Ico(SlideIcon.ShapeOutline)" Disabled="@(!HasShape)" Menu="OutlineMenu" />
                             <RibbonContent Size="RibbonItemSize.Small">
-                                <ColorPickerButton Text="Outline" SelectedColor="@OutlineHex" ShowOpacity="false" Disabled="@(!HasShape)"
+                                <ColorPickerButton Text="@Strings.Outline" SelectedColor="@OutlineHex" ShowOpacity="false" Disabled="@(!HasShape)"
                                                    Style="--shiny-picker-height: 24px" SelectedColorChanged="OnOutlineColor" />
                             </RibbonContent>
                         </RibbonRow>
-                        <RibbonMenuButton Size="RibbonItemSize.Large" Text="Shape Effects" Icon="@Ico(SlideIcon.ShapeEffects)" Disabled="@(!HasShape)" Menu="EffectsMenu" />
+                        <RibbonMenuButton Size="RibbonItemSize.Large" Text="@Strings.ShapeEffects" Icon="@Ico(SlideIcon.ShapeEffects)" Disabled="@(!HasShape)" Menu="EffectsMenu" />
                     </RibbonGroup>
-                    <RibbonGroup Title="Arrange" Priority="90">
+                    <RibbonGroup Title="@Strings.Arrange" Priority="90">
                         <RibbonRow>
-                            <RibbonButton Size="RibbonItemSize.Small" Text="Bring Forward" Icon="@Ico(OfficeIcon.BringForward)" Disabled="@(!CanArrange)" Clicked="() => Run(c => c.BringForward())" />
-                            <RibbonMenuButton Size="RibbonItemSize.Small" Text="Align" Icon="@Ico(SlideIcon.Align)" Disabled="@(!CanArrange)" Menu="AlignMenu" />
+                            <RibbonButton Size="RibbonItemSize.Small" Text="@Strings.BringForward" Icon="@Ico(OfficeIcon.BringForward)" Disabled="@(!CanArrange)" Clicked="() => Run(c => c.BringForward())" />
+                            <RibbonMenuButton Size="RibbonItemSize.Small" Text="@Strings.Align" Icon="@Ico(SlideIcon.Align)" Disabled="@(!CanArrange)" Menu="AlignMenu" />
                         </RibbonRow>
                         <RibbonRow>
-                            <RibbonButton Size="RibbonItemSize.Small" Text="Send Backward" Icon="@Ico(OfficeIcon.SendBackward)" Disabled="@(!CanArrange)" Clicked="() => Run(c => c.SendBackward())" />
-                            <RibbonMenuButton Size="RibbonItemSize.Small" Text="Group" Icon="@Ico(SlideIcon.Group)" Disabled="@(!(Controller?.CanGroup == true || Controller?.CanUngroup == true))" Menu="GroupMenu" />
+                            <RibbonButton Size="RibbonItemSize.Small" Text="@Strings.SendBackward" Icon="@Ico(OfficeIcon.SendBackward)" Disabled="@(!CanArrange)" Clicked="() => Run(c => c.SendBackward())" />
+                            <RibbonMenuButton Size="RibbonItemSize.Small" Text="@Strings.Group" Icon="@Ico(SlideIcon.Group)" Disabled="@(!(Controller?.CanGroup == true || Controller?.CanUngroup == true))" Menu="GroupMenu" />
                         </RibbonRow>
-                        <RibbonMenuButton Size="RibbonItemSize.Large" Text="Rotate" Icon="@Ico(SlideIcon.Rotate)" Disabled="@(!CanArrange)" Menu="RotateMenu" />
+                        <RibbonMenuButton Size="RibbonItemSize.Large" Text="@Strings.Rotate" Icon="@Ico(SlideIcon.Rotate)" Disabled="@(!CanArrange)" Menu="RotateMenu" />
                     </RibbonGroup>
-                    <RibbonGroup Title="Size" Priority="80">
+                    <RibbonGroup Title="@Strings.Size" Priority="80">
                         <RibbonRow>
                             <RibbonContent Size="RibbonItemSize.Small">
-                                <label class="slide-field">Height
+                                <label class="slide-field">@Strings.Height
                                     <input type="number" min="0.05" step="0.1" disabled="@(!HasShape)" value="@(Inches(Controller?.Selection?.Height))" @onchange="OnHeightChanged" />
                                 </label>
                             </RibbonContent>
                         </RibbonRow>
                         <RibbonRow>
                             <RibbonContent Size="RibbonItemSize.Small">
-                                <label class="slide-field">Width
+                                <label class="slide-field">@Strings.Width
                                     <input type="number" min="0.05" step="0.1" disabled="@(!HasShape)" value="@(Inches(Controller?.Selection?.Width))" @onchange="OnWidthChanged" />
                                 </label>
                             </RibbonContent>
@@ -609,24 +609,24 @@
                     </RibbonGroup>
                 </RibbonTab>
 
-                <RibbonTab Title="Table Design" Key="tabledesign" ContextTitle="Table Tools" ContextColor="#C43E1C" Visible="@(Controller?.SelectedTable is not null)">
-                    <RibbonGroup Title="Table Style Options" Priority="100">
+                <RibbonTab Title="@Strings.TableDesign" Key="tabledesign" ContextTitle="@Strings.TableTools" ContextColor="#C43E1C" Visible="@(Controller?.SelectedTable is not null)">
+                    <RibbonGroup Title="@Strings.TableStyleOptions" Priority="100">
                         <RibbonRow>
-                            <RibbonToggleButton Size="RibbonItemSize.Small" Text="Header Row" Checked="@TableFlags.HeaderRow" Disabled="Disabled"
+                            <RibbonToggleButton Size="RibbonItemSize.Small" Text="@Strings.HeaderRow" Checked="@TableFlags.HeaderRow" Disabled="Disabled"
                                                 Clicked="_ => Run(c => c.SetTableStyleFlags(TableFlags with { HeaderRow = !TableFlags.HeaderRow }))" />
-                            <RibbonToggleButton Size="RibbonItemSize.Small" Text="First Column" Checked="@TableFlags.FirstColumn" Disabled="Disabled"
+                            <RibbonToggleButton Size="RibbonItemSize.Small" Text="@Strings.FirstColumn" Checked="@TableFlags.FirstColumn" Disabled="Disabled"
                                                 Clicked="_ => Run(c => c.SetTableStyleFlags(TableFlags with { FirstColumn = !TableFlags.FirstColumn }))" />
                         </RibbonRow>
                         <RibbonRow>
-                            <RibbonToggleButton Size="RibbonItemSize.Small" Text="Banded Rows" Checked="@TableFlags.BandedRows" Disabled="Disabled"
+                            <RibbonToggleButton Size="RibbonItemSize.Small" Text="@Strings.BandedRows" Checked="@TableFlags.BandedRows" Disabled="Disabled"
                                                 Clicked="_ => Run(c => c.SetTableStyleFlags(TableFlags with { BandedRows = !TableFlags.BandedRows }))" />
-                            <RibbonToggleButton Size="RibbonItemSize.Small" Text="Total Row" Checked="@TableFlags.TotalRow" Disabled="Disabled"
+                            <RibbonToggleButton Size="RibbonItemSize.Small" Text="@Strings.TotalRow" Checked="@TableFlags.TotalRow" Disabled="Disabled"
                                                 Clicked="_ => Run(c => c.SetTableStyleFlags(TableFlags with { TotalRow = !TableFlags.TotalRow }))" />
                         </RibbonRow>
                     </RibbonGroup>
-                    <RibbonGroup Title="Table Styles" Priority="90">
+                    <RibbonGroup Title="@Strings.TableStyles" Priority="90">
                         <RibbonContent>
-                            <div class="slide-gallery" role="listbox" aria-label="Table styles">
+                            <div class="slide-gallery" role="listbox" aria-label="@Strings.TableStyles">
                                 @foreach (var style in SlideTableStyles.Gallery)
                                 {
                                     var accent = style.Accent switch { < 0 => null, 0 => ThemeColors?.Dark1, var n => ThemeColors?.Accents[n - 1] };
@@ -638,48 +638,48 @@
                             </div>
                         </RibbonContent>
                         <RibbonContent Size="RibbonItemSize.Small">
-                            <ColorPickerButton Text="Shading" SelectedColor="#FFFFFF" ShowOpacity="false" Disabled="Disabled"
+                            <ColorPickerButton Text="@Strings.Shading" SelectedColor="#FFFFFF" ShowOpacity="false" Disabled="Disabled"
                                                Style="--shiny-picker-height: 24px" SelectedColorChanged="OnCellFill" />
                         </RibbonContent>
                     </RibbonGroup>
                 </RibbonTab>
 
-                <RibbonTab Title="Table Layout" Key="tablelayout" ContextTitle="Table Tools" ContextColor="#C43E1C" Visible="@(Controller?.SelectedTable is not null)">
-                    <RibbonGroup Title="Rows &amp; Columns" Priority="100">
+                <RibbonTab Title="@Strings.TableLayout" Key="tablelayout" ContextTitle="@Strings.TableTools" ContextColor="#C43E1C" Visible="@(Controller?.SelectedTable is not null)">
+                    <RibbonGroup Title="@Strings.RowsAndColumns" Priority="100">
                         <RibbonRow>
-                            <RibbonButton Size="RibbonItemSize.Small" Text="Insert Above" Icon="@Ico(SlideIcon.InsertRowAbove)" Disabled="Disabled" Clicked="() => Run(c => c.EditTable(SlideTableEdit.InsertRowAbove))" />
-                            <RibbonButton Size="RibbonItemSize.Small" Text="Insert Below" Icon="@Ico(SlideIcon.InsertRowBelow)" Disabled="Disabled" Clicked="() => Run(c => c.EditTable(SlideTableEdit.InsertRowBelow))" />
-                            <RibbonButton Size="RibbonItemSize.Small" Text="Delete Row" Icon="@Ico(OfficeIcon.DeleteRow)" Disabled="Disabled" Clicked="() => Run(c => c.EditTable(SlideTableEdit.DeleteRow))" />
+                            <RibbonButton Size="RibbonItemSize.Small" Text="@Strings.InsertAbove" Icon="@Ico(SlideIcon.InsertRowAbove)" Disabled="Disabled" Clicked="() => Run(c => c.EditTable(SlideTableEdit.InsertRowAbove))" />
+                            <RibbonButton Size="RibbonItemSize.Small" Text="@Strings.InsertBelow" Icon="@Ico(SlideIcon.InsertRowBelow)" Disabled="Disabled" Clicked="() => Run(c => c.EditTable(SlideTableEdit.InsertRowBelow))" />
+                            <RibbonButton Size="RibbonItemSize.Small" Text="@Strings.DeleteRow" Icon="@Ico(OfficeIcon.DeleteRow)" Disabled="Disabled" Clicked="() => Run(c => c.EditTable(SlideTableEdit.DeleteRow))" />
                         </RibbonRow>
                         <RibbonRow>
-                            <RibbonButton Size="RibbonItemSize.Small" Text="Insert Left" Icon="@Ico(SlideIcon.InsertColumnLeft)" Disabled="Disabled" Clicked="() => Run(c => c.EditTable(SlideTableEdit.InsertColumnLeft))" />
-                            <RibbonButton Size="RibbonItemSize.Small" Text="Insert Right" Icon="@Ico(SlideIcon.InsertColumnRight)" Disabled="Disabled" Clicked="() => Run(c => c.EditTable(SlideTableEdit.InsertColumnRight))" />
-                            <RibbonButton Size="RibbonItemSize.Small" Text="Delete Column" Icon="@Ico(OfficeIcon.DeleteColumn)" Disabled="Disabled" Clicked="() => Run(c => c.EditTable(SlideTableEdit.DeleteColumn))" />
+                            <RibbonButton Size="RibbonItemSize.Small" Text="@Strings.InsertLeft" Icon="@Ico(SlideIcon.InsertColumnLeft)" Disabled="Disabled" Clicked="() => Run(c => c.EditTable(SlideTableEdit.InsertColumnLeft))" />
+                            <RibbonButton Size="RibbonItemSize.Small" Text="@Strings.InsertRight" Icon="@Ico(SlideIcon.InsertColumnRight)" Disabled="Disabled" Clicked="() => Run(c => c.EditTable(SlideTableEdit.InsertColumnRight))" />
+                            <RibbonButton Size="RibbonItemSize.Small" Text="@Strings.DeleteColumn" Icon="@Ico(OfficeIcon.DeleteColumn)" Disabled="Disabled" Clicked="() => Run(c => c.EditTable(SlideTableEdit.DeleteColumn))" />
                         </RibbonRow>
                     </RibbonGroup>
-                    <RibbonGroup Title="Merge" Priority="90">
-                        <RibbonButton Size="RibbonItemSize.Large" Text="Merge Cells" Tooltip="Shift+click a second cell to select a block" Icon="@Ico(SlideIcon.MergeCells)"
+                    <RibbonGroup Title="@Strings.Merge" Priority="90">
+                        <RibbonButton Size="RibbonItemSize.Large" Text="@Strings.MergeCells" Tooltip="@Strings.MergeCellsTip" Icon="@Ico(SlideIcon.MergeCells)"
                                       Disabled="Disabled" Clicked="() => Run(c => c.EditTable(SlideTableEdit.MergeCells))" />
-                        <RibbonButton Size="RibbonItemSize.Large" Text="Split Cells" Icon="@Ico(SlideIcon.SplitCells)"
+                        <RibbonButton Size="RibbonItemSize.Large" Text="@Strings.SplitCells" Icon="@Ico(SlideIcon.SplitCells)"
                                       Disabled="Disabled" Clicked="() => Run(c => c.EditTable(SlideTableEdit.SplitCells))" />
                     </RibbonGroup>
                 </RibbonTab>
 
-                <RibbonTab Title="Chart Design" Key="chartdesign" ContextTitle="Chart Tools" ContextColor="#C43E1C" Visible="@(Controller?.SelectedChart is not null)">
-                    <RibbonGroup Title="Data" Priority="100">
-                        <RibbonButton Size="RibbonItemSize.Large" Text="Edit Data" Icon="@Ico(OfficeIcon.Table)" Disabled="Disabled" Clicked="OpenChartEditor" />
+                <RibbonTab Title="@Strings.ChartDesign" Key="chartdesign" ContextTitle="@Strings.ChartTools" ContextColor="#C43E1C" Visible="@(Controller?.SelectedChart is not null)">
+                    <RibbonGroup Title="@Strings.Data" Priority="100">
+                        <RibbonButton Size="RibbonItemSize.Large" Text="@Strings.EditData" Icon="@Ico(OfficeIcon.Table)" Disabled="Disabled" Clicked="OpenChartEditor" />
                     </RibbonGroup>
-                    <RibbonGroup Title="Type" Priority="90">
-                        <RibbonMenuButton Size="RibbonItemSize.Large" Text="Change Chart Type" Icon="@Ico(SlideIcon.Chart)" Disabled="Disabled" Menu="ChartTypeMenu" />
+                    <RibbonGroup Title="@Strings.Type" Priority="90">
+                        <RibbonMenuButton Size="RibbonItemSize.Large" Text="@Strings.ChangeChartType" Icon="@Ico(SlideIcon.Chart)" Disabled="Disabled" Menu="ChartTypeMenu" />
                     </RibbonGroup>
                 </RibbonTab>
 
-                <RibbonTab Title="Slide Master" Key="slidemaster" ContextTitle="Master View" ContextColor="#C43E1C" Visible="@(ViewMode == SlideEditorViewMode.SlideMaster)">
-                    <RibbonGroup Title="Background" Priority="100">
-                        <RibbonButton Size="RibbonItemSize.Large" Text="Background Styles" Icon="@Ico(SlideIcon.FormatBackground)" Disabled="Disabled"
+                <RibbonTab Title="@Strings.SlideMaster" Key="slidemaster" ContextTitle="@Strings.MasterView" ContextColor="#C43E1C" Visible="@(ViewMode == SlideEditorViewMode.SlideMaster)">
+                    <RibbonGroup Title="@Strings.Background" Priority="100">
+                        <RibbonButton Size="RibbonItemSize.Large" Text="@Strings.BackgroundStyles" Icon="@Ico(SlideIcon.FormatBackground)" Disabled="Disabled"
                                       Clicked="() => OpenBackground(master: true)" />
                     </RibbonGroup>
-                    <RibbonGroup Title="Text Styles" Priority="90">
+                    <RibbonGroup Title="@Strings.TextStyles" Priority="90">
                         <RibbonRow>
                             <RibbonContent Size="RibbonItemSize.Small">
                                 <FontPickerButton AvailableFonts="FontFamilies" SelectedFont="@("")" Disabled="@(!HasMasterSelection)"
@@ -691,18 +691,18 @@
                             </RibbonContent>
                         </RibbonRow>
                         <RibbonRow>
-                            <RibbonButton Size="RibbonItemSize.Small" Tooltip="Bold" Icon="@Ico(OfficeIcon.Bold)" Disabled="@(!HasMasterSelection)"
+                            <RibbonButton Size="RibbonItemSize.Small" Tooltip="@Strings.Bold" Icon="@Ico(OfficeIcon.Bold)" Disabled="@(!HasMasterSelection)"
                                           Clicked="() => MasterStyle(new SlideMasterTextStyle { Bold = true })" />
-                            <RibbonButton Size="RibbonItemSize.Small" Tooltip="Italic" Icon="@Ico(OfficeIcon.Italic)" Disabled="@(!HasMasterSelection)"
+                            <RibbonButton Size="RibbonItemSize.Small" Tooltip="@Strings.Italic" Icon="@Ico(OfficeIcon.Italic)" Disabled="@(!HasMasterSelection)"
                                           Clicked="() => MasterStyle(new SlideMasterTextStyle { Italic = true })" />
                             <RibbonContent Size="RibbonItemSize.Small">
-                                <ColorPickerButton Text="Colour" SelectedColor="#000000" ShowOpacity="false" Disabled="@(!HasMasterSelection)"
+                                <ColorPickerButton Text="@Strings.Colour" SelectedColor="#000000" ShowOpacity="false" Disabled="@(!HasMasterSelection)"
                                                    Style="--shiny-picker-height: 24px" SelectedColorChanged="OnMasterColor" />
                             </RibbonContent>
                         </RibbonRow>
                     </RibbonGroup>
-                    <RibbonGroup Title="Close" Priority="80">
-                        <RibbonButton Size="RibbonItemSize.Large" Text="Close Master View" Icon="@Ico(SlideIcon.Close)"
+                    <RibbonGroup Title="@Strings.Close" Priority="80">
+                        <RibbonButton Size="RibbonItemSize.Large" Text="@Strings.CloseMasterView" Icon="@Ico(SlideIcon.Close)"
                                       Clicked="() => SetViewModeAsync(SlideEditorViewMode.Normal)" />
                     </RibbonGroup>
                 </RibbonTab>
@@ -713,13 +713,13 @@
 
     void RenderQuickAccess(RenderTreeBuilder __builder)
     {
-            <RibbonButton Size="RibbonItemSize.Small" Tooltip="Undo" Shortcut="Ctrl+Z" Icon="@Ico(OfficeIcon.Undo)"
+            <RibbonButton Size="RibbonItemSize.Small" Tooltip="@Strings.Undo" Shortcut="Ctrl+Z" Icon="@Ico(OfficeIcon.Undo)"
                           Disabled="@(Disabled || !(Controller?.CanUndo ?? false))"
                           Clicked="() => Run(c => c.Undo())" />
-            <RibbonButton Size="RibbonItemSize.Small" Tooltip="Redo" Shortcut="Ctrl+Shift+Z" Icon="@Ico(OfficeIcon.Redo)"
+            <RibbonButton Size="RibbonItemSize.Small" Tooltip="@Strings.Redo" Shortcut="Ctrl+Shift+Z" Icon="@Ico(OfficeIcon.Redo)"
                           Disabled="@(Disabled || !(Controller?.CanRedo ?? false))"
                           Clicked="() => Run(c => c.Redo())" />
-            <RibbonButton Size="RibbonItemSize.Small" Tooltip="Start from beginning" Shortcut="F5" Icon="@Ico(SlideIcon.FromBeginning)"
+            <RibbonButton Size="RibbonItemSize.Small" Tooltip="@Strings.StartFromBeginning" Shortcut="F5" Icon="@Ico(SlideIcon.FromBeginning)"
                           Disabled="@(Deck is null)"
                           Clicked="() => StartPresentingAsync(0)" />
     }
@@ -731,7 +731,7 @@
             {
                 @if (ViewMode == SlideEditorViewMode.Outline)
                 {
-                    <div class="slide-outline-pane" role="list" aria-label="Outline">
+                    <div class="slide-outline-pane" role="list" aria-label="@Strings.Outline">
                         @foreach (var entry in railController.Outline)
                         {
                             var index = entry.Slide;
@@ -739,9 +739,9 @@
                                 <span class="slide-outline-number">@(index + 1)</span>
                                 <div class="slide-outline-text">
                                     <input type="text" class="slide-outline-title" value="@entry.Title" readonly="@Disabled"
-                                           aria-label="@($"Slide {index + 1} title")" @onchange="e => OnOutlineTitle(index, e)" />
+                                           aria-label="@Strings.Format(Strings.SlideTitleLabel, index + 1)" @onchange="e => OnOutlineTitle(index, e)" />
                                     <textarea class="slide-outline-body" rows="@Math.Max(1, entry.Body.Count)" readonly="@Disabled"
-                                              aria-label="@($"Slide {index + 1} text")" @onchange="e => OnOutlineBody(index, e)">@entry.BodyText</textarea>
+                                              aria-label="@Strings.Format(Strings.SlideTextLabel, index + 1)" @onchange="e => OnOutlineBody(index, e)">@entry.BodyText</textarea>
                                 </div>
                             </div>
                         }
@@ -750,14 +750,14 @@
                 else if (ShowSlideRail && ViewMode != SlideEditorViewMode.SlideSorter)
                 {
                     <div class="slide-rail-pane">
-                        <SlideRail Controller="railController" Theme="Theme" Interacted="FocusEditorAsync" />
+                        <SlideRail Strings="Strings" Controller="railController" Theme="Theme" Interacted="FocusEditorAsync" />
                     </div>
                 }
             }
 
             <div class="slide-main">
                 <div class="slide-surface">
-                    <SlideEditor @ref="editor"
+                    <SlideEditor Strings="Strings" @ref="editor"
                                  Deck="Deck"
                                  Watermark="Watermark"
                                  Theme="Theme"
@@ -776,13 +776,13 @@
                             <div class="slide-confirm" role="alertdialog" aria-modal="true"
                                  aria-labelledby="@($"{this.confirmId}-title")" aria-describedby="@($"{this.confirmId}-body")"
                                  @onclick:stopPropagation="true" @onkeydown="OnConfirmKeyDown">
-                                <div class="slide-confirm-title" id="@($"{this.confirmId}-title")">Delete slide @(pending + 1)?</div>
+                                <div class="slide-confirm-title" id="@($"{this.confirmId}-title")">@Strings.Format(Strings.DeleteSlideQuestion, pending + 1)</div>
                                 <div class="slide-confirm-body" id="@($"{this.confirmId}-body")">
-                                    @(DescribeSlide(pending)) will be removed from the deck. You can undo this.
+                                    @Strings.Format(Strings.WillBeRemovedFromTheDeck, DescribeSlide(pending))
                                 </div>
                                 <div class="slide-confirm-actions">
-                                    <button type="button" @ref="confirmCancel" @onclick="CancelDeleteSlide">Cancel</button>
-                                    <button type="button" class="slide-confirm-danger" @onclick="ConfirmDeleteSlideAsync">Delete</button>
+                                    <button type="button" @ref="confirmCancel" @onclick="CancelDeleteSlide">@Strings.Cancel</button>
+                                    <button type="button" class="slide-confirm-danger" @onclick="ConfirmDeleteSlideAsync">@Strings.Delete</button>
                                 </div>
                             </div>
                         </div>
@@ -796,17 +796,17 @@
                                 @switch (dialog)
                                 {
                                     case SlideDialog.Chart:
-                                        <div class="slide-confirm-title">@(chartInserting ? "Insert Chart" : "Edit Chart Data")</div>
+                                        <div class="slide-confirm-title">@(chartInserting ? Strings.InsertChart : Strings.EditChartData)</div>
                                         <div class="slide-dialog-row">
-                                            <label>Type
+                                            <label>@Strings.Type
                                                 <select value="@chartKind.ToString()" @onchange="e => chartKind = Enum.Parse<SlideChartKind>(e.Value?.ToString() ?? nameof(SlideChartKind.Column))">
                                                     @foreach (var kind in Enum.GetValues<SlideChartKind>())
                                                     {
-                                                        <option value="@kind">@kind</option>
+                                                        <option value="@kind">@Strings.ChartKindName(kind)</option>
                                                     }
                                                 </select>
                                             </label>
-                                            <label>Title <input type="text" @bind="chartTitle" /></label>
+                                            <label>@Strings.Title <input type="text" @bind="chartTitle" /></label>
                                         </div>
                                         <div class="slide-chart-grid">
                                             <table>
@@ -817,11 +817,11 @@
                                                         {
                                                             var column = s;
                                                             <th>
-                                                                <input type="text" value="@chartSeries[column]" aria-label="Series name" @onchange="e => chartSeries[column] = e.Value?.ToString() ?? string.Empty" />
-                                                                <button type="button" aria-label="Remove series" @onclick="() => RemoveChartSeries(column)">&times;</button>
+                                                                <input type="text" value="@chartSeries[column]" aria-label="@Strings.SeriesName" @onchange="e => chartSeries[column] = e.Value?.ToString() ?? string.Empty" />
+                                                                <button type="button" aria-label="@Strings.RemoveSeries" @onclick="() => RemoveChartSeries(column)">&times;</button>
                                                             </th>
                                                         }
-                                                        <th><button type="button" @onclick="AddChartSeries">+ Series</button></th>
+                                                        <th><button type="button" @onclick="AddChartSeries">@Strings.AddSeries</button></th>
                                                     </tr>
                                                 </thead>
                                                 <tbody>
@@ -829,80 +829,80 @@
                                                     {
                                                         var row = r;
                                                         <tr>
-                                                            <th><input type="text" value="@chartCategories[row]" aria-label="Category" @onchange="e => chartCategories[row] = e.Value?.ToString() ?? string.Empty" /></th>
+                                                            <th><input type="text" value="@chartCategories[row]" aria-label="@Strings.Category" @onchange="e => chartCategories[row] = e.Value?.ToString() ?? string.Empty" /></th>
                                                             @for (var s = 0; s < chartSeries.Count; s++)
                                                             {
                                                                 var column = s;
                                                                 <td><input type="number" step="any" value="@chartValues[column][row].ToString(System.Globalization.CultureInfo.InvariantCulture)" @onchange="e => SetChartValue(column, row, e)" /></td>
                                                             }
-                                                            <td><button type="button" aria-label="Remove row" @onclick="() => RemoveChartRow(row)">&times;</button></td>
+                                                            <td><button type="button" aria-label="@Strings.RemoveRow" @onclick="() => RemoveChartRow(row)">&times;</button></td>
                                                         </tr>
                                                     }
                                                 </tbody>
                                             </table>
-                                            <button type="button" @onclick="AddChartRow">+ Category</button>
+                                            <button type="button" @onclick="AddChartRow">@Strings.AddCategory</button>
                                         </div>
                                         <div class="slide-confirm-actions">
-                                            <button type="button" @onclick="CloseDialog">Cancel</button>
-                                            <button type="button" class="slide-confirm-primary" @onclick="ApplyChart">OK</button>
+                                            <button type="button" @onclick="CloseDialog">@Strings.Cancel</button>
+                                            <button type="button" class="slide-confirm-primary" @onclick="ApplyChart">@Strings.Ok</button>
                                         </div>
                                         break;
 
                                     case SlideDialog.HeaderFooter:
-                                        <div class="slide-confirm-title">Header &amp; Footer</div>
+                                        <div class="slide-confirm-title">@Strings.HeaderAndFooter</div>
                                         <div class="slide-dialog-stack">
-                                            <label><input type="checkbox" @bind="hfDate" /> Date and time</label>
-                                            <label class="slide-dialog-indent"><input type="radio" name="hfdate" checked="@(!hfDateFixed)" @onchange="() => hfDateFixed = false" /> Update automatically</label>
-                                            <label class="slide-dialog-indent"><input type="radio" name="hfdate" checked="@hfDateFixed" @onchange="() => hfDateFixed = true" /> Fixed <input type="text" @bind="hfFixedDate" /></label>
-                                            <label><input type="checkbox" @bind="hfNumber" /> Slide number</label>
-                                            <label><input type="checkbox" @bind="hfFooter" /> Footer <input type="text" @bind="hfFooterText" /></label>
-                                            <label><input type="checkbox" @bind="hfNotOnTitle" /> Don't show on title slide</label>
+                                            <label><input type="checkbox" @bind="hfDate" /> @Strings.DateAndTime</label>
+                                            <label class="slide-dialog-indent"><input type="radio" name="hfdate" checked="@(!hfDateFixed)" @onchange="() => hfDateFixed = false" /> @Strings.UpdateAutomatically</label>
+                                            <label class="slide-dialog-indent"><input type="radio" name="hfdate" checked="@hfDateFixed" @onchange="() => hfDateFixed = true" /> @Strings.Fixed <input type="text" @bind="hfFixedDate" /></label>
+                                            <label><input type="checkbox" @bind="hfNumber" /> @Strings.SlideNumber</label>
+                                            <label><input type="checkbox" @bind="hfFooter" /> @Strings.Footer <input type="text" @bind="hfFooterText" /></label>
+                                            <label><input type="checkbox" @bind="hfNotOnTitle" /> @Strings.DonTShowOnTitleSlide</label>
                                         </div>
                                         <div class="slide-confirm-actions">
-                                            <button type="button" @onclick="CloseDialog">Cancel</button>
-                                            <button type="button" @onclick="() => ApplyHeaderFooter(false)">Apply</button>
-                                            <button type="button" class="slide-confirm-primary" @onclick="() => ApplyHeaderFooter(true)">Apply to All</button>
+                                            <button type="button" @onclick="CloseDialog">@Strings.Cancel</button>
+                                            <button type="button" @onclick="() => ApplyHeaderFooter(false)">@Strings.Apply</button>
+                                            <button type="button" class="slide-confirm-primary" @onclick="() => ApplyHeaderFooter(true)">@Strings.ApplyToAll</button>
                                         </div>
                                         break;
 
                                     case SlideDialog.Link:
-                                        <div class="slide-confirm-title">Insert Link</div>
+                                        <div class="slide-confirm-title">@Strings.InsertLink</div>
                                         <div class="slide-dialog-stack">
-                                            <label><input type="radio" name="linkkind" checked="@(linkKind == "url")" @onchange="@(() => linkKind = "url")" /> Web page or file</label>
+                                            <label><input type="radio" name="linkkind" checked="@(linkKind == "url")" @onchange="@(() => linkKind = "url")" /> @Strings.WebPageOrFile</label>
                                             <input type="url" class="slide-dialog-indent" placeholder="https://" @bind="linkUrl" disabled="@(linkKind != "url")" />
-                                            <label><input type="radio" name="linkkind" checked="@(linkKind == "slide")" @onchange="@(() => linkKind = "slide")" /> Slide in this presentation</label>
+                                            <label><input type="radio" name="linkkind" checked="@(linkKind == "slide")" @onchange="@(() => linkKind = "slide")" /> @Strings.SlideInThisPresentation</label>
                                             <select class="slide-dialog-indent" disabled="@(linkKind != "slide")" value="@linkSlide" @onchange="OnLinkSlide">
                                                 @for (var i = 0; i < SlideCount; i++)
                                                 {
-                                                    <option value="@i">@($"{i + 1}. {Deck?.Slides[i].Title ?? "Slide " + (i + 1)}")</option>
+                                                    <option value="@i">@($"{i + 1}. {Deck?.Slides[i].Title ?? Strings.Format(Strings.SlideNumbered, i + 1)}")</option>
                                                 }
                                             </select>
-                                            <label><input type="radio" name="linkkind" checked="@(linkKind == "action")" @onchange="@(() => linkKind = "action")" /> Show action</label>
+                                            <label><input type="radio" name="linkkind" checked="@(linkKind == "action")" @onchange="@(() => linkKind = "action")" /> @Strings.ShowAction</label>
                                             <select class="slide-dialog-indent" disabled="@(linkKind != "action")" @bind="linkAction">
-                                                <option value="@SlideShowJumps.NextSlide">Next Slide</option>
-                                                <option value="@SlideShowJumps.PreviousSlide">Previous Slide</option>
-                                                <option value="@SlideShowJumps.FirstSlide">First Slide</option>
-                                                <option value="@SlideShowJumps.LastSlide">Last Slide</option>
-                                                <option value="@SlideShowJumps.EndShow">End Show</option>
+                                                <option value="@SlideShowJumps.NextSlide">@Strings.NextSlide</option>
+                                                <option value="@SlideShowJumps.PreviousSlide">@Strings.PreviousSlide</option>
+                                                <option value="@SlideShowJumps.FirstSlide">@Strings.FirstSlide</option>
+                                                <option value="@SlideShowJumps.LastSlide">@Strings.LastSlide</option>
+                                                <option value="@SlideShowJumps.EndShow">@Strings.EndShow</option>
                                             </select>
                                             @if (linkHasText)
                                             {
-                                                <label>Text to display <input type="text" @bind="linkDisplay" /></label>
+                                                <label>@Strings.TextToDisplay <input type="text" @bind="linkDisplay" /></label>
                                             }
                                         </div>
                                         <div class="slide-confirm-actions">
-                                            <button type="button" @onclick="() => ApplyLink(true)">Remove Link</button>
-                                            <button type="button" @onclick="CloseDialog">Cancel</button>
-                                            <button type="button" class="slide-confirm-primary" @onclick="() => ApplyLink(false)">OK</button>
+                                            <button type="button" @onclick="() => ApplyLink(true)">@Strings.RemoveLink</button>
+                                            <button type="button" @onclick="CloseDialog">@Strings.Cancel</button>
+                                            <button type="button" class="slide-confirm-primary" @onclick="() => ApplyLink(false)">@Strings.Ok</button>
                                         </div>
                                         break;
 
                                     case SlideDialog.Background:
                                         <div class="slide-confirm-title">Format Background@(backgroundForMaster ? " (master)" : null)</div>
                                         <div class="slide-dialog-stack">
-                                            <label><input type="radio" name="bgkind" checked="@(backgroundKind == "solid")" @onchange="@(() => backgroundKind = "solid")" /> Solid fill</label>
-                                            <label><input type="radio" name="bgkind" checked="@(backgroundKind == "gradient")" @onchange="@(() => backgroundKind = "gradient")" /> Gradient fill</label>
-                                            <label><input type="radio" name="bgkind" checked="@(backgroundKind == "picture")" @onchange="@(() => backgroundKind = "picture")" /> Picture fill</label>
+                                            <label><input type="radio" name="bgkind" checked="@(backgroundKind == "solid")" @onchange="@(() => backgroundKind = "solid")" /> @Strings.SolidFill</label>
+                                            <label><input type="radio" name="bgkind" checked="@(backgroundKind == "gradient")" @onchange="@(() => backgroundKind = "gradient")" /> @Strings.GradientFill</label>
+                                            <label><input type="radio" name="bgkind" checked="@(backgroundKind == "picture")" @onchange="@(() => backgroundKind = "picture")" /> @Strings.PictureFill</label>
                                             @if (backgroundKind == "picture")
                                             {
                                                 <InputFile accept="image/*" OnChange="OnBackgroundPicture" />
@@ -910,46 +910,46 @@
                                             else
                                             {
                                                 <div class="slide-dialog-row">
-                                                    <ColorPickerButton Text="Colour" SelectedColor="@backgroundColor" ShowOpacity="false" SelectedColorChanged="c => backgroundColor = c" />
+                                                    <ColorPickerButton Text="@Strings.Colour" SelectedColor="@backgroundColor" ShowOpacity="false" SelectedColorChanged="c => backgroundColor = c" />
                                                     @if (backgroundKind == "gradient")
                                                     {
-                                                        <ColorPickerButton Text="To" SelectedColor="@backgroundColor2" ShowOpacity="false" SelectedColorChanged="c => backgroundColor2 = c" />
+                                                        <ColorPickerButton Text="@Strings.To" SelectedColor="@backgroundColor2" ShowOpacity="false" SelectedColorChanged="c => backgroundColor2 = c" />
                                                     }
                                                 </div>
                                             }
                                         </div>
                                         <div class="slide-confirm-actions">
-                                            <button type="button" @onclick="ResetBackgroundFromDialog">Reset Background</button>
-                                            <button type="button" @onclick="CloseDialog">Cancel</button>
+                                            <button type="button" @onclick="ResetBackgroundFromDialog">@Strings.ResetBackground</button>
+                                            <button type="button" @onclick="CloseDialog">@Strings.Cancel</button>
                                             @if (!backgroundForMaster)
                                             {
-                                                <button type="button" @onclick="() => ApplyBackground(true)">Apply to All</button>
+                                                <button type="button" @onclick="() => ApplyBackground(true)">@Strings.ApplyToAll</button>
                                             }
-                                            <button type="button" class="slide-confirm-primary" @onclick="() => ApplyBackground(false)">Apply</button>
+                                            <button type="button" class="slide-confirm-primary" @onclick="() => ApplyBackground(false)">@Strings.Apply</button>
                                         </div>
                                         break;
 
                                     case SlideDialog.SlideSize:
-                                        <div class="slide-confirm-title">Slide Size</div>
+                                        <div class="slide-confirm-title">@Strings.SlideSize</div>
                                         <div class="slide-dialog-stack">
-                                            <label>Width (in) <input type="number" min="1" max="56" step="0.01" @bind="sizeWidth" /></label>
-                                            <label>Height (in) <input type="number" min="1" max="56" step="0.01" @bind="sizeHeight" /></label>
-                                            <label><input type="checkbox" @bind="sizeScale" /> Scale content to fit (Ensure Fit)</label>
+                                            <label>@Strings.WidthIn <input type="number" min="1" max="56" step="0.01" @bind="sizeWidth" /></label>
+                                            <label>@Strings.HeightIn <input type="number" min="1" max="56" step="0.01" @bind="sizeHeight" /></label>
+                                            <label><input type="checkbox" @bind="sizeScale" /> @Strings.ScaleContentToFitEnsureFit</label>
                                         </div>
                                         <div class="slide-confirm-actions">
-                                            <button type="button" @onclick="CloseDialog">Cancel</button>
-                                            <button type="button" class="slide-confirm-primary" @onclick="ApplySlideSize">OK</button>
+                                            <button type="button" @onclick="CloseDialog">@Strings.Cancel</button>
+                                            <button type="button" class="slide-confirm-primary" @onclick="ApplySlideSize">@Strings.Ok</button>
                                         </div>
                                         break;
 
                                     case SlideDialog.Section:
-                                        <div class="slide-confirm-title">@(sectionIndex < 0 ? "Add Section" : "Rename Section")</div>
+                                        <div class="slide-confirm-title">@(sectionIndex < 0 ? Strings.AddSection : Strings.RenameSection)</div>
                                         <div class="slide-dialog-stack">
-                                            <label>Section name <input type="text" @bind="sectionName" /></label>
+                                            <label>@Strings.SectionName <input type="text" @bind="sectionName" /></label>
                                         </div>
                                         <div class="slide-confirm-actions">
-                                            <button type="button" @onclick="CloseDialog">Cancel</button>
-                                            <button type="button" class="slide-confirm-primary" @onclick="ApplySection">@(sectionIndex < 0 ? "Add" : "Rename")</button>
+                                            <button type="button" @onclick="CloseDialog">@Strings.Cancel</button>
+                                            <button type="button" class="slide-confirm-primary" @onclick="ApplySection">@(sectionIndex < 0 ? Strings.Add : Strings.Rename)</button>
                                         </div>
                                         break;
                                 }
@@ -961,7 +961,7 @@
                 @if (ShowNotes || ViewMode == SlideEditorViewMode.NotesPage)
                 {
                     <div class="slide-notes">
-                        <textarea aria-label="Speaker notes" placeholder="Click to add notes" readonly="@Disabled"
+                        <textarea aria-label="@Strings.SpeakerNotes" placeholder="@Strings.ClickToAddNotes" readonly="@Disabled"
                                   value="@notesDraft" @oninput="OnNotesInput"></textarea>
                     </div>
                 }
@@ -969,13 +969,13 @@
 
             @if (showAnimationPane && Controller is { } paneController)
             {
-                <aside class="slide-animation-pane" aria-label="Animation pane">
+                <aside class="slide-animation-pane" aria-label="@Strings.AnimationPane">
                     <div class="slide-pane-title">
-                        <span>Animation Pane</span>
-                        <button type="button" class="shiny-office-btn" aria-label="Close" @onclick="() => showAnimationPane = false">@OfficeToolbarIcons.Get(SlideIcons.Shapes(SlideIcon.Close))</button>
+                        <span>@Strings.AnimationPane</span>
+                        <button type="button" class="shiny-office-btn" aria-label="@Strings.Close" @onclick="() => showAnimationPane = false">@OfficeToolbarIcons.Get(SlideIcons.Shapes(SlideIcon.Close))</button>
                     </div>
                     <button type="button" class="shiny-office-btn slide-pane-play" disabled="@(SlideCount == 0)" @onclick="PreviewSlide">
-                        @OfficeToolbarIcons.Get(SlideIcons.Shapes(SlideIcon.Preview))<span>Play</span>
+                        @OfficeToolbarIcons.Get(SlideIcons.Shapes(SlideIcon.Preview))<span>@Strings.Play</span>
                     </button>
                     <ol class="slide-animation-list">
                         @{
@@ -989,9 +989,9 @@
                                 @onclick="() => SelectAnimation(index)">
                                 <span class="slide-anim-click">@(item.Animation.Trigger == SlideAnimationTrigger.OnClick ? item.Click.ToString() : "")</span>
                                 <span class="slide-anim-mark"></span>
-                                <span class="slide-anim-name">@(target?.Name ?? $"Shape {item.Animation.ShapeId}")</span>
-                                <span class="slide-anim-effect">@SlideAnimation.NameOf(item.Animation.Effect)</span>
-                                <button type="button" class="shiny-office-btn" aria-label="Remove" disabled="@Disabled"
+                                <span class="slide-anim-name">@(target?.Name ?? Strings.Format(Strings.ShapeNumbered, item.Animation.ShapeId))</span>
+                                <span class="slide-anim-effect">@Strings.AnimationName(item.Animation.Effect)</span>
+                                <button type="button" class="shiny-office-btn" aria-label="@Strings.Remove" disabled="@Disabled"
                                         @onclick:stopPropagation="true" @onclick="() => Run(c => c.RemoveAnimation(index))">@OfficeToolbarIcons.Get(SlideIcons.Shapes(SlideIcon.Close))</button>
                             </li>
                         }
@@ -1005,23 +1005,23 @@
     void RenderLegacyStatus(RenderTreeBuilder __builder)
     {
         <div class="slide-status">
-            <span class="slide-status-count">@(ViewMode == SlideEditorViewMode.SlideMaster ? "Slide Master" : SlideCount == 0 ? "No slides" : $"Slide {CurrentSlideIndex + 1} of {SlideCount}")</span>
+            <span class="slide-status-count">@(ViewMode == SlideEditorViewMode.SlideMaster ? Strings.SlideMaster : SlideCount == 0 ? Strings.NoSlides : Strings.FormatSlideOfSlides(CurrentSlideIndex + 1, SlideCount))</span>
             <span class="slide-status-hint">@StatusHint</span>
 
             <span class="slide-status-tools">
                 <button type="button" class="slide-status-notes @(ShowNotes ? "on" : null)" aria-pressed="@(ShowNotes ? "true" : "false")"
-                        disabled="@(Deck is null)" title="Show the speaker notes under the slide"
-                        @onclick="ToggleNotesAsync">@OfficeToolbarIcons.Get(OfficeIcon.Notes)<span>Notes</span></button>
-                <button type="button" class="slide-status-notes @(ViewMode == SlideEditorViewMode.Normal ? "on" : null)" title="Normal"
+                        disabled="@(Deck is null)" title="@Strings.ShowTheSpeakerNotesUnderTheSlide"
+                        @onclick="ToggleNotesAsync">@OfficeToolbarIcons.Get(OfficeIcon.Notes)<span>@Strings.Notes</span></button>
+                <button type="button" class="slide-status-notes @(ViewMode == SlideEditorViewMode.Normal ? "on" : null)" title="@Strings.Normal"
                         @onclick="() => SetViewModeAsync(SlideEditorViewMode.Normal)">@OfficeToolbarIcons.Get(SlideIcons.Shapes(SlideIcon.NormalView))</button>
-                <button type="button" class="slide-status-notes @(ViewMode == SlideEditorViewMode.SlideSorter ? "on" : null)" title="Slide Sorter"
+                <button type="button" class="slide-status-notes @(ViewMode == SlideEditorViewMode.SlideSorter ? "on" : null)" title="@Strings.SlideSorter"
                         @onclick="() => SetViewModeAsync(SlideEditorViewMode.SlideSorter)">@OfficeToolbarIcons.Get(SlideIcons.Shapes(SlideIcon.SlideSorter))</button>
-                <button type="button" class="slide-status-notes" title="Slide Show (from current)" disabled="@(Deck is null)"
+                <button type="button" class="slide-status-notes" title="@Strings.SlideShowFromCurrent" disabled="@(Deck is null)"
                         @onclick="() => StartPresentingAsync()">@OfficeToolbarIcons.Get(OfficeIcon.SlideShow)</button>
-                <button type="button" class="slide-status-notes" title="Zoom out" @onclick="() => ZoomStepAsync(-1)">&minus;</button>
+                <button type="button" class="slide-status-notes" title="@Strings.ZoomOut" @onclick="() => ZoomStepAsync(-1)">&minus;</button>
                 <span class="slide-status-zoom">@($"{Math.Round(EffectiveZoom * 100)}%")</span>
-                <button type="button" class="slide-status-notes" title="Zoom in" @onclick="() => ZoomStepAsync(1)">+</button>
-                <button type="button" class="slide-status-notes" title="Fit slide to current window" @onclick="() => SetZoomAsync(null)">@OfficeToolbarIcons.Get(SlideIcons.Shapes(SlideIcon.FitToWindow))</button>
+                <button type="button" class="slide-status-notes" title="@Strings.ZoomIn" @onclick="() => ZoomStepAsync(1)">+</button>
+                <button type="button" class="slide-status-notes" title="@Strings.FitSlideToWindow" @onclick="() => SetZoomAsync(null)">@OfficeToolbarIcons.Get(SlideIcons.Shapes(SlideIcon.FitToWindow))</button>
             </span>
         </div>
     }
@@ -1039,7 +1039,7 @@
 
     void RenderTitleBar(RenderTreeBuilder __builder)
     {
-        <OfficeTitleBar DocumentName="@EffectiveDocumentName"
+        <OfficeTitleBar Strings="Strings" DocumentName="@EffectiveDocumentName"
                         DocumentNameChanged="OnDocumentNameChangedAsync"
                         DocumentLocation="@(session.Current?.Location ?? DocumentLocation ?? Deck?.Path)"
                         SaveState="EffectiveSaveState"
@@ -1060,7 +1060,7 @@
 
     void RenderHeaderEnd(RenderTreeBuilder __builder)
     {
-        <OfficeRibbonActions ShowComments="false"
+        <OfficeRibbonActions Strings="Strings" ShowComments="false"
                              EditMode="EditModeValue"
                              EditModeChanged="SetEditModeAsync"
                              ShareClicked="OnShareAsync" />
@@ -1068,7 +1068,7 @@
 
     void RenderStatus(RenderTreeBuilder __builder)
     {
-        <OfficeStatusBar Items="statusItems"
+        <OfficeStatusBar Strings="Strings" Items="statusItems"
                          ItemClicked="OnStatusItemClickedAsync"
                          ShowFocus="false"
                          SelectedViewMode="@SlideShell.ViewModeId(ViewMode, presenting)"
@@ -1086,10 +1086,10 @@
 
     void RenderBackstage(RenderTreeBuilder __builder)
     {
-        <OfficeBackstage DocumentName="@EffectiveDocumentName"
+        <OfficeBackstage Strings="Strings" DocumentName="@EffectiveDocumentName"
                          SelectedPage="backstagePage"
                          SelectedPageChanged="OnBackstagePageChangedAsync"
-                         Templates="@(Templates ?? builtInTemplates ?? SlideTemplates.All)"
+                         Templates="@(Templates ?? SlideTemplates.Localize(builtInTemplates ?? SlideTemplates.All, Strings))"
                          RecentFiles="storeRecent"
                          DocumentInfo="backstageInfo"
                          SaveAsFormats="SlideExport.SaveAsFormats"
@@ -1106,6 +1106,6 @@
 
     RenderFragment PrintPreviewSlot => __builder =>
     {
-        <img class="slide-print-preview" src="@printPreview" alt="Print preview of the current slide" />
+        <img class="slide-print-preview" src="@printPreview" alt="@Strings.PrintPreviewOfTheCurrentSlide" />
     };
 }

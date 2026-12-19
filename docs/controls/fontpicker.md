@@ -34,6 +34,11 @@ Font family and font size picker controls, on both MAUI and Blazor. Includes inl
 | PreviewText | string | "Aa" | Text rendered at each size |
 | CornerRadius | int | 8 | Button corner radius (button only) |
 | FontSizeChangedCommand | ICommand? | null | Command on selection (button only) |
+| PointsText | string | "{0} pt" | MAUI: how a size is written, the number in the current culture |
+
+Blazor's pickers take `LabelText` ("Font" / "Font size") for the list's screen-reader name, and
+`FontSizePickerButton` takes `SizeText` ("Size") for its tooltips. Sizes are shown and typed in the
+current culture's decimal separator.
 
 Blazor has the same four, with the parameter names unchanged, taking `IReadOnlyList<T>` where MAUI
 takes `IList<T>` and an `EventCallback` where MAUI takes an `ICommand`:

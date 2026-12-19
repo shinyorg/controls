@@ -155,12 +155,18 @@ public partial class CameraView : IAsyncDisposable
     /// List the video input devices the browser exposes. Device <c>Name</c>s are only populated once camera
     /// permission has been granted, so call this after the preview has started.
     /// </summary>
+    /// <summary>
+    /// What <see cref="GetAvailableCamerasAsync"/> calls a camera the browser hasn't named yet (before camera
+    /// permission); {0} is its position, from 1. Default "Camera {0}".
+    /// </summary>
+    [Parameter] public string UnnamedCameraFormat { get; set; } = "Camera {0}";
+
     [DynamicDependency(JsonSerialized, typeof(CameraDevice))]
     public async Task<IReadOnlyList<CameraDevice>> GetAvailableCamerasAsync()
     {
         if (this.module == null)
             return [];
-        return await this.module.InvokeAsync<CameraDevice[]>("listCameras");
+        return await this.module.InvokeAsync<CameraDevice[]>("listCameras", this.UnnamedCameraFormat);
     }
 
 

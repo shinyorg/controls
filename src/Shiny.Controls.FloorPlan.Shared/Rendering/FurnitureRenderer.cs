@@ -52,7 +52,7 @@ public class FurnitureRenderer : IFloorPlanElementRenderer
         var font = new SKFont { Size = context.Theme.FurnitureFontSize };
         using (font)
         {
-            var caption = furniture.Kind.ToString();
+            var caption = context.Strings.FurnitureCaption(furniture.Kind);
             if (font.MeasureText(caption) <= bounds.Width - 4 && font.Size <= bounds.Height - 2)
             {
                 using var textPaint = new SKPaint

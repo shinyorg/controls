@@ -97,6 +97,14 @@ internal static class ShellChrome
     }
 
 
+    /// <summary>Relabels a <see cref="TextButton"/>: its label and its hint.</summary>
+    public static void Relabel(View button, Label label, string text)
+    {
+        label.Text = text;
+        Hint(button, text);
+    }
+
+
     public static void Hint(View view, string? hint)
     {
         SemanticProperties.SetDescription(view, hint);

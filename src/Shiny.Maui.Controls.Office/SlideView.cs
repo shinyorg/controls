@@ -37,6 +37,24 @@ public partial class SlideView : ContentView, IDisposable
         this.FollowAppTheme(static v => v.Invalidate());
     }
 
+    /// <summary>
+    /// The words the slide show shows — its presenter controls, counters and end screen. English by
+    /// default; set a new instance to show them in another language.
+    /// </summary>
+    public static readonly BindableProperty StringsProperty = BindableProperty.Create(
+        nameof(Strings),
+        typeof(SlideViewStrings),
+        typeof(SlideView),
+        defaultValueCreator: _ => new SlideViewStrings(),
+        propertyChanged: (b, _, _) => ((SlideView)b).Invalidate());
+
+    /// <inheritdoc cref="StringsProperty"/>
+    public SlideViewStrings Strings
+    {
+        get => (SlideViewStrings)this.GetValue(StringsProperty);
+        set => this.SetValue(StringsProperty, value);
+    }
+
     public static readonly BindableProperty DeckProperty = BindableProperty.Create(
         nameof(Deck),
         typeof(SlideDeck),
@@ -186,6 +204,7 @@ public partial class SlideView : ContentView, IDisposable
         if (this.show is { } running && this.Deck is { } deck)
         {
             this.showPainter ??= new SlideShowPainter(this.painter);
+            this.showPainter.EndText = this.Strings.EndOfShowClickToExit;
             this.showPainter.Paint(canvasSurface, running.Frame(), deck, this.Width, this.Height, scale, this.Watermark);
 
             if (running.IsAnimating)

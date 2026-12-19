@@ -89,7 +89,8 @@ public partial class ShinyImage : ContentView, IDisposable
             InputTransparent = true
         };
 
-        this.ring = new LoadingRing();
+        this.ring = new LoadingRing { Label = this.LoadingText };
+        SemanticProperties.SetDescription(this.errorImage, this.FailedText);
 
         this.loadingHost = new ContentView
         {

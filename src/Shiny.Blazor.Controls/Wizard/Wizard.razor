@@ -18,7 +18,7 @@
             }
             else if (ProgressStyle is WizardProgressStyle.Chevron)
             {
-                <ol class="shiny-wizard__chevrons" aria-label="Progress">
+                <ol class="shiny-wizard__chevrons" aria-label="@ProgressText">
                     @for (var i = 0; i < visible.Count; i++)
                     {
                         var position = i;
@@ -44,7 +44,7 @@
             }
             else if (ProgressStyle is WizardProgressStyle.Dots)
             {
-                <ol class="shiny-wizard__dots" aria-label="Progress">
+                <ol class="shiny-wizard__dots" aria-label="@ProgressText">
                     @for (var i = 0; i < visible.Count; i++)
                     {
                         var position = i;
@@ -73,7 +73,7 @@
                      aria-valuemin="0"
                      aria-valuemax="@visible.Count"
                      aria-valuenow="@(index + 1)">
-                    <div class="shiny-wizard__bar-fill" style="width:@(ProgressPercent)%"></div>
+                    <div class="shiny-wizard__bar-fill" style="width:@(ProgressPercent.ToString(System.Globalization.CultureInfo.InvariantCulture))%"></div>
                 </div>
             }
         </div>;

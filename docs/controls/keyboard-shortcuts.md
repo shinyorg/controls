@@ -119,7 +119,7 @@ public ShellViewModel(IKeyboardShortcutService shortcuts)
 | `Platform` | What `Primary` means and how gestures are written. |
 | `Register(gesture, pressed, configure?, window?)` | App-wide by default; pass a `Window` to limit it to one. |
 | `GetActiveShortcuts(window?)` | Everything reachable now, for a "press ? for shortcuts" sheet. `IsShadowed` marks a shortcut hidden by a higher-precedence one. |
-| `Format(gesture)` | `Ctrl+Shift+P` or `⇧⌘P`. |
+| `Format(gesture)` | `Ctrl+Shift+P` or `⇧⌘P`. The words (`Ctrl`, `Shift`, `Esc`, `Del`, `PgUp`, `Num`…) come from `KeyNames.DisplayNames`, a `KeyDisplayNames` that is English unless the app sets its own at startup; its `Override` func can rename any key. Apple's symbols are the same everywhere. |
 | `ChordTimeout` | How long a sequence waits for its next chord. Two seconds by default; `TimeSpan.Zero` waits indefinitely. |
 | `IsChordPending` / `PendingChords` / `ChordStateChanged` | For a "⌘K was pressed…" hint. |
 | `ShortcutInvoked` | After any shortcut fires. |

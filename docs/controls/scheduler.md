@@ -35,7 +35,7 @@ Calendar and agenda views for displaying events and appointments, powered by `IS
 | Property | Default | Notes |
 | --- | --- | --- |
 | `ShowDayHeaders` | `true` | The heading over each day's column. |
-| `DayHeaderFormat` | `null` | Date format of the headings; `null` is `dddd, MMMM d, yyyy` for one day, `ddd, MMM d` for several. |
+| `DayHeaderFormat` | `null` | Date format of the headings; `null` is the culture's long date for one day and the short day name with the culture's month-and-day order for several (`dddd, MMMM d, yyyy` / `ddd, MMM d` in English). |
 | `DayHeaderTextColor` / `CurrentDayHeaderTextColor` | theme | Today's heading uses the second (falls back to the first). CSS strings on Blazor. |
 | `DayHeaderFontSize` | auto | Zero or less: 16 for one day, 12 for several (MAUI); the theme's size (Blazor). |
 | `TimelinePadding` | `0,10,0,10` | MAUI only. The hours' inset inside the scroller, e.g. room for a scroll bar that's always shown; its left/right are kept by the headings and all-day band so they stay over their columns. |
@@ -146,6 +146,10 @@ public class MyEventProvider : ISchedulerEventProvider
 `CanChangeEvent` defaults to `false`, so a provider that ignores drag/drop can never have its events moved even if an app sets `AllowEventDrag` - the opt-in is required on both the view and the provider (and such a provider's events all show as locked). It is asked at layout time as well as when a gesture arms, so keep it cheap. `SchedulerEventChange` carries the event, its original `Start`/`End`, the proposed (already snapped) `NewStart`/`NewEnd`, and a `Kind` of `Move` / `ResizeStart` / `ResizeEnd`. Returning `false` from `OnEventChanged` reverts; throwing reverts and raises `EventChangeFailed` on the view.
 
 On Blazor, events are matched across the JS boundary by `SchedulerEvent.Identifier` (a `Guid` by default) - duplicate identifiers make a drag a no-op rather than move the wrong event. Blazor also has `DragValidationMode`: `OnCommit` (default, no interop while the pointer moves) or `PerPosition` (`CanChangeEventTo` per snap boundary, which is visibly slower on WASM).
+
+## In another language
+
+Day and month names, month titles and the list's dates and times come from the current culture. The words are English unless the app passes its own: agenda `LoadingText` ("Loading…"), `LockedText` ("Locked", the lock glyph's screen-reader name), `PreviousMonthText` / `NextMonthText` (the calendar picker's arrows) and, on Blazor, `AllDayText` ("All-day"); calendar `LoadingText`, `MoreEventsText` ("+{0} more"), `PreviousMonthText` / `NextMonthText` and, on Blazor, `OneEventText` / `EventCountText` ("1 event" / "{0} events", with `ShowCalendarCellEventCountOnly`); list `LoadingText`, `AllDayText` ("All day"), `OneEventText` / `EventCountText` and, on Blazor, `NoEventsText` ("No events"). A loader, overflow or event template replaces the default's words with its own.
 
 ## Dark mode
 

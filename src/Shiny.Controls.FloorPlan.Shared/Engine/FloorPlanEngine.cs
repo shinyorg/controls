@@ -17,6 +17,7 @@ public class FloorPlanEngine
 
     FloorPlanDocument document = new();
     FloorPlanTheme theme = FloorPlanTheme.Light;
+    FloorPlanStrings strings = new();
 
     PanTool? viewPanTool;
     SKPoint viewPressPos;
@@ -71,6 +72,17 @@ public class FloorPlanEngine
         set
         {
             this.theme = value;
+            this.Invalidate();
+        }
+    }
+
+    /// <summary>The words the plan draws itself (furniture captions, the floor outlet letter). English by default.</summary>
+    public FloorPlanStrings Strings
+    {
+        get => this.strings;
+        set
+        {
+            this.strings = value ?? new FloorPlanStrings();
             this.Invalidate();
         }
     }
@@ -161,6 +173,7 @@ public class FloorPlanEngine
             Camera = this.Camera,
             State = this.State,
             Theme = this.Theme,
+            Strings = this.strings,
             GridSize = this.document.GridSize,
             IsSelected = this.State.IsSelected(element),
             IsHovered = ReferenceEquals(this.State.HoveredElement, element)
@@ -181,6 +194,7 @@ public class FloorPlanEngine
             Camera = this.Camera,
             State = this.State,
             Theme = this.Theme,
+            Strings = this.strings,
             GridSize = this.document.GridSize,
             IsSelected = false,
             IsHovered = false

@@ -20,11 +20,11 @@
         cannot carry. It is drawn from the same 24x24 artwork as every other button, with the bar
         given the swatch colour — the same exception the font, size and text-colour pickers get.
     *@
-    <Tooltip Text="@($"Highlight ({this.NameOf(this.selected)})")" Placement="TooltipPlacement.Bottom" Trigger="@this.TooltipTriggerMode">
+    <Tooltip Text="@this.ApplyText" Placement="TooltipPlacement.Bottom" Trigger="@this.TooltipTriggerMode">
         <button type="button"
                 class="@(this.Current is not null ? "shiny-office-btn on" : "shiny-office-btn")"
-                aria-label="@($"Highlight ({this.NameOf(this.selected)})")"
-                title="@(this.ShowTooltips ? null : $"Highlight ({this.NameOf(this.selected)})")"
+                aria-label="@this.ApplyText"
+                title="@(this.ShowTooltips ? null : this.ApplyText)"
                 disabled="@this.Disabled"
                 @onclick="this.ApplySelectedAsync">
             <span class="hl-glyph" style="@($"--hl-swatch:{Css(this.selected)}")">
@@ -33,11 +33,11 @@
         </button>
     </Tooltip>
 
-    <Tooltip Text="Highlight colours" Placement="TooltipPlacement.Bottom" Trigger="@this.TooltipTriggerMode">
+    <Tooltip Text="@this.Strings.HighlightColors" Placement="TooltipPlacement.Bottom" Trigger="@this.TooltipTriggerMode">
         <button type="button"
                 class="shiny-office-btn shiny-office-btn-chevron"
-                aria-label="Highlight colours"
-                title="@(this.ShowTooltips ? null : "Highlight colours")"
+                aria-label="@this.Strings.HighlightColors"
+                title="@(this.ShowTooltips ? null : this.Strings.HighlightColors)"
                 aria-haspopup="true"
                 aria-expanded="@this.open"
                 disabled="@this.Disabled"
@@ -53,25 +53,28 @@
         *@
         <div class="shiny-office-backdrop" @onclick="() => this.open = false"></div>
 
-        <div class="shiny-office-panel" popover="manual" data-popover role="dialog" aria-label="Highlight colours">
+        <div class="shiny-office-panel" popover="manual" data-popover role="dialog" aria-label="@this.Strings.HighlightColors">
             <div class="hl-grid">
                 @foreach (var swatch in HighlightPalette.Swatches)
                 {
                     <button type="button"
                             class="@(swatch.Color == this.Current ? "hl-swatch on" : "hl-swatch")"
                             style="@($"background:{Css(swatch.Color)}")"
-                            title="@swatch.DisplayName"
-                            aria-label="@swatch.DisplayName"
+                            title="@this.Strings.HighlightNameFor(swatch)"
+                            aria-label="@this.Strings.HighlightNameFor(swatch)"
                             @onclick="() => this.PickAsync(swatch.Color)"></button>
                 }
             </div>
 
-            <button type="button" class="hl-clear" @onclick="() => this.PickAsync(null)">No colour</button>
+            <button type="button" class="hl-clear" @onclick="() => this.PickAsync(null)">@this.Strings.NoColor</button>
         </div>
     }
 </div>
 
 @code {
+    /// <summary>The words this shows. English by default; the editor hosting it passes its own <c>Strings</c>.</summary>
+    [Parameter] public OfficeStrings Strings { get; set; } = new();
+
     bool open;
 
     /// <summary>
@@ -113,16 +116,9 @@
     Task ApplySelectedAsync()
         => this.Picked.InvokeAsync(this.Current == this.selected ? null : this.selected);
 
-    string NameOf(ArgbColor color)
-    {
-        foreach (var swatch in HighlightPalette.Swatches)
-        {
-            if (swatch.Color == color)
-                return swatch.DisplayName;
-        }
+    string NameOf(ArgbColor color) => this.Strings.HighlightNameFor(color);
 
-        return "Custom";
-    }
+    string ApplyText => OfficeStrings.Fill(this.Strings.HighlightWithColor, this.NameOf(this.selected));
 
     static string Css(ArgbColor color) => $"#{color.R:X2}{color.G:X2}{color.B:X2}";
 }

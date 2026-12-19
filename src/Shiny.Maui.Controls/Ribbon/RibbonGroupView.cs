@@ -477,7 +477,8 @@ class RibbonGroupView : Grid
             }
         };
 
-        var hint = this.group.DialogLauncherTooltip ?? $"{this.group.Title} settings";
+        var hint = this.group.DialogLauncherTooltip
+            ?? string.Format(System.Globalization.CultureInfo.CurrentCulture, this.owner.GroupSettingsFormat, this.group.Title);
         SemanticProperties.SetDescription(border, hint);
 
         if (this.owner.ShowTooltips)

@@ -72,6 +72,14 @@ public partial class DataGrid
     public static readonly BindableProperty EmptyTextProperty = BindableProperty.Create(
         nameof(EmptyText), typeof(string), typeof(DataGrid), "No records");
 
+    public static readonly BindableProperty StringsProperty = BindableProperty.Create(
+        nameof(Strings), typeof(DataGridStrings), typeof(DataGrid), null,
+        defaultValueCreator: _ => new DataGridStrings(),
+        propertyChanged: (b, _, _) => StyleGuard.WhenReady(b, typeof(DataGrid), () =>
+            {
+                ((DataGrid)b).OnStringsChanged();
+            }));
+
     public static readonly BindableProperty RowHeightProperty = BindableProperty.Create(
         nameof(RowHeight), typeof(double), typeof(DataGrid), -1d);
 
@@ -261,6 +269,17 @@ public partial class DataGrid
     {
         get => (string)this.GetValue(EmptyTextProperty);
         set => this.SetValue(EmptyTextProperty, value);
+    }
+
+    /// <summary>
+    /// The grid's own words - search and filter prompts, the filter menu, the edit buttons, the pager
+    /// and file-size units. English by default; set a new <see cref="DataGridStrings"/> for an app in
+    /// another language.
+    /// </summary>
+    public DataGridStrings Strings
+    {
+        get => (DataGridStrings)this.GetValue(StringsProperty);
+        set => this.SetValue(StringsProperty, value ?? new DataGridStrings());
     }
 
     public double RowHeight

@@ -27,6 +27,21 @@ namespace Shiny.Maui.Controls.Office;
 /// </remarks>
 public class OfficeTitleBar : ContentView
 {
+    /// <summary>The words this shows. English by default; the editor hosting it passes its own <c>Strings</c>.</summary>
+    public static readonly BindableProperty StringsProperty = BindableProperty.Create(
+        nameof(Strings),
+        typeof(OfficeStrings),
+        typeof(OfficeTitleBar),
+        defaultValueCreator: _ => new OfficeStrings(),
+        propertyChanged: (b, _, _) => ((OfficeTitleBar)b).OnStringsChanged());
+
+    /// <inheritdoc cref="StringsProperty"/>
+    public OfficeStrings Strings
+    {
+        get => (OfficeStrings)this.GetValue(StringsProperty);
+        set => this.SetValue(StringsProperty, value);
+    }
+
     public const int MaxResults = 8;
 
     readonly ObservableCollection<OfficeQuickAccessItem> quickAccessItems = new();
@@ -58,6 +73,10 @@ public class OfficeTitleBar : ContentView
     readonly Border searchPanel;
     readonly List<(Border Row, Label Title, Label Category, Label Shortcut)> resultRows = [];
     readonly Label noResults;
+    readonly Border openLocation;
+    readonly Label openLocationLabel;
+    readonly Label fileNameCaption;
+    readonly Label locationCaption;
     IReadOnlyList<OfficeCommandMatch> results = [];
     bool adopted;
     bool searchExpanded;
@@ -81,7 +100,7 @@ public class OfficeTitleBar : ContentView
     public static readonly BindableProperty ShowSearchProperty = Create(nameof(ShowSearch), typeof(bool), true, (t, _) => t.ApplyVisibility());
     public static readonly BindableProperty ShowHelpProperty = Create(nameof(ShowHelp), typeof(bool), true, (t, _) => t.ApplyVisibility());
     public static readonly BindableProperty ShowAvatarProperty = Create(nameof(ShowAvatar), typeof(bool), true, (t, _) => t.ApplyVisibility());
-    public static readonly BindableProperty SearchPlaceholderProperty = Create(nameof(SearchPlaceholder), typeof(string), "Search for tools, help, and more (Alt + Q)", (t, _) => t.ApplyText());
+    public static readonly BindableProperty SearchPlaceholderProperty = Create(nameof(SearchPlaceholder), typeof(string), null, (t, _) => t.ApplyText());
     public static readonly BindableProperty CommandIndexProperty = Create(nameof(CommandIndex), typeof(OfficeCommandIndex), null, (t, _) => t.RefreshResults());
     public static readonly BindableProperty UserNameProperty = Create(nameof(UserName), typeof(string), null, (t, _) => t.ApplyText());
     public static readonly BindableProperty OptionsProperty = Create(nameof(Options), typeof(OfficeShellOptions), null, (t, _) => t.OnOptionsChanged());
@@ -100,16 +119,16 @@ public class OfficeTitleBar : ContentView
         this.HeightRequest = 44;
 
         // -- left: AutoSave, quick access ----------------------------------------------------
-        this.autoSaveLabel = new Label { Text = "AutoSave", FontSize = 12, VerticalTextAlignment = TextAlignment.Center };
+        this.autoSaveLabel = new Label { FontSize = 12, VerticalTextAlignment = TextAlignment.Center };
         this.autoSaveSwitch = new Switch { VerticalOptions = LayoutOptions.Center, Scale = 0.75 };
         this.autoSaveSwitch.Toggled += (_, e) => this.AutoSave = e.Value;
         this.autoSaveGroup = new HorizontalStackLayout { Spacing = 2, VerticalOptions = LayoutOptions.Center };
         this.autoSaveGroup.Children.Add(this.autoSaveLabel);
         this.autoSaveGroup.Children.Add(this.autoSaveSwitch);
 
-        this.save = this.InkButton(OfficeShellIcon.Save, "Save (Ctrl+S)", this.RequestSave);
-        this.undo = this.InkButton(OfficeShellIcon.Undo, "Undo (Ctrl+Z)", this.RequestUndo);
-        this.redo = this.InkButton(OfficeShellIcon.Redo, "Redo (Ctrl+Y)", this.RequestRedo);
+        this.save = this.InkButton(OfficeShellIcon.Save, string.Empty, this.RequestSave);
+        this.undo = this.InkButton(OfficeShellIcon.Undo, string.Empty, this.RequestUndo);
+        this.redo = this.InkButton(OfficeShellIcon.Redo, string.Empty, this.RequestRedo);
         this.extraQuickAccess = new HorizontalStackLayout { Spacing = 0, VerticalOptions = LayoutOptions.Center };
 
         var leftStack = new HorizontalStackLayout { Spacing = 6, VerticalOptions = LayoutOptions.Center, Padding = new Thickness(8, 0, 0, 0) };
@@ -137,7 +156,6 @@ public class OfficeTitleBar : ContentView
             VerticalOptions = LayoutOptions.Center,
             StrokeShape = new RoundRectangle { CornerRadius = 4 }
         };
-        ShellChrome.Hint(this.nameButton, "Document name and location");
         ShellChrome.OnTap(this.nameButton, this.ToggleDocumentFlyout);
 
         var nameGroup = new HorizontalStackLayout { Spacing = 6, VerticalOptions = LayoutOptions.Center, Padding = new Thickness(8, 0) };
@@ -178,10 +196,10 @@ public class OfficeTitleBar : ContentView
         };
         this.searchBox.SetDynamicResource(BackgroundColorProperty, ShinyThemeKeys.Color.SurfaceContainerLowest);
 
-        this.searchIcon = this.InkButton(OfficeShellIcon.Search, "Search", () => this.SetSearchExpanded(true));
+        this.searchIcon = this.InkButton(OfficeShellIcon.Search, string.Empty, () => this.SetSearchExpanded(true));
 
         // -- right: help, avatar ---------------------------------------------------------------------
-        this.help = this.InkButton(OfficeShellIcon.Help, "Help", () => this.HelpRequested?.Invoke(this, EventArgs.Empty));
+        this.help = this.InkButton(OfficeShellIcon.Help, string.Empty, () => this.HelpRequested?.Invoke(this, EventArgs.Empty));
 
         this.avatarLabel = new Label { FontSize = 12, FontAttributes = FontAttributes.Bold, HorizontalTextAlignment = TextAlignment.Center, VerticalTextAlignment = TextAlignment.Center };
         this.avatar = new Border
@@ -193,7 +211,6 @@ public class OfficeTitleBar : ContentView
             VerticalOptions = LayoutOptions.Center,
             StrokeShape = new Ellipse()
         };
-        ShellChrome.Hint(this.avatar, "Account");
         ShellChrome.OnTap(this.avatar, () => this.AccountRequested?.Invoke(this, EventArgs.Empty));
 
         var rightStack = new HorizontalStackLayout { Spacing = 4, VerticalOptions = LayoutOptions.Center, Padding = new Thickness(0, 0, 10, 0) };
@@ -222,18 +239,20 @@ public class OfficeTitleBar : ContentView
         this.renameEntry.SetDynamicResource(Entry.TextColorProperty, ShinyThemeKeys.Color.OnSurface);
         this.renameEntry.Completed += (_, _) => this.Rename(this.renameEntry.Text);
         this.locationLabel = ShellChrome.Text(null, 12, ShinyThemeKeys.Color.OnSurfaceVariant);
-        var openLocation = ShellChrome.TextButton("Open file location", () =>
+        this.openLocation = ShellChrome.TextButton(string.Empty, () =>
         {
             this.nameFlyout!.IsVisible = false;
             this.LocationRequested?.Invoke(this, EventArgs.Empty);
-        }, OfficeShellIcon.Open, null, out _);
+        }, OfficeShellIcon.Open, null, out this.openLocationLabel);
+        this.fileNameCaption = ShellChrome.Text(null, 12, ShinyThemeKeys.Color.OnSurfaceVariant);
+        this.locationCaption = ShellChrome.Text(null, 12, ShinyThemeKeys.Color.OnSurfaceVariant);
 
         var flyoutStack = new VerticalStackLayout { Spacing = 8 };
-        flyoutStack.Children.Add(ShellChrome.Text("File name", 12, ShinyThemeKeys.Color.OnSurfaceVariant));
+        flyoutStack.Children.Add(this.fileNameCaption);
         flyoutStack.Children.Add(this.renameEntry);
-        flyoutStack.Children.Add(ShellChrome.Text("Location", 12, ShinyThemeKeys.Color.OnSurfaceVariant));
+        flyoutStack.Children.Add(this.locationCaption);
         flyoutStack.Children.Add(this.locationLabel);
-        flyoutStack.Children.Add(openLocation);
+        flyoutStack.Children.Add(this.openLocation);
 
         this.nameFlyout = Panel(flyoutStack, 300);
 
@@ -256,7 +275,7 @@ public class OfficeTitleBar : ContentView
             resultStack.Children.Add(row);
         }
 
-        this.noResults = ShellChrome.Text("No commands match. Press Enter to search.", 12, ShinyThemeKeys.Color.OnSurfaceVariant);
+        this.noResults = ShellChrome.Text(null, 12, ShinyThemeKeys.Color.OnSurfaceVariant);
         this.noResults.Padding = new Thickness(10, 6);
         resultStack.Children.Add(this.noResults);
         this.searchPanel = Panel(resultStack, 420);
@@ -308,7 +327,7 @@ public class OfficeTitleBar : ContentView
     public bool ShowHelp { get => (bool)this.GetValue(ShowHelpProperty); set => this.SetValue(ShowHelpProperty, value); }
     public bool ShowAvatar { get => (bool)this.GetValue(ShowAvatarProperty); set => this.SetValue(ShowAvatarProperty, value); }
 
-    public string SearchPlaceholder { get => (string)this.GetValue(SearchPlaceholderProperty); set => this.SetValue(SearchPlaceholderProperty, value); }
+    public string? SearchPlaceholder { get => (string?)this.GetValue(SearchPlaceholderProperty); set => this.SetValue(SearchPlaceholderProperty, value); }
 
     /// <summary>What the search box searches and runs. Fill it with <c>index.AddRibbon(ribbon)</c> plus the editor's own commands.</summary>
     public OfficeCommandIndex? CommandIndex { get => (OfficeCommandIndex?)this.GetValue(CommandIndexProperty); set => this.SetValue(CommandIndexProperty, value); }
@@ -395,7 +414,7 @@ public class OfficeTitleBar : ContentView
         if (open)
         {
             this.renameEntry.Text = this.DocumentName;
-            this.locationLabel.Text = string.IsNullOrWhiteSpace(this.DocumentLocation) ? "Not saved yet" : this.DocumentLocation;
+            this.locationLabel.Text = string.IsNullOrWhiteSpace(this.DocumentLocation) ? this.Strings.NotSavedYet : this.DocumentLocation;
             this.Place(this.nameFlyout, this.nameButton);
         }
 
@@ -547,19 +566,41 @@ public class OfficeTitleBar : ContentView
     }
 
 
+    void OnStringsChanged()
+    {
+        if (this.root is not null)
+            this.ApplyText();
+    }
+
+
     void ApplyText()
     {
+        var s = this.Strings;
         this.nameLabel.Text = string.IsNullOrWhiteSpace(this.DocumentName)
-            ? OfficeAppInfo.For(this.EffectiveApp).DefaultDocumentName
+            ? s.DefaultDocumentNameFor(this.EffectiveApp)
             : this.DocumentName;
 
-        var status = this.SaveStatusText ?? OfficeSaveStateText.For(this.SaveState);
+        this.autoSaveLabel.Text = s.AutoSave;
+        SemanticProperties.SetDescription(this.autoSaveSwitch, s.AutoSave);
+        ShellChrome.Hint(this.save, $"{s.Save} (Ctrl+S)");
+        ShellChrome.Hint(this.undo, $"{s.Undo} (Ctrl+Z)");
+        ShellChrome.Hint(this.redo, $"{s.Redo} (Ctrl+Y)");
+        ShellChrome.Hint(this.nameButton, s.DocumentNameAndLocation);
+        ShellChrome.Hint(this.searchIcon, s.Search);
+        SemanticProperties.SetDescription(this.searchEntry, s.SearchLabel);
+        ShellChrome.Hint(this.help, s.Help);
+        this.fileNameCaption.Text = s.FileName;
+        this.locationCaption.Text = s.PropertyLocation;
+        ShellChrome.Relabel(this.openLocation, this.openLocationLabel, s.OpenFileLocation);
+        this.noResults.Text = OfficeStrings.Fill(s.NoCommandsMatch, s.DocumentNounFor(this.EffectiveApp));
+
+        var status = this.SaveStatusText ?? s.SaveStateFor(this.SaveState);
         this.statusLabel.Text = status is null ? null : "· " + status;
         this.statusLabel.IsVisible = status is not null && !this.IsCompact;
 
-        this.searchEntry.Placeholder = this.SearchPlaceholder;
+        this.searchEntry.Placeholder = this.SearchPlaceholder ?? s.SearchPlaceholder;
         this.avatarLabel.Text = this.Options?.EffectiveInitials ?? OfficeColorText.Initials(this.UserName);
-        ShellChrome.Hint(this.avatar, this.Options?.UserName ?? this.UserName ?? "Account");
+        ShellChrome.Hint(this.avatar, this.Options?.UserName ?? this.UserName ?? s.Account);
     }
 
 

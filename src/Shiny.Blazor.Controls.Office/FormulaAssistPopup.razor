@@ -28,12 +28,12 @@
                     <li class="sheet-assist__item @(index == this.Index ? "is-active" : null)"
                         role="option"
                         aria-selected="@(index == this.Index ? "true" : "false")"
-                        title="@item.Description"
+                        title="@this.Strings.SuggestionDescription(item)"
                         @onpointerdown="() => this.OnPick.InvokeAsync(index)">
                         <span class="sheet-assist__name">@item.Name</span>
                         @if (!item.IsFunction)
                         {
-                            <span class="sheet-assist__kind">name</span>
+                            <span class="sheet-assist__kind">@this.Strings.NameTag</span>
                         }
                     </li>
                 }
@@ -41,13 +41,16 @@
 
             @if (this.State.Suggestions.ElementAtOrDefault(this.Index) is { } current)
             {
-                <div class="sheet-assist__description">@current.Description</div>
+                <div class="sheet-assist__description">@this.Strings.SuggestionDescription(current)</div>
             }
         }
     </div>
 }
 
 @code {
+    /// <summary>The words this shows. English by default; <see cref="SpreadsheetView"/> passes its own.</summary>
+    [Parameter] public SpreadsheetStrings Strings { get; set; } = new();
+
     [Parameter] public FormulaAssistState? State { get; set; }
 
     [Parameter] public bool IsOpen { get; set; }

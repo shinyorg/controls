@@ -1,3 +1,4 @@
+using System.Globalization;
 using Shiny.Maui.Controls.Themes;
 using Shiny.Maui.Controls.Infrastructure;
 
@@ -120,6 +121,7 @@ partial class ChatBubbleView : ContentView
         }.Neutralize().WithFontSize(ShinyThemeKeys.Type.BodyLargeSize);
         this.actionsButton.SetDynamicResource(Button.TextColorProperty, ShinyThemeKeys.Color.OnSurfaceVariant);
         this.actionsButton.Clicked += this.OnActionsButtonClicked;
+        SemanticProperties.SetDescription(this.actionsButton, chatView.Strings.MoreActionsText);
 
         this.bubbleRow = new Grid
         {
@@ -283,7 +285,7 @@ partial class ChatBubbleView : ContentView
         this.avatarNameRow.IsVisible = showAvatar;
         if (showAvatar)
         {
-            this.nameLabel.Text = user?.DisplayName ?? "Unknown";
+            this.nameLabel.Text = user?.DisplayName ?? this.chatView.Strings.UnknownText;
             // Through the token, not the resolved OtherBubbleColor getter, so it follows a theme flip.
             ThemeProbe.Tint(this.avatarBorder, VisualElement.BackgroundColorProperty,
                 user?.BubbleColor ?? this.chatView.ExplicitOtherBubbleColor, ShinyThemeKeys.Color.SurfaceContainerHigh);
@@ -362,9 +364,10 @@ partial class ChatBubbleView : ContentView
         this.timestampLabel.FontSize = this.chatView.TimestampFontSize;
         if (isLast)
         {
-            var ts = ChatGroupHelper.FormatTimestamp(message.Timestamp, ShinyTime.For(this));
+            var strings = this.chatView.Strings;
+            var ts = ChatGroupHelper.FormatTimestamp(message.Timestamp, ShinyTime.For(this), strings);
             if (message.EditedTimestamp is not null)
-                ts += " (edited)";
+                ts = strings.FormatEdited(ts);
             this.timestampLabel.Text = ts;
         }
 
@@ -397,19 +400,19 @@ partial class ChatBubbleView : ContentView
             switch (message.Status)
             {
                 case MessageStatus.Sending:
-                    text = "Sending…";
+                    text = this.chatView.Strings.SendingText;
                     break;
                 case MessageStatus.Failed:
-                    text = "Failed – tap to retry";
+                    text = string.Format(CultureInfo.CurrentCulture, this.chatView.Strings.FailedTapToRetryText, this.chatView.Strings.FailedText);
                     isError = true;
                     break;
                 case MessageStatus.Rejected:
-                    text = string.IsNullOrEmpty(message.StatusReason) ? "Not delivered" : message.StatusReason;
+                    text = string.IsNullOrEmpty(message.StatusReason) ? this.chatView.Strings.RejectedText : message.StatusReason;
                     isError = true;
                     break;
                 default:
                     if (isLast && this.HasOtherReadReceipt(message))
-                        text = "Read";
+                        text = this.chatView.Strings.ReadText;
                     break;
             }
         }

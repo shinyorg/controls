@@ -50,6 +50,9 @@ public partial class Captcha
     /// <summary>Whether widget failures are rendered under the widget. Default true.</summary>
     [Parameter] public bool ShowError { get; set; } = true;
 
+    /// <summary>What is shown under the widget when the provider's widget reports a failure without saying why.</summary>
+    [Parameter] public string ErrorText { get; set; } = "The captcha widget reported an error.";
+
     /// <summary>
     /// Whether a failed <see cref="Validate"/> throws the challenge away and starts a new one.
     /// Default true — a token your server rejected is spent either way.
@@ -193,6 +196,9 @@ public partial class Captcha
 
     async Task OnWidgetErroredAsync(string message)
     {
+        if (string.IsNullOrEmpty(message))
+            message = this.ErrorText;
+
         this.error = message;
         await this.SetStateAsync(CaptchaState.Empty(this.provider?.Name ?? LocalCaptchaProvider.ProviderName));
         await this.Errored.InvokeAsync(message);

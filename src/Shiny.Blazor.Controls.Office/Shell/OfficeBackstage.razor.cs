@@ -1,3 +1,4 @@
+using Shiny.Controls.Office;
 using Microsoft.AspNetCore.Components;
 using Shiny.Blazor.Controls.Infrastructure;
 using Shiny.Controls.Office.Icons;
@@ -107,9 +108,9 @@ public partial class OfficeBackstage : ComponentBase
 
     internal bool IsVisible => this.IsOpen || this.Shell?.IsBackstageOpen == true;
 
-    internal IReadOnlyList<OfficeBackstageEntry> Entries => OfficeBackstageText.Entries(this.ShowHistory);
+    internal IReadOnlyList<OfficeBackstageEntry> Entries => OfficeBackstageText.Entries(this.ShowHistory, this.Strings);
 
-    internal IReadOnlyList<OfficeTemplate> AllTemplates => OfficeBackstageText.WithBlank(this.Info.App, this.Templates);
+    internal IReadOnlyList<OfficeTemplate> AllTemplates => OfficeBackstageText.WithBlank(this.Info.App, this.Templates, this.Strings);
 
     IReadOnlyList<OfficeRecentFile> OrderedRecent => OfficeBackstageText.Order(this.RecentFiles);
 
@@ -119,16 +120,15 @@ public partial class OfficeBackstage : ComponentBase
 
     OfficeShellOptions EffectiveOptions => this.Options ?? (this.fallbackOptions ??= new OfficeShellOptions());
 
-    string EffectiveName => string.IsNullOrWhiteSpace(this.DocumentName) ? this.Info.DefaultDocumentName : this.DocumentName!;
+    string EffectiveName => string.IsNullOrWhiteSpace(this.DocumentName) ? this.Strings.DefaultDocumentNameFor(this.Info.App) : this.DocumentName!;
 
     /// <summary>"Document", "Workbook", "Presentation" — the Protect / Inspect cards' titles.</summary>
-    string TitleNoun => this.Info.App switch
-    {
-        OfficeApp.Excel => "Workbook",
-        OfficeApp.PowerPoint => "Presentation",
-        OfficeApp.OneNote => "Notebook",
-        _ => "Document"
-    };
+    string TitleNoun => this.Strings.TitleNounFor(this.Info.App);
+
+    /// <summary>"document", "workbook" — inside the backstage's sentences.</summary>
+    string Noun => this.Strings.DocumentNounFor(this.Info.App);
+
+    string Fill(string format, params object?[] args) => OfficeStrings.Fill(format, args);
 
     string? RootStyle
         => this.App is not null || this.Shell is null || this.AccentColor is not null
@@ -227,4 +227,7 @@ public partial class OfficeBackstage : ComponentBase
         this.EffectiveOptions.AutoSave = on;
         await this.OptionsChanged.InvokeAsync(this.EffectiveOptions);
     }
+
+    /// <summary>The words this shows. English by default; the editor hosting it passes its own <c>Strings</c>.</summary>
+    [Parameter] public OfficeStrings Strings { get; set; } = new();
 }

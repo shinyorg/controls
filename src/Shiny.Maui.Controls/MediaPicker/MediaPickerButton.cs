@@ -367,6 +367,84 @@ public class MediaPickerButton : ContentView
         set => SetValue(CancelActionTextProperty, value);
     }
 
+    /// <summary>What the empty state says when there are no photos and no <see cref="NoImagesTemplate"/>. English unless the app passes its own.</summary>
+    public static readonly BindableProperty NoPhotosTextProperty = BindableProperty.Create(
+        nameof(NoPhotosText), typeof(string), typeof(MediaPickerButton), "No photos yet",
+        propertyChanged: (b, _, _) => StyleGuard.WhenReady(b, typeof(MediaPickerButton), () =>
+            {
+                var picker = (MediaPickerButton)b;
+                if (picker.NoImagesTemplate is null)
+                    picker.ApplyNoImagesTemplate();
+            }));
+    public string NoPhotosText
+    {
+        get => (string)GetValue(NoPhotosTextProperty);
+        set => SetValue(NoPhotosTextProperty, value);
+    }
+
+    /// <summary>What a screen reader says for a photo's remove (✕) button. English unless the app passes its own.</summary>
+    public static readonly BindableProperty RemoveTextProperty = BindableProperty.Create(
+        nameof(RemoveText), typeof(string), typeof(MediaPickerButton), "Remove photo");
+    public string RemoveText
+    {
+        get => (string)GetValue(RemoveTextProperty);
+        set => SetValue(RemoveTextProperty, value);
+    }
+
+    /// <summary>What a screen reader says for the viewer's previous-photo button. English unless the app passes its own.</summary>
+    public static readonly BindableProperty PreviousTextProperty = BindableProperty.Create(
+        nameof(PreviousText), typeof(string), typeof(MediaPickerButton), "Previous photo");
+    public string PreviousText
+    {
+        get => (string)GetValue(PreviousTextProperty);
+        set => SetValue(PreviousTextProperty, value);
+    }
+
+    /// <summary>What a screen reader says for the viewer's next-photo button. English unless the app passes its own.</summary>
+    public static readonly BindableProperty NextTextProperty = BindableProperty.Create(
+        nameof(NextText), typeof(string), typeof(MediaPickerButton), "Next photo");
+    public string NextText
+    {
+        get => (string)GetValue(NextTextProperty);
+        set => SetValue(NextTextProperty, value);
+    }
+
+    /// <summary>The viewer's position label, <c>{0}</c> the photo's number and <c>{1}</c> the count. Default "{0} / {1}".</summary>
+    public static readonly BindableProperty PositionTextProperty = BindableProperty.Create(
+        nameof(PositionText), typeof(string), typeof(MediaPickerButton), "{0} / {1}");
+    public string PositionText
+    {
+        get => (string)GetValue(PositionTextProperty);
+        set => SetValue(PositionTextProperty, value);
+    }
+
+    /// <summary>The viewer's edit button, after its ✎. English unless the app passes its own.</summary>
+    public static readonly BindableProperty EditTextProperty = BindableProperty.Create(
+        nameof(EditText), typeof(string), typeof(MediaPickerButton), "Edit");
+    public string EditText
+    {
+        get => (string)GetValue(EditTextProperty);
+        set => SetValue(EditTextProperty, value);
+    }
+
+    /// <summary>The editor's save button, after its ✓. English unless the app passes its own.</summary>
+    public static readonly BindableProperty SaveTextProperty = BindableProperty.Create(
+        nameof(SaveText), typeof(string), typeof(MediaPickerButton), "Save");
+    public string SaveText
+    {
+        get => (string)GetValue(SaveTextProperty);
+        set => SetValue(SaveTextProperty, value);
+    }
+
+    /// <summary>The editor's cancel (✕) button: what a screen reader says for it. English unless the app passes its own.</summary>
+    public static readonly BindableProperty EditorCancelTextProperty = BindableProperty.Create(
+        nameof(EditorCancelText), typeof(string), typeof(MediaPickerButton), "Cancel");
+    public string EditorCancelText
+    {
+        get => (string)GetValue(EditorCancelTextProperty);
+        set => SetValue(EditorCancelTextProperty, value);
+    }
+
     /// <summary>
     /// Shows the Gallery / Camera menu: (page, cancel, buttons) to the choice, or null when dismissed.
     /// A seam for tests - an action sheet needs a real window to appear in.
@@ -559,11 +637,11 @@ public class MediaPickerButton : ContentView
         UpdateView();
     }
 
-    static View CreateDefaultNoImagesView()
+    View CreateDefaultNoImagesView()
     {
         var label = new Label
         {
-            Text = "No photos yet",
+            Text = this.NoPhotosText,
             HorizontalTextAlignment = TextAlignment.Center,
             VerticalTextAlignment = TextAlignment.Center,
             Padding = new Thickness(0, 24)
@@ -600,6 +678,7 @@ public class MediaPickerButton : ContentView
             Margin = new Thickness(6)
         }.Neutralize().WithFontSize(ShinyThemeKeys.Type.BodyMediumSize);
         removeButton.SetBinding(IsVisibleProperty, static (MediaPickerItem i) => i.CanRemove);
+        SemanticProperties.SetDescription(removeButton, this.RemoveText);
         removeButton.Clicked += (s, _) =>
         {
             if (((BindableObject)s!).BindingContext is MediaPickerItem item)
@@ -699,16 +778,18 @@ public class MediaPickerButton : ContentView
     DataTemplate BuildNavHeaderTemplate() => new(() =>
     {
         var prev = MakeChromeButton("‹");
+        SemanticProperties.SetDescription(prev, this.PreviousText);
         prev.Clicked += (_, _) => Page(-1);
         AutomationIds.Set(prev, AutomationIds.For(this, PreviousAutomationIdSuffix));
 
         var next = MakeChromeButton("›");
+        SemanticProperties.SetDescription(next, this.NextText);
         next.Clicked += (_, _) => Page(1);
         AutomationIds.Set(next, AutomationIds.For(this, NextAutomationIdSuffix));
 
         this.navLabel = new Label
         {
-            Text = $"{this.currentIndex + 1} / {this.Photos.Count}",
+            Text = this.FormatPosition(),
             TextColor = Colors.White,
             VerticalTextAlignment = TextAlignment.Center,
             HorizontalTextAlignment = TextAlignment.Center,
@@ -729,7 +810,7 @@ public class MediaPickerButton : ContentView
     {
         var edit = new Button
         {
-            Text = "✎  Edit",
+            Text = "✎  " + this.EditText,
             CornerRadius = 20,
             HeightRequest = 44,
             Padding = new Thickness(20, 0),
@@ -755,8 +836,11 @@ public class MediaPickerButton : ContentView
         this.currentIndex = (this.currentIndex + delta + this.Photos.Count) % this.Photos.Count;
         this.viewer.Source = this.Photos[this.currentIndex].Thumbnail;
         if (this.navLabel != null)
-            this.navLabel.Text = $"{this.currentIndex + 1} / {this.Photos.Count}";
+            this.navLabel.Text = this.FormatPosition();
     }
+
+    string FormatPosition()
+        => String.Format(System.Globalization.CultureInfo.CurrentCulture, this.PositionText, this.currentIndex + 1, this.Photos.Count);
 
     static Button MakeChromeButton(string text) => new Button
     {
@@ -780,12 +864,13 @@ public class MediaPickerButton : ContentView
             Source = this.Photos[index].Thumbnail,
             HorizontalOptions = LayoutOptions.Fill,
             VerticalOptions = LayoutOptions.Fill,
-            SaveText = "✓ Save"
+            SaveText = "✓ " + this.SaveText
         };
         editor.SaveCommand = new Command<EditedImage>(async edited => await ApplyEditAsync(index, edited));
         AutomationIds.Set(editor, AutomationIds.For(this, EditorAutomationIdSuffix));
 
         var cancel = MakeChromeButton("✕");
+        SemanticProperties.SetDescription(cancel, this.EditorCancelText);
         cancel.Margin = new Thickness(0, 50, 16, 0);
         cancel.HorizontalOptions = LayoutOptions.End;
         cancel.VerticalOptions = LayoutOptions.Start;

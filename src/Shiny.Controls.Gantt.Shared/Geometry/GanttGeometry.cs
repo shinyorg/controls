@@ -227,7 +227,8 @@ public static class GanttGeometry
         CultureInfo? culture = null,
         GanttCalendar? calendar = null,
         DateTimeOffset? now = null,
-        TimeProvider? time = null
+        TimeProvider? time = null,
+        GanttStrings? strings = null
     )
     {
         var ticks = new List<GanttTick>();
@@ -253,7 +254,7 @@ public static class GanttGeometry
             ticks.Add(new GanttTick(
                 cursor,
                 next,
-                FormatTick(cursor, scale, culture),
+                FormatTick(cursor, scale, culture, strings),
                 DateToX(visibleStart, origin, pixelsPerDay),
                 SpanToWidth(visibleStart, visibleEnd, pixelsPerDay),
                 IsNonWorkingTick(cursor, next, scale, calendar),
@@ -265,19 +266,20 @@ public static class GanttGeometry
         return ticks;
     }
 
-    /// <summary>The label for a tick, in the requested culture.</summary>
-    public static string FormatTick(DateTimeOffset tick, GanttTimeScale scale, CultureInfo? culture = null)
+    /// <summary>The label for a tick, in the requested culture, with the words from <paramref name="strings"/>.</summary>
+    public static string FormatTick(DateTimeOffset tick, GanttTimeScale scale, CultureInfo? culture = null, GanttStrings? strings = null)
     {
         culture ??= CultureInfo.CurrentCulture;
+        strings ??= GanttStrings.Default;
 
         return scale switch
         {
-            GanttTimeScale.Minute or GanttTimeScale.QuarterHour => tick.ToString("HH:mm", culture),
-            GanttTimeScale.Hour => tick.ToString("HH:mm", culture),
+            GanttTimeScale.Minute or GanttTimeScale.QuarterHour => tick.ToString(strings.HourFormat, culture),
+            GanttTimeScale.Hour => tick.ToString(strings.HourFormat, culture),
             GanttTimeScale.Day => tick.Day.ToString(culture),
-            GanttTimeScale.Week => "W" + WeekOfYear(tick, culture).ToString(culture),
-            GanttTimeScale.Month => tick.ToString("MMM yyyy", culture),
-            GanttTimeScale.Quarter => "Q" + ((tick.Month - 1) / 3 + 1).ToString(culture) + " " + tick.Year.ToString(culture),
+            GanttTimeScale.Week => string.Format(culture, strings.WeekText, WeekOfYear(tick, culture)),
+            GanttTimeScale.Month => tick.ToString(strings.MonthFormat, culture),
+            GanttTimeScale.Quarter => string.Format(culture, strings.QuarterText, (tick.Month - 1) / 3 + 1, tick.Year),
             GanttTimeScale.Year => tick.Year.ToString(culture),
             _ => tick.ToString("d", culture)
         };

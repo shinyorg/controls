@@ -599,14 +599,14 @@ public partial class KanbanView : ContentView, IDisposable
     {
         var button = new Label
         {
-            Text = "+  Add card",
+            Text = "+  " + this.AddCardText,
             Padding = new Thickness(6, 8)
         }.WithFontSize(ShinyThemeKeys.Type.BodySmallSize);
         KanbanChrome.Token(button, Label.TextColorProperty, ShinyThemeKeys.Color.OnSurfaceVariant);
 
         var entry = new Entry
         {
-            Placeholder = "Card title",
+            Placeholder = this.AddCardPlaceholderText,
             IsVisible = false,
             ReturnType = ReturnType.Done
         }.WithFontSize(ShinyThemeKeys.Type.BodySmallSize);

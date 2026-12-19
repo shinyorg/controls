@@ -19,6 +19,7 @@ A country search control built on AutoCompleteEntry with flag emoji display, cou
 |---|---|---|---|
 | SelectedCountry | Country | null | Selected country (TwoWay) |
 | Placeholder | string | "Search countries..." | Placeholder text |
+| CountryNameProvider | Func&lt;Country, string&gt;? | null | Names the countries in the app's language — `CountryData.RegionName` (the platform's `RegionInfo.DisplayName`) or your own lookup. The list re-sorts by the new names and the `Country` handed back carries them. `CountryData.Localize(provider)` gives the same list in code |
 | MaxDropDownHeight | double | 200 | Max dropdown height |
 | TextColor | Color/string | null | Text color |
 | PlaceholderColor | Color/string | null | Placeholder color |

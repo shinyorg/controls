@@ -132,6 +132,14 @@ public class FloorPlanView : SKCanvasView
         }
     );
 
+    public static readonly BindableProperty StringsProperty = BindableProperty.Create(
+        nameof(Strings),
+        typeof(FloorPlanStrings),
+        typeof(FloorPlanView),
+        propertyChanged: (bindable, _, value) =>
+            ((FloorPlanView)bindable).Engine.Strings = (FloorPlanStrings?)value ?? new FloorPlanStrings()
+    );
+
     /// <remarks>
     /// Two-way by default: the point of it is to tell a view model what the user picked. Writing it
     /// selects that element in the plan, so a master list beside the plan drives it both ways.
@@ -180,6 +188,16 @@ public class FloorPlanView : SKCanvasView
     {
         get => (FloorPlanTheme?)this.GetValue(ThemeProperty);
         set => this.SetValue(ThemeProperty, value);
+    }
+
+    /// <summary>
+    /// The words the plan draws itself (furniture captions, the floor outlet letter). English unless set.
+    /// Assign a new instance to change them: the plan repaints when the instance changes.
+    /// </summary>
+    public FloorPlanStrings? Strings
+    {
+        get => (FloorPlanStrings?)this.GetValue(StringsProperty);
+        set => this.SetValue(StringsProperty, value);
     }
 
     /// <summary>The single selected element, or null when nothing or several things are selected.</summary>

@@ -17,21 +17,21 @@
 *@
 @if (this.HasWatermark)
 {
-    <Tooltip Text="Remove watermark" Placement="TooltipPlacement.Bottom" Trigger="@this.TooltipTriggerMode">
+    <Tooltip Text="@this.Strings.RemoveWatermark" Placement="TooltipPlacement.Bottom" Trigger="@this.TooltipTriggerMode">
         <button type="button"
                 class="shiny-office-btn on"
-                aria-label="Remove watermark"
-                title="@(this.ShowTooltips ? null : "Remove watermark")"
+                aria-label="@this.Strings.RemoveWatermark"
+                title="@(this.ShowTooltips ? null : this.Strings.RemoveWatermark)"
                 disabled="@this.Disabled"
                 @onclick="() => this.Picked.InvokeAsync(null)">@OfficeToolbarIcons.Get(OfficeIcon.Watermark)</button>
     </Tooltip>
 }
 else
 {
-    <Tooltip Text="Watermark" Placement="TooltipPlacement.Bottom" Trigger="@this.TooltipTriggerMode">
+    <Tooltip Text="@this.Strings.Watermark" Placement="TooltipPlacement.Bottom" Trigger="@this.TooltipTriggerMode">
         <label class="shiny-office-btn shiny-office-btn-file"
-               aria-label="Watermark"
-               title="@(this.ShowTooltips ? null : "Watermark")">
+               aria-label="@this.Strings.Watermark"
+               title="@(this.ShowTooltips ? null : this.Strings.Watermark)">
             @OfficeToolbarIcons.Get(OfficeIcon.Watermark)
             <InputFile OnChange="this.OnFileAsync" accept="@Accept" disabled="@this.Disabled" />
         </label>
@@ -39,6 +39,9 @@ else
 }
 
 @code {
+    /// <summary>The words this shows. English by default; the editor hosting it passes its own <c>Strings</c>.</summary>
+    [Parameter] public OfficeStrings Strings { get; set; } = new();
+
     const long MaxBytes = 20 * 1024 * 1024;
 
     [Parameter] public bool Disabled { get; set; }
@@ -66,7 +69,7 @@ else
 
         if (ImageContentTypes.Resolve(file.Name, file.ContentType) is null)
         {
-            await this.Rejected.InvokeAsync(new OfficeDropRejected(file.Name, "That file is not an image the editor can use."));
+            await this.Rejected.InvokeAsync(new OfficeDropRejected(file.Name, this.Strings.NotAnImageToUse));
             return;
         }
 
@@ -86,7 +89,7 @@ else
         }
         catch (IOException)
         {
-            await this.Rejected.InvokeAsync(new OfficeDropRejected(file.Name, "The file is too large to use."));
+            await this.Rejected.InvokeAsync(new OfficeDropRejected(file.Name, this.Strings.FileTooLargeToUse));
         }
     }
 }

@@ -40,6 +40,9 @@ class AgendaTimelinePanel : ContentView
     /// <summary>Draws the lock glyph on the default event view of a locked event.</summary>
     public bool ShowLockedIndicator { get; set; } = true;
 
+    /// <summary>What a screen reader says for the lock glyph.</summary>
+    public string LockedText { get; set; } = "Locked";
+
     /// <summary>The shortest block that gets resize grips; anything shorter is move-only.</summary>
     public double MinResizableEventHeight { get; set; } = DefaultMinResizableEventHeight;
 
@@ -545,7 +548,7 @@ class AgendaTimelinePanel : ContentView
             when.TextColor = Color.FromRgba(255, 255, 255, 200);
         }
 
-        border.Content = new VerticalStackLayout { Children = { showLock ? WithLock(title, fill) : title, when } };
+        border.Content = new VerticalStackLayout { Children = { showLock ? WithLock(title, fill, LockedText) : title, when } };
         return border;
     }
 
@@ -553,7 +556,7 @@ class AgendaTimelinePanel : ContentView
     /// The title row of a locked event: the title keeps its truncation and the lock sits at the end,
     /// in the title's colour so it reads on whatever the block is filled with.
     /// </summary>
-    static View WithLock(Label title, Color? fill)
+    static View WithLock(Label title, Color? fill, string lockedText)
     {
         var glyph = new Label
         {
@@ -568,7 +571,7 @@ class AgendaTimelinePanel : ContentView
             glyph.SetDynamicResource(Label.TextColorProperty, ShinyThemeKeys.Color.OnPrimary);
         else
             glyph.TextColor = Colors.White;
-        SemanticProperties.SetDescription(glyph, "Locked");
+        SemanticProperties.SetDescription(glyph, lockedText);
 
         var row = new Grid
         {

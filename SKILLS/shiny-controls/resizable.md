@@ -83,7 +83,7 @@ MVVM: `Sizes="{Binding WorkspaceSizes}"` (two-way, `IReadOnlyList<double>`), `Is
 
 **ResizablePanel**: `DefaultSize` (double?, unset panels share the rest), `MinSize` (0), `MaxSize` (100), `Collapsible` (false), `CollapsedSize` (0 = hidden, a few % = rail), `IsCollapsed` (two-way), read-only `Size`; events `Collapsed`, `Expanded`; MAUI `Collapse()`/`Expand()`, Blazor `CollapseAsync()`/`ExpandAsync()`; Blazor-only `Order` (for conditionally rendered panels), `Id`, `Class`, `Style`.
 
-**ResizableHandle**: `WithHandle` (false — grip cue only; it drags either way). MAUI `IsEnabled`, `LineColor` (null = theme outline-variant, primary on hover/drag). Blazor `Disabled`, `AriaLabel`, `Class`, `Style`; CSS var `--shiny-resizable-handle-color`.
+**ResizableHandle**: `WithHandle` (false — grip cue only; it drags either way). MAUI `IsEnabled`, `LineColor` (null = theme outline-variant, primary on hover/drag). MAUI `ResizeText` ("Resize", its screen-reader name, like Blazor `AriaLabel`). Blazor `Disabled`, `AriaLabel`, `Class`, `Style`; CSS var `--shiny-resizable-handle-color`.
 
 ## Behaviour
 

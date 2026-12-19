@@ -58,7 +58,7 @@
 
             @if (this.spellingMenu.Suggestions.Count == 0)
             {
-                <div class="doc-spell-empty">No suggestions</div>
+                <div class="doc-spell-empty">@Strings.NoSuggestions</div>
             }
             else
             {
@@ -69,8 +69,8 @@
             }
 
             <div class="doc-spell-sep"></div>
-            <button type="button" class="doc-spell-item doc-spell-action" @onclick="IgnoreAsync">Ignore</button>
-            <button type="button" class="doc-spell-item doc-spell-action" @onclick="LearnAsync">Add to dictionary</button>
+            <button type="button" class="doc-spell-item doc-spell-action" @onclick="IgnoreAsync">@Strings.Ignore</button>
+            <button type="button" class="doc-spell-item doc-spell-action" @onclick="LearnAsync">@Strings.AddToDictionary</button>
         </div>
     }
 </div>
@@ -119,6 +119,12 @@
 
     /// <summary>The document to edit. Must have been opened with <c>editable: true</c>.</summary>
     [Parameter] public WordDocument? Document { get; set; }
+
+    /// <summary>
+    /// The words the editor shows (its spelling menu, the reasons a drop is refused) and writes into the
+    /// document (a page number's "Page 1 of 3", a table of contents' heading). English by default.
+    /// </summary>
+    [Parameter] public DocumentEditorStrings Strings { get; set; } = new();
 
     /// <summary>
     /// Chrome colours. Left unset the surface follows the page's light/dark scheme;
@@ -291,6 +297,7 @@
                 this.controller.Resize(this.lastWidth, this.lastHeight);
         }
 
+        this.controller.Strings = this.Strings;
         this.controller.Zoom = this.Zoom;
         this.controller.PageLayout = this.PageLayout;
         this.controller.IsSpellCheckEnabled = this.SpellCheckEnabled;
@@ -598,13 +605,13 @@
 
         if (base64 is null)
         {
-            await this.RaiseDropRejectedAsync(name, "The file is too large to embed.");
+            await this.RaiseDropRejectedAsync(name, this.Strings.FileTooLargeToEmbed);
             return;
         }
 
         if (ImageContentTypes.Resolve(name, contentType) is not { } resolved)
         {
-            await this.RaiseDropRejectedAsync(name, "Only images can be dropped into a document.");
+            await this.RaiseDropRejectedAsync(name, this.Strings.DropNotImage);
             return;
         }
 

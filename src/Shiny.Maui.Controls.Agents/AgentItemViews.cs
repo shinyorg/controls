@@ -25,9 +25,12 @@ sealed class AgentUserMessageView : AgentItemView
     readonly Label? text;
     readonly View? custom;
 
+    readonly AgentStrings strings;
+
     public AgentUserMessageView(AgentView owner, AgentMessageItem item)
     {
         this.item = item;
+        this.strings = owner.Strings;
         if (owner.UserMessageTemplate is { } template)
         {
             this.custom = AgentView.Inflate(template, item, owner);
@@ -55,7 +58,7 @@ sealed class AgentUserMessageView : AgentItemView
             return;
         }
         this.text!.Text = this.item.Text;
-        SemanticProperties.SetDescription(this, "You said: " + this.item.Text);
+        SemanticProperties.SetDescription(this, AgentStrings.Format(this.strings.YouSaidFormat, this.item.Text));
     }
 }
 
@@ -112,9 +115,12 @@ sealed class AgentReasoningView : AgentItemView
     readonly Label body;
     bool expanded;
 
-    public AgentReasoningView(AgentReasoningItem item, bool expanded)
+    readonly AgentStrings strings;
+
+    public AgentReasoningView(AgentReasoningItem item, bool expanded, AgentStrings strings)
     {
         this.item = item;
+        this.strings = strings;
         this.expanded = expanded;
         this.header = AgentTheme.Text("", ShinyThemeKeys.Type.LabelLargeSize, ShinyThemeKeys.Color.OnSurfaceVariant);
         this.body = AgentTheme.Text("", ShinyThemeKeys.Type.BodyMediumSize, ShinyThemeKeys.Color.OnSurfaceVariant);
@@ -143,17 +149,17 @@ sealed class AgentReasoningView : AgentItemView
         var chevron = this.expanded ? "▾" : "▸";
         string title;
         if (this.item.IsStreaming)
-            title = "Thinking…";
+            title = this.strings.ThinkingText;
         else if (this.item.StartedAt is { } start && this.item.EndedAt is { } end)
-            title = $"Thought for {Math.Max(1, (int)Math.Round((end - start).TotalSeconds))}s";
+            title = AgentStrings.Format(this.strings.ThoughtForFormat, Math.Max(1, (int)Math.Round((end - start).TotalSeconds)));
         else
-            title = "Thought";
+            title = this.strings.ThoughtText;
 
         this.header.Text = $"{chevron} {title}";
         this.body.Text = this.item.Text;
         this.bodyRow.IsVisible = this.expanded && this.item.Text.Length > 0;
         this.IsVisible = this.item.IsStreaming || this.item.Text.Length > 0;
-        SemanticProperties.SetDescription(this.header, title + (this.expanded ? ", expanded" : ", collapsed"));
+        SemanticProperties.SetDescription(this.header, title + ", " + (this.expanded ? this.strings.ExpandedText : this.strings.CollapsedText));
     }
 }
 
@@ -269,22 +275,24 @@ sealed class AgentToolCallView : AgentItemView
         this.details.IsVisible = this.expanded;
         if (this.expanded)
         {
-            var text = "Arguments\n" + Pretty(this.item.ArgumentsText);
+            var strings = this.owner.Strings;
+            var text = strings.ArgumentsText + "\n" + Pretty(this.item.ArgumentsText);
             if (this.item.Status == AgentToolCallStatus.Failed)
-                text += "\n\nError\n" + this.item.Error;
+                text += "\n\n" + strings.ErrorText + "\n" + this.item.Error;
             else if (this.item.Result is { } result)
-                text += "\n\nResult\n" + Pretty(result);
+                text += "\n\n" + strings.ResultText + "\n" + Pretty(result);
             this.details.Text = text;
         }
 
+        var s = this.owner.Strings;
         var state = this.item.Status switch
         {
-            AgentToolCallStatus.Completed => "done",
-            AgentToolCallStatus.Failed => "failed",
-            AgentToolCallStatus.Running => "running",
-            _ => "waiting"
+            AgentToolCallStatus.Completed => s.StatusDoneText,
+            AgentToolCallStatus.Failed => s.StatusFailedText,
+            AgentToolCallStatus.Running => s.StatusWorkingText,
+            _ => s.StatusWaitingText
         };
-        SemanticProperties.SetDescription(this, $"Tool {this.item.Name}, {state}");
+        SemanticProperties.SetDescription(this, AgentStrings.Format(s.ToolCallDescriptionFormat, this.item.Name, state));
     }
 
     public void RefreshPrompt()
@@ -293,7 +301,7 @@ sealed class AgentToolCallView : AgentItemView
         if (ReferenceEquals(prompt, this.shownPrompt))
             return;
         this.shownPrompt = prompt;
-        this.promptHost.Content = prompt is null ? null : AgentPromptViews.Create(prompt);
+        this.promptHost.Content = prompt is null ? null : AgentPromptViews.Create(prompt, this.owner.Strings);
         this.promptHost.IsVisible = this.promptDivider.IsVisible = prompt is not null;
     }
 
@@ -402,6 +410,7 @@ sealed class AgentActivityView : AgentItemView
                 IsScrollEnabled = false,
                 ShowBorder = false,
                 Renderers = this.owner.Renderers,
+                Strings = this.owner.Strings,
                 Surface = surface
             });
         }
@@ -430,7 +439,7 @@ sealed class AgentErrorView : AgentItemView
 
         var message = AgentTheme.Text($"⚠  {item.Message}", ShinyThemeKeys.Type.BodyMediumSize, ShinyThemeKeys.Color.OnErrorContainer);
         message.VerticalOptions = LayoutOptions.Center;
-        this.retry = AgentTheme.LinkButton("Retry");
+        this.retry = AgentTheme.LinkButton(owner.Strings.RetryText);
         this.retry.Themed(Button.TextColorProperty, ShinyThemeKeys.Color.OnErrorContainer);
         this.retry.FontAttributes = FontAttributes.Bold;
         this.retry.Command = owner.RetryCommand;
@@ -448,7 +457,7 @@ sealed class AgentErrorView : AgentItemView
             StrokeShape = AgentTheme.Corner(ShinyThemeKeys.Shape.CornerMediumRadius),
             Content = row
         }.Themed(VisualElement.BackgroundColorProperty, ShinyThemeKeys.Color.ErrorContainer);
-        SemanticProperties.SetDescription(this, "Error: " + item.Message);
+        SemanticProperties.SetDescription(this, AgentStrings.Format(owner.Strings.ErrorDescriptionFormat, item.Message));
     }
 
     public override void Refresh()
@@ -467,9 +476,12 @@ sealed class AgentSubagentView : ContentView
     bool collapsed;
     AgentSubagent? subagent;
 
+    readonly AgentStrings strings;
+
     public AgentSubagentView(AgentView owner, AgentSubagent? subagent, string id)
     {
         this.subagent = subagent;
+        this.strings = owner.Strings;
         this.fallbackName = subagent?.Name ?? id;
         this.header = AgentTheme.Text("", ShinyThemeKeys.Type.LabelLargeSize, ShinyThemeKeys.Color.OnSurfaceVariant);
         this.Items = new VerticalStackLayout { Spacing = 8, Padding = new Thickness(12, 0, 0, 0) };
@@ -515,24 +527,25 @@ sealed class AgentSubagentView : ContentView
 
         var status = this.subagent?.Status switch
         {
-            AgentSubagentStatus.Completed => "done",
-            AgentSubagentStatus.Failed => "failed",
-            AgentSubagentStatus.Suspended => "waiting for you",
-            _ => "working…"
+            AgentSubagentStatus.Completed => this.strings.StatusDoneText,
+            AgentSubagentStatus.Failed => this.strings.StatusFailedText,
+            AgentSubagentStatus.Suspended => this.strings.StatusWaitingForYouText,
+            _ => this.strings.StatusWorkingText + "…"
         };
         this.header.Text = $"{(this.collapsed ? "▸" : "▾")} 🤖 {this.subagent?.Name ?? this.fallbackName} · {status}";
-        SemanticProperties.SetDescription(this.header, $"Sub-agent {this.subagent?.Name ?? this.fallbackName}, {status}");
+        SemanticProperties.SetDescription(this.header, AgentStrings.Format(this.strings.SubagentDescriptionFormat, this.subagent?.Name ?? this.fallbackName, status));
     }
 }
 
 /// <summary>The default interrupt card: approve / reject, choices, or free text, per <see cref="AgentInterruptKind"/>.</summary>
 static class AgentInterruptView
 {
-    public static View Create(AgentInterruptRequest request)
+    public static View Create(AgentInterruptRequest request, AgentStrings strings)
     {
-        var message = AgentTheme.Text(request.Message, ShinyThemeKeys.Type.BodyLargeSize);
+        var text = request.Interrupt.Message ?? request.Interrupt.Reason ?? strings.InterruptMessageText;
+        var message = AgentTheme.Text(text, ShinyThemeKeys.Type.BodyLargeSize);
         var stack = new VerticalStackLayout { Spacing = 10, Children = { message } };
-        var answered = AgentTheme.Text("Sent", ShinyThemeKeys.Type.BodySmallSize, ShinyThemeKeys.Color.OnSurfaceVariant);
+        var answered = AgentTheme.Text(strings.AnsweredText, ShinyThemeKeys.Type.BodySmallSize, ShinyThemeKeys.Color.OnSurfaceVariant);
         answered.IsVisible = false;
 
         View actions;
@@ -546,13 +559,13 @@ static class AgentInterruptView
                     ShowSelectionCheck = true,
                     ItemsSource = request.Choices.Select(c => c.Label).ToList()
                 };
-                var submit = AgentTheme.TonalButton("Submit", primary: true);
+                var submit = AgentTheme.TonalButton(strings.SubmitText, primary: true);
                 submit.Clicked += (_, _) =>
                 {
                     var labels = chips.SelectedItems?.Cast<object>().Select(o => o.ToString()).ToHashSet() ?? [];
                     request.Choose(request.Choices.Where(c => labels.Contains(c.Label)).Select(c => c.Id));
                 };
-                actions = new VerticalStackLayout { Spacing = 10, Children = { chips, AgentPromptViews.Actions(submit, ("Skip", false, request.Reject)) } };
+                actions = new VerticalStackLayout { Spacing = 10, Children = { chips, AgentPromptViews.Actions(submit, (strings.SkipText, false, request.Reject)) } };
                 break;
             }
             case AgentInterruptKind.Choices:
@@ -571,11 +584,11 @@ static class AgentInterruptView
             }
             case AgentInterruptKind.Text:
             {
-                var entry = new Entry { Placeholder = "Your answer", ReturnType = ReturnType.Send }
+                var entry = new Entry { Placeholder = strings.YourAnswerText, ReturnType = ReturnType.Send }
                     .FontToken(ShinyThemeKeys.Type.BodyLargeSize)
                     .Themed(Entry.TextColorProperty, ShinyThemeKeys.Color.OnSurface);
-                SemanticProperties.SetDescription(entry, request.Message);
-                var send = AgentTheme.TonalButton("Send", primary: true);
+                SemanticProperties.SetDescription(entry, text);
+                var send = AgentTheme.TonalButton(strings.SendText, primary: true);
                 void Reply()
                 {
                     if (!string.IsNullOrWhiteSpace(entry.Text))
@@ -583,11 +596,11 @@ static class AgentInterruptView
                 }
                 send.Clicked += (_, _) => Reply();
                 entry.Completed += (_, _) => Reply();
-                actions = new VerticalStackLayout { Spacing = 10, Children = { entry, AgentPromptViews.Actions(send, ("Skip", false, request.Reject)) } };
+                actions = new VerticalStackLayout { Spacing = 10, Children = { entry, AgentPromptViews.Actions(send, (strings.SkipText, false, request.Reject)) } };
                 break;
             }
             default:
-                actions = AgentPromptViews.Actions(null, ("Approve", true, request.Approve), ("Reject", false, request.Reject));
+                actions = AgentPromptViews.Actions(null, (strings.ApproveText, true, request.Approve), (strings.RejectText, false, request.Reject));
                 break;
         }
 
@@ -613,7 +626,7 @@ static class AgentInterruptView
             .Themed(Border.StrokeThicknessProperty, ShinyThemeKeys.Border.Thin)
             .Themed(VisualElement.BackgroundColorProperty, ShinyThemeKeys.Color.TertiaryContainer);
         message.Themed(Label.TextColorProperty, ShinyThemeKeys.Color.OnTertiaryContainer);
-        SemanticProperties.SetDescription(card, "The agent needs your approval: " + request.Message);
+        SemanticProperties.SetDescription(card, AgentStrings.Format(strings.InterruptDescriptionFormat, text));
         return card;
     }
 

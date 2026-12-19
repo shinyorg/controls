@@ -16,6 +16,46 @@ public partial class Ribbon
         );
 
 
+    public static readonly BindableProperty CollapseTextProperty = BindableProperty.Create(
+        nameof(CollapseText), typeof(string), typeof(Ribbon), "Collapse the ribbon",
+        propertyChanged: (b, _, _) => StyleGuard.WhenReady(b, typeof(Ribbon), () => ((Ribbon)b).ApplyDisplayMode()));
+
+    /// <summary>What a screen reader says for the chevron while it hides the body. English unless the app passes its own.</summary>
+    public string CollapseText
+    {
+        get => (string)this.GetValue(CollapseTextProperty);
+        set => this.SetValue(CollapseTextProperty, value);
+    }
+
+    public static readonly BindableProperty ExpandTextProperty = BindableProperty.Create(
+        nameof(ExpandText), typeof(string), typeof(Ribbon), "Expand the ribbon",
+        propertyChanged: (b, _, _) => StyleGuard.WhenReady(b, typeof(Ribbon), () => ((Ribbon)b).ApplyDisplayMode()));
+
+    /// <summary>What a screen reader says for the chevron while it brings the body back. English unless the app passes its own.</summary>
+    public string ExpandText
+    {
+        get => (string)this.GetValue(ExpandTextProperty);
+        set => this.SetValue(ExpandTextProperty, value);
+    }
+
+    public static readonly BindableProperty GroupSettingsFormatProperty = Redraw(nameof(GroupSettingsFormat), typeof(string), "{0} settings");
+
+    /// <summary>A group's dialog launcher name when it has no <c>DialogLauncherTooltip</c>, <c>{0}</c> the group's title. Default "{0} settings".</summary>
+    public string GroupSettingsFormat
+    {
+        get => (string)this.GetValue(GroupSettingsFormatProperty);
+        set => this.SetValue(GroupSettingsFormatProperty, value);
+    }
+
+    public static readonly BindableProperty ItemOptionsFormatProperty = Redraw(nameof(ItemOptionsFormat), typeof(string), "{0} options");
+
+    /// <summary>A split button's arrow name, <c>{0}</c> the button's text. Default "{0} options".</summary>
+    public string ItemOptionsFormat
+    {
+        get => (string)this.GetValue(ItemOptionsFormatProperty);
+        set => this.SetValue(ItemOptionsFormatProperty, value);
+    }
+
     public static readonly BindableProperty SelectedIndexProperty = BindableProperty.Create(
         nameof(SelectedIndex),
         typeof(int),

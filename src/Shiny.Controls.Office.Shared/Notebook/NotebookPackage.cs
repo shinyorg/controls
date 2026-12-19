@@ -101,7 +101,7 @@ public static class NotebookPackage
         // A notebook with nothing in it cannot be navigated to, so it would present as a broken
         // control rather than as an empty one.
         if (document.Sections.Count == 0)
-            document.Sections.Add(document.NewSection("Section 1"));
+            document.Sections.Add(document.NewSection(document.DefaultSectionTitle));
 
         return document;
     }

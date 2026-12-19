@@ -73,11 +73,14 @@ public sealed record KeyChord(KeyModifiers Modifiers, string Key, KeyKind Kind)
     }
 
     /// <summary>The chord written for a person on <paramref name="platform"/> — <c>Ctrl+Shift+A</c> or <c>⇧⌘A</c>.</summary>
-    public string ToDisplayString(KeyboardPlatform platform)
+    public string ToDisplayString(KeyboardPlatform platform) => this.ToDisplayString(platform, KeyNames.DisplayNames);
+
+    /// <summary>The chord written for a person on <paramref name="platform"/> with <paramref name="names"/>' words.</summary>
+    public string ToDisplayString(KeyboardPlatform platform, KeyDisplayNames names)
     {
         var resolved = this.Modifiers.Resolve(platform);
-        var key = KeyNames.Display(this.Key, this.Kind, platform);
-        var mods = KeyNames.DisplayModifiers(resolved, platform);
+        var key = KeyNames.Display(this.Key, this.Kind, platform, names);
+        var mods = KeyNames.DisplayModifiers(resolved, platform, names);
 
         return platform == KeyboardPlatform.Apple
             ? String.Concat(mods) + key
@@ -256,8 +259,11 @@ public sealed class KeyGesture : IEquatable<KeyGesture>
     };
 
     /// <summary>The gesture written for a person on <paramref name="platform"/>: <c>Ctrl+K, Ctrl+C</c> or <c>⌘K ⌘C</c>.</summary>
-    public string ToDisplayString(KeyboardPlatform platform)
-        => String.Join(platform == KeyboardPlatform.Apple ? " " : ", ", this.Chords.Select(x => x.ToDisplayString(platform)));
+    public string ToDisplayString(KeyboardPlatform platform) => this.ToDisplayString(platform, KeyNames.DisplayNames);
+
+    /// <summary>The gesture written for a person on <paramref name="platform"/> with <paramref name="names"/>' words.</summary>
+    public string ToDisplayString(KeyboardPlatform platform, KeyDisplayNames names)
+        => String.Join(platform == KeyboardPlatform.Apple ? " " : ", ", this.Chords.Select(x => x.ToDisplayString(platform, names)));
 
     /// <summary>Gesture syntax, round-trippable through <see cref="Parse"/>.</summary>
     public override string ToString() => String.Join(", ", this.Chords);

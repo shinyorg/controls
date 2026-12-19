@@ -129,7 +129,7 @@ That includes the warning shown under the field: the built-in evaluator tags eac
 `WarningCommonPassword`), and `Value` carries the word it is about — so
 `$"« {text.Value} » est un mot de passe très courant."` translates `"pass" is a very common password`.
 Durations are localized one unit at a time — `DurationSeconds` … `DurationCenturies` with the count in
-`Argument`, plus `DurationInstant` and `DurationEons` — and the finished phrase then arrives as `Value`
+`Argument`, plus `DurationInstant` and `DurationEons`; `MeterLabel`, `LevelEmpty`, `RuleMet` and `RuleNotMet` are what a screen reader hears for the meter and each checklist row — and the finished phrase then arrives as `Value`
 for `TimeToCrack` ("Time to crack: …") and `RuleMinimumTimeToCrack` ("At least … to crack").
 A custom evaluator's warning with no `WarningKey` is shown exactly as written; translate it in the
 evaluator. `Suggestions` are not painted by the control and stay as the evaluator wrote them.

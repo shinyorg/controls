@@ -288,6 +288,24 @@ public class EntryCell : CellBase, IKeyboardAccessoryHost
         set => SetValue(AccessoryPresetProperty, value);
     }
 
+    /// <summary>The Done button's word on the <see cref="AccessoryPreset"/> bar. English unless the app passes its own.</summary>
+    public static readonly BindableProperty AccessoryDoneTextProperty = BindableProperty.Create(
+        nameof(AccessoryDoneText), typeof(string), typeof(EntryCell), "Done",
+        propertyChanged: (b, _, _) => ((EntryCell)b).ApplyPresetAccessoryText());
+    public string AccessoryDoneText { get => (string)GetValue(AccessoryDoneTextProperty); set => SetValue(AccessoryDoneTextProperty, value); }
+
+    /// <summary>What a screen reader says for the <see cref="AccessoryPreset"/> bar's previous-field arrow. English unless the app passes its own.</summary>
+    public static readonly BindableProperty AccessoryPreviousFieldTextProperty = BindableProperty.Create(
+        nameof(AccessoryPreviousFieldText), typeof(string), typeof(EntryCell), "Previous field",
+        propertyChanged: (b, _, _) => ((EntryCell)b).ApplyPresetAccessoryText());
+    public string AccessoryPreviousFieldText { get => (string)GetValue(AccessoryPreviousFieldTextProperty); set => SetValue(AccessoryPreviousFieldTextProperty, value); }
+
+    /// <summary>What a screen reader says for the <see cref="AccessoryPreset"/> bar's next-field arrow. English unless the app passes its own.</summary>
+    public static readonly BindableProperty AccessoryNextFieldTextProperty = BindableProperty.Create(
+        nameof(AccessoryNextFieldText), typeof(string), typeof(EntryCell), "Next field",
+        propertyChanged: (b, _, _) => ((EntryCell)b).ApplyPresetAccessoryText());
+    public string AccessoryNextFieldText { get => (string)GetValue(AccessoryNextFieldTextProperty); set => SetValue(AccessoryNextFieldTextProperty, value); }
+
     public string? FieldGroup
     {
         get => (string?)GetValue(FieldGroupProperty);
@@ -314,12 +332,30 @@ public class EntryCell : CellBase, IKeyboardAccessoryHost
     {
         var bar = Accessory;
         if (bar is null && AccessoryPreset != KeyboardAccessoryPreset.None)
-            bar = presetAccessory ??= KeyboardAccessoryView.FromPreset(AccessoryPreset);
+        {
+            if (presetAccessory is null)
+            {
+                presetAccessory = KeyboardAccessoryView.FromPreset(AccessoryPreset);
+                ApplyPresetAccessoryText();
+            }
+            bar = presetAccessory;
+        }
 
         if (bar is null && accessoryBinder is null)
             return;
 
         AccessoryBinder.SetBar(bar);
+    }
+
+    // The preset bar is built here rather than by the app, so its words come from this field's properties.
+    void ApplyPresetAccessoryText()
+    {
+        if (presetAccessory is null)
+            return;
+
+        presetAccessory.DoneText = AccessoryDoneText;
+        presetAccessory.PreviousFieldText = AccessoryPreviousFieldText;
+        presetAccessory.NextFieldText = AccessoryNextFieldText;
     }
 
     void ResetPresetAccessory()

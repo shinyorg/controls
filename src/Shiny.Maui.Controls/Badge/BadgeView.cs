@@ -129,6 +129,7 @@ public partial class BadgeView : Grid, IDisposable
         if (this.IsDot)
         {
             this.badgeLabel.IsVisible = false;
+            SemanticProperties.SetDescription(this.badgeBorder, this.DotText);
             this.badgeBorder.Padding = 0;
             this.badgeBorder.HeightRequest = this.DotSize;
             this.badgeBorder.WidthRequest = this.DotSize;
@@ -136,6 +137,7 @@ public partial class BadgeView : Grid, IDisposable
         else
         {
             this.badgeLabel.IsVisible = true;
+            SemanticProperties.SetDescription(this.badgeBorder, null);
             this.badgeBorder.Padding = this.BadgePadding;
             this.badgeBorder.HeightRequest = -1;
             this.badgeBorder.WidthRequest = -1;
@@ -170,7 +172,7 @@ public partial class BadgeView : Grid, IDisposable
     {
         var text = this.Text ?? string.Empty;
         if (this.MaxCount > 0 && int.TryParse(text, out var n) && n > this.MaxCount)
-            return $"{this.MaxCount}+";
+            return string.Format(System.Globalization.CultureInfo.CurrentCulture, this.OverflowText, this.MaxCount);
         return text;
     }
 

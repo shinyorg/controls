@@ -37,6 +37,7 @@
 | `LazyLoad` / `LazyLoadBuffer` | `bool` / `int` | `false` / `1` | Defer item templates outside the buffer |
 | `CurrentPosition` | `int` | `0` | Selected snap index (TwoWay) |
 | `ItemTemplate` / `ThumbnailTemplate` / `PlaceholderTemplate` / `EmptyTemplate` | `RenderFragment` | — | Item, thumbnail, lazy placeholder, and empty-state content |
+| `AriaLabel`, `EmptyText`, `SlideText`, `PreviousText`, `NextText`, `IndicatorsText`, `GoToText`, `GoToSlideText`, `CounterText` | `string` | English | The region's name, the empty-state text and the accessible names; `SlideText` (`"{0} of {1}"`), `GoToText`, `GoToSlideText` and `CounterText` (`"{0} / {1}"`) are formats |
 
 **Methods:** `NextAsync()`, `PreviousAsync()`, `GoToAsync(snapIndex)`, `GoToSlideAsync(itemIndex)`. **Events:** `CurrentPositionChanged`, `ItemSelected`.
 

@@ -148,23 +148,5 @@ sealed class RangeDayCell : Grid
 
 
     static string Describe(DateOnly date, CalendarDayState state, CultureInfo culture)
-    {
-        var text = date.ToString(culture.DateTimeFormat.LongDatePattern, culture);
-        if (state.HasFlag(CalendarDayState.RangeStart) && state.HasFlag(CalendarDayState.RangeEnd))
-            text += ", selected";
-        else if (state.HasFlag(CalendarDayState.RangeStart))
-            text += ", range start";
-        else if (state.HasFlag(CalendarDayState.RangeEnd))
-            text += ", range end";
-        else if (state.HasFlag(CalendarDayState.InRange))
-            text += ", in range";
-
-        if (state.HasFlag(CalendarDayState.Disabled) || state.HasFlag(CalendarDayState.Unavailable))
-            text += ", unavailable";
-
-        if (state.HasFlag(CalendarDayState.Today))
-            text += ", today";
-
-        return text;
-    }
+        => RangeFormatter.DescribeDay(date, state, culture);
 }

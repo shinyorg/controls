@@ -10,3 +10,4 @@ global using Shiny.Controls.Office.Skia;
 global using Shiny.Controls.Office.Spelling;
 global using Shiny.Controls.Office.View;
 global using Shiny.Controls.Office.Theming;
+global using Shiny.Controls.Office;

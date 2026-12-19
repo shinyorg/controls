@@ -60,6 +60,7 @@ This is MAUI-only. On Blazor `Source` is a URL string handed straight to `<img>`
 | `OpenViewerOnTap` | `bool` | `true` | OneWay | When true, tapping the thumbnail opens the full-screen viewer; set to false to control opening via code only |
 | `MaxZoom` | `double` | `5.0` | OneWay | Maximum pinch zoom scale |
 | `CloseButtonTemplate` | `DataTemplate?` | `null` | OneWay | Custom close button template (tapping the templated view closes the viewer) |
+| `CloseText` | `string` | `"Close"` | OneWay | Screen-reader name of the built-in close button (Blazor: same parameter) |
 | `HeaderTemplate` | `DataTemplate?` | `null` | OneWay | Custom header overlay at the top of the viewer |
 | `FooterTemplate` | `DataTemplate?` | `null` | OneWay | Custom footer overlay at the bottom of the viewer |
 | `UseFeedback` | `bool` | `true` | OneWay | Feedback on double-tap zoom |

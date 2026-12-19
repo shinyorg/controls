@@ -82,6 +82,13 @@ public partial class ImageEditor : IAsyncDisposable
     [Parameter] public RenderFragment? ToolbarActions { get; set; }
     [Parameter] public string CropApplyText { get; set; } = "Apply";
     [Parameter] public string CropCancelText { get; set; } = "Cancel";
+
+    /// <summary>
+    /// The rest of the editor's words - ribbon tabs, groups and tools, quick-access commands, option
+    /// tooltips, the crop hint and the zoom readout. English by default; pass a new
+    /// <see cref="ImageEditorStrings"/> for a page in another language.
+    /// </summary>
+    [Parameter] public ImageEditorStrings Strings { get; set; } = new();
     [Parameter] public EventCallback<double> ZoomLevelChanged { get; set; }
     [Parameter] public bool AllowFontSelection { get; set; }
     [Parameter] public bool AllowFontSizeSelection { get; set; }
@@ -494,7 +501,7 @@ public partial class ImageEditor : IAsyncDisposable
 
     string ToolbarOrderClass => ToolbarPosition == "top" ? "shiny-imgeditor-toolbar--top" : string.Empty;
 
-    string ZoomText => $"{Math.Round(zoomLevel * 100)}%";
+    string ZoomText => string.Format(System.Globalization.CultureInfo.CurrentCulture, Strings.ZoomPercentText, Math.Round(zoomLevel * 100));
 
     string Active(string mode) => currentMode == mode ? "active" : string.Empty;
 

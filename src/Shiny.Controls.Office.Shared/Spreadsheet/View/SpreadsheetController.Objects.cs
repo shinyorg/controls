@@ -134,7 +134,7 @@ public sealed partial class SpreadsheetController
         var series = SheetCharts.SeriesFromRange(this.sheet, region);
         if (series.Count == 0)
         {
-            this.ShowDialog(SheetDialog.Message("Insert Chart", "Select the data to chart first — a block of numbers, with labels in its first row or column if it has them."));
+            this.ShowDialog(SheetDialog.Message(this.Strings.InsertChart, this.Strings.SelectDataToChart, this.Strings.Ok));
             return null;
         }
 
@@ -147,7 +147,7 @@ public sealed partial class SpreadsheetController
 
         var chartXml = SheetCharts.ChartSpaceXml(kind, title, series, this.sheet);
         var shapeId = this.sheet.NextDrawingShapeId();
-        var anchorXml = SheetCharts.AnchorXml(anchor, shapeId, $"Chart {shapeId - 1}");
+        var anchorXml = SheetCharts.AnchorXml(anchor, shapeId, OfficeStrings.Fill(this.Strings.ChartNameFormat, shapeId - 1));
 
         var command = new InsertChartCommand(this.sheet.Name, chartXml, anchorXml);
         this.Run(command);

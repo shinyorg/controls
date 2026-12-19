@@ -72,8 +72,8 @@
                 <button type="button"
                         class="shiny-ribbon__collapse"
                         aria-expanded="@(this.BodyVisible ? "true" : "false")"
-                        aria-label="@(this.BodyVisible ? "Collapse the ribbon" : "Expand the ribbon")"
-                        title="@(this.BodyVisible ? "Collapse the ribbon" : "Expand the ribbon")"
+                        aria-label="@(this.BodyVisible ? this.CollapseText : this.ExpandText)"
+                        title="@(this.BodyVisible ? this.CollapseText : this.ExpandText)"
                         @onclick="this.ToggleCollapsedAsync">
                     <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"
                          stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">

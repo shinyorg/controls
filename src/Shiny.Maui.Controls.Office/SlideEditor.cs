@@ -79,6 +79,31 @@ public partial class SlideEditor : ContentView, IDisposable
         this.FollowAppTheme(static v => v.Invalidate());
     }
 
+    /// <summary>
+    /// The words the editor shows and writes — placeholder prompts, master page names, a new section's or
+    /// chart's text. English by default. <see cref="SlideEditorView"/> passes its own.
+    /// </summary>
+    public static readonly BindableProperty StringsProperty = BindableProperty.Create(
+        nameof(Strings),
+        typeof(SlideEditorStrings),
+        typeof(SlideEditor),
+        defaultValueCreator: _ => new SlideEditorStrings(),
+        propertyChanged: (b, _, n) =>
+        {
+            var editor = (SlideEditor)b;
+            if (editor.controller is { } controller)
+                controller.Strings = (SlideEditorStrings)n;
+
+            editor.Invalidate();
+        });
+
+    /// <inheritdoc cref="StringsProperty"/>
+    public SlideEditorStrings Strings
+    {
+        get => (SlideEditorStrings)this.GetValue(StringsProperty);
+        set => this.SetValue(StringsProperty, value);
+    }
+
     public static readonly BindableProperty DeckProperty = BindableProperty.Create(
         nameof(Deck),
         typeof(SlideDeck),
@@ -195,7 +220,8 @@ public partial class SlideEditor : ContentView, IDisposable
         {
             IsReadOnly = this.IsReadOnly,
             Index = this.SlideIndex,
-            Time = ShinyTime.For(this)
+            Time = ShinyTime.For(this),
+            Strings = this.Strings
         };
 
         this.controller.Changed += this.OnControllerChanged;
@@ -290,6 +316,7 @@ public partial class SlideEditor : ContentView, IDisposable
         if (this.preview is { } running && running.Frame() is { } frame && this.controller.SinglePlacement() is { } placement)
         {
             this.previewPainter ??= new SlideShowPainter(this.painter);
+            this.previewPainter.EndText = this.Strings.EndOfShowClickToExit;
             surface.Save();
             surface.Scale(scale);
             this.previewPainter.PaintInto(surface, frame, this.controller.Deck,

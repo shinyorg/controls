@@ -8,6 +8,7 @@ public class ClearButtonTool : TextEntryTool
     public ClearButtonTool()
     {
         Text = "\u2715";
+        Description = "Clear";
         IsVisible = false;
     }
 

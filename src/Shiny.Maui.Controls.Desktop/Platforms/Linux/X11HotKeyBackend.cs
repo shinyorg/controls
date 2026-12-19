@@ -58,7 +58,7 @@ sealed unsafe class X11HotKeyBackend : ILinuxHotKeyBackend, IDisposable
         }
     }
 
-    public IDisposable? Register(TrayAccelerator accelerator, Action pressed)
+    public IDisposable? Register(TrayAccelerator accelerator, Action pressed, string description)
     {
         var keysymName = MapKeysym(accelerator.Key);
         if (keysymName == null)

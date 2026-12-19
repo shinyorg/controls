@@ -100,8 +100,19 @@ internal sealed class OfficeToolbarButton : Border
     }
 
 
-    /// <summary>What the tooltip says, and what a screen reader reads.</summary>
-    public string Hint { get; }
+    /// <summary>What the tooltip says, and what a screen reader reads. <see cref="SetHint"/> changes it.</summary>
+    public string Hint { get; private set; }
+
+    bool tooltipEnabled;
+
+    /// <summary>Changes <see cref="Hint"/> — the tooltip and the accessible name — as a language change does.</summary>
+    public void SetHint(string hint)
+    {
+        this.Hint = hint;
+        SemanticProperties.SetDescription(this, hint);
+        if (this.tooltipWired && this.tooltipEnabled)
+            TooltipProperties.SetText(this, hint);
+    }
 
     public event EventHandler? Clicked;
 
@@ -173,6 +184,7 @@ internal sealed class OfficeToolbarButton : Border
             return;
 
         this.tooltipWired = true;
+        this.tooltipEnabled = enabled;
 
         TooltipProperties.SetPlacement(this, TooltipPlacement.Bottom);
         TooltipProperties.SetAutoDismissDelay(this, 0);

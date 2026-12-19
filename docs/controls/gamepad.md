@@ -179,7 +179,8 @@ Pad.ControllerLayout = layout;
 | `PassThrough` | `true` | Misses reach the view beneath |
 | `ShowBody` | `null` | Null draws it in Uniform only |
 | `PlayerIndex` | `null` | Reported by `Gamepad.PlayerIndex` |
-| `GamepadId` / `GamepadName` | generated / "On-Screen Gamepad" | |
+| `GamepadId` / `GamepadName` | generated / "On-Screen Gamepad" | `GamepadName` is also the Blazor screen-reader name |
+| `ButtonLabels` | `null` | `Func<GamepadButton, string?>`: a label in place of the face style's, null keeps it. For the word labels (View, Menu, Create, Options, SELECT, START, Pad) in another language; an element's own `Label` still wins |
 | `ButtonColor`, `PressedColor`, `LabelColor`, `OutlineColor`, `BodyColor`, `AccentColor` | dark translucent | MAUI `Color`; Blazor CSS strings (or the `--shiny-gamepad-*` variables) |
 
 Events: `ButtonChanged`, `AxisChanged`, `LayoutEdited` (Blazor: `OnButtonChanged`, `OnAxisChanged`, `OnLayoutEdited`).

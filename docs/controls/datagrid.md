@@ -359,6 +359,14 @@ re-renders header and rows in one pass and never had the problem.
   CollectionView reloads on each change) for seconds with a few thousand items. Rows therefore appear one
   dispatcher turn after the change, not synchronously inside it.
 
+## Another language
+
+Every word the grid writes itself - the search and filter prompts, the filter menu's operators and Apply /
+Clear, Save / Cancel, the pager's `{0}-{1} of {2}` and button names, the header tooltips, `Loading` and the
+`FileSize` units - is in one `Strings` property (`DataGridStrings`, English by default) on both hosts. Hand
+the grid a new instance with your own text. `NoRecordsText` (Blazor), `EmptyText` (MAUI) and the pager's
+`RowsPerPageLabel` stay where they were.
+
 ## Dark mode
 
 The grid's own chrome is token-driven and needs nothing set. One MAUI-specific fix worth knowing

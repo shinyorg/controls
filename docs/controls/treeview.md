@@ -54,6 +54,7 @@ Tree.CanSelectSelector   = item => item is FileNode f && !f.IsLocked;
 | SelectedItem | object? | Two-way (Single mode) |
 | SelectedItems | IList\<object\>? | Two-way (Multiple mode) |
 | ExpandedIcon / CollapsedIcon / RetryIcon | ImageSource? | Fall back to ▼ / ▶ / ↻ glyphs |
+| ExpandText / CollapseText / RetryText / SelectText / LoadErrorText | string | What a screen reader says for the chevron, retry glyph and check box, and the failed-root-load message: "Expand" / "Collapse" / "Tap to retry" / "Select" / "Failed to load: {0}" |
 | IndentSize | double | Pixels of indent per depth level (default 20) |
 | ShowGuideLines | bool | Vertical connector lines between parent and children |
 | EnableDragDrop | bool | Drag/drop with above/below/into drop positions and visual drop indicators; event-only, never mutates data |

@@ -91,6 +91,15 @@ Glue for custom chrome lives in `Shiny.Controls.Office.Shell.WordShell` (heading
 ruler units px↔pt, tab stops, view-mode ids, document info) and the controller gained
 `CurrentTabStops` / `SetTabStops`, `GoToComment(id)`, `CommentedText(comment)`.
 
+### Localization
+
+`Strings` (`DocumentEditorStrings`, extends `OfficeStrings`, namespace `Shiny.Controls.Office`) holds every word the view shows and writes into a document — set a new instance, don't mutate the old one, to re-render. Same type and member names on MAUI and Blazor; English defaults.
+
+```razor
+<DocumentEditorView Document="doc" Strings="fr" />
+@code { DocumentEditorStrings fr = new() { Home = "Accueil", Bold = "Gras", TableOfContentsTitle = "Sommaire" }; }
+```
+
 ## The toolbar is composed from what each host has
 
 Both hosts now fill the same three slots with the same core controls — `FontPickerButton`,

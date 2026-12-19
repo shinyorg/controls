@@ -72,7 +72,7 @@ static class SlideSectionXml
             return existing;
 
         var list = new P14.SectionList();
-        var section = new P14.Section { Name = "Default Section", Id = NewId() };
+        var section = new P14.Section { Name = deck.Strings.DefaultSection, Id = NewId() };
         var ids = new P14.SectionSlideIdList();
         foreach (var id in presentation.SlideIdList?.Elements<SlideId>() ?? [])
             ids.AppendChild(new P14.SectionSlideIdListEntry { Id = id.Id?.Value ?? 0 });
@@ -147,7 +147,7 @@ public sealed record EditSlideSectionCommand(SlideSectionEdit Edit, int Index, s
                 if (entry?.Parent?.Parent is not P14.Section owner)
                     return new NoOpSlideCommand();
 
-                var fresh = new P14.Section { Name = this.Title ?? "Untitled Section", Id = SlideSectionXml.NewId() };
+                var fresh = new P14.Section { Name = this.Title ?? (context.Strings as SlideEditorStrings ?? new SlideEditorStrings()).UntitledSection, Id = SlideSectionXml.NewId() };
                 var moving = entry.ElementsAfter().Prepend(entry).OfType<P14.SectionSlideIdListEntry>().ToList();
                 var ids = new P14.SectionSlideIdList();
                 foreach (var item in moving)

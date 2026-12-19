@@ -518,7 +518,7 @@ public partial class TagEntry : ContentView
                     CanRemove = !this.IsReadOnly
                 };
 
-                chip.Bind(tag);
+                chip.Bind(tag, this.RemoveTagText);
                 chip.Refresh();
 
                 if (this.ChipTemplate?.CreateContent() is View templated)

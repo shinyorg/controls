@@ -44,7 +44,7 @@
                          ShowOpacity="ShowOpacity"
                          SelectedColorChanged="OnPicked" />
 
-            <button type="button" class="shiny-colorpickerbutton-done" @onclick="Close">Done</button>
+            <button type="button" class="shiny-colorpickerbutton-done" @onclick="Close">@DoneText</button>
         </div>
     }
 </div>
@@ -61,6 +61,9 @@
 
     /// <summary>The trigger's accessible name and tooltip.</summary>
     [Parameter] public string Text { get; set; } = "Colour";
+
+    /// <summary>The button that closes the panel.</summary>
+    [Parameter] public string DoneText { get; set; } = "Done";
 
     [Parameter] public bool ShowOpacity { get; set; } = true;
 

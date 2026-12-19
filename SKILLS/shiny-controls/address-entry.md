@@ -1,6 +1,6 @@
 # AddressEntry
 
-An address search control built on `AutoCompleteEntry`. Queries a geocoding provider (Nominatim/OpenStreetMap by default) and returns structured address data with coordinates. Supports custom providers via `IAddressSearchProvider`.
+An address search control built on `AutoCompleteEntry`. Queries a geocoding provider (Nominatim/OpenStreetMap by default) and returns structured address data with coordinates. Supports custom providers via `IAddressSearchProvider`. The default Nominatim provider asks for results in the current UI culture's language (`NominatimAddressSearchProvider.Language` overrides it).
 
 ## MAUI Usage
 

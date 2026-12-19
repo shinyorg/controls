@@ -8,6 +8,8 @@ public class ClearButtonTool : TextEntryTool, ITextEntryAwareTool
     public ClearButtonTool()
     {
         Text = "\u2715"; // unicode X
+        // What a screen reader says for the glyph; an app in another language sets SemanticProperties.Description.
+        SemanticProperties.SetDescription(this, "Clear");
         IsVisible = false;
         Clicked += OnClicked;
 

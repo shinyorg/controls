@@ -45,7 +45,7 @@ public class CastButton : ContentView
         this.routeSurface = new CastRouteSurface();
         this.Content = this.routeSurface;
 #elif WINDOWS
-        this.glyphButton = new MediaGlyphButton(MediaGlyph.Cast, "MediaCastGlyph", "Cast to a device");
+        this.glyphButton = new MediaGlyphButton(MediaGlyph.Cast, "MediaCastGlyph", this.CastText);
         this.glyphButton.Tapped += async (_, _) => await this.OnGlyphTappedAsync().ConfigureAwait(true);
         this.Content = this.glyphButton;
 #else
@@ -85,6 +85,30 @@ public class CastButton : ContentView
     public static readonly BindableProperty ActiveColorProperty = BindableProperty.Create(
         nameof(ActiveColor), typeof(Color), typeof(CastButton), null,
         propertyChanged: (b, _, _) => ((CastButton)b).ApplyColors());
+
+    /// <summary>What a screen reader says for the button (Windows; Apple's route button names itself). Default "Play on another device".</summary>
+    public static readonly BindableProperty CastTextProperty = BindableProperty.Create(
+        nameof(CastText), typeof(string), typeof(CastButton), "Play on another device",
+        propertyChanged: (b, _, _) => ((CastButton)b).ApplyColors());
+
+    /// <summary>What a screen reader says for the button while another device plays (Windows). Default "Stop casting".</summary>
+    public static readonly BindableProperty StopCastingTextProperty = BindableProperty.Create(
+        nameof(StopCastingText), typeof(string), typeof(CastButton), "Stop casting",
+        propertyChanged: (b, _, _) => ((CastButton)b).ApplyColors());
+
+    /// <inheritdoc cref="CastTextProperty"/>
+    public string CastText
+    {
+        get => (string)this.GetValue(CastTextProperty);
+        set => this.SetValue(CastTextProperty, value);
+    }
+
+    /// <inheritdoc cref="StopCastingTextProperty"/>
+    public string StopCastingText
+    {
+        get => (string)this.GetValue(StopCastingTextProperty);
+        set => this.SetValue(StopCastingTextProperty, value);
+    }
 
     /// <summary>
     /// List video receivers (Apple TV, smart TVs) ahead of speakers in the Apple picker. Default <c>true</c>; turn it
@@ -167,7 +191,7 @@ public class CastButton : ContentView
         var active = this.Player?.IsExternalPlaybackActive == true;
         var fallback = Colors.White;
         this.glyphButton.GlyphColor = (active ? this.ActiveColor ?? this.Color : this.Color) ?? fallback;
-        this.glyphButton.SetDescription(active ? "Stop casting" : "Cast to a device");
+        this.glyphButton.SetDescription(active ? this.StopCastingText : this.CastText);
 #endif
     }
 

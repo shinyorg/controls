@@ -93,6 +93,7 @@ xmlns:shiny="http://shiny.net/maui/controls"
 | `SpotlightMoveDuration` | 320 | How long the spotlight takes to travel between targets. |
 | `ShowNavigation` / `ShowStepCounter` / `ShowSkip` / `ShowBack` | true | |
 | `NextText` / `BackText` / `SkipText` / `FinishText` | Next / Back / Skip / Done | |
+| `StepCounterText` | `{0} of {1}` | The counter's format: step number, step count. |
 | `AdvanceOnBackdropTap` | false | |
 | `ScrollToTarget` | true | Brings each target into view first. |
 | `CalloutColor` / `CalloutTextColor` / `CalloutCornerRadius` / `MaxCalloutWidth` | theme / theme / unset / 320 | |

@@ -33,6 +33,12 @@ public partial class VirtualizedGrid<TItem>
     [Parameter] public RenderFragment? LoadMoreButtonTemplate { get; set; }
     [Parameter] public EventCallback LoadMoreRequested { get; set; }
 
+    /// <summary>The default load-more button's text. Ignored by a <see cref="LoadMoreButtonTemplate"/>.</summary>
+    [Parameter] public string LoadMoreText { get; set; } = "Load More";
+
+    /// <summary>Shown in place of the button while more items load.</summary>
+    [Parameter] public string LoadingText { get; set; } = "Loading...";
+
     // Selection
     [Parameter] public EventCallback<TItem> ItemSelected { get; set; }
 
@@ -63,10 +69,10 @@ public partial class VirtualizedGrid<TItem>
         itemRows = Items is null ? new() : Items.Chunk(columns).ToList();
     }
 
-    string ContainerStyle => $"--vgrid-spacing:{ItemSpacing}px;--vgrid-columns:{ColumnCount};";
+    string ContainerStyle => FormattableString.Invariant($"--vgrid-spacing:{ItemSpacing}px;--vgrid-columns:{ColumnCount};");
 
     string GridStyle =>
-        $"display:grid;grid-template-columns:repeat({ColumnCount},1fr);gap:{ItemSpacing}px;";
+        FormattableString.Invariant($"display:grid;grid-template-columns:repeat({ColumnCount},1fr);gap:{ItemSpacing}px;");
 
     string CellStyle
     {
@@ -75,7 +81,7 @@ public partial class VirtualizedGrid<TItem>
             if (CellPaddingLeft == 0 && CellPaddingRight == 0 &&
                 CellPaddingTop == 0 && CellPaddingBottom == 0)
                 return "";
-            return $"padding:{CellPaddingTop}px {CellPaddingRight}px {CellPaddingBottom}px {CellPaddingLeft}px;";
+            return FormattableString.Invariant($"padding:{CellPaddingTop}px {CellPaddingRight}px {CellPaddingBottom}px {CellPaddingLeft}px;");
         }
     }
 

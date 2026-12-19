@@ -146,20 +146,17 @@ public sealed partial class DocumentEditorController
 
     // ---- text and fields ----
 
-    /// <summary>The date and time formats Insert ▸ Date &amp; Time offers, rendered for <paramref name="when"/>.</summary>
-    public static IReadOnlyList<string> DateTimeFormats(DateTime when) =>
-    [
-        when.ToString("d"),
-        when.ToString("D"),
-        when.ToString("MMMM d, yyyy"),
-        when.ToString("yyyy-MM-dd"),
-        when.ToString("dd MMMM yyyy"),
-        when.ToString("MMM. d, yy"),
-        when.ToString("t"),
-        when.ToString("T"),
-        when.ToString("g"),
-        when.ToString("yyyy-MM-dd HH:mm")
-    ];
+    /// <summary>
+    /// The date and time formats Insert ▸ Date &amp; Time offers, rendered for <paramref name="when"/> under
+    /// the current culture. <paramref name="formats"/> defaults to <see cref="DocumentEditorStrings.DateTimeFormats"/>.
+    /// </summary>
+    public static IReadOnlyList<string> DateTimeFormats(DateTime when, IReadOnlyList<string>? formats = null)
+        => (formats ?? DefaultStrings.DateTimeFormats)
+            .Select(format => when.ToString(format, System.Globalization.CultureInfo.CurrentCulture))
+            .ToList();
+
+    /// <summary><see cref="DateTimeFormats(DateTime, IReadOnlyList{string}?)"/> with this editor's <see cref="Strings"/>.</summary>
+    public IReadOnlyList<string> DateTimeChoices(DateTime when) => DateTimeFormats(when, this.Strings.DateTimeFormats);
 
     /// <summary>Types today's date (and time) at the caret, in the given .NET format.</summary>
     public void InsertDateTime(string format = "D")
@@ -457,7 +454,7 @@ public sealed partial class DocumentEditorController
             return;
 
         var top = Math.Max(0, this.document.TopBlockOf(this.Selection.Focus.Block));
-        this.document.Execute(new InsertTableOfContentsCommand(top, this.TableOfContentsEntries()));
+        this.document.Execute(new InsertTableOfContentsCommand(top, this.TableOfContentsEntries(), this.Strings.TableOfContentsTitle, this.Strings.TableOfContentsEmpty));
         this.ClampSelection();
         this.AfterEdit();
     }

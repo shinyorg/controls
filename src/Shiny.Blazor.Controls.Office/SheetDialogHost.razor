@@ -79,6 +79,9 @@
     /// <summary>The dialog to show, or null for none.</summary>
     [Parameter] public SheetDialog? Dialog { get; set; }
 
+    /// <summary>The words the host adds to a dialog. English by default; <see cref="SpreadsheetView"/> passes its own.</summary>
+    [Parameter] public SpreadsheetStrings Strings { get; set; } = new();
+
     /// <summary>
     /// Raised when the dialog closes — with the dialog to open next, when the one that closed asked for
     /// one (Name Manager's New), or null.
@@ -165,13 +168,13 @@
                 <div class="sheet-dialog__swatches">
                     <button type="button"
                             class="sheet-dialog__none @(field.Color is null ? "is-active" : null)"
-                            @onclick="() => this.SetColor(field, null)">Automatic / None</button>
+                            @onclick="() => this.SetColor(field, null)">@this.Strings.AutomaticOrNone</button>
                     @foreach (var (name, color) in SheetField.Palette)
                     {
                         <button type="button"
                                 class="sheet-dialog__swatch @(field.Color == color ? "is-active" : null)"
-                                title="@name"
-                                aria-label="@name"
+                                title="@this.Strings.GalleryName(name)"
+                                aria-label="@this.Strings.GalleryName(name)"
                                 style="background:@OfficeColors.ToHex(color)"
                                 @onclick="() => this.SetColor(field, color)"></button>
                     }

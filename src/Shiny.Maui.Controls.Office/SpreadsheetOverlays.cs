@@ -39,6 +39,9 @@ readonly record struct OverlayPalette(Color Surface, Color Ink, Color Muted, Col
 /// </remarks>
 sealed class SheetDialogHost : ContentView
 {
+    /// <summary>The words this adds. English by default; the view sets its own.</summary>
+    public SpreadsheetStrings Strings { get; set; } = new();
+
     readonly Grid scrim;
     readonly Border card;
     readonly List<FieldView> views = [];
@@ -449,9 +452,9 @@ sealed class SheetDialogHost : ContentView
             swatches.Add(swatch);
         }
 
-        Add(null, field.Key is "fontColor" or "lineColor" ? "Automatic" : "No Color");
+        Add(null, field.Key is "fontColor" or "lineColor" ? this.Strings.Automatic : this.Strings.NoColor);
         foreach (var (name, color) in SheetField.Palette)
-            Add(color, name);
+            Add(color, this.Strings.GalleryName(name));
 
         void Sync()
         {
@@ -615,6 +618,9 @@ sealed class SheetDialogHost : ContentView
 /// </remarks>
 sealed class SheetMenuHost : ContentView
 {
+    /// <summary>The words this adds. English by default; the view sets its own.</summary>
+    public SpreadsheetStrings Strings { get; set; } = new();
+
     readonly AbsoluteLayout surface = new();
     readonly Border card;
     readonly VerticalStackLayout lines = new() { Spacing = 0 };
@@ -688,7 +694,7 @@ sealed class SheetMenuHost : ContentView
 
         if (this.path.Count > 1)
         {
-            this.lines.Add(this.Line("< Back", null, false, true, () =>
+            this.lines.Add(this.Line(this.Strings.BackItem, null, false, true, () =>
             {
                 this.path.Pop();
                 this.Render();
@@ -771,6 +777,9 @@ sealed class SheetMenuHost : ContentView
 /// </remarks>
 sealed class FormulaAssistView : ContentView
 {
+    /// <summary>The words this adds. English by default; the view sets its own.</summary>
+    public SpreadsheetStrings Strings { get; set; } = new();
+
     readonly VerticalStackLayout lines = new() { Spacing = 0 };
     readonly Label hint = new() { FontSize = 11, Padding = new Thickness(6, 3) };
     readonly Border list;
@@ -805,7 +814,7 @@ sealed class FormulaAssistView : ContentView
 
         var p = this.palette;
         this.hint.Text = this.state.ActiveFunction is { } function
-            ? $"{function.Signature}   (argument {this.state.ArgumentIndex + 1})"
+            ? OfficeStrings.Fill(this.Strings.ArgumentOf, function.Signature, this.state.ArgumentIndex + 1)
             : string.Empty;
 
         this.hint.IsVisible = this.hint.Text.Length > 0;
@@ -818,7 +827,7 @@ sealed class FormulaAssistView : ContentView
             var picked = suggestion;
             var line = new VerticalStackLayout { Padding = new Thickness(6, 3), Spacing = 0 };
             line.Add(new Label { Text = suggestion.Name, FontSize = 12, FontAttributes = FontAttributes.Bold, TextColor = p.Ink });
-            line.Add(new Label { Text = suggestion.Description, FontSize = 10, TextColor = p.Muted, LineBreakMode = LineBreakMode.TailTruncation });
+            line.Add(new Label { Text = this.Strings.SuggestionDescription(suggestion), FontSize = 10, TextColor = p.Muted, LineBreakMode = LineBreakMode.TailTruncation });
             line.GestureRecognizers.Add(new TapGestureRecognizer { Command = new Command(() => this.Accept(picked)) });
             this.lines.Add(line);
         }

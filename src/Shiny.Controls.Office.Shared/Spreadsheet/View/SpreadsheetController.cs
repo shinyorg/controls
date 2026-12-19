@@ -24,6 +24,12 @@ public enum EditCommitDirection
 public sealed partial class SpreadsheetController
 {
     /// <summary>
+    /// The words the controller's menus, dialogs and messages use, and the names it gives new sheets,
+    /// tables and charts. English by default; the hosting view sets its own.
+    /// </summary>
+    public SpreadsheetStrings Strings { get; set; } = new();
+
+    /// <summary>
     /// Where each sheet was left: its selection, its scroll position and its column and row sizes.
     /// </summary>
     /// <remarks>
@@ -1176,8 +1182,12 @@ public sealed partial class SpreadsheetController
     /// <param name="index">Where to put it, or null for immediately after the current sheet.</param>
     public Worksheet AddSheet(string? name = null, int? index = null)
     {
-        var chosen = name ?? SheetNames.NextDefault(this.Workbook.Sheets.Select(x => x.Name));
+        var chosen = name ?? SheetNames.NextDefault(this.Workbook.Sheets.Select(x => x.Name), this.Strings);
         var position = index ?? this.IndexOf(this.sheet) + 1;
+
+        // Checked here, in the editor's words, before the workbook checks it again in English.
+        if (!SheetNames.IsAvailable(chosen, this.Workbook.Sheets.Select(x => x.Name), except: null, out var error, this.Strings))
+            throw new ArgumentException(error, nameof(name));
 
         this.Begin();
         this.Workbook.Execute(new AddSheetCommand(chosen, position));
@@ -1197,6 +1207,9 @@ public sealed partial class SpreadsheetController
         var previous = target.Name;
         if (string.Equals(previous, newName, StringComparison.Ordinal))
             return;
+
+        if (!SheetNames.IsAvailable(newName, this.Workbook.Sheets.Select(x => x.Name), except: previous, out var error, this.Strings))
+            throw new ArgumentException(error, nameof(newName));
 
         this.Begin();
         this.Workbook.Execute(new RenameSheetCommand(previous, newName));

@@ -1,3 +1,4 @@
+using Shiny.Controls.Office;
 using System.Globalization;
 using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Forms;
@@ -54,6 +55,13 @@ public partial class SlideEditorView
     static readonly CultureInfo Invariant = CultureInfo.InvariantCulture;
 
     // ---- parameters ----
+
+    /// <summary>
+    /// Every word the editor shows — ribbon, menus, dialogs, panes, status bar, backstage — and the text it
+    /// writes, such as placeholder prompts and new section names. English by default; set a new instance
+    /// to change them.
+    /// </summary>
+    [Parameter] public SlideEditorStrings Strings { get; set; } = new();
 
     /// <summary>The deck to edit. Must have been opened with <c>editable: true</c>.</summary>
     [Parameter] public SlideDeck? Deck { get; set; }
@@ -313,14 +321,14 @@ public partial class SlideEditorView
     string StatusHint => this.Controller switch
     {
         null => string.Empty,
-        { IsEditingMaster: true } => "Slide Master — changes here apply to every slide using this layout",
-        { Mode: SlideViewMode.Grid } => "Drag a slide to move it; double-click to open it",
-        { SelectedShape: >= 0, IsEditingText: true, ActiveCell: not null } => "Editing a cell — Tab moves on, Shift+click selects a block",
-        { SelectedShape: >= 0, IsEditingText: true } => "Editing text — Shift+Enter for a line break, Esc to leave",
-        { HasMultipleSelection: true } => "Shapes selected — Ctrl+G groups them, the arrows nudge them",
-        { SelectedShape: >= 0, Selection.IsGroup: true } => "Group selected — double-click to select a shape inside it",
-        { SelectedShape: >= 0 } => "Shape selected — drag the round handle to rotate (Shift for 15°), double-click to edit its text",
-        _ => "Click a shape to select it; drag on the slide to select several."
+        { IsEditingMaster: true } => this.Strings.SlideMasterChangesHereApplyToEvery,
+        { Mode: SlideViewMode.Grid } => this.Strings.DragASlideToMoveItDouble,
+        { SelectedShape: >= 0, IsEditingText: true, ActiveCell: not null } => this.Strings.EditingACellTabMovesOnShift,
+        { SelectedShape: >= 0, IsEditingText: true } => this.Strings.EditingTextShiftEnterForALine,
+        { HasMultipleSelection: true } => this.Strings.ShapesSelectedCtrlGGroupsThemThe,
+        { SelectedShape: >= 0, Selection.IsGroup: true } => this.Strings.GroupSelectedDoubleClickToSelectA,
+        { SelectedShape: >= 0 } => this.Strings.ShapeSelectedDragTheRoundHandleTo,
+        _ => this.Strings.ClickAShapeToSelectItDrag
     };
 
     static string Css(ArgbColor value)
@@ -506,7 +514,7 @@ public partial class SlideEditorView
             OnClick = EventCallback.Factory.Create(this, () => this.SetZoomAsync(z))
         }),
         new RibbonMenuEntry { IsSeparator = true },
-        new RibbonMenuEntry { Text = "Fit", IsChecked = this.Controller?.Zoom is null, OnClick = EventCallback.Factory.Create(this, () => this.SetZoomAsync(null)) }
+        new RibbonMenuEntry { Text = this.Strings.Fit, IsChecked = this.Controller?.Zoom is null, OnClick = EventCallback.Factory.Create(this, () => this.SetZoomAsync(null)) }
     ];
 
     Task GoToSlide(int index) => this.Run(c =>
@@ -624,8 +632,8 @@ public partial class SlideEditorView
 
     string DescribeSlide(int index)
         => this.Deck?.Slides.ElementAtOrDefault(index)?.Title is { Length: > 0 } title
-            ? $"“{title}” and everything on it"
-            : "This slide and everything on it";
+            ? this.Strings.Format(this.Strings.TitleAndEverythingOnIt, title)
+            : this.Strings.ThisSlideAndEverythingOnIt;
 
     async Task FocusEditorAsync()
     {
@@ -711,7 +719,7 @@ public partial class SlideEditorView
                 Separator,
                 new RibbonMenuEntry
                 {
-                    Text = "New slide with layout",
+                    Text = this.Strings.NewSlideWithLayout,
                     IsDisabled = this.Disabled,
                     Children = [.. layouts.Select(layout => this.Entry(layout.Name, c => c.NewSlide(layout)))]
                 }
@@ -728,32 +736,32 @@ public partial class SlideEditorView
 
             return
             [
-                new RibbonMenuEntry { Text = "Add Section", IsDisabled = this.Disabled, OnClick = EventCallback.Factory.Create(this, () => this.OpenSection(-1)) },
-                new RibbonMenuEntry { Text = "Rename Section", IsDisabled = this.Disabled || current < 0, OnClick = EventCallback.Factory.Create(this, () => this.OpenSection(current)) },
-                this.Entry("Remove Section", c => c.RemoveSection(current), disabled: current < 0),
-                this.Entry("Remove Section & Slides", c => c.RemoveSection(current, withSlides: true), disabled: current < 0),
-                this.Entry("Move Section Up", c => c.MoveSection(current, -1), disabled: current <= 0),
-                this.Entry("Move Section Down", c => c.MoveSection(current, 1), disabled: current < 0 || current >= sections.Count - 1)
+                new RibbonMenuEntry { Text = this.Strings.AddSection, IsDisabled = this.Disabled, OnClick = EventCallback.Factory.Create(this, () => this.OpenSection(-1)) },
+                new RibbonMenuEntry { Text = this.Strings.RenameSection, IsDisabled = this.Disabled || current < 0, OnClick = EventCallback.Factory.Create(this, () => this.OpenSection(current)) },
+                this.Entry(this.Strings.RemoveSection, c => c.RemoveSection(current), disabled: current < 0),
+                this.Entry(this.Strings.RemoveSectionAndSlides, c => c.RemoveSection(current, withSlides: true), disabled: current < 0),
+                this.Entry(this.Strings.MoveSectionUp, c => c.MoveSection(current, -1), disabled: current <= 0),
+                this.Entry(this.Strings.MoveSectionDown, c => c.MoveSection(current, 1), disabled: current < 0 || current >= sections.Count - 1)
             ];
         }
     }
 
     List<RibbonMenuEntry> CaseMenu =>
     [
-        this.Entry("Sentence case.", c => c.ChangeCase(TextCase.Sentence)),
-        this.Entry("lowercase", c => c.ChangeCase(TextCase.Lower)),
-        this.Entry("UPPERCASE", c => c.ChangeCase(TextCase.Upper)),
-        this.Entry("Capitalize Each Word", c => c.ChangeCase(TextCase.Capitalize)),
-        this.Entry("tOGGLE cASE", c => c.ChangeCase(TextCase.Toggle))
+        this.Entry(this.Strings.SentenceCase, c => c.ChangeCase(TextCase.Sentence)),
+        this.Entry(this.Strings.Lowercase, c => c.ChangeCase(TextCase.Lower)),
+        this.Entry(this.Strings.UPPERCASE, c => c.ChangeCase(TextCase.Upper)),
+        this.Entry(this.Strings.CapitalizeEachWord, c => c.ChangeCase(TextCase.Capitalize)),
+        this.Entry(this.Strings.ToggleCase, c => c.ChangeCase(TextCase.Toggle))
     ];
 
     List<RibbonMenuEntry> SpacingMenu =>
     [
-        this.Entry("Very Tight", c => c.SetCharacterSpacing(-3)),
-        this.Entry("Tight", c => c.SetCharacterSpacing(-1.5)),
-        this.Entry("Normal", c => c.SetCharacterSpacing(0)),
-        this.Entry("Loose", c => c.SetCharacterSpacing(3)),
-        this.Entry("Very Loose", c => c.SetCharacterSpacing(6))
+        this.Entry(this.Strings.VeryTight, c => c.SetCharacterSpacing(-3)),
+        this.Entry(this.Strings.Tight, c => c.SetCharacterSpacing(-1.5)),
+        this.Entry(this.Strings.Normal, c => c.SetCharacterSpacing(0)),
+        this.Entry(this.Strings.Loose, c => c.SetCharacterSpacing(3)),
+        this.Entry(this.Strings.VeryLoose, c => c.SetCharacterSpacing(6))
     ];
 
     List<RibbonMenuEntry> LineSpacingMenu =>
@@ -763,25 +771,25 @@ public partial class SlideEditorView
 
     List<RibbonMenuEntry> DirectionMenu =>
     [
-        this.Entry("Horizontal", c => c.SetTextDirection(ShapeTextDirection.Horizontal), this.Controller?.Selection?.TextDirection == ShapeTextDirection.Horizontal),
-        this.Entry("Rotate all text 90°", c => c.SetTextDirection(ShapeTextDirection.Rotate90), this.Controller?.Selection?.TextDirection == ShapeTextDirection.Rotate90),
-        this.Entry("Rotate all text 270°", c => c.SetTextDirection(ShapeTextDirection.Rotate270), this.Controller?.Selection?.TextDirection == ShapeTextDirection.Rotate270)
+        this.Entry(this.Strings.Horizontal, c => c.SetTextDirection(ShapeTextDirection.Horizontal), this.Controller?.Selection?.TextDirection == ShapeTextDirection.Horizontal),
+        this.Entry(this.Strings.RotateAllText90, c => c.SetTextDirection(ShapeTextDirection.Rotate90), this.Controller?.Selection?.TextDirection == ShapeTextDirection.Rotate90),
+        this.Entry(this.Strings.RotateAllText270, c => c.SetTextDirection(ShapeTextDirection.Rotate270), this.Controller?.Selection?.TextDirection == ShapeTextDirection.Rotate270)
     ];
 
     List<RibbonMenuEntry> AlignTextMenu =>
     [
-        this.Entry("Top", c => c.SetTextAnchor(TextAnchor.Top), this.Controller?.Selection?.Text?.Anchor == TextAnchor.Top),
-        this.Entry("Middle", c => c.SetTextAnchor(TextAnchor.Middle), this.Controller?.Selection?.Text?.Anchor == TextAnchor.Middle),
-        this.Entry("Bottom", c => c.SetTextAnchor(TextAnchor.Bottom), this.Controller?.Selection?.Text?.Anchor == TextAnchor.Bottom),
+        this.Entry(this.Strings.Top, c => c.SetTextAnchor(TextAnchor.Top), this.Controller?.Selection?.Text?.Anchor == TextAnchor.Top),
+        this.Entry(this.Strings.Middle, c => c.SetTextAnchor(TextAnchor.Middle), this.Controller?.Selection?.Text?.Anchor == TextAnchor.Middle),
+        this.Entry(this.Strings.Bottom, c => c.SetTextAnchor(TextAnchor.Bottom), this.Controller?.Selection?.Text?.Anchor == TextAnchor.Bottom),
         Separator,
-        this.Entry("Do Not Autofit", c => c.SetAutofit(TextAutofit.None), this.Controller?.Selection?.Autofit == TextAutofit.None),
-        this.Entry("Shrink Text on Overflow", c => c.SetAutofit(TextAutofit.ShrinkOnOverflow), this.Controller?.Selection?.Autofit == TextAutofit.ShrinkOnOverflow),
-        this.Entry("Resize Shape to Fit Text", c => c.SetAutofit(TextAutofit.ResizeShape), this.Controller?.Selection?.Autofit == TextAutofit.ResizeShape)
+        this.Entry(this.Strings.DoNotAutofit, c => c.SetAutofit(TextAutofit.None), this.Controller?.Selection?.Autofit == TextAutofit.None),
+        this.Entry(this.Strings.ShrinkTextOnOverflow, c => c.SetAutofit(TextAutofit.ShrinkOnOverflow), this.Controller?.Selection?.Autofit == TextAutofit.ShrinkOnOverflow),
+        this.Entry(this.Strings.ResizeShapeToFitText, c => c.SetAutofit(TextAutofit.ResizeShape), this.Controller?.Selection?.Autofit == TextAutofit.ResizeShape)
     ];
 
     List<RibbonMenuEntry> ShapesMenu =>
     [
-        .. ShapeNames.All.Select(x => new RibbonMenuEntry
+        .. ShapeNames.For(this.Strings).Select(x => new RibbonMenuEntry
         {
             Text = x.Name,
             Icon = OfficeToolbarIcons.Get(ShapeIcons.For(x.Geometry)).Value,
@@ -795,7 +803,7 @@ public partial class SlideEditorView
         .. new[] { ShapeGeometry.Star5, ShapeGeometry.Plus, ShapeGeometry.Hexagon, ShapeGeometry.Cloud, ShapeGeometry.RightArrow, ShapeGeometry.Chevron, ShapeGeometry.Diamond, ShapeGeometry.Can }
             .Select(g => new RibbonMenuEntry
             {
-                Text = ShapeNames.Of(g),
+                Text = ShapeNames.Of(g, this.Strings),
                 Icon = OfficeToolbarIcons.Get(ShapeIcons.For(g)).Value,
                 IsDisabled = this.Disabled,
                 OnClick = EventCallback.Factory.Create(this, () => this.Run(c => c.AddIcon(g)))
@@ -806,7 +814,7 @@ public partial class SlideEditorView
     [
         .. Enum.GetValues<SlideChartKind>().Select(kind => new RibbonMenuEntry
         {
-            Text = kind == SlideChartKind.Column ? "Clustered Column" : kind.ToString(),
+            Text = kind == SlideChartKind.Column ? this.Strings.ClusteredColumn : this.Strings.ChartKindName(kind),
             IsDisabled = this.Disabled,
             OnClick = EventCallback.Factory.Create(this, () => this.OpenChartEditor(kind))
         })
@@ -815,7 +823,7 @@ public partial class SlideEditorView
     List<RibbonMenuEntry> ChartTypeMenu =>
     [
         .. Enum.GetValues<SlideChartKind>().Select(kind => this.Entry(
-            kind == SlideChartKind.Column ? "Clustered Column" : kind.ToString(),
+            kind == SlideChartKind.Column ? this.Strings.ClusteredColumn : this.Strings.ChartKindName(kind),
             c => c.SetChartData(c.SelectedChart! with { Kind = kind }),
             this.Controller?.SelectedChart?.Kind == kind,
             this.Controller?.SelectedChart is null))
@@ -823,46 +831,46 @@ public partial class SlideEditorView
 
     List<RibbonMenuEntry> ArrangeMenu =>
     [
-        this.Entry("Bring to Front", c => c.BringToFront()),
-        this.Entry("Send to Back", c => c.SendToBack()),
-        this.Entry("Bring Forward", c => c.BringForward()),
-        this.Entry("Send Backward", c => c.SendBackward()),
+        this.Entry(this.Strings.BringToFront, c => c.BringToFront()),
+        this.Entry(this.Strings.SendToBack, c => c.SendToBack()),
+        this.Entry(this.Strings.BringForward, c => c.BringForward()),
+        this.Entry(this.Strings.SendBackward, c => c.SendBackward()),
         Separator,
-        this.Entry("Group", c => c.Group(), disabled: this.Controller?.CanGroup != true),
-        this.Entry("Ungroup", c => c.Ungroup(), disabled: this.Controller?.CanUngroup != true),
+        this.Entry(this.Strings.Group, c => c.Group(), disabled: this.Controller?.CanGroup != true),
+        this.Entry(this.Strings.Ungroup, c => c.Ungroup(), disabled: this.Controller?.CanUngroup != true),
         Separator,
-        new RibbonMenuEntry { Text = "Align", IsDisabled = !this.CanArrange, Children = this.AlignMenu },
-        new RibbonMenuEntry { Text = "Rotate", IsDisabled = !this.CanArrange, Children = this.RotateMenu }
+        new RibbonMenuEntry { Text = this.Strings.Align, IsDisabled = !this.CanArrange, Children = this.AlignMenu },
+        new RibbonMenuEntry { Text = this.Strings.Rotate, IsDisabled = !this.CanArrange, Children = this.RotateMenu }
     ];
 
     List<RibbonMenuEntry> AlignMenu =>
     [
-        this.Entry("Align Left", c => c.Align(ShapeAlignment.Left)),
-        this.Entry("Align Center", c => c.Align(ShapeAlignment.Center)),
-        this.Entry("Align Right", c => c.Align(ShapeAlignment.Right)),
-        this.Entry("Align Top", c => c.Align(ShapeAlignment.Top)),
-        this.Entry("Align Middle", c => c.Align(ShapeAlignment.Middle)),
-        this.Entry("Align Bottom", c => c.Align(ShapeAlignment.Bottom)),
+        this.Entry(this.Strings.AlignLeft, c => c.Align(ShapeAlignment.Left)),
+        this.Entry(this.Strings.AlignCenter, c => c.Align(ShapeAlignment.Center)),
+        this.Entry(this.Strings.AlignRight, c => c.Align(ShapeAlignment.Right)),
+        this.Entry(this.Strings.AlignTop, c => c.Align(ShapeAlignment.Top)),
+        this.Entry(this.Strings.AlignMiddle, c => c.Align(ShapeAlignment.Middle)),
+        this.Entry(this.Strings.AlignBottom, c => c.Align(ShapeAlignment.Bottom)),
         Separator,
-        this.Entry("Distribute Horizontally", c => c.Distribute(horizontally: true)),
-        this.Entry("Distribute Vertically", c => c.Distribute(horizontally: false)),
+        this.Entry(this.Strings.DistributeHorizontally, c => c.Distribute(horizontally: true)),
+        this.Entry(this.Strings.DistributeVertically, c => c.Distribute(horizontally: false)),
         Separator,
-        this.Entry("Align to Slide", c => c.AlignToSlide = true, this.Controller?.AlignToSlide == true),
-        this.Entry("Align Selected Objects", c => c.AlignToSlide = false, this.Controller?.AlignToSlide == false)
+        this.Entry(this.Strings.AlignToSlide, c => c.AlignToSlide = true, this.Controller?.AlignToSlide == true),
+        this.Entry(this.Strings.AlignSelectedObjects, c => c.AlignToSlide = false, this.Controller?.AlignToSlide == false)
     ];
 
     List<RibbonMenuEntry> GroupMenu =>
     [
-        this.Entry("Group (Ctrl+G)", c => c.Group(), disabled: this.Controller?.CanGroup != true),
-        this.Entry("Ungroup (Ctrl+Shift+G)", c => c.Ungroup(), disabled: this.Controller?.CanUngroup != true)
+        this.Entry($"{this.Strings.Group} (Ctrl+G)", c => c.Group(), disabled: this.Controller?.CanGroup != true),
+        this.Entry($"{this.Strings.Ungroup} (Ctrl+Shift+G)", c => c.Ungroup(), disabled: this.Controller?.CanUngroup != true)
     ];
 
     List<RibbonMenuEntry> RotateMenu =>
     [
-        this.Entry("Rotate Right 90°", c => c.RotateBy(90)),
-        this.Entry("Rotate Left 90°", c => c.RotateBy(-90)),
-        this.Entry("Flip Vertical", c => c.Flip(horizontal: false)),
-        this.Entry("Flip Horizontal", c => c.Flip(horizontal: true))
+        this.Entry(this.Strings.RotateRight90, c => c.RotateBy(90)),
+        this.Entry(this.Strings.RotateLeft90, c => c.RotateBy(-90)),
+        this.Entry(this.Strings.FlipVertical, c => c.Flip(horizontal: false)),
+        this.Entry(this.Strings.FlipHorizontal, c => c.Flip(horizontal: true))
     ];
 
     List<RibbonMenuEntry> QuickStyleMenu
@@ -874,13 +882,13 @@ public partial class SlideEditorView
             [
                 .. Enum.GetValues<SlideQuickStyleKind>().Select(kind => new RibbonMenuEntry
                 {
-                    Text = new SlideQuickStyle(kind, 1).Name.Split(" - ")[0],
+                    Text = this.Strings.QuickStyleName(kind),
                     IsDisabled = !this.CanFormat,
                     Children =
                     [
                         .. Enumerable.Range(1, 6).Select(accent => new RibbonMenuEntry
                         {
-                            Text = $"Accent {accent}",
+                            Text = this.Strings.Format(this.Strings.AccentNumbered, accent),
                             Icon = colors is null ? null : Swatch(colors.Accents[accent - 1], outlined: kind == SlideQuickStyleKind.ColoredOutline),
                             OnClick = EventCallback.Factory.Create(this, () => this.Run(c => c.ApplyQuickStyle(new SlideQuickStyle(kind, accent))))
                         })
@@ -905,7 +913,7 @@ public partial class SlideEditorView
         ArgbColor[] palette = [colors.Light1, colors.Dark1, colors.Light2, colors.Dark2, .. colors.Accents];
         return [.. palette.Select((color, i) => new RibbonMenuEntry
         {
-            Text = i switch { 0 => "Background 1", 1 => "Text 1", 2 => "Background 2", 3 => "Text 2", var n => $"Accent {n - 3}" },
+            Text = i switch { 0 => this.Strings.Background1, 1 => this.Strings.Text1, 2 => this.Strings.Background2, 3 => this.Strings.Text2, var n => this.Strings.Format(this.Strings.AccentNumbered, n - 3) },
             Icon = Swatch(color),
             IsDisabled = this.Disabled,
             OnClick = EventCallback.Factory.Create(this, () => this.Run(c => apply(c, color)))
@@ -922,20 +930,20 @@ public partial class SlideEditorView
 
             return
             [
-                new RibbonMenuEntry { Text = "Theme Colors", IsDisabled = !this.CanFormat, Children = this.ThemeColorEntries((c, color) => c.SetShapeFill(color)) },
-                this.Entry("No Fill", c => c.SetShapeFill(SlideFillSpec.None)),
+                new RibbonMenuEntry { Text = this.Strings.ThemeColors, IsDisabled = !this.CanFormat, Children = this.ThemeColorEntries((c, color) => c.SetShapeFill(color)) },
+                this.Entry(this.Strings.NoFill, c => c.SetShapeFill(SlideFillSpec.None)),
                 Separator,
                 new RibbonMenuEntry
                 {
-                    Text = "Gradient",
+                    Text = this.Strings.Gradient,
                     IsDisabled = !this.CanFormat,
                     Children =
                     [
-                        this.Entry("Light Linear Down", c => c.SetShapeFill(SlideFillSpec.LinearGradient(Mix(accent, white, 0.7), accent, 90))),
-                        this.Entry("Dark Linear Down", c => c.SetShapeFill(SlideFillSpec.LinearGradient(accent, Mix(accent, new ArgbColor(255, 0, 0, 0), 0.5), 90))),
-                        this.Entry("Linear Right", c => c.SetShapeFill(SlideFillSpec.LinearGradient(Mix(accent, white, 0.6), accent, 0))),
-                        this.Entry("Linear Diagonal", c => c.SetShapeFill(SlideFillSpec.LinearGradient(Mix(accent, white, 0.6), accent, 45))),
-                        this.Entry("Two Accents", c => c.SetShapeFill(SlideFillSpec.LinearGradient(accent, colors?.Accent2 ?? accent, 90)))
+                        this.Entry(this.Strings.LightLinearDown, c => c.SetShapeFill(SlideFillSpec.LinearGradient(Mix(accent, white, 0.7), accent, 90))),
+                        this.Entry(this.Strings.DarkLinearDown, c => c.SetShapeFill(SlideFillSpec.LinearGradient(accent, Mix(accent, new ArgbColor(255, 0, 0, 0), 0.5), 90))),
+                        this.Entry(this.Strings.LinearRight, c => c.SetShapeFill(SlideFillSpec.LinearGradient(Mix(accent, white, 0.6), accent, 0))),
+                        this.Entry(this.Strings.LinearDiagonal, c => c.SetShapeFill(SlideFillSpec.LinearGradient(Mix(accent, white, 0.6), accent, 45))),
+                        this.Entry(this.Strings.TwoAccents, c => c.SetShapeFill(SlideFillSpec.LinearGradient(accent, colors?.Accent2 ?? accent, 90)))
                     ]
                 }
             ];
@@ -950,25 +958,25 @@ public partial class SlideEditorView
 
     List<RibbonMenuEntry> OutlineMenu =>
     [
-        new RibbonMenuEntry { Text = "Theme Colors", IsDisabled = !this.HasShape, Children = this.ThemeColorEntries((c, color) => c.SetShapeOutlineColor(color)) },
-        this.Entry("No Outline", c => c.RemoveShapeOutline()),
+        new RibbonMenuEntry { Text = this.Strings.ThemeColors, IsDisabled = !this.HasShape, Children = this.ThemeColorEntries((c, color) => c.SetShapeOutlineColor(color)) },
+        this.Entry(this.Strings.NoOutline, c => c.RemoveShapeOutline()),
         Separator,
         new RibbonMenuEntry
         {
-            Text = "Weight",
+            Text = this.Strings.Weight,
             IsDisabled = !this.HasShape,
             Children = [.. new[] { 0.25, 0.5, 0.75, 1, 1.5, 2.25, 3, 4.5, 6 }.Select(w => this.Entry($"{w.ToString("0.##", Invariant)} pt", c => c.SetShapeOutlineWeight(w)))]
         },
         new RibbonMenuEntry
         {
-            Text = "Dashes",
+            Text = this.Strings.Dashes,
             IsDisabled = !this.HasShape,
             Children =
             [
                 .. new (LineDash Dash, string Name)[]
                 {
-                    (LineDash.Solid, "Solid"), (LineDash.SystemDot, "Round Dot"), (LineDash.SystemDash, "Square Dot"), (LineDash.Dash, "Dash"),
-                    (LineDash.DashDot, "Dash Dot"), (LineDash.LargeDash, "Long Dash"), (LineDash.LongDashDot, "Long Dash Dot"), (LineDash.LongDashDotDot, "Long Dash Dot Dot")
+                    (LineDash.Solid, this.Strings.Solid), (LineDash.SystemDot, this.Strings.RoundDot), (LineDash.SystemDash, this.Strings.SquareDot), (LineDash.Dash, this.Strings.Dash),
+                    (LineDash.DashDot, this.Strings.DashDot), (LineDash.LargeDash, this.Strings.LongDash), (LineDash.LongDashDot, this.Strings.LongDashDot), (LineDash.LongDashDotDot, this.Strings.LongDashDotDot)
                 }.Select(x => this.Entry(x.Name, c => c.SetShapeOutlineDash(x.Dash), this.Controller?.Selection?.Outline?.Dash == x.Dash))
             ]
         }
@@ -976,14 +984,14 @@ public partial class SlideEditorView
 
     List<RibbonMenuEntry> EffectsMenu =>
     [
-        this.Entry("Shadow", c => c.SetShapeShadow(!c.SelectionHasShadow), this.Controller?.SelectionHasShadow == true),
-        this.Entry("No Shadow", c => c.SetShapeShadow(false))
+        this.Entry(this.Strings.Shadow, c => c.SetShapeShadow(!c.SelectionHasShadow), this.Controller?.SelectionHasShadow == true),
+        this.Entry(this.Strings.NoShadow, c => c.SetShapeShadow(false))
     ];
 
     List<RibbonMenuEntry> SelectMenu =>
     [
-        this.Entry("Select All (Ctrl+A)", c => c.SelectAllShapes()),
-        this.Entry("Select None", c => c.ClearSelection())
+        this.Entry($"{this.Strings.SelectAll} (Ctrl+A)", c => c.SelectAllShapes()),
+        this.Entry(this.Strings.SelectNone, c => c.ClearSelection())
     ];
 
     /// <summary>"Now" for date previews: the editor's clock, so a preview matches the field it inserts.</summary>
@@ -998,23 +1006,23 @@ public partial class SlideEditorView
             OnClick = EventCallback.Factory.Create(this, () => this.InsertDate(format))
         }),
         Separator,
-        new RibbonMenuEntry { Text = "Header & Footer…", IsDisabled = this.Disabled, OnClick = EventCallback.Factory.Create(this, this.OpenHeaderFooter) }
+        new RibbonMenuEntry { Text = this.Strings.HeaderAndFooterEllipsis, IsDisabled = this.Disabled, OnClick = EventCallback.Factory.Create(this, this.OpenHeaderFooter) }
     ];
 
     List<RibbonMenuEntry> SlideSizeMenu =>
     [
-        this.Entry("Standard (4:3)", c => c.SetSlideSize(SetSlideSizeCommand.Standard.Width, SetSlideSizeCommand.Standard.Height),
+        this.Entry(this.Strings.Standard43, c => c.SetSlideSize(SetSlideSizeCommand.Standard.Width, SetSlideSizeCommand.Standard.Height),
             this.Deck is { } a && Math.Abs(a.AspectRatio - 4d / 3) < 0.01),
-        this.Entry("Widescreen (16:9)", c => c.SetSlideSize(SetSlideSizeCommand.Widescreen.Width, SetSlideSizeCommand.Widescreen.Height),
+        this.Entry(this.Strings.Widescreen169, c => c.SetSlideSize(SetSlideSizeCommand.Widescreen.Width, SetSlideSizeCommand.Widescreen.Height),
             this.Deck is { } b && Math.Abs(b.AspectRatio - 16d / 9) < 0.01),
         Separator,
-        new RibbonMenuEntry { Text = "Custom Slide Size…", IsDisabled = this.Disabled, OnClick = EventCallback.Factory.Create(this, this.OpenSlideSize) }
+        new RibbonMenuEntry { Text = this.Strings.CustomSlideSizeEllipsis, IsDisabled = this.Disabled, OnClick = EventCallback.Factory.Create(this, this.OpenSlideSize) }
     ];
 
     List<RibbonMenuEntry> TransitionOptionsMenu =>
     [
         .. this.TransitionDirections.Select(direction => this.Entry(
-            SlideTransition.NameOf(direction),
+            this.Strings.DirectionName(direction),
             c => c.UpdateTransition(t => t with { Direction = direction }),
             this.Transition?.Direction == direction))
     ];
@@ -1023,7 +1031,7 @@ public partial class SlideEditorView
     [
         .. new[] { SlideTransitionDirection.FromBottom, SlideTransitionDirection.FromTop, SlideTransitionDirection.FromLeft, SlideTransitionDirection.FromRight }
             .Select(direction => this.Entry(
-                SlideTransition.NameOf(direction),
+                this.Strings.DirectionName(direction),
                 c => c.UpdateAnimation(this.SelectedAnimationIndex ?? -1, a => a with { Direction = direction }),
                 this.SelectedAnimation?.Direction == direction))
     ];
@@ -1034,7 +1042,7 @@ public partial class SlideEditorView
         {
             Text = klass.ToString(),
             IsDisabled = !this.HasShape,
-            Children = [.. SlideAnimation.Gallery.Where(x => SlideAnimation.ClassOf(x) == klass).Select(effect => this.Entry(SlideAnimation.NameOf(effect), c => c.Animate(effect, add: true)))]
+            Children = [.. SlideAnimation.Gallery.Where(x => SlideAnimation.ClassOf(x) == klass).Select(effect => this.Entry(this.Strings.AnimationName(effect), c => c.Animate(effect, add: true)))]
         })
     ];
 
@@ -1259,7 +1267,7 @@ public partial class SlideEditorView
 
     void OpenChartEditor(SlideChartKind? insert)
     {
-        var chart = insert is { } kind ? SlideChart.Sample(kind) : this.Controller?.SelectedChart;
+        var chart = insert is { } kind ? SlideChart.Sample(kind, this.Strings) : this.Controller?.SelectedChart;
         if (chart is null)
             return;
 
@@ -1274,7 +1282,7 @@ public partial class SlideEditorView
 
     void AddChartRow()
     {
-        this.chartCategories.Add($"Category {this.chartCategories.Count + 1}");
+        this.chartCategories.Add(this.Strings.Format(this.Strings.CategoryNumbered, this.chartCategories.Count + 1));
         foreach (var series in this.chartValues)
             series.Add(0);
     }
@@ -1291,7 +1299,7 @@ public partial class SlideEditorView
 
     void AddChartSeries()
     {
-        this.chartSeries.Add($"Series {this.chartSeries.Count + 1}");
+        this.chartSeries.Add(this.Strings.Format(this.Strings.SeriesNumbered, this.chartSeries.Count + 1));
         this.chartValues.Add([.. Enumerable.Repeat(0d, this.chartCategories.Count)]);
     }
 
@@ -1501,14 +1509,14 @@ public partial class SlideEditorView
     void OpenSection(int index)
     {
         this.sectionIndex = index;
-        this.sectionName = index >= 0 && this.Controller?.Sections.ElementAtOrDefault(index) is { } section ? section.Name : "Untitled Section";
+        this.sectionName = index >= 0 && this.Controller?.Sections.ElementAtOrDefault(index) is { } section ? section.Name : this.Strings.UntitledSection;
         this.dialog = SlideDialog.Section;
     }
 
     Task ApplySection()
     {
         this.dialog = SlideDialog.None;
-        var name = string.IsNullOrWhiteSpace(this.sectionName) ? "Untitled Section" : this.sectionName.Trim();
+        var name = string.IsNullOrWhiteSpace(this.sectionName) ? this.Strings.UntitledSection : this.sectionName.Trim();
         return this.sectionIndex < 0
             ? this.Run(c => c.AddSection(name))
             : this.Run(c => c.RenameSection(this.sectionIndex, name));

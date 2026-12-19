@@ -156,7 +156,7 @@ Shared by every modal (`MediaCameraOptions`):
 
 | Property | Default | Notes |
 |---|---|---|
-| Title / Instructions | null | The **only** text the modal shows; supply it already localized |
+| Title / Instructions | null | The only visible text besides the running count; supply it already localized |
 | Facing / CameraId | `Back` / null | `CameraId` wins |
 | AllowCameraSwitch / AllowTorch / IsTorchOn | true / true / false | |
 | Zoom | 1 | Applied once the lens range is known; clamped to `MaxZoom` |
@@ -166,6 +166,8 @@ Shared by every modal (`MediaCameraOptions`):
 | Filter / Effects | `None` / empty | Opening look |
 | ShowEffectPicker / EffectChoices | false / `MediaEffectChoices.Default` | On-screen look strip |
 | PermissionDeniedText | a sentence | Shown over the preview on refusal |
+| CloseText, SwitchCameraText, TorchText, FlashText, TakePhotoText, StartRecordingText, StopRecordingText, RetakeText, UsePhotoText, CapturedPhotoText, DoneText, LooksText, DialogTitleText | English | Screen-reader names (Blazor: tooltips too) of the drawn buttons; `DialogTitleText` names the modal when `Title` is null. Torch/Flash are MAUI-only |
+| ResultCountFormat | `"{0} found"` | The running scan count |
 | ConfigureCamera / ConfigurePage | null | Escape hatches |
 
 `PhotoCaptureOptions` adds `Quality` (`PhotoQuality.Highest`), `CompressionQuality`, `MaxDimension`,
@@ -242,7 +244,10 @@ Blazor options drop what browsers cannot do: no `AllowTorch`/`IsTorchOn`, `Zoom`
 `FlashMode`, `Quality`, `Bitrate`/`FrameRate`/`FilePath`/`Overlay`, `ConfigureCamera`/`ConfigurePage`, and no
 `RequestGalleryPermissionAsync`/`OpenSettingsAsync`. Options they keep: `Title`, `Instructions`, `Facing`,
 `CameraId`, `AllowCameraSwitch`, `Filter`, `Effects`, `ShowEffectPicker`, `EffectChoices`,
-`PermissionDeniedText`, `CloseText`, and the photo, video, scan and pick options with MAUI's names.
+`PermissionDeniedText`, the button `…Text` names (but `TorchText`/`FlashText`), `ResultCountFormat`, and the
+photo, video, scan and pick options with MAUI's names. Blazor-only words: `MediaServiceOptions.UnnamedCameraFormat`
+(`"Camera {0}"`, `CameraView.UnnamedCameraFormat` on a bare CameraView), `MediaServiceDocumentExtensions.PageCapturedText`,
+`MediaServiceAiExtensions.WorkingText` / `DocumentText` (statics).
 
 For credit cards, licenses, receipts and other documents on Blazor, generate a record plus
 `media.ScanDocumentAsync(new AiDocumentScanner<MyRecord>(chat))`. There is no `ScanCreditCardAsync`,

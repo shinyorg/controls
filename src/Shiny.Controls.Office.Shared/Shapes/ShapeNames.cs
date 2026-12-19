@@ -34,6 +34,14 @@ public static class ShapeNames
         (ShapeGeometry.Line, "Line")
     ];
 
+    /// <summary><see cref="All"/> named with <paramref name="strings"/>; null is English.</summary>
+    public static IReadOnlyList<(ShapeGeometry Geometry, string Name)> For(OfficeStrings? strings)
+        => strings is null ? All : All.Select(x => (x.Geometry, strings.ShapeNameFor(x.Geometry))).ToList();
+
+    /// <summary>The name for a geometry in <paramref name="strings"/>.</summary>
+    public static string Of(ShapeGeometry geometry, OfficeStrings? strings)
+        => strings is null ? Of(geometry) : strings.ShapeNameFor(geometry);
+
     /// <summary>The name for a geometry, falling back to the enum member for one not listed.</summary>
     public static string Of(ShapeGeometry geometry)
     {

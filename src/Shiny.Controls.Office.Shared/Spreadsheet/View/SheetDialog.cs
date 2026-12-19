@@ -225,8 +225,8 @@ public sealed class SheetDialog
     }
 
     /// <summary>A message box: a title, a line of text and an OK.</summary>
-    public static SheetDialog Message(string title, string message)
-        => new(title, [new SheetField("message", message, SheetFieldKind.Label)], [new SheetDialogButton("OK", _ => true) { IsPrimary = true }]);
+    public static SheetDialog Message(string title, string message, string okText = "OK")
+        => new(title, [new SheetField("message", message, SheetFieldKind.Label)], [new SheetDialogButton(okText, _ => true) { IsPrimary = true }]);
 }
 
 /// <summary>One line of a popup menu — a context menu, or the list a validated cell drops down.</summary>

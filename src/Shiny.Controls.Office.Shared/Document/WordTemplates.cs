@@ -44,6 +44,35 @@ public static class WordTemplates
         }
     ];
 
+    /// <summary>
+    /// <paramref name="templates"/> with the built-in ones (<see cref="BlankId"/>, <see cref="ReportId"/>,
+    /// <see cref="LetterId"/>) named, described and grouped in <paramref name="strings"/>' words. A host's own
+    /// templates pass through untouched.
+    /// </summary>
+    public static IReadOnlyList<OfficeTemplate> Localize(IEnumerable<OfficeTemplate> templates, DocumentEditorStrings? strings)
+    {
+        if (strings is null)
+            return templates.ToList();
+
+        return templates.Select(x => x.Id switch
+        {
+            BlankId => Copy(x, strings.BlankDocument, x.Description, strings.TemplateCategoryFeatured),
+            ReportId => Copy(x, strings.TemplateReport, strings.TemplateReportDescription, strings.TemplateCategoryFeatured),
+            LetterId => Copy(x, strings.TemplateLetter, strings.TemplateLetterDescription, strings.TemplateCategoryFeatured),
+            _ => x
+        }).ToList();
+    }
+
+    static OfficeTemplate Copy(OfficeTemplate x, string name, string? description, string category) => new(x.Id, name)
+    {
+        Description = description,
+        Category = x.Category is null ? null : category,
+        Thumbnail = x.Thumbnail,
+        IsBlank = x.IsBlank,
+        Open = x.Open,
+        Tag = x.Tag
+    };
+
     /// <summary>Opens a template as an editable document — the template's own <see cref="OfficeTemplate.Open"/>, or blank.</summary>
     /// <param name="time">
     /// The clock a built-in template stamps today's date from (the letter's date line); the system clock when null.

@@ -21,11 +21,11 @@
        replaced, and leaving both would be two ways in to the same twenty shapes. *@
     @if (this.ShowShapes)
     {
-    <Tooltip Text="Shapes" Placement="TooltipPlacement.Bottom" Trigger="@this.TooltipTriggerMode">
+    <Tooltip Text="@this.Strings.Shapes" Placement="TooltipPlacement.Bottom" Trigger="@this.TooltipTriggerMode">
         <button type="button"
                 class="shiny-office-btn"
-                aria-label="Shapes"
-                title="@(this.ShowTooltips ? null : "Shapes")"
+                aria-label="@this.Strings.Shapes"
+                title="@(this.ShowTooltips ? null : this.Strings.Shapes)"
                 aria-haspopup="true"
                 aria-expanded="@(this.panel == Panel.Shapes)"
                 disabled="@this.Disabled"
@@ -37,11 +37,11 @@
        cannot place is worse than no button: it reads as a feature that is broken rather than absent. *@
     @if (this.ShowTable)
     {
-    <Tooltip Text="Table" Placement="TooltipPlacement.Bottom" Trigger="@this.TooltipTriggerMode">
+    <Tooltip Text="@this.Strings.Table" Placement="TooltipPlacement.Bottom" Trigger="@this.TooltipTriggerMode">
         <button type="button"
                 class="shiny-office-btn"
-                aria-label="Table"
-                title="@(this.ShowTooltips ? null : "Table")"
+                aria-label="@this.Strings.Table"
+                title="@(this.ShowTooltips ? null : this.Strings.Table)"
                 aria-haspopup="true"
                 aria-expanded="@(this.panel == Panel.Table)"
                 disabled="@this.Disabled"
@@ -53,10 +53,10 @@
         A label rather than a button, because the file input has to be inside the thing that is
         clicked — which also means the icon cannot come from OfficeToolbarButton like the other two.
     *@
-    <Tooltip Text="Picture" Placement="TooltipPlacement.Bottom" Trigger="@this.TooltipTriggerMode">
+    <Tooltip Text="@this.Strings.Picture" Placement="TooltipPlacement.Bottom" Trigger="@this.TooltipTriggerMode">
         <label class="shiny-office-btn shiny-office-btn-file"
-               aria-label="Picture"
-               title="@(this.ShowTooltips ? null : "Picture")">
+               aria-label="@this.Strings.Picture"
+               title="@(this.ShowTooltips ? null : this.Strings.Picture)">
             @OfficeToolbarIcons.Get(OfficeIcon.Picture)
             <InputFile OnChange="this.OnFileAsync" accept="@Accept" disabled="@this.Disabled" />
         </label>
@@ -69,10 +69,11 @@
 
     @if (this.panel == Panel.Shapes)
     {
-        <div class="shiny-office-panel" popover="manual" data-popover role="dialog" aria-label="Shapes">
+        <div class="shiny-office-panel" popover="manual" data-popover role="dialog" aria-label="@this.Strings.Shapes">
             <div class="shape-grid">
-                @foreach (var (geometry, glyph, name) in Gallery)
+                @foreach (var (geometry, glyph, _) in Gallery)
                 {
+                    var name = this.Strings.ShapeNameFor(geometry);
                     <button type="button"
                             class="shape-cell"
                             title="@name"
@@ -85,7 +86,7 @@
 
     @if (this.panel == Panel.Table)
     {
-        <div class="shiny-office-panel" popover="manual" data-popover role="dialog" aria-label="Table size">
+        <div class="shiny-office-panel" popover="manual" data-popover role="dialog" aria-label="@this.Strings.TableSize">
             <div class="table-grid" @onpointerleave="() => this.Hover(0, 0)">
                 @for (var r = 1; r <= GridMax; r++)
                 {
@@ -98,7 +99,7 @@
 
                             <button type="button"
                                     class="@(row <= this.hoverRows && column <= this.hoverColumns ? "table-cell on" : "table-cell")"
-                                    aria-label="@($"{row} by {column}")"
+                                    aria-label="@OfficeStrings.Fill(this.Strings.TableDimensions, row, column)"
                                     @onpointerenter="() => this.Hover(row, column)"
                                     @onfocus="() => this.Hover(row, column)"
                                     @onclick="() => this.PickTableAsync(row, column)"></button>
@@ -108,13 +109,16 @@
             </div>
 
             <div class="table-caption">
-                @(this.hoverRows > 0 ? $"{this.hoverRows} × {this.hoverColumns}" : "Insert table")
+                @(this.hoverRows > 0 ? OfficeStrings.Fill(this.Strings.TableDimensions, this.hoverRows, this.hoverColumns) : this.Strings.InsertTable)
             </div>
         </div>
     }
 </div>
 
 @code {
+    /// <summary>The words this shows. English by default; the editor hosting it passes its own <c>Strings</c>.</summary>
+    [Parameter] public OfficeStrings Strings { get; set; } = new();
+
     enum Panel { None, Shapes, Table }
 
     Panel panel;
@@ -238,7 +242,7 @@
 
         if (ImageContentTypes.Resolve(file.Name, file.ContentType) is not { } contentType)
         {
-            await this.ImageRejected.InvokeAsync(new OfficeDropRejected(file.Name, "That file is not an image the editor can insert."));
+            await this.ImageRejected.InvokeAsync(new OfficeDropRejected(file.Name, this.Strings.NotAnImageToInsert));
             return;
         }
 
@@ -254,7 +258,7 @@
         {
             // OpenReadStream throws when the file is over the limit, which is the expected way to
             // find that out — the size on the metadata is not trusted by the framework either.
-            await this.ImageRejected.InvokeAsync(new OfficeDropRejected(file.Name, "The file is too large to embed."));
+            await this.ImageRejected.InvokeAsync(new OfficeDropRejected(file.Name, this.Strings.FileTooLargeToEmbed));
         }
     }
 }

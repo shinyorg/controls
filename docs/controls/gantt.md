@@ -171,7 +171,10 @@ It is off by default: computing it is not free, and most plans are read before t
 Columns bind to a small vocabulary of named fields — `Name`, `Start`, `End`, `Duration`, `Progress`,
 `Resource`, `Slack`, `Deadline` — or to any key in `GanttTask.Fields`. Durations render as `3d` or
 `4h`, never as `3.00:00:00`, and both hosts share that formatting so the two galleries agree to the
-character.
+character. The chart's own words - the default `Task` / `Start` / `Finish` headers, `W12` / `Q3 2026`
+header cells, `3d` / `4h` / `15m`, the `HH:mm` and `MMM yyyy` header formats and (Blazor) the bar
+tooltip's "complete", the deadline tooltip and the expander names - are one `Strings` property
+(`GanttStrings`, from the shared engine, English by default) on both hosts.
 
 ```xml
 <shiny:GanttView.Columns>

@@ -29,6 +29,12 @@ namespace Shiny.Blazor.Controls.Office;
 /// </remarks>
 public sealed class BrowserOfficeDocumentStore(IJSRuntime js) : IOfficeDocumentStore, IAsyncDisposable
 {
+    /// <summary>
+    /// Where the recent list says a file kept by this browser lives. English by default; set it from
+    /// <see cref="OfficeStrings.ThisBrowser"/> or your own words to show it in another language.
+    /// </summary>
+    public string LocationText { get; set; } = "This browser";
+
     /// <summary>The largest file Browse will read, in bytes. 100 MB by default.</summary>
     public long MaxFileSize { get; init; } = 100 * 1024 * 1024;
 
@@ -110,10 +116,10 @@ public sealed class BrowserOfficeDocumentStore(IJSRuntime js) : IOfficeDocumentS
         var entries = JsonSerializer.Deserialize(json, BrowserFilesJsonContext.Default.ListBrowserRecentDto) ?? [];
 
         return entries
-            .Select(x => new OfficeRecentFile(x.Name, "This browser", x.LastOpened)
+            .Select(x => new OfficeRecentFile(x.Name, this.LocationText, x.LastOpened)
             {
                 App = app,
-                Document = new OfficeDocumentRef(x.Id, x.Name) { Location = "This browser" }
+                Document = new OfficeDocumentRef(x.Id, x.Name) { Location = this.LocationText }
             })
             .ToList();
     }
@@ -140,13 +146,13 @@ public sealed class BrowserOfficeDocumentStore(IJSRuntime js) : IOfficeDocumentS
         }
     }
 
-    static OfficeDocumentRef? Parse(string? json)
+    OfficeDocumentRef? Parse(string? json)
     {
         if (string.IsNullOrEmpty(json))
             return null;
 
         var dto = JsonSerializer.Deserialize(json, BrowserFilesJsonContext.Default.BrowserFileDto);
-        return dto is null ? null : new OfficeDocumentRef(dto.Id, dto.Name) { Location = "This browser" };
+        return dto is null ? null : new OfficeDocumentRef(dto.Id, dto.Name) { Location = this.LocationText };
     }
 
     static OfficeApp? AppForName(string name)

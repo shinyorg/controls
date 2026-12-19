@@ -96,6 +96,92 @@ public class DockHostView : ContentView, IDockHost
         set => SetValue(LayoutStoreProperty, value);
     }
 
+    // ------------------------------------------------------------------ text
+
+    /// <summary>The tooltip and screen-reader name of a group's float button.</summary>
+    public static readonly BindableProperty FloatTextProperty = TextProperty(nameof(FloatText), "Float");
+
+    /// <summary>The tooltip and screen-reader name of a group's collapse button.</summary>
+    public static readonly BindableProperty CollapseTextProperty = TextProperty(nameof(CollapseText), "Collapse");
+
+    /// <summary>The tooltip and screen-reader name of a tab's and a floating window's close button.</summary>
+    public static readonly BindableProperty CloseTextProperty = TextProperty(nameof(CloseText), "Close");
+
+    /// <summary>The tooltip and screen-reader name of a floating window's dock-back button.</summary>
+    public static readonly BindableProperty DockTextProperty = TextProperty(nameof(DockText), "Dock");
+
+    /// <summary>What an empty dock area says.</summary>
+    public static readonly BindableProperty EmptyAreaTextProperty = TextProperty(nameof(EmptyAreaText), "Drop a panel here");
+
+    /// <summary>What the host says before a layout is loaded.</summary>
+    public static readonly BindableProperty NoLayoutTextProperty = TextProperty(nameof(NoLayoutText), "No dock layout loaded");
+
+    /// <summary>What a tab whose panel type isn't registered shows; <c>{0}</c> is the type id.</summary>
+    public static readonly BindableProperty UnknownPanelTextProperty = TextProperty(nameof(UnknownPanelText), "Unknown panel type '{0}'");
+
+    /// <summary>A floating window's title when it has no active tab.</summary>
+    public static readonly BindableProperty FloatingTitleTextProperty = TextProperty(nameof(FloatingTitleText), "Floating");
+
+    static BindableProperty TextProperty(string name, string english) => BindableProperty.Create(
+        name, typeof(string), typeof(DockHostView), english,
+        propertyChanged: (b, _, _) => ((DockHostView)b).OnTextChanged());
+
+    public string FloatText
+    {
+        get => (string)GetValue(FloatTextProperty);
+        set => SetValue(FloatTextProperty, value);
+    }
+
+    public string CollapseText
+    {
+        get => (string)GetValue(CollapseTextProperty);
+        set => SetValue(CollapseTextProperty, value);
+    }
+
+    public string CloseText
+    {
+        get => (string)GetValue(CloseTextProperty);
+        set => SetValue(CloseTextProperty, value);
+    }
+
+    public string DockText
+    {
+        get => (string)GetValue(DockTextProperty);
+        set => SetValue(DockTextProperty, value);
+    }
+
+    public string EmptyAreaText
+    {
+        get => (string)GetValue(EmptyAreaTextProperty);
+        set => SetValue(EmptyAreaTextProperty, value);
+    }
+
+    public string NoLayoutText
+    {
+        get => (string)GetValue(NoLayoutTextProperty);
+        set => SetValue(NoLayoutTextProperty, value);
+    }
+
+    public string UnknownPanelText
+    {
+        get => (string)GetValue(UnknownPanelTextProperty);
+        set => SetValue(UnknownPanelTextProperty, value);
+    }
+
+    public string FloatingTitleText
+    {
+        get => (string)GetValue(FloatingTitleTextProperty);
+        set => SetValue(FloatingTitleTextProperty, value);
+    }
+
+    void OnTextChanged()
+    {
+        if (layout is null)
+            ShowPlaceholder();
+        else
+            RebuildAll();
+    }
+
     public IDockEvents Events => events;
     public IDockCommandScope CommandScope => commandScope;
 
@@ -292,7 +378,7 @@ public class DockHostView : ContentView, IDockHost
             Margin = 8,
             Content = new Label
             {
-                Text = "No dock layout loaded",
+                Text = NoLayoutText,
                 FontSize = 14,
                 FontAttributes = FontAttributes.Italic,
                 HorizontalOptions = LayoutOptions.Center,
@@ -904,7 +990,10 @@ public class DockHostView : ContentView, IDockHost
 
     View BuildGroup(DockGroup group, DockArea? rail = null, bool inSplit = false, DockWindowState? inFloat = null)
     {
-        var gv = new DockGroupView();
+        var gv = new DockGroupView { UnknownPanelText = UnknownPanelText };
+        gv.TabStrip.FloatText = FloatText;
+        gv.TabStrip.CollapseText = CollapseText;
+        gv.TabStrip.CloseText = CloseText;
         gv.TabActivateRequested += (_, tab) =>
         {
             var idx = group.Tabs.IndexOf(tab);
@@ -956,7 +1045,7 @@ public class DockHostView : ContentView, IDockHost
         return null;
     }
 
-    static View BuildEmpty() => new Border
+    View BuildEmpty() => new Border
     {
         StrokeThickness = 1,
         StrokeDashArray = new DoubleCollection { 4, 4 },
@@ -964,7 +1053,7 @@ public class DockHostView : ContentView, IDockHost
         BackgroundColor = Colors.Transparent,
         Content = new Label
         {
-            Text = "Drop a panel here",
+            Text = EmptyAreaText,
             FontSize = 12,
             FontAttributes = FontAttributes.Italic,
             HorizontalOptions = LayoutOptions.Center,
@@ -1016,13 +1105,13 @@ public class DockHostView : ContentView, IDockHost
         if (!IsLocked)
         {
             var actions = new HorizontalStackLayout { Spacing = 1, VerticalOptions = LayoutOptions.Center };
-            var dock = DockChrome.ChromeButton(DockChrome.DockBackIcon, Keys.Brush.OnSurfaceVariant, "Dock",
+            var dock = DockChrome.ChromeButton(DockChrome.DockBackIcon, Keys.Brush.OnSurfaceVariant, DockText,
                 () => _ = DockFloatingAsync(index));
             actions.Children.Add(dock);
             buttons.Add(dock);
             if (CanCloseFloating(fw))
             {
-                var close = DockChrome.ChromeButton(DockChrome.CloseIcon, Keys.Brush.OnSurfaceVariant, "Close",
+                var close = DockChrome.ChromeButton(DockChrome.CloseIcon, Keys.Brush.OnSurfaceVariant, CloseText,
                     () => CloseFloating(index), danger: true);
                 actions.Children.Add(close);
                 buttons.Add(close);
@@ -1218,7 +1307,7 @@ public class DockHostView : ContentView, IDockHost
         => layout?.MainWindow.ActivePanelId is { } id && group.Tabs.Any(t => t.PanelInstanceId == id);
 
     string FloatTitle(DockWindowState fw)
-        => ActiveTabOf(fw) is { } active ? GetTabTitle(active) : "Floating";
+        => ActiveTabOf(fw) is { } active ? GetTabTitle(active) : FloatingTitleText;
 
     string? FloatIcon(DockWindowState fw)
         => ActiveTabOf(fw) is { } active ? GetTabIcon(active) : null;

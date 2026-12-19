@@ -54,7 +54,7 @@ static unsafe class NotchWindowPlatform
     /// Every monitor GDK knows, the primary first, by connector ("HDMI-1"). Under Wayland the list is
     /// there, but the compositor still decides where the window goes.
     /// </summary>
-    public static IReadOnlyList<NotchDisplay> GetDisplays()
+    public static IReadOnlyList<NotchDisplay> GetDisplays(string unnamedText)
     {
         var displays = new List<NotchDisplay>();
         var display = Gtk4Interop.DisplayGetDefault();
@@ -72,7 +72,7 @@ static unsafe class NotchWindowPlatform
                 try
                 {
                     var id = Utf8(Gtk4Interop.MonitorGetConnector(monitor)) ?? $"monitor-{i}";
-                    displays.Add(new NotchDisplay(id, MonitorName(monitor, (int)i), monitor == primary || (primary == IntPtr.Zero && i == 0), Size.Zero));
+                    displays.Add(new NotchDisplay(id, MonitorName(monitor, (int)i, unnamedText), monitor == primary || (primary == IntPtr.Zero && i == 0), Size.Zero));
                 }
                 finally
                 {
@@ -83,7 +83,7 @@ static unsafe class NotchWindowPlatform
         return displays.OrderByDescending(d => d.IsPrimary).ToList();
     }
 
-    static string MonitorName(IntPtr monitor, int index)
+    static string MonitorName(IntPtr monitor, int index, string unnamedText)
     {
         string? name = null;
         try
@@ -94,7 +94,7 @@ static unsafe class NotchWindowPlatform
         {
         }
         name ??= Utf8(Gtk4Interop.MonitorGetModel(monitor));
-        return string.IsNullOrWhiteSpace(name) ? $"Display {index + 1}" : name;
+        return string.IsNullOrWhiteSpace(name) ? string.Format(System.Globalization.CultureInfo.CurrentCulture, unnamedText, index + 1) : name;
     }
 
     static string? Utf8(IntPtr text) => text == IntPtr.Zero ? null : Marshal.PtrToStringUTF8(text);

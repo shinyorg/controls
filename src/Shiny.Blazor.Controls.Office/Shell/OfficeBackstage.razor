@@ -10,10 +10,10 @@
 *@
 @if (this.IsVisible)
 {
-    <div class="office-backstage" style="@this.RootStyle" role="dialog" aria-label="File" @attributes="this.AdditionalAttributes">
+    <div class="office-backstage" style="@this.RootStyle" role="dialog" aria-label="@this.Strings.File" @attributes="this.AdditionalAttributes">
 
-        <nav class="office-backstage__rail" aria-label="File">
-            <button type="button" class="office-backstage__back" title="Back" aria-label="Back" @onclick="this.CloseAsync">
+        <nav class="office-backstage__rail" aria-label="@this.Strings.File">
+            <button type="button" class="office-backstage__back" title="@this.Strings.Back" aria-label="@this.Strings.Back" @onclick="this.CloseAsync">
                 <OfficeShellGlyph Icon="OfficeShellIcon.Back" Size="26" />
             </button>
 
@@ -34,8 +34,8 @@
             @switch (this.SelectedPage)
             {
                 case OfficeBackstagePage.Home:
-                    <p class="office-backstage__greeting">@OfficeBackstageText.Greeting(this.time.LocalNow())</p>
-                    <h1 class="office-backstage__headline">@OfficeBackstageText.Headline(this.Info.App)</h1>
+                    <p class="office-backstage__greeting">@this.Strings.GreetingFor(this.time.LocalNow())</p>
+                    <h1 class="office-backstage__headline">@this.Strings.HeadlineFor(this.Info.App)</h1>
 
                     <div class="office-backstage__tiles">
                         @foreach (var template in this.AllTemplates.Take(this.HomeTemplateCount))
@@ -46,14 +46,14 @@
 
                     @if (this.AllTemplates.Count > this.HomeTemplateCount)
                     {
-                        <button type="button" class="office-backstage__more" @onclick="() => this.SelectPageAsync(OfficeBackstagePage.New)">More templates &rarr;</button>
+                        <button type="button" class="office-backstage__more" @onclick="() => this.SelectPageAsync(OfficeBackstagePage.New)">@this.Strings.MoreTemplates &rarr;</button>
                     }
 
                     @this.RecentList()
                     break;
 
                 case OfficeBackstagePage.New:
-                    <h1 class="office-backstage__title">New</h1>
+                    <h1 class="office-backstage__title">@this.Strings.New</h1>
                     @foreach (var group in this.AllTemplates.GroupBy(x => x.IsBlank ? null : x.Category))
                     {
                         if (group.Key is not null)
@@ -71,13 +71,13 @@
                     break;
 
                 case OfficeBackstagePage.Open:
-                    <h1 class="office-backstage__title">Open</h1>
+                    <h1 class="office-backstage__title">@this.Strings.Open</h1>
                     <div class="office-backstage__open">
                         <button type="button" class="office-backstage__card" @onclick="this.OpenAsync">
                             <OfficeShellGlyph Icon="OfficeShellIcon.Open" Size="28" />
                             <span class="office-backstage__card-text">
-                                <strong>Browse</strong>
-                                <small>Open a @this.Info.DocumentNoun from this device</small>
+                                <strong>@this.Strings.Browse</strong>
+                                <small>@this.Fill(this.Strings.BrowseDescription, this.Noun)</small>
                             </span>
                         </button>
                     </div>
@@ -85,7 +85,7 @@
                     break;
 
                 case OfficeBackstagePage.Info:
-                    <h1 class="office-backstage__title">Info</h1>
+                    <h1 class="office-backstage__title">@this.Strings.Info</h1>
                     <div class="office-backstage__info">
                         <div class="office-backstage__info-main">
                             <h2 class="office-backstage__docname">@this.EffectiveName</h2>
@@ -97,26 +97,26 @@
                             <button type="button" class="office-backstage__card" @onclick="this.ProtectRequested">
                                 <OfficeShellGlyph Icon="OfficeShellIcon.Protect" Size="28" />
                                 <span class="office-backstage__card-text">
-                                    <strong>Protect @this.TitleNoun</strong>
-                                    <small>Control what types of changes people can make to this @this.Info.DocumentNoun.</small>
+                                    <strong>@this.Fill(this.Strings.ProtectTitle, this.TitleNoun)</strong>
+                                    <small>@this.Fill(this.Strings.ProtectDescription, this.Noun)</small>
                                 </span>
                             </button>
 
                             <button type="button" class="office-backstage__card" @onclick="this.InspectRequested">
                                 <OfficeShellGlyph Icon="OfficeShellIcon.Inspect" Size="28" />
                                 <span class="office-backstage__card-text">
-                                    <strong>Inspect @this.TitleNoun</strong>
-                                    <small>Before publishing this file, be aware that it contains document properties and author's name.</small>
+                                    <strong>@this.Fill(this.Strings.InspectTitle, this.TitleNoun)</strong>
+                                    <small>@this.Strings.InspectDescription</small>
                                 </span>
                             </button>
                         </div>
 
                         <aside class="office-backstage__properties">
-                            <h3>Properties</h3>
+                            <h3>@this.Strings.Properties</h3>
                             @if (this.DocumentInfo is { } info)
                             {
                                 <dl>
-                                    @foreach (var property in info.Properties())
+                                    @foreach (var property in info.Properties(strings: this.Strings))
                                     {
                                         <dt>@property.Name</dt>
                                         <dd>@property.Value</dd>
@@ -125,29 +125,29 @@
                             }
                             else
                             {
-                                <p class="office-backstage__muted">No properties yet.</p>
+                                <p class="office-backstage__muted">@this.Strings.NoProperties</p>
                             }
                         </aside>
                     </div>
                     break;
 
                 case OfficeBackstagePage.SaveAs:
-                    <h1 class="office-backstage__title">Save As</h1>
+                    <h1 class="office-backstage__title">@this.Strings.SaveAs</h1>
                     @this.FormatList(this.EffectiveSaveAsFormats, this.ChooseSaveAsAsync)
                     break;
 
                 case OfficeBackstagePage.Export:
-                    <h1 class="office-backstage__title">Export</h1>
+                    <h1 class="office-backstage__title">@this.Strings.Export</h1>
                     @this.FormatList(this.EffectiveExportFormats, this.ChooseExportAsync)
                     break;
 
                 case OfficeBackstagePage.Print:
-                    <h1 class="office-backstage__title">Print</h1>
+                    <h1 class="office-backstage__title">@this.Strings.Print</h1>
                     <div class="office-backstage__print">
                         <div class="office-backstage__print-settings">
                             <button type="button" class="office-backstage__print-button" @onclick="this.PrintAsync">
                                 <OfficeShellGlyph Icon="OfficeShellIcon.Print" Size="28" />
-                                <span>Print</span>
+                                <span>@this.Strings.Print</span>
                             </button>
                             @this.PrintSettings
                         </div>
@@ -158,36 +158,36 @@
                             }
                             else
                             {
-                                <p class="office-backstage__muted">No preview available.</p>
+                                <p class="office-backstage__muted">@this.Strings.NoPreview</p>
                             }
                         </div>
                     </div>
                     break;
 
                 case OfficeBackstagePage.History:
-                    <h1 class="office-backstage__title">History</h1>
+                    <h1 class="office-backstage__title">@this.Strings.History</h1>
                     @if (this.HistoryContent is not null)
                     {
                         @this.HistoryContent
                     }
                     else
                     {
-                        <p class="office-backstage__muted">No earlier versions of this @this.Info.DocumentNoun.</p>
+                        <p class="office-backstage__muted">@this.Fill(this.Strings.NoHistory, this.Noun)</p>
                     }
                     break;
 
                 case OfficeBackstagePage.Options:
-                    <h1 class="office-backstage__title">Options</h1>
+                    <h1 class="office-backstage__title">@this.Strings.Options</h1>
                     <div class="office-backstage__options">
-                        <h2 class="office-backstage__subtitle">Personalize your copy of Office</h2>
+                        <h2 class="office-backstage__subtitle">@this.Strings.PersonalizeOffice</h2>
 
                         <label class="office-backstage__field">
-                            <span>User name</span>
+                            <span>@this.Strings.UserName</span>
                             <input value="@this.EffectiveOptions.UserName" @onchange="e => this.SetUserNameAsync(e.Value?.ToString())" />
                         </label>
 
                         <label class="office-backstage__field">
-                            <span>Initials</span>
+                            <span>@this.Strings.Initials</span>
                             <input value="@this.EffectiveOptions.Initials"
                                    placeholder="@this.EffectiveOptions.EffectiveInitials"
                                    maxlength="4"
@@ -195,20 +195,20 @@
                         </label>
 
                         <fieldset class="office-backstage__field">
-                            <legend>Office Theme</legend>
+                            <legend>@this.Strings.OfficeTheme</legend>
                             @foreach (var choice in Enum.GetValues<OfficeThemeChoice>())
                             {
                                 var c = choice;
                                 <label class="office-backstage__radio">
                                     <input type="radio" name="@this.themeGroup" checked="@(this.EffectiveOptions.Theme == c)" @onchange="() => this.SetThemeAsync(c)" />
-                                    <span>@(c == OfficeThemeChoice.System ? "Use system setting" : c.ToString())</span>
+                                    <span>@(c switch { OfficeThemeChoice.System => this.Strings.UseSystemSetting, OfficeThemeChoice.Dark => this.Strings.DarkTheme, _ => this.Strings.LightTheme })</span>
                                 </label>
                             }
                         </fieldset>
 
                         <label class="office-backstage__radio">
                             <input type="checkbox" checked="@this.EffectiveOptions.AutoSave" @onchange="e => this.SetAutoSaveAsync(e.Value is true)" />
-                            <span>AutoSave files by default</span>
+                            <span>@this.Strings.AutoSaveByDefault</span>
                         </label>
                     </div>
                     break;
@@ -246,10 +246,10 @@
     </button>;
 
     RenderFragment RecentList() => @<div class="office-backstage__recent">
-        <h2 class="office-backstage__subtitle">Recent</h2>
+        <h2 class="office-backstage__subtitle">@this.Strings.Recent</h2>
         @if (this.OrderedRecent.Count == 0)
         {
-            <p class="office-backstage__muted">No recent files yet. Files you open will show up here.</p>
+            <p class="office-backstage__muted">@this.Strings.NoRecentFiles</p>
         }
         else
         {
@@ -266,7 +266,7 @@
                                 <span class="office-backstage__muted">@f.Location</span>
                             }
                         </span>
-                        <span class="office-backstage__recent-when">@OfficeBackstageText.Relative(f.LastOpened, this.time.GetLocalNow())</span>
+                        <span class="office-backstage__recent-when">@OfficeBackstageText.Relative(f.LastOpened, this.time.GetLocalNow(), strings: this.Strings)</span>
                     </button>
                 }
             </div>
@@ -280,8 +280,8 @@
             <button type="button" class="office-backstage__card" @onclick="() => choose(f)">
                 <OfficeShellGlyph Icon="@(f.IsNative ? OfficeShellIcon.Document : OfficeShellIcon.Export)" Size="28" />
                 <span class="office-backstage__card-text">
-                    <strong>@f.Name <small>(@f.Extension)</small></strong>
-                    <small>@f.Description</small>
+                    <strong>@this.Strings.FileFormatNameFor(f) <small>(@f.Extension)</small></strong>
+                    <small>@this.Strings.FileFormatDescriptionFor(f)</small>
                 </span>
             </button>
         }

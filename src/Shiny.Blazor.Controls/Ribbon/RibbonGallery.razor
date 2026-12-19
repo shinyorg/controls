@@ -26,8 +26,8 @@
     <div class="shiny-ribbon-gallery__arrows">
         <button type="button"
                 class="shiny-ribbon-gallery__arrow"
-                aria-label="Previous row"
-                title="Previous row"
+                aria-label="@this.PreviousRowText"
+                title="@this.PreviousRowText"
                 disabled="@(this.IsDisabled || !this.CanScrollBack)"
                 @onclick="() => this.Scroll(-1)">
             <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"
@@ -35,8 +35,8 @@
         </button>
         <button type="button"
                 class="shiny-ribbon-gallery__arrow"
-                aria-label="Next row"
-                title="Next row"
+                aria-label="@this.NextRowText"
+                title="@this.NextRowText"
                 disabled="@(this.IsDisabled || !this.CanScrollForward)"
                 @onclick="() => this.Scroll(1)">
             <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"

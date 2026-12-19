@@ -257,8 +257,16 @@ public partial class DateRangeCalendar : ContentView
     }
 
 
+    void ApplyNavText()
+    {
+        foreach (var month in this.months)
+            month.ApplyNavText();
+    }
+
+
     void RebuildPresets()
     {
+        SemanticProperties.SetDescription(this.presetRow, this.PresetsText);
         this.presetRow.Children.Clear();
         var presets = this.Presets;
         this.presetScroll.IsVisible = presets is { Count: > 0 };
@@ -378,12 +386,12 @@ public partial class DateRangeCalendar : ContentView
             header.Add(this.title, 1, 0);
             if (showPrevious)
             {
-                this.previous = NavButton("‹", "Previous month", owner.PreviousMonth);
+                this.previous = NavButton("‹", owner.PreviousMonthText, owner.PreviousMonth);
                 header.Add(this.previous, 0, 0);
             }
             if (showNext)
             {
-                this.next = NavButton("›", "Next month", owner.NextMonth);
+                this.next = NavButton("›", owner.NextMonthText, owner.NextMonth);
                 header.Add(this.next, 2, 0);
             }
 
@@ -492,6 +500,15 @@ public partial class DateRangeCalendar : ContentView
             for (var i = 0; i < 7; i++)
                 grid.ColumnDefinitions.Add(new ColumnDefinition(GridLength.Star));
             return grid;
+        }
+
+        /// <summary>Re-reads the owner's nav button words after they change.</summary>
+        public void ApplyNavText()
+        {
+            if (this.previous is not null)
+                SemanticProperties.SetDescription(this.previous, this.owner.PreviousMonthText);
+            if (this.next is not null)
+                SemanticProperties.SetDescription(this.next, this.owner.NextMonthText);
         }
 
         static View NavButton(string glyph, string description, Action action)

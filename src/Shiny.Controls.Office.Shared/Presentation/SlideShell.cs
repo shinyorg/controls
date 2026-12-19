@@ -11,12 +11,15 @@ public static class SlideShell
 {
     /// <summary>"Slide 3 of 12", "Slide Master" in master view, "No slides" for an empty deck.</summary>
     /// <param name="index">The current slide, zero-based.</param>
-    public static string SlideText(int index, int count, SlideEditorViewMode mode = SlideEditorViewMode.Normal)
+    public static string SlideText(int index, int count, SlideEditorViewMode mode = SlideEditorViewMode.Normal, SlideEditorStrings? strings = null)
     {
         if (mode == SlideEditorViewMode.SlideMaster)
-            return "Slide Master";
+            return (strings ?? new SlideEditorStrings()).SlideMaster;
 
-        return count == 0 ? "No slides" : OfficeStatusText.Slide(index + 1, count);
+        if (strings is null)
+            return count == 0 ? new SlideEditorStrings().NoSlides : OfficeStatusText.Slide(index + 1, count);
+
+        return count == 0 ? strings.NoSlides : strings.FormatSlideOfSlides(index + 1, count);
     }
 
 
@@ -119,8 +122,9 @@ public static class SlideShell
 
 
     /// <summary>The backstage's Info page: name, author, and the deck's statistics.</summary>
-    public static OfficeDocumentInfo DocumentInfo(SlideDeck deck, string? name, string? author = null, CultureInfo? culture = null)
+    public static OfficeDocumentInfo DocumentInfo(SlideDeck deck, string? name, string? author = null, CultureInfo? culture = null, SlideEditorStrings? strings = null)
     {
+        strings ??= new SlideEditorStrings();
         ArgumentNullException.ThrowIfNull(deck);
         culture ??= CultureInfo.CurrentCulture;
 
@@ -134,10 +138,10 @@ public static class SlideShell
             Location = deck.Path,
             Statistics =
             [
-                new("Slides", deck.Slides.Count.ToString("N0", culture)),
-                new("Hidden slides", hidden.ToString("N0", culture)),
-                new("Words", WordCount(deck).ToString("N0", culture)),
-                new("Slides with notes", notes.ToString("N0", culture))
+                new(strings.Slides, deck.Slides.Count.ToString("N0", culture)),
+                new(strings.HiddenSlides, hidden.ToString("N0", culture)),
+                new(strings.Words, WordCount(deck).ToString("N0", culture)),
+                new(strings.SlidesWithNotes, notes.ToString("N0", culture))
             ]
         };
     }

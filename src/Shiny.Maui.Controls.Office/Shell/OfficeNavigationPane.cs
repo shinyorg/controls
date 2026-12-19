@@ -24,7 +24,24 @@ namespace Shiny.Maui.Controls.Office;
 /// </remarks>
 public class OfficeNavigationPane : ContentView
 {
+    /// <summary>The words this shows. English by default; the editor hosting it passes its own <c>Strings</c>.</summary>
+    public static readonly BindableProperty StringsProperty = BindableProperty.Create(
+        nameof(Strings),
+        typeof(OfficeStrings),
+        typeof(OfficeNavigationPane),
+        defaultValueCreator: _ => new OfficeStrings(),
+        propertyChanged: (b, _, _) => ((OfficeNavigationPane)b).ApplyStrings());
+
+    /// <inheritdoc cref="StringsProperty"/>
+    public OfficeStrings Strings
+    {
+        get => (OfficeStrings)this.GetValue(StringsProperty);
+        set => this.SetValue(StringsProperty, value);
+    }
+
     readonly Entry search;
+    readonly Label title;
+    readonly Border close;
     readonly Border headingsTab;
     readonly Border pagesTab;
     readonly Border resultsTab;
@@ -54,13 +71,13 @@ public class OfficeNavigationPane : ContentView
     {
         this.SetDynamicResource(BackgroundColorProperty, ShinyThemeKeys.Color.SurfaceContainerLow);
 
-        var title = ShellChrome.Text("Navigation", 15, attributes: FontAttributes.Bold);
-        var close = ShellChrome.IconButton(OfficeShellIcon.Close, "Close", this.Close, size: 14);
+        this.title = ShellChrome.Text(null, 15, attributes: FontAttributes.Bold);
+        this.close = ShellChrome.IconButton(OfficeShellIcon.Close, this.Strings.Close, this.Close, size: 14);
         var header = new Grid { ColumnDefinitions = { new(GridLength.Star), new(GridLength.Auto) }, Padding = new Thickness(12, 8, 6, 4) };
-        header.Add(title, 0);
-        header.Add(close, 1);
+        header.Add(this.title, 0);
+        header.Add(this.close, 1);
 
-        this.search = new Entry { Placeholder = "Search document", FontSize = 13, BackgroundColor = Colors.Transparent };
+        this.search = new Entry { FontSize = 13, BackgroundColor = Colors.Transparent };
         this.search.SetDynamicResource(Entry.TextColorProperty, ShinyThemeKeys.Color.OnSurface);
         this.search.TextChanged += (_, e) => this.SearchText = e.NewTextValue;
         this.search.Completed += (_, _) => this.Search(this.search.Text);
@@ -72,16 +89,16 @@ public class OfficeNavigationPane : ContentView
         searchBox.SetDynamicResource(Border.StrokeProperty, ShinyThemeKeys.Brush.Outline);
         searchBox.SetDynamicResource(BackgroundColorProperty, ShinyThemeKeys.Color.Surface);
 
-        this.headingsTab = Tab("Headings", () => this.SelectedTab = OfficeNavigationTab.Headings);
-        this.pagesTab = Tab("Pages", () => this.SelectedTab = OfficeNavigationTab.Pages);
-        this.resultsTab = Tab("Results", () => this.SelectedTab = OfficeNavigationTab.Results);
+        this.headingsTab = Tab(() => this.SelectedTab = OfficeNavigationTab.Headings);
+        this.pagesTab = Tab(() => this.SelectedTab = OfficeNavigationTab.Pages);
+        this.resultsTab = Tab(() => this.SelectedTab = OfficeNavigationTab.Results);
         var tabs = new HorizontalStackLayout { Spacing = 4, Padding = new Thickness(10, 4) };
         tabs.Children.Add(this.headingsTab);
         tabs.Children.Add(this.pagesTab);
         tabs.Children.Add(this.resultsTab);
 
         this.headingRows = new VerticalStackLayout { Spacing = 0 };
-        this.noHeadings = ShellChrome.Text("Create an interactive outline of your document. Add headings to it and they appear here.", 12, ShinyThemeKeys.Color.OnSurfaceVariant);
+        this.noHeadings = ShellChrome.Text(null, 12, ShinyThemeKeys.Color.OnSurfaceVariant);
         this.noHeadings.LineBreakMode = LineBreakMode.WordWrap;
         this.noHeadings.Margin = new Thickness(12, 8);
         var headingStack = new VerticalStackLayout();
@@ -91,7 +108,7 @@ public class OfficeNavigationPane : ContentView
 
         this.pagesHost = new ContentView();
 
-        this.resultCount = ShellChrome.Text(OfficeHeadingTree.ResultCount(0), 12, ShinyThemeKeys.Color.OnSurfaceVariant);
+        this.resultCount = ShellChrome.Text(null, 12, ShinyThemeKeys.Color.OnSurfaceVariant);
         this.resultCount.Margin = new Thickness(12, 6);
         this.resultRows = new VerticalStackLayout { Spacing = 0 };
         var resultStack = new VerticalStackLayout();
@@ -116,8 +133,7 @@ public class OfficeNavigationPane : ContentView
         this.Content = root;
 
         this.ApplyTab();
-        this.BuildHeadings();
-        this.BuildResults();
+        this.ApplyStrings();
     }
 
 
@@ -177,9 +193,29 @@ public class OfficeNavigationPane : ContentView
     }
 
 
-    static Border Tab(string text, Action action)
+    /// <summary>Puts the words from <see cref="Strings"/> on everything built once.</summary>
+    void ApplyStrings()
     {
-        var label = ShellChrome.Text(text, 13);
+        if (this.resultRows is null)
+            return;
+
+        var s = this.Strings;
+        this.title.Text = s.Navigation;
+        ShellChrome.Hint(this.close, s.Close);
+        this.search.Placeholder = s.SearchDocument;
+        SemanticProperties.SetDescription(this.search, s.SearchDocument);
+        ((Label)this.headingsTab.Content).Text = s.Headings;
+        ((Label)this.pagesTab.Content).Text = s.Pages;
+        ((Label)this.resultsTab.Content).Text = s.Results;
+        this.noHeadings.Text = s.NoHeadings;
+        this.BuildHeadings();
+        this.BuildResults();
+    }
+
+
+    static Border Tab(Action action)
+    {
+        var label = ShellChrome.Text(null, 13);
         var border = new Border { Content = label, Padding = new Thickness(10, 4), StrokeThickness = 0, StrokeShape = new RoundRectangle { CornerRadius = 4 } };
         ShellChrome.OnTap(border, action);
         return border;
@@ -223,7 +259,7 @@ public class OfficeNavigationPane : ContentView
         {
             var heading = node.Heading;
             var chevron = node.HasChildren
-                ? ShellChrome.IconButton(this.collapsed.Contains(heading.Id) ? OfficeShellIcon.Collapse : OfficeShellIcon.Expand, "Expand or collapse", () => this.ToggleHeading(heading.Id), size: 10)
+                ? ShellChrome.IconButton(this.collapsed.Contains(heading.Id) ? OfficeShellIcon.Collapse : OfficeShellIcon.Expand, this.Strings.ExpandOrCollapse, () => this.ToggleHeading(heading.Id), size: 10)
                 : (View)new BoxView { WidthRequest = 22, Color = Colors.Transparent };
             chevron.Margin = new Thickness(node.Depth * 14, 0, 0, 0);
             if (chevron is Border b)
@@ -253,7 +289,7 @@ public class OfficeNavigationPane : ContentView
         this.resultRows.Children.Clear();
 
         var results = this.SearchResults?.ToList() ?? [];
-        this.resultCount.Text = OfficeHeadingTree.ResultCount(results.Count);
+        this.resultCount.Text = OfficeHeadingTree.ResultCount(results.Count, this.Strings);
 
         foreach (var result in results)
         {

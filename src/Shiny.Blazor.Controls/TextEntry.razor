@@ -19,6 +19,8 @@
                                 type="button"
                                 tabindex="-1"
                                 style="@ToolStyleFor(tool)"
+                                aria-label="@tool.Description"
+                                title="@tool.Description"
                                 @onclick="() => OnToolClicked(tool)"
                                 @onclick:stopPropagation>
                             @if (!string.IsNullOrEmpty(tool.Icon))
@@ -70,6 +72,8 @@
                                 type="button"
                                 tabindex="-1"
                                 style="@ToolStyleFor(tool)"
+                                aria-label="@tool.Description"
+                                title="@tool.Description"
                                 @onclick="() => OnToolClicked(tool)"
                                 @onclick:stopPropagation>
                             @if (!string.IsNullOrEmpty(tool.Icon))

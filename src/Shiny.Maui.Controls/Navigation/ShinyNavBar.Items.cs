@@ -243,7 +243,13 @@ public partial class ShinyNavBar
             inner = badge;
         }
 
-        return this.WrapAsButton(inner, automationId, () => this.InvokeItem(item), item.IsEnabled);
+        var itemButton = this.WrapAsButton(inner, automationId, () => this.InvokeItem(item), item.IsEnabled);
+
+        // An icon-only item still has a name for a screen reader: its text.
+        if (!showText && item.Text is { Length: > 0 } name)
+            SemanticProperties.SetDescription(itemButton, name);
+
+        return itemButton;
     }
 
 
@@ -301,7 +307,9 @@ public partial class ShinyNavBar
             ? AutomationIds.For(this, OverflowLeftAutomationIdSuffix) ?? "nav-overflow-left"
             : AutomationIds.For(this, OverflowRightAutomationIdSuffix) ?? "nav-overflow-right";
 
-        return this.WrapAsButton(glyph, automationId, () => this.OpenMenu(side));
+        var button = this.WrapAsButton(glyph, automationId, () => this.OpenMenu(side));
+        SemanticProperties.SetDescription(button, this.MoreText);
+        return button;
     }
 
 

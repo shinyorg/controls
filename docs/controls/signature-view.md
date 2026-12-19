@@ -60,6 +60,7 @@ void OnSubmit(object? sender, EventArgs e)
 | ShowSignatureLine | bool | false | Draws a "✕ ____" baseline. Never exported |
 | ShowClearButton | bool | true | A Clear button in the top corner once something is drawn |
 | ClearButtonText | string | "Clear" | |
+| AriaLabel | string | "Signature" | What a screen reader says for the surface (MAUI: its semantic description) |
 | IsReadOnly | bool | false | Shows the ink, takes no strokes, hides the clear button |
 | ShowBorder | bool | true | Draws the outline. Turn off inside a card/border that already has one |
 | BorderColor | Color? / string | theme outline-variant | |

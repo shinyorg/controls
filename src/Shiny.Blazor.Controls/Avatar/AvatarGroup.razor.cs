@@ -45,6 +45,12 @@ public partial class AvatarGroup
     /// <summary>Composite format for the overflow chip; <c>{0}</c> is the hidden count.</summary>
     [Parameter] public string OverflowFormat { get; set; } = "+{0}";
 
+    /// <summary>The group's accessible name when everyone is drawn; <c>{0}</c> is the number of avatars.</summary>
+    [Parameter] public string PeopleText { get; set; } = "{0} people";
+
+    /// <summary>The group's accessible name when some collapse into the chip; <c>{0}</c> is the number drawn, <c>{1}</c> the hidden count.</summary>
+    [Parameter] public string PeopleAndMoreText { get; set; } = "{0} people and {1} more";
+
     /// <summary>Raised with the hidden count when the "+N" chip is clicked. Handling it renders the chip as a button.</summary>
     [Parameter] public EventCallback<int> OnOverflowClick { get; set; }
 
@@ -106,7 +112,9 @@ public partial class AvatarGroup
 
 
     string AccessibleLabel
-        => OverflowCount > 0 ? $"{VisibleCount} people and {OverflowCount} more" : $"{VisibleCount} people";
+        => OverflowCount > 0
+            ? String.Format(CultureInfo.CurrentCulture, PeopleAndMoreText, VisibleCount, OverflowCount)
+            : String.Format(CultureInfo.CurrentCulture, PeopleText, VisibleCount);
 
 
     string RootClass

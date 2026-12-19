@@ -26,6 +26,7 @@ public class LoadingRing : GraphicsView
     {
         this.ringDrawable = new RingDrawable(this);
         this.Drawable = this.ringDrawable;
+        SemanticProperties.SetDescription(this, this.Label);
         this.HeightRequest = 48;
         this.WidthRequest = 48;
         this.HorizontalOptions = LayoutOptions.Center;
@@ -112,6 +113,20 @@ public class LoadingRing : GraphicsView
     {
         get => (bool)this.GetValue(ShowPercentTextProperty);
         set => this.SetValue(ShowPercentTextProperty, value);
+    }
+
+
+    /// <summary>What a screen reader says for the ring.</summary>
+    public static readonly BindableProperty LabelProperty = BindableProperty.Create(
+        nameof(Label), typeof(string), typeof(LoadingRing), "Loading image",
+        propertyChanged: (b, _, n) => SemanticProperties.SetDescription(b, (string?)n)
+    );
+
+    /// <inheritdoc cref="LabelProperty" />
+    public string Label
+    {
+        get => (string)this.GetValue(LabelProperty);
+        set => this.SetValue(LabelProperty, value);
     }
 
 

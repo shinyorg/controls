@@ -18,8 +18,8 @@
 
 <div class="shiny-formula-bar @Class">
     <input class="shiny-formula-name"
-           title="Name box: a cell, a range or a name"
-           aria-label="Name box"
+           title="@this.Strings.NameBoxHint"
+           aria-label="@this.Strings.NameBox"
            value="@this.NameText"
            @onchange="this.OnAddressCommitted"
            @onkeydown="this.OnAddressKeyDown" />
@@ -28,8 +28,8 @@
 
     <div class="shiny-formula-field">
         <input class="shiny-formula-input"
-               title="Formula"
-               aria-label="Formula"
+               title="@this.Strings.Formula"
+               aria-label="@this.Strings.Formula"
                spellcheck="false"
                readonly="@this.ReadOnly"
                value="@this.Text"
@@ -45,6 +45,7 @@
             <FormulaAssistPopup State="this.assist.State"
                                 IsOpen="this.assist.IsOpen"
                                 Index="this.assist.Index"
+                                Strings="this.Strings"
                                 OnPick="this.OnPickAsync"
                                 Style="left:0;top:100%;margin-top:2px" />
         }
@@ -81,6 +82,9 @@
 
     /// <summary>Shows the content but refuses edits.</summary>
     [Parameter] public bool ReadOnly { get; set; }
+
+    /// <summary>The words this shows. English by default; <see cref="SpreadsheetView"/> passes its own.</summary>
+    [Parameter] public SpreadsheetStrings Strings { get; set; } = new();
 
     /// <summary>Raised after a commit, so a host can repaint and track the dirty state.</summary>
     [Parameter] public EventCallback Changed { get; set; }

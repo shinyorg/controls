@@ -14,6 +14,37 @@ public static class CountryData
     static List<Country>? all;
     public static IReadOnlyList<Country> All => all ??= BuildList();
 
+    /// <summary>
+    /// The countries named by <paramref name="name"/> instead of the built-in English names, sorted by
+    /// the new name in the current culture. Codes, dial codes and flags are unchanged.
+    /// </summary>
+    public static IReadOnlyList<Country> Localize(Func<Country, string> name)
+    {
+        var comparer = StringComparer.Create(System.Globalization.CultureInfo.CurrentCulture, ignoreCase: true);
+        return All
+            .Select(c => c with { Name = name(c) is { Length: > 0 } localized ? localized : c.Name })
+            .OrderBy(c => c.Name, comparer)
+            .ToList();
+    }
+
+    /// <summary>
+    /// A name provider for <see cref="Localize"/> (and the picker's <c>CountryNameProvider</c>) that asks
+    /// the platform: <see cref="System.Globalization.RegionInfo.DisplayName"/>, which is in the current UI
+    /// culture's language where the platform has the data. Falls back to the English name.
+    /// </summary>
+    public static string RegionName(Country country)
+    {
+        try
+        {
+            var region = new System.Globalization.RegionInfo(country.Code2);
+            return string.IsNullOrWhiteSpace(region.DisplayName) ? country.Name : region.DisplayName;
+        }
+        catch (ArgumentException)
+        {
+            return country.Name;
+        }
+    }
+
     static List<Country> BuildList() =>
     [
         new("Afghanistan", "AF", "AFG", "+93"),

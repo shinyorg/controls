@@ -48,5 +48,14 @@ public sealed class NotchWindowOptions
     /// after the service has applied its own geometry, so anything set here wins.
     /// </summary>
     public Action<NotchView>? Configure { get; set; }
+
+    /// <summary>The notch window's title, which a screen reader or window switcher may show.</summary>
+    public string WindowTitle { get; set; } = "Notch";
+
+    /// <summary>
+    /// <see cref="NotchDisplay.Name"/> for a display the system has no name for; <c>{0}</c> is its position
+    /// in the list, from 1.
+    /// </summary>
+    public string UnnamedDisplayText { get; set; } = "Display {0}";
 }
 #endif

@@ -159,6 +159,11 @@ public partial class PasswordStrength
 
         this.PaintLevel(strengthLabel, Label.TextColorProperty, result.Level, dimWhenNone: true);
 
+        SemanticProperties.SetDescription(meterHost, this.Localize(PasswordStrengthTextKey.MeterLabel, "Password strength"));
+        SemanticProperties.SetHint(meterHost, result.Level == PasswordStrengthLevel.None
+            ? this.Localize(PasswordStrengthTextKey.LevelEmpty, "Empty")
+            : this.LevelText(result.Level));
+
         if (barColumns is not null && barFill is not null)
         {
             var filled = Math.Clamp(result.Score, 0, 100);
@@ -207,6 +212,9 @@ public partial class PasswordStrength
             glyph.FontSize = this.RuleFontSize;
             text.FontSize = this.RuleFontSize;
             text.Text = this.RuleText(rule);
+            SemanticProperties.SetDescription(text, text.Text + (rule.IsSatisfied
+                ? this.Localize(PasswordStrengthTextKey.RuleMet, ", met")
+                : this.Localize(PasswordStrengthTextKey.RuleNotMet, ", not met")));
 
             if (rule.IsSatisfied)
             {
