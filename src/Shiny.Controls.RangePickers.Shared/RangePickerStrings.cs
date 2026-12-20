@@ -38,7 +38,7 @@ public class RangePickerStrings
     /// <summary>The "next N days" presets, <c>{0}</c> the count.</summary>
     public string NextDaysFormat { get; set; } = "Next {0} days";
 
-    /// <summary>The <see cref="DateRangePresets.ThisWeek"/> preset.</summary>
+    /// <summary>The <see cref="DateRangePresets.ThisWeek(DayOfWeek, string?)"/> preset.</summary>
     public string ThisWeek { get; set; } = "This week";
 
     /// <summary>The <see cref="DateRangePresets.LastWeek"/> preset.</summary>
