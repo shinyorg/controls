@@ -33,9 +33,7 @@ static unsafe class NotchWindowPlatform
         public Action<bool>? Pointer;
         public int Width;
         public int Height;
-        public double TopMargin;
-        public string? DisplayId;
-        public double Position = 0.5;
+        public NotchPlacement At;
         /// <summary>The pointer is over the window, from the motion controller: a press here starts a drag.</summary>
         public bool Over;
     }
@@ -142,7 +140,7 @@ static unsafe class NotchWindowPlatform
             Gtk4Interop.WidgetSetVisible(window, 0);
         });
 
-    public static void Place(object platformWindow, double width, double height, CornerRadius corners, bool hugNotch, double topMargin, bool coverMenuBar, double durationMs, string? displayId, double position)
+    public static void Place(object platformWindow, double width, double height, CornerRadius corners, NotchPlacement at, double durationMs)
         => QuickEntryPlatform.BeginInvokeOnMainThread(() =>
         {
             var window = QuickEntryPlatform.GetNativeHandleForGlow(platformWindow);
@@ -157,14 +155,12 @@ static unsafe class NotchWindowPlatform
                 {
                     hooks.Width = w;
                     hooks.Height = h;
-                    hooks.TopMargin = topMargin;
-                    hooks.DisplayId = displayId;
-                    hooks.Position = position;
+                    hooks.At = at;
                 }
             }
 
             Gtk4Interop.WindowSetDefaultSize(window, w, h);
-            MoveX11(window, w, h, topMargin, displayId, position);
+            MoveX11(window, w, h, at);
         });
 
     public static void Show(object platformWindow)
@@ -187,7 +183,7 @@ static unsafe class NotchWindowPlatform
                 // states when it unmaps, so both are re-asked for on every show.
                 ApplyX11State(window, hooks.Options);
                 if (hooks.Width > 0)
-                    MoveX11(window, hooks.Width, hooks.Height, hooks.TopMargin, hooks.DisplayId, hooks.Position);
+                    MoveX11(window, hooks.Width, hooks.Height, hooks.At);
             }
         });
 
@@ -275,7 +271,7 @@ static unsafe class NotchWindowPlatform
                 return;
 
             dragging = reported != NotchDragPhase.Released;
-            var (area, scale) = WorkArea(window, display, displayId);
+            var (_, area, scale) = MonitorOf(Gtk4Interop.WidgetGetDisplay(window), display, displayId);
             var widthPx = area.Width * scale;
             var fraction = widthPx > 0 ? (rootX - (area.X * scale)) / (double)widthPx : 0.5;
             changed(reported, fraction, area.Width);
@@ -346,26 +342,46 @@ static unsafe class NotchWindowPlatform
     }
 
     /// <summary>
-    /// The top of the monitor's work area (the primary's for null), centred at <paramref name="position"/>
-    /// (a fraction of its width) and kept on it. GDK reports monitors in application pixels and X positions
+    /// The top of the monitor's work area (the primary's for null), at the placement's position along it, or
+    /// its anchor measured from the monitor's own corner, and kept on it. GDK reports monitors in application pixels and X positions
     /// windows in device pixels, so everything is scaled by the monitor's factor.
     /// </summary>
-    static void MoveX11(IntPtr window, int width, int height, double topMargin, string? displayId, double position)
+    static void MoveX11(IntPtr window, int width, int height, NotchPlacement at)
     {
         if (!TryGetX11(window, out var display, out var xid))
             return;
 
-        var (area, scale) = WorkArea(window, display, displayId);
-        var x = area.X + (int)Math.Round(Math.Clamp((area.Width * position) - (width / 2d), 0, Math.Max(0, area.Width - width)));
-        var y = area.Y + (int)Math.Round(topMargin);
+        var (bounds, work, scale) = MonitorOf(Gtk4Interop.WidgetGetDisplay(window), display, at.DisplayId);
+        var (x, y) = Origin(width, bounds, work, at);
 
         X11Interop.MoveResizeWindow(display, (IntPtr)xid, x * scale, y * scale, (uint)(width * scale), (uint)(height * scale));
         X11Interop.Flush(display);
     }
 
-    static (Gtk4Interop.GdkRectangle Area, int Scale) WorkArea(IntPtr window, IntPtr x11Display, string? displayId)
+    /// <summary>The window's top left in application pixels, among every monitor's.</summary>
+    static (int X, int Y) Origin(double width, Gtk4Interop.GdkRectangle bounds, Gtk4Interop.GdkRectangle work, NotchPlacement at)
     {
-        var display = Gtk4Interop.WidgetGetDisplay(window);
+        var area = at.Anchor == null ? work : bounds;
+        return (area.X + (int)Math.Round(at.Left(area.Width, width)), area.Y + (int)Math.Round(at.Anchor?.Y ?? at.TopMargin));
+    }
+
+    /// <summary>Where <see cref="Place"/> asks for a window of this size to go, from its monitor's top left corner.</summary>
+    public static Rect FrameOf(double width, double height, NotchPlacement at)
+    {
+        var (bounds, work, _) = MonitorOf(Gtk4Interop.DisplayGetDefault(), IntPtr.Zero, at.DisplayId);
+        var (x, y) = Origin(width, bounds, work, at);
+        return new Rect(x - bounds.X, y - bounds.Y, width, height);
+    }
+
+    public static Size GetDisplaySize(string? displayId)
+    {
+        var (bounds, _, _) = MonitorOf(Gtk4Interop.DisplayGetDefault(), IntPtr.Zero, displayId);
+        return new Size(bounds.Width, bounds.Height);
+    }
+
+    /// <param name="x11Display">For the size of a screen GDK lists no monitor on; opened if it's needed and this is zero.</param>
+    static (Gtk4Interop.GdkRectangle Bounds, Gtk4Interop.GdkRectangle Work, int Scale) MonitorOf(IntPtr display, IntPtr x11Display, string? displayId)
+    {
         var monitor = IntPtr.Zero;
         var owned = false;
 
@@ -379,13 +395,7 @@ static unsafe class NotchWindowPlatform
 
             if (display != IntPtr.Zero && monitor == IntPtr.Zero)
             {
-                try
-                {
-                    monitor = Gtk4Interop.X11DisplayGetPrimaryMonitor(display);
-                }
-                catch (EntryPointNotFoundException)
-                {
-                }
+                monitor = PrimaryMonitor(display);
 
                 // No primary set (xrandr leaves it unset on some setups): the first monitor instead.
                 if (monitor == IntPtr.Zero)
@@ -401,25 +411,34 @@ static unsafe class NotchWindowPlatform
 
             if (monitor == IntPtr.Zero)
             {
+                if (x11Display == IntPtr.Zero && !QuickEntryPlatform.IsWayland)
+                    x11Display = QuickEntryPlatform.EnsureX11Display();
+                if (x11Display == IntPtr.Zero)
+                    return (default, default, 1);
+
                 var screen = X11Interop.DefaultScreen(x11Display);
-                return (new Gtk4Interop.GdkRectangle
+                var whole = new Gtk4Interop.GdkRectangle
                 {
                     Width = X11Interop.DisplayWidth(x11Display, screen),
                     Height = X11Interop.DisplayHeight(x11Display, screen)
-                }, 1);
+                };
+                return (whole, whole, 1);
             }
 
-            Gtk4Interop.GdkRectangle area;
-            try
+            Gtk4Interop.MonitorGetGeometry(monitor, out var bounds);
+            var work = bounds;
+            if (!QuickEntryPlatform.IsWayland)
             {
-                Gtk4Interop.X11MonitorGetWorkarea(monitor, out area);
-            }
-            catch (EntryPointNotFoundException)
-            {
-                Gtk4Interop.MonitorGetGeometry(monitor, out area);
+                try
+                {
+                    Gtk4Interop.X11MonitorGetWorkarea(monitor, out work);
+                }
+                catch (EntryPointNotFoundException)
+                {
+                }
             }
 
-            return (area, Math.Max(1, Gtk4Interop.MonitorGetScaleFactor(monitor)));
+            return (bounds, work, Math.Max(1, Gtk4Interop.MonitorGetScaleFactor(monitor)));
         }
         finally
         {

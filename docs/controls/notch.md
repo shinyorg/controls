@@ -102,6 +102,16 @@ foreach (var display in factory.GetDisplays())   // the primary first
 #endif
 ```
 
+**A panel somewhere else.** A notch window from the factory can drop down under something other than the notch, such as an icon beside it: set `Anchor` to the point its top left corner goes, in points from the display's own top left corner, before giving it content. It works the same on a display with a camera notch, which an anchored window takes no shape or room from; it is kept on the display sideways and can't be dragged. It unrolls from its top edge as it shows, and `HideAsync()` rolls it back up, so it seems to come out of what it is under; `Hide()` takes it away at once. Setting `Anchor` while the window shows moves it there. `AnimatesResize = false` has a window take its content's new size at once instead of morphing to it. `Frame` says where a notch window is (or is morphing to) in those same points, and `DisplaySize` how big its display is, to work the anchor out from.
+
+```csharp
+#if !ANDROID && !IOS && !MACCATALYST
+var panel = factory.Create(notch.DisplayId);              // beside the notch, which stays as it is
+panel.Anchor = new Point(notch.Frame.Right, notch.Frame.Bottom);
+await panel.ShowAsync(new WeatherPanel());
+#endif
+```
+
 **Platform notes**
 
 - macOS (AppKit), Windows and Linux (GTK4) only. `UseShinyDesktop()` registers `INotchWindowService` wherever it exists, with no `#if`. The service, `NotchWindowOptions` and `cfg.ConfigureNotch` don't exist on Android, iOS or Mac Catalyst, so guard the code that uses them with `#if !ANDROID && !IOS && !MACCATALYST`.

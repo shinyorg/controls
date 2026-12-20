@@ -53,6 +53,27 @@ public interface INotchWindowService : IDisposable
     double HorizontalPosition { get; set; }
 
     /// <summary>
+    /// Puts the window's top left corner here instead of at the top of the display, in points from the display's
+    /// own top left corner: a panel that drops down under something other than the notch. Null (the default) is
+    /// the notch's usual place. It works the same on a display with a camera notch, which the window then leaves
+    /// alone: it takes no shape or room from the cut-out, and it can't be dragged. Kept on the display sideways.
+    /// It unrolls from its top edge as it shows, so it seems to come out of what it's under (see also
+    /// <see cref="HideAsync"/>). Setting this while the window is on screen moves it there; set it before the content, whose shape
+    /// depends on it.
+    /// </summary>
+    Point? Anchor { get; set; }
+
+    /// <summary>
+    /// Where the window is, or is morphing to, in points from its display's top left corner: what to work an
+    /// <see cref="Anchor"/> for another notch window out from. <see cref="Rect.Zero"/> while it isn't shown.
+    /// Under a Linux Wayland session it is where the window was asked to go.
+    /// </summary>
+    Rect Frame { get; }
+
+    /// <summary>The size of the display the notch is on, in points, the menu bar and taskbar included.</summary>
+    Size DisplaySize { get; }
+
+    /// <summary>
     /// Pressing on the notch and dragging slides it along the top of its display, changing
     /// <see cref="HorizontalPosition"/>. Off by default, and never on a display with a camera notch. A drag
     /// doesn't count as a click, so it raises no <see cref="Tapped"/>. Not under a Linux Wayland session,
@@ -107,7 +128,20 @@ public interface INotchWindowService : IDisposable
     /// </param>
     Task SetContentAsync(View? content, Action<NotchView>? configure = null);
 
+    /// <summary>
+    /// Whether the window morphs as its content changes size by itself (true, the default) or takes the new size at
+    /// once. Turn it off around a change that only adds room beside what's drawn, which would drift while it morphed.
+    /// New content always morphs.
+    /// </summary>
+    bool AnimatesResize { get; set; }
+
     /// <summary>Takes the notch off screen. The window is kept, so the next show is instant.</summary>
     void Hide();
+
+    /// <summary>
+    /// Takes the notch off screen, an anchored one (see <see cref="Anchor"/>) by rolling it back up to its top edge
+    /// first. Completes once it's hidden, or once it's shown again on the way, when it stays.
+    /// </summary>
+    Task HideAsync();
 }
 #endif

@@ -101,7 +101,7 @@ static unsafe class NotchWindowPlatform
         Win32.ShowWindow(hwnd, Win32.SW_HIDE);
     }
 
-    public static void Place(object platformWindow, double width, double height, CornerRadius corners, bool hugNotch, double topMargin, bool coverMenuBar, double durationMs, string? displayId, double position)
+    public static void Place(object platformWindow, double width, double height, CornerRadius corners, NotchPlacement at, double durationMs)
     {
         if (platformWindow is not WinUIWindow window)
             return;
@@ -112,22 +112,51 @@ static unsafe class NotchWindowPlatform
 
             // Window positions are physical pixels; the notch measures in DIPs. The scale is the target
             // monitor's, not the window's: on its way to another monitor the window still has the old one's.
-            var (monitor, work) = WorkArea(displayId);
-            var dpi = monitor != IntPtr.Zero && NotchInterop.GetDpiForMonitor(monitor, NotchInterop.MDT_EFFECTIVE_DPI, out var dpiX, out _) == 0
-                ? dpiX
-                : Win32.GetDpiForWindow(hwnd);
-            var scale = dpi <= 0 ? 1d : dpi / 96d;
+            var (monitor, bounds, work) = MonitorOf(at.DisplayId);
+            var scale = ScaleOf(monitor) ?? Win32.GetDpiForWindow(hwnd) / 96d;
+            if (scale <= 0)
+                scale = 1;
             var w = Math.Max(1, (int)Math.Round(width * scale));
             var h = Math.Max(1, (int)Math.Round(height * scale));
-
-            var workWidth = work.Right - work.Left;
-            var x = work.Left + (int)Math.Round(Math.Clamp((workWidth * position) - (w / 2d), 0, Math.Max(0, workWidth - w)));
-            var y = work.Top + (int)Math.Round(topMargin * scale);
+            var (x, y) = Origin(width, bounds, work, scale, at);
 
             Win32.SetWindowPos(hwnd, Win32.HWND_TOPMOST, x, y, w, h, Win32.SWP_NOACTIVATE);
             Clip(hwnd, w, h, corners, scale);
         });
     }
+
+    /// <summary>Where <see cref="Place"/> puts a window of this size, in DIPs from its monitor's top left corner.</summary>
+    public static Rect FrameOf(double width, double height, NotchPlacement at)
+    {
+        var (monitor, bounds, work) = MonitorOf(at.DisplayId);
+        var scale = ScaleOf(monitor) ?? 1;
+        var (x, y) = Origin(width, bounds, work, scale, at);
+        return new Rect((x - bounds.Left) / scale, (y - bounds.Top) / scale, width, height);
+    }
+
+    public static Size GetDisplaySize(string? displayId)
+    {
+        var (monitor, bounds, _) = MonitorOf(displayId);
+        var scale = ScaleOf(monitor) ?? 1;
+        return new Size((bounds.Right - bounds.Left) / scale, (bounds.Bottom - bounds.Top) / scale);
+    }
+
+    /// <summary>
+    /// The window's top left, in physical pixels: an anchor is measured from the monitor's own corner, the notch's
+    /// usual place from the work area's, which starts below a taskbar docked at the top.
+    /// </summary>
+    static (int X, int Y) Origin(double width, Win32.RECT bounds, Win32.RECT work, double scale, NotchPlacement at)
+    {
+        var area = at.Anchor == null ? work : bounds;
+        var left = at.Left((area.Right - area.Left) / scale, width);
+        return (area.Left + (int)Math.Round(left * scale), area.Top + (int)Math.Round((at.Anchor?.Y ?? at.TopMargin) * scale));
+    }
+
+    /// <summary>A monitor's pixels to a DIP, or null when Windows can't say.</summary>
+    static double? ScaleOf(IntPtr monitor)
+        => monitor != IntPtr.Zero && NotchInterop.GetDpiForMonitor(monitor, NotchInterop.MDT_EFFECTIVE_DPI, out var dpi, out _) == 0 && dpi > 0
+            ? dpi / 96d
+            : null;
 
     public static void Show(object platformWindow)
     {
@@ -217,7 +246,7 @@ static unsafe class NotchWindowPlatform
 
         void Report(NotchDragPhase phase, Win32.POINT cursor)
         {
-            var (monitor, work) = WorkArea(displayId);
+            var (monitor, _, work) = MonitorOf(displayId);
             var dpi = monitor != IntPtr.Zero && NotchInterop.GetDpiForMonitor(monitor, NotchInterop.MDT_EFFECTIVE_DPI, out var dpiX, out _) == 0 ? dpiX : 96u;
             var widthPx = work.Right - work.Left;
             var fraction = widthPx > 0 ? (cursor.X - work.Left) / (double)widthPx : 0.5;
@@ -314,22 +343,23 @@ static unsafe class NotchWindowPlatform
         _ => null
     };
 
-    /// <summary>The monitor with this device name and its work area; the primary monitor's for null or a monitor that's gone.</summary>
-    static (IntPtr Monitor, Win32.RECT Work) WorkArea(string? displayId)
+    /// <summary>The monitor with this device name and its bounds and work area; the primary monitor's for null or a monitor that's gone.</summary>
+    static (IntPtr Monitor, Win32.RECT Bounds, Win32.RECT Work) MonitorOf(string? displayId)
     {
         var chosen = Monitors().Where(m => displayId != null && m.Device == displayId).Select(m => (MonitorEntry?)m).FirstOrDefault();
         if (chosen is { } found)
-            return (found.Handle, found.Work);
+            return (found.Handle, found.Bounds, found.Work);
 
         var monitor = Win32.MonitorFromPoint(default, NotchInterop.MONITOR_DEFAULTTOPRIMARY);
         var info = new Win32.MONITORINFO { cbSize = (uint)System.Runtime.InteropServices.Marshal.SizeOf<Win32.MONITORINFO>() };
         if (monitor != IntPtr.Zero && Win32.GetMonitorInfo(monitor, ref info))
-            return (monitor, info.rcWork);
+            return (monitor, info.rcMonitor, info.rcWork);
 
-        return (IntPtr.Zero, new Win32.RECT { Left = 0, Top = 0, Right = 1920, Bottom = 1080 });
+        var assumed = new Win32.RECT { Left = 0, Top = 0, Right = 1920, Bottom = 1080 };
+        return (IntPtr.Zero, assumed, assumed);
     }
 
-    readonly record struct MonitorEntry(IntPtr Handle, string Device, Win32.RECT Work, bool IsPrimary);
+    readonly record struct MonitorEntry(IntPtr Handle, string Device, Win32.RECT Bounds, Win32.RECT Work, bool IsPrimary);
 
     /// <summary>The monitors in the order Windows enumerates them. UI thread only, like every caller.</summary>
     static List<MonitorEntry> Monitors()
@@ -357,7 +387,7 @@ static unsafe class NotchWindowPlatform
             if (NotchInterop.GetMonitorInfo(monitor, ref info))
             {
                 var device = new string(info.szDevice);
-                found.Add(new MonitorEntry(monitor, device.TrimEnd('\0'), info.rcWork, (info.dwFlags & NotchInterop.MONITORINFOF_PRIMARY) != 0));
+                found.Add(new MonitorEntry(monitor, device.TrimEnd('\0'), info.rcMonitor, info.rcWork, (info.dwFlags & NotchInterop.MONITORINFOF_PRIMARY) != 0));
             }
         }
         catch

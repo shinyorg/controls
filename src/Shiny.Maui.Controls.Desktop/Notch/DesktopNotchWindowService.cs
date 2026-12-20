@@ -55,11 +55,16 @@ sealed class DesktopNotchWindowService : INotchWindowService, IDisposable
     IDisposable? pointerTracking;
     IDisposable? dragTracking;
     double horizontalPosition = 0.5;
+    Point? anchor;
     /// <summary>The button went down on the notch: where the pointer and the notch were, as fractions of the display's width.</summary>
     (double Pointer, double Position)? pressed;
     DateTimeOffset dragEndedAt = DateTimeOffset.MinValue;
     /// <summary>A swap is waiting for its new content to be laid out before the window morphs.</summary>
     bool settling;
+    /// <summary>An anchored window is rolling up to be hidden: its content changing size doesn't stop it.</summary>
+    bool rollingUp;
+    /// <summary>Counts the roll-ups and what calls them off, so one overtaken by a show doesn't hide it.</summary>
+    int roll;
 
     public DesktopNotchWindowService(NotchWindowOptions options, ILogger<DesktopNotchWindowService>? logger = null, string? displayId = null)
     {
@@ -95,6 +100,29 @@ sealed class DesktopNotchWindowService : INotchWindowService, IDisposable
         }
     }
 
+    public Point? Anchor
+    {
+        get => this.anchor;
+        set
+        {
+            if (this.anchor == value)
+                return;
+            this.anchor = value;
+            if (this.IsVisible && !this.settling && !this.rollingUp && this.notch != null)
+                this.Place(this.notch.NotchSize, animate: true);
+        }
+    }
+
+    public Rect Frame => this.IsVisible && this.notch is { } shown
+        ? NotchWindowPlatform.FrameOf(shown.NotchSize.Width, shown.NotchSize.Height, this.Placement)
+        : Rect.Zero;
+
+    public Size DisplaySize => NotchWindowPlatform.GetDisplaySize(this.displayId);
+
+    NotchPlacement Placement => new(this.geometry.HasNotch, this.options.TopMargin, this.options.CoverMenuBar, this.displayId, this.horizontalPosition, this.anchor);
+
+    public bool AnimatesResize { get; set; } = true;
+
     public bool IsDraggable { get; set; }
 
     public bool IsDragging { get; private set; }
@@ -117,15 +145,22 @@ sealed class DesktopNotchWindowService : INotchWindowService, IDisposable
 
     public async Task ShowAsync(View? content = null, Action<NotchView>? configure = null)
     {
+        this.roll++;
+        this.rollingUp = false;
         if (content != null || this.window == null)
             await this.SetContentAsync(content ?? this.Content, configure).ConfigureAwait(true);
 
         if (this.platformWindow == null || this.notch == null)
             return;
 
-        this.Place(this.notch.NotchSize, animate: false);
+        // Anchored, it unrolls from its top edge, once what's in it has been laid out.
+        var unrolls = this.anchor != null && !this.IsVisible && this.options.MorphDuration > 0;
+        this.settling = unrolls;
+        this.Place(unrolls ? RolledUp(this.notch) : this.notch.NotchSize, animate: false);
         NotchWindowPlatform.Show(this.platformWindow);
         this.IsVisible = true;
+        if (unrolls)
+            _ = this.UnrollAsync(this.notch);
         this.pointerTracking ??= NotchWindowPlatform.TrackPointer(this.platformWindow, this.OnPointerChanged);
         this.dragTracking ??= NotchWindowPlatform.TrackDrag(this.platformWindow, this.displayId, this.OnDrag);
     }
@@ -151,7 +186,8 @@ sealed class DesktopNotchWindowService : INotchWindowService, IDisposable
             }
 
             this.Content = content;
-            this.geometry = this.options.UseHardwareNotch ? NotchWindowPlatform.GetGeometry(this.displayId) : NotchGeometry.None;
+            // Anchored, it isn't the notch: the camera has no say in its shape.
+            this.geometry = this.options.UseHardwareNotch && this.anchor == null ? NotchWindowPlatform.GetGeometry(this.displayId) : NotchGeometry.None;
             this.notch = this.CreateNotch(content, configure, fadeIn: swapping);
 
             var page = new ContentPage
@@ -196,8 +232,37 @@ sealed class DesktopNotchWindowService : INotchWindowService, IDisposable
         }
     }
 
+    static Size RolledUp(NotchView notch) => new(notch.NotchSize.Width, 1);
+
+    async Task UnrollAsync(NotchView showing)
+    {
+        await SettleAsync(showing).ConfigureAwait(true);
+        // Something else went in meanwhile, and has placed the window for itself.
+        if (showing != this.notch)
+            return;
+        this.settling = false;
+        if (this.IsVisible && !this.rollingUp)
+            this.Place(showing.NotchSize, animate: true);
+    }
+
+    public async Task HideAsync()
+    {
+        if (this.IsVisible && this.anchor != null && this.notch is { } showing && this.options.MorphDuration > 0)
+        {
+            var token = ++this.roll;
+            this.rollingUp = true;
+            this.Place(RolledUp(showing), animate: true);
+            await Task.Delay(TimeSpan.FromMilliseconds(this.options.MorphDuration)).ConfigureAwait(true);
+            if (token != this.roll)
+                return;
+        }
+        this.Hide();
+    }
+
     public void Hide()
     {
+        this.roll++;
+        this.rollingUp = false;
         this.frames.Stop();
         if (this.platformWindow != null)
             NotchWindowPlatform.Hide(this.platformWindow);
@@ -220,7 +285,7 @@ sealed class DesktopNotchWindowService : INotchWindowService, IDisposable
         switch (phase)
         {
             case NotchDragPhase.Pressed:
-                this.pressed = this.IsDraggable && !this.geometry.HasNotch && displayWidth > 0
+                this.pressed = this.IsDraggable && this.anchor == null && !this.geometry.HasNotch && displayWidth > 0
                     ? (pointer, this.horizontalPosition)
                     : null;
                 break;
@@ -354,8 +419,8 @@ sealed class DesktopNotchWindowService : INotchWindowService, IDisposable
     void OnNotchSizeChanged(object? sender, NotchSizeChangedEventArgs e)
     {
         // A swap places the window itself once the new content is laid out.
-        if (this.IsVisible && !this.settling)
-            this.Place(e.NewSize, animate: true);
+        if (this.IsVisible && !this.settling && !this.rollingUp)
+            this.Place(e.NewSize, animate: this.AnimatesResize);
     }
 
     /// <summary>Until the view is loaded (its native view is in the window), then one frame for its layout.</summary>
@@ -414,12 +479,8 @@ sealed class DesktopNotchWindowService : INotchWindowService, IDisposable
             size.Width,
             size.Height,
             CornersFor(size, this.notch?.CornerRadius ?? -1, this.notch?.Shape ?? NotchShape.Island),
-            this.geometry.HasNotch,
-            this.options.TopMargin,
-            this.options.CoverMenuBar,
-            durationMs,
-            this.displayId,
-            this.horizontalPosition
+            this.Placement,
+            durationMs
         );
     }
 

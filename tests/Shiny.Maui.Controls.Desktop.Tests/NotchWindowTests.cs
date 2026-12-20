@@ -107,6 +107,29 @@ public class NotchWindowTests
     public void An_explicit_radius_is_still_clamped_to_half_the_height()
         => DesktopNotchWindowService.CornersFor(new Size(200, 20), 40, NotchShape.Island).ShouldBe(new CornerRadius(10));
 
+    static NotchPlacement At(double position = 0.5, bool hug = false, Point? anchor = null) => new(hug, 0, false, null, position, anchor);
+
+    [Theory]
+    [InlineData(0.5, 700)]
+    [InlineData(0.25, 250)]
+    [InlineData(0, 0)]
+    [InlineData(1, 1400)]
+    public void A_notch_is_centred_at_its_position_and_kept_on_the_display(double position, double left)
+        => At(position).Left(1800, 400).ShouldBe(left);
+
+    [Fact]
+    public void A_camera_notch_ignores_the_position_but_not_an_anchor()
+    {
+        At(0.1, hug: true).Left(1800, 400).ShouldBe(700);
+        At(0.1, hug: true, new Point(1010, 38)).Left(1800, 400).ShouldBe(1010);
+    }
+
+    [Theory]
+    [InlineData(1700, 1400)]
+    [InlineData(-20, 0)]
+    public void An_anchor_near_an_end_is_kept_on_the_display(double x, double left)
+        => At(anchor: new Point(x, 38)).Left(1800, 400).ShouldBe(left);
+
     sealed class ManualDispatcher : IDispatcher
     {
         public ManualTimer? Timer { get; private set; }

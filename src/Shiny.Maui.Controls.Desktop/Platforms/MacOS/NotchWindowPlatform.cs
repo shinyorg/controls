@@ -77,6 +77,8 @@ static partial class NotchWindowPlatform
             window.BackgroundColor = NSColor.Clear;
             window.HasShadow = false;
             window.MovableByWindowBackground = false;
+            // AppKit zooms a window in and out as it's ordered, which pulled an anchored one away from what it hangs from.
+            window.AnimationBehavior = NSWindowAnimationBehavior.None;
 
             // Explicitly NO, not left at its default. The default lets clicks fall through any part of a
             // non-opaque window the window server thinks is transparent, and with layer-backed MAUI
@@ -169,14 +171,14 @@ static partial class NotchWindowPlatform
 
     static readonly CAMediaTimingFunction MorphTiming = CAMediaTimingFunction.FromControlPoints(1f / 3f, 1.3f, 2f / 3f, 1f);
 
-    public static void Place(object platformWindow, double width, double height, CornerRadius corners, bool hugNotch, double topMargin, bool coverMenuBar, double durationMs, string? displayId, double position)
+    public static void Place(object platformWindow, double width, double height, CornerRadius corners, NotchPlacement at, double durationMs)
     {
         if (platformWindow is not NSWindow window)
             return;
 
         MacMainThread.Invoke(() =>
         {
-            var frame = FrameFor(width, height, hugNotch, topMargin, coverMenuBar, displayId, position);
+            var frame = FrameFor(width, height, at);
             Frozen.TryGetValue(window.Handle, out var frozen);
             if (durationMs <= 0 || !window.IsVisible)
             {
@@ -424,27 +426,38 @@ static partial class NotchWindowPlatform
         });
     }
 
+    /// <summary>Where <see cref="Place"/> puts a window of this size, in points from its display's top left corner.</summary>
+    public static Rect FrameOf(double width, double height, NotchPlacement at) => MacMainThread.Invoke(() =>
+    {
+        var screen = ScreenFor(at.DisplayId).Frame;
+        var frame = FrameFor(width, height, at);
+        return new Rect(frame.X - screen.X, screen.GetMaxY() - frame.GetMaxY(), frame.Width, frame.Height);
+    });
+
+    public static Size GetDisplaySize(string? displayId) => MacMainThread.Invoke(() =>
+    {
+        var screen = ScreenFor(displayId).Frame;
+        return new Size(screen.Width, screen.Height);
+    });
+
     /// <summary>
-    /// The top of the notch's screen: centred on the camera when hugging the notch, else centred at
-    /// <paramref name="position"/> (a fraction of the screen's width) and kept on screen. Hugging the notch,
-    /// the top edge is the screen's own top edge —
-    /// over the menu bar, inside the cut-out; otherwise it sits <paramref name="topMargin"/> below the
-    /// menu bar, or below the screen's top edge (over the menu bar) with <paramref name="coverMenuBar"/>.
+    /// The top of the notch's screen: centred on the camera when hugging the notch, else at the placement's
+    /// position or anchor, and kept on screen. Hugging the notch, the top edge is the screen's own top edge -
+    /// over the menu bar, inside the cut-out; anchored, it is the anchor's distance below that; otherwise it
+    /// sits the top margin below the menu bar, or below the screen's top edge when covering the menu bar.
     /// AppKit's origin is bottom-left, so the y is the top minus the height.
     /// </summary>
-    static CGRect FrameFor(double width, double height, bool hugNotch, double topMargin, bool coverMenuBar, string? displayId, double position)
+    static CGRect FrameFor(double width, double height, NotchPlacement at)
     {
-        var screen = ScreenFor(displayId);
-        var w = (nfloat)width;
-        var h = (nfloat)height;
-        var centre = hugNotch ? 0.5 : position;
-        var x = screen.Frame.X + (nfloat)Math.Clamp((screen.Frame.Width * centre) - (w / 2), 0, Math.Max(0, screen.Frame.Width - w));
-        var top = hugNotch
-            ? screen.Frame.Y + screen.Frame.Height
-            : coverMenuBar
-                ? screen.Frame.Y + screen.Frame.Height - (nfloat)topMargin
-                : screen.VisibleFrame.Y + screen.VisibleFrame.Height - (nfloat)topMargin;
-        return new CGRect(Math.Round(x), Math.Round(top - h), w, h);
+        var screen = ScreenFor(at.DisplayId);
+        var x = screen.Frame.X + (nfloat)at.Left(screen.Frame.Width, width);
+        var screenTop = screen.Frame.GetMaxY();
+        var top = at.Anchor is { } anchor
+            ? screenTop - (nfloat)anchor.Y
+            : at.HugNotch
+                ? screenTop
+                : (at.CoverMenuBar ? screenTop : screen.VisibleFrame.GetMaxY()) - (nfloat)at.TopMargin;
+        return new CGRect(Math.Round(x), Math.Round(top - (nfloat)height), (nfloat)width, (nfloat)height);
     }
 
     /// <summary>
