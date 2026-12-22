@@ -81,12 +81,15 @@ partial class AndroidMediaPlayerBackend
     }
 
 
-    /// <summary>Puts the analysis tee in the audio sink, ahead of the speed/pitch stage.</summary>
-    sealed class AnalysisRenderersFactory(Context context, TeeAudioProcessor.IAudioBufferSink tee) : DefaultRenderersFactory(context)
+    /// <summary>
+    /// Puts the audio filter and then the analysis tee in the audio sink, ahead of the speed/pitch stage, so analyzers
+    /// hear the filtered audio.
+    /// </summary>
+    sealed class AnalysisRenderersFactory(Context context, FilterAudioProcessor filter, TeeAudioProcessor.IAudioBufferSink tee) : DefaultRenderersFactory(context)
     {
         protected override IAudioSink? BuildAudioSink(Context? context, bool enableFloatOutput, bool enableAudioTrackPlaybackParams)
             => new DefaultAudioSink.Builder(context!)
-                .SetAudioProcessors([new TeeAudioProcessor(tee)])!
+                .SetAudioProcessors([filter, new TeeAudioProcessor(tee)])!
                 .SetEnableFloatOutput(enableFloatOutput)!
                 .SetEnableAudioTrackPlaybackParams(enableAudioTrackPlaybackParams)!
                 .Build();

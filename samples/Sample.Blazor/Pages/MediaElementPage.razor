@@ -1,6 +1,7 @@
 @page "/mediaelement"
 @using Shiny.Blazor.Controls.Media
 @using Shiny.Controls.Media
+@using Shiny.Controls.Analysis
 
 <PageTitle>Media Element</PageTitle>
 
@@ -24,12 +25,13 @@
                   ShowFullScreenButton="@showFullScreen"
                   ShowTimeLabels="@showTimes"
                   ShowPictureInPictureButton="true"
+                  ShowPlaybackRateButton="@showRate"
                   ShowCastButton="true"
                   AllowsExternalPlayback="@allowCast"
                   OnExternalPlaybackChanged="OnExternalPlaybackChanged"
                   AutoHideTransportBar="@autoHide"
                   IsLooping="@looping"
-                  PlaybackRate="@rate"
+                  @bind-PlaybackRate="rate"
                   OnStateChanged="OnStateChanged"
                   OnPositionChanged="OnPositionChanged"
                   OnMediaFailed="OnFailed" />
@@ -90,15 +92,16 @@
     <label class="demo-check"><input type="checkbox" @bind="showFullScreen" /> Full-screen toggle</label>
     <label class="demo-check"><input type="checkbox" @bind="showTimes" /> Time labels</label>
     <label class="demo-check"><input type="checkbox" @bind="autoHide" /> Auto-hide while playing</label>
+    <label class="demo-check"><input type="checkbox" @bind="showRate" /> Speed button (click to step 0.5× – 2×)</label>
     <label class="demo-check"><input type="checkbox" @bind="looping" /> Loop</label>
 
     <label class="demo-check">
         Speed
         <select @bind="rate">
-            <option value="0.5">0.5x</option>
-            <option value="1">1x</option>
-            <option value="1.5">1.5x</option>
-            <option value="2">2x</option>
+            @foreach (var r in MediaPlaybackRates.Default)
+            {
+                <option value="@r.ToString(System.Globalization.CultureInfo.InvariantCulture)">@MediaPlaybackRates.Format(r)</option>
+            }
         </select>
     </label>
 
@@ -112,6 +115,54 @@
             Controls the browser can't honour are hidden rather than left dead — iOS Safari, for one,
             refuses programmatic volume.
         </p>
+    }
+</div>
+
+<div class="demo-section">
+    <h2>Audio filters</h2>
+    <p>
+        <code>AudioFilter</code> runs on the audio as it plays — an equalizer, a compressor, a noise gate, a preset or
+        a chain of them — built from Web Audio nodes, so a slider moved while it plays is heard straight away. Web Audio
+        hears cross-origin media only when it is served with CORS headers, so this player uses a clip from this site.
+    </p>
+
+    <MediaElement Source="media/speech.mp4"
+                  Style="max-width:640px;aspect-ratio:16/9;"
+                  ShowPlaybackRateButton="true"
+                  AudioFilter="@filter"
+                  OnAnalysisError="m => filterError = m" />
+
+    <label class="demo-check">
+        Filter
+        <select value="@filterChoice" @onchange="OnFilterChosen">
+            <option value="none">None</option>
+            <option value="eq">3-band equalizer (sliders below)</option>
+            <option value="voice">Voice clarity</option>
+            <option value="night">Night mode</option>
+            <option value="bass">Bass boost</option>
+            <option value="phone">Telephone (band-pass)</option>
+        </select>
+    </label>
+
+    @if (filterChoice == "eq")
+    {
+        <div class="demo-eq">
+            @for (var i = 0; i < equalizer.Bands.Count; i++)
+            {
+                var band = equalizer.Bands[i];
+                <label class="demo-check">
+                    <span style="min-width:4em;display:inline-block">@(new[] { "Bass", "Mid", "Treble" }[i])</span>
+                    <input type="range" min="-12" max="12" step="1" value="@band.GainDb"
+                           @oninput="e => band.GainDb = double.Parse(e.Value!.ToString()!, System.Globalization.CultureInfo.InvariantCulture)" />
+                    <span>@band.GainDb.ToString("+0;-0;0") dB</span>
+                </label>
+            }
+        </div>
+    }
+
+    @if (filterError is not null)
+    {
+        <p class="demo-error">@filterError</p>
     }
 </div>
 
@@ -149,6 +200,27 @@
     bool autoHide = true;
     bool looping;
     double rate = 1d;
+    bool showRate = true;
+
+    // one equalizer, kept so the sliders adjust it live rather than replacing it
+    readonly EqualizerFilter equalizer = EqualizerFilter.ThreeBand();
+    IAudioFilter? filter;
+    string filterChoice = "none";
+    string? filterError;
+
+    void OnFilterChosen(ChangeEventArgs e)
+    {
+        this.filterChoice = e.Value?.ToString() ?? "none";
+        this.filter = this.filterChoice switch
+        {
+            "eq" => this.equalizer,
+            "voice" => AudioFilters.VoiceClarity(),
+            "night" => AudioFilters.NightMode(),
+            "bass" => AudioFilters.BassBoost(8),
+            "phone" => new AudioFilterChain { new HighPassFilter { Frequency = 300 }, new LowPassFilter { Frequency = 3400 } },
+            _ => null
+        };
+    }
     bool allowCast = true;
     bool casting;
 

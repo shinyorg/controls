@@ -363,7 +363,7 @@ public partial class CameraView : IAsyncDisposable
     public async Task StartRecordingAsync(bool includeAudio = true)
     {
         if (this.module != null)
-            await this.module.InvokeVoidAsync("startRecording", this.videoEl, includeAudio);
+            await this.module.InvokeVoidAsync("startRecording", this.videoEl, includeAudio, this.AudioFilterNodes());
     }
 
 
@@ -435,6 +435,7 @@ public partial class CameraView : IAsyncDisposable
             return;
 
         this.disposed = true;
+        this.browserFilter.Dispose();
         await this.StopAudioAsync();
         this.pendingScan?.TrySetCanceled();
         this.pendingDocument?.TrySetCanceled();

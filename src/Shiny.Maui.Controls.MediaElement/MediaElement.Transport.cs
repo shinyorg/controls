@@ -19,6 +19,7 @@ public partial class MediaElement
     MediaGlyphButton muteButton = null!;
     MediaGlyphButton fullScreenButton = null!;
     MediaGlyphButton pipButton = null!;
+    Label rateButton = null!;
     CastButton castButton = null!;
     MediaSeekBar seekBar = null!;
     // Shiny's Slider, not Microsoft.Maui.Controls.Slider — the enclosing namespace wins the lookup, but
@@ -49,6 +50,24 @@ public partial class MediaElement
 
         this.pipButton = new MediaGlyphButton(MediaGlyph.PictureInPicture, "MediaPictureInPictureButton", this.PictureInPictureText);
         this.pipButton.Tapped += async (_, _) => await this.TryEnterPictureInPictureAsync().ConfigureAwait(true);
+
+        // The speed button: a label reading the current rate; a tap steps to the next one.
+        this.rateButton = new Label
+        {
+            AutomationId = "MediaPlaybackRateButton",
+            FontSize = 13,
+            FontAttributes = FontAttributes.Bold,
+            TextColor = DefaultControlColor,
+            MinimumWidthRequest = 36,
+            Padding = new Thickness(4, 0),
+            VerticalOptions = LayoutOptions.Center,
+            VerticalTextAlignment = TextAlignment.Center,
+            HorizontalTextAlignment = TextAlignment.Center
+        };
+        var rateTap = new TapGestureRecognizer();
+        rateTap.Tapped += (_, _) => this.StepPlaybackRate();
+        this.rateButton.GestureRecognizers.Add(rateTap);
+        this.UpdatePlaybackRateButton();
 
         // The AirPlay button on Apple (the system's own route button), a cast glyph on Windows.
         this.castButton = new CastButton { Player = this, AutomationId = "MediaCastButton", CastText = this.CastText, StopCastingText = this.StopCastingText };
@@ -106,6 +125,7 @@ public partial class MediaElement
                 new ColumnDefinition(GridLength.Auto),  // total
                 new ColumnDefinition(GridLength.Auto),  // mute
                 new ColumnDefinition(GridLength.Auto),  // volume
+                new ColumnDefinition(GridLength.Auto),  // speed
                 new ColumnDefinition(GridLength.Auto),  // cast / AirPlay
                 new ColumnDefinition(GridLength.Auto),  // picture-in-picture
                 new ColumnDefinition(GridLength.Auto)   // fullscreen
@@ -118,9 +138,10 @@ public partial class MediaElement
         this.transportRow.Add(this.durationLabel, 3);
         this.transportRow.Add(this.muteButton, 4);
         this.transportRow.Add(this.volumeSlider, 5);
-        this.transportRow.Add(this.castButton, 6);
-        this.transportRow.Add(this.pipButton, 7);
-        this.transportRow.Add(this.fullScreenButton, 8);
+        this.transportRow.Add(this.rateButton, 6);
+        this.transportRow.Add(this.castButton, 7);
+        this.transportRow.Add(this.pipButton, 8);
+        this.transportRow.Add(this.fullScreenButton, 9);
 
         this.transportBar = new Border
         {
@@ -213,6 +234,9 @@ public partial class MediaElement
         this.pipButton.IsVisible = this.ShowPictureInPictureButton
             && this.Capabilities.HasFlag(MediaPlaybackCapabilities.PictureInPicture);
 
+        this.rateButton.IsVisible = this.ShowPlaybackRateButton
+            && this.Capabilities.HasFlag(MediaPlaybackCapabilities.PlaybackRate);
+
         this.castButton.IsVisible = this.ShowCastButton
             && this.AllowsExternalPlayback
             && this.Capabilities.HasFlag(MediaPlaybackCapabilities.ExternalPlayback);
@@ -291,6 +315,7 @@ public partial class MediaElement
         this.muteButton.GlyphColor = control;
         this.fullScreenButton.GlyphColor = control;
         this.pipButton.GlyphColor = control;
+        this.rateButton.TextColor = control;
         this.castButton.Color = control;
         this.externalGlyph.GlyphColor = control;
         this.externalLabel.TextColor = control;
@@ -348,6 +373,27 @@ public partial class MediaElement
         var full = this.IsFullScreen;
         this.fullScreenButton.Glyph = full ? MediaGlyph.FullScreenExit : MediaGlyph.FullScreenEnter;
         this.fullScreenButton.SetDescription(full ? this.ExitFullScreenText : this.FullScreenText);
+    }
+
+    void UpdatePlaybackRateButton()
+    {
+        if (this.rateButton is null)
+            return;
+
+        var label = MediaPlaybackRates.Format(this.PlaybackRate);
+        this.rateButton.Text = label;
+        SemanticProperties.SetDescription(this.rateButton, $"{this.PlaybackRateText}, {label}");
+    }
+
+    // A tap on the speed button. In fullscreen the owner's PlaybackRate moves too (they share the player), so the
+    // inline element reads the right speed on the way back.
+    void StepPlaybackRate()
+    {
+        var next = MediaPlaybackRates.Next(this.PlaybackRates, this.PlaybackRate);
+        if (this.mirrorOwner is { } owner)
+            owner.PlaybackRate = next;
+        this.PlaybackRate = next;
+        this.KeepTransportBarAwake();
     }
 
     void UpdateSeekBar()

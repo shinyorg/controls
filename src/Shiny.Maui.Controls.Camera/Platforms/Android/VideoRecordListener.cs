@@ -13,8 +13,14 @@ sealed class VideoRecordListener : Java.Lang.Object, IConsumer
 
     public Task<CameraVideo> Task => this.tcs.Task;
 
+    /// <summary><c>System.nanoTime()</c> when CameraX reported the recording started — where a separately recorded sound track lines up.</summary>
+    public long StartNanos { get; private set; }
+
     public void Accept(Java.Lang.Object? value)
     {
+        if (value is VideoRecordEvent.Start)
+            this.StartNanos = Java.Lang.JavaSystem.NanoTime();
+
         if (value is not VideoRecordEvent.Finalize fin)
             return;
 

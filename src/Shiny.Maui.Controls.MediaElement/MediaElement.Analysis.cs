@@ -181,6 +181,7 @@ public partial class MediaElement : IAnalysisHost
         this.framePipeline.SetAnalyzer(this.Analyzer);
         this.audioPipeline.SetAnalyzer(this.AudioAnalyzer);
         this.ApplyAnalysisSink();
+        this.ApplyAudioFilter();
     }
 
     // The handler is going away: let go of the analyzers (they get OnDetached) and the backend's taps.
@@ -193,6 +194,7 @@ public partial class MediaElement : IAnalysisHost
         }
 
         this.backend?.SetAnalysisSink(null);
+        this.backend?.SetAudioFilter(null);
         this.framePipeline.SetAnalyzer(null);
         this.audioPipeline.SetAnalyzer(null);
         this.framePipeline.SetDispatcher(null);

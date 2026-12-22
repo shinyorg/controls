@@ -29,3 +29,26 @@ microphone is analyzable too**: `CameraView.AudioAnalyzer` feeds any `IAudioAnal
 with a `CaptionView` gives live captions over the preview. On Apple it shares the session's audio, so recording
 keeps working (recordings take the AVAssetWriter path while an audio analyzer is attached). See
 [Media analysis](media-analysis.md) for the migration table.
+
+## Audio filters
+
+`CameraView.AudioFilter` runs the same filters a `MediaElement` takes over the microphone: what the `AudioAnalyzer`
+hears **and** the sound track of a recording. `AudioFilters.SpeechCleanup()` (a 100 Hz high-pass and a noise gate)
+is the usual one for a talking-head recording; `NoiseGateFilter`, `HighPassFilter`, `CompressorFilter`,
+`EqualizerFilter`, an `AudioFilterChain` of them, or your own `IAudioFilter` all work. See
+[MediaElement → Audio filters](mediaelement.md#audio-filters) for the filters themselves.
+
+```csharp
+camera.AudioFilter = AudioFilters.SpeechCleanup();
+await camera.StartVideoRecordingAsync();          // recorded through the filter
+```
+
+A filter assigned **before** a recording starts is part of it; changing its settings during the take is heard in
+the file. `SupportsAudioFilters` says whether this platform applies it.
+
+| Platform | How |
+| --- | --- |
+| iOS, Mac Catalyst, macOS | Each microphone buffer is filtered in place before the analyzer and the recorder see it. A recording with audio and a filter is written through the AVAssetWriter path (the one effects and overlays use) |
+| Android | CameraX captures its own audio with no way in, so a filtered recording records the picture silently while Shiny records, filters and AAC-encodes the microphone, then joins the two into the file when the recording stops (`StopVideoRecordingAsync` takes a moment longer). The analyzer is fed from that same microphone for the duration. If the microphone can't be opened, it records with unfiltered audio and raises `CameraError` |
+| Blazor | The microphone goes through Web Audio nodes before `MediaRecorder` and the analyzer worklet. Built-in filters only; a custom `IAudioFilter` is reported through `OnError` |
+| Windows | Not yet — `SupportsAudioFilters` is false and audio is recorded unfiltered |

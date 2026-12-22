@@ -28,6 +28,7 @@
                     ShowOverlay="showBoxes"
                     Filter="filter"
                     Effects="effects"
+                    AudioFilter="@(cleanMic ? micFilter : null)"
                     BarcodesDetected="OnBarcodes"
                     OnError="OnError"
                     OnStarted="LoadCamerasAsync"
@@ -39,6 +40,7 @@
         <button @onclick="Scan" disabled="@scanning">Scan</button>
         <button @onclick="StopScan" disabled="@(!scanning)">Stop scan</button>
         <label><input type="checkbox" @bind="continuous" /> Keep scanning</label>
+        <label title="Records the microphone through AudioFilters.SpeechCleanup(): a 100 Hz high-pass and a noise gate"><input type="checkbox" @bind="cleanMic" /> Clean up mic</label>
         <button @onclick="Capture">Photo</button>
         <button @onclick="ToggleRecording">@(recording ? "Stop" : "Record")</button>
         <button @onclick="Flip">Flip</button>
@@ -138,6 +140,8 @@
     string? lastPhoto;
     string? lastVideo;
     bool recording;
+    bool cleanMic;
+    readonly Shiny.Controls.Analysis.AudioFilterChain micFilter = Shiny.Controls.Analysis.AudioFilters.SpeechCleanup();
     bool running = true;   // AutoStart defaults true
     CameraFacing facing = CameraFacing.Back;
     string? cameraId;

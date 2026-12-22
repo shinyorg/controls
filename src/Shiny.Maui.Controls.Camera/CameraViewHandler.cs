@@ -10,6 +10,9 @@ public partial class CameraViewHandler
     internal readonly FrameAnalysisPipeline Pipeline = new();
     internal readonly AudioAnalysisPipeline AudioPipeline = new();
 
+    /// <summary>Runs <see cref="CameraView.AudioFilter"/> over the microphone, for the analyzer and the recording alike.</summary>
+    internal readonly AudioFilterProcessor AudioFilter = new();
+
     /// <summary>
     /// The bound <see cref="CameraView"/>, or <c>null</c> once the handler has been disconnected.
     /// </summary>
@@ -45,12 +48,14 @@ public partial class CameraViewHandler
 
         this.SyncAnalyzer();
         this.SyncAudioAnalyzer();
+        this.AudioFilter.Filter = this.MaybeVirtualView?.AudioFilter;
     }
 
     private protected void TeardownPipeline()
     {
         this.Pipeline.SetAnalyzer(null);
         this.AudioPipeline.SetAnalyzer(null);
+        this.AudioFilter.Filter = null;
     }
 
     void SyncAnalyzer() => this.Pipeline.SetAnalyzer(this.MaybeVirtualView?.Analyzer);
@@ -74,6 +79,7 @@ public partial class CameraViewHandler
             [nameof(CameraView.ScanWindow)] = MapOverlay,
             [nameof(CameraView.Analyzer)] = MapAnalyzer,
             [nameof(CameraView.AudioAnalyzer)] = MapAudioAnalyzer,
+            [nameof(CameraView.AudioFilter)] = MapAudioFilter,
             [nameof(CameraView.Filter)] = MapEffects,
             [nameof(CameraView.AnalyzerSeesEffects)] = MapEffects,
             [nameof(CameraView.Effects)] = MapEffects,
@@ -90,6 +96,12 @@ public partial class CameraViewHandler
 
     static void MapAudioAnalyzer(CameraViewHandler handler, CameraView view) => handler.SyncAudioAnalyzer();
 
+    static void MapAudioFilter(CameraViewHandler handler, CameraView view)
+    {
+        handler.AudioFilter.Filter = view.AudioFilter;
+        handler.OnAudioFilterChanged();
+    }
+
     public static CommandMapper<CameraView, CameraViewHandler> CommandMapper =
         new(ViewHandler.ViewCommandMapper);
 
@@ -102,6 +114,10 @@ public partial class CameraViewHandler
 
     // Every platform opens or closes its microphone tap to match AudioPipeline.HasAnalyzer.
     partial void OnAudioAnalyzerSynced();
+
+    // The audio filter was assigned or cleared (AudioFilter.Filter is already updated). Apple hands it to the audio
+    // delegate; Android reads it at the next buffer and when a recording starts.
+    partial void OnAudioFilterChanged();
 
     static partial void MapFacing(CameraViewHandler handler, CameraView view);
     static partial void MapIsActive(CameraViewHandler handler, CameraView view);

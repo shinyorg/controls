@@ -19,8 +19,57 @@ public partial class CameraView
     /// </summary>
     [Parameter] public IAudioAnalyzer? AudioAnalyzer { get; set; }
 
+    /// <summary>
+    /// The filter applied to the microphone (null = none): a <see cref="NoiseGateFilter"/>, a
+    /// <see cref="HighPassFilter"/>, a preset such as <see cref="AudioFilters.SpeechCleanup"/>, several in an
+    /// <see cref="AudioFilterChain"/>. It changes what the <see cref="AudioAnalyzer"/> hears and the sound of a
+    /// recording started while it is assigned; changing a setting on it is heard straight away.
+    /// </summary>
+    /// <remarks>
+    /// Built from Web Audio nodes, so only the built-in filters run here — a custom <see cref="IAudioFilter"/> is
+    /// reported through <c>OnError</c> and ignored. A filter assigned after a recording started is not added to it.
+    /// </remarks>
+    [Parameter] public IAudioFilter? AudioFilter { get; set; }
+
+    readonly BrowserAudioFilter browserFilter = new();
+    bool audioFilterDirty;
+
+    IReadOnlyList<AudioFilterNode> AudioFilterNodes() => this.browserFilter.Describe(out _);
+
+    async Task ApplyAudioFilterAsync()
+    {
+        var changed = this.browserFilter.Track(this.AudioFilter, this.OnAudioFilterSettingChanged);
+        if (!changed && !this.audioFilterDirty)
+            return;
+
+        this.audioFilterDirty = false;
+        var nodes = this.browserFilter.Describe(out var supported);
+        if (changed && !supported)
+            await this.OnError.InvokeAsync(BrowserAudioFilter.UnsupportedMessage);
+
+        try
+        {
+            if (this.audioModule is not null && this.audioSession is not null)
+                await this.audioModule.InvokeVoidAsync("setStreamFilters", this.audioKey, nodes);
+            if (this.module is not null)
+                await this.module.InvokeVoidAsync("setRecordingFilters", this.videoEl, nodes);
+        }
+        catch (JSDisconnectedException)
+        {
+            // circuit gone
+        }
+    }
+
+    void OnAudioFilterSettingChanged()
+    {
+        this.audioFilterDirty = true;
+        _ = this.InvokeAsync(this.ApplyAudioFilterAsync);
+    }
+
     async Task ApplyAudioAnalyzerAsync()
     {
+        await this.ApplyAudioFilterAsync();
+
         if (ReferenceEquals(this.appliedAudioAnalyzer, this.AudioAnalyzer) || this.selfRef is null)
             return;
 
@@ -31,7 +80,7 @@ public partial class CameraView
 
         this.audioSession = new AudioAnalysisSession(this.AudioAnalyzer);
         this.audioModule ??= await this.JS.InvokeAsync<IJSObjectReference>("import", "./_content/Shiny.Blazor.Controls.Analysis/audio-analysis.js");
-        var opened = await this.audioModule.InvokeAsync<bool>("startMicrophone", this.audioKey, this.selfRef, this.audioSession.SampleRate);
+        var opened = await this.audioModule.InvokeAsync<bool>("startMicrophone", this.audioKey, this.selfRef, this.audioSession.SampleRate, this.AudioFilterNodes());
         if (!opened)
             await this.OnError.InvokeAsync("Microphone access was denied, so the audio analyzer receives no audio.");
     }

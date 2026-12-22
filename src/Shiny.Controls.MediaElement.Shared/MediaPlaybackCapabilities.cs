@@ -54,5 +54,12 @@ public enum MediaPlaybackCapabilities
     /// on Windows, and the browser's own AirPlay or Remote Playback (Chromecast) picker on Blazor. Offer a cast
     /// button only where this is set. While media plays elsewhere, frame analysis gets no frames.
     /// </summary>
-    ExternalPlayback = 1 << 8
+    ExternalPlayback = 1 << 8,
+
+    /// <summary>
+    /// <c>MediaElement.AudioFilter</c> is applied to what is heard: iOS, Mac Catalyst, macOS, Android and Blazor.
+    /// Apple cannot filter HLS streams (they expose no audio track to tap), and the browser cannot filter cross-origin
+    /// media served without CORS headers (Web Audio is handed silence). Not on Windows or Linux yet.
+    /// </summary>
+    AudioFilters = 1 << 9
 }

@@ -96,6 +96,7 @@ partial class AppleMediaPlayerBackend : IMediaPlayerBackend
                 | MediaPlaybackCapabilities.FrameAnalysis
                 | MediaPlaybackCapabilities.AudioAnalysis
                 | MediaPlaybackCapabilities.SourceAudioAnalysis
+                | MediaPlaybackCapabilities.AudioFilters
                 | MediaPlaybackCapabilities.ExternalPlayback;
 
 #if IOS || MACCATALYST
@@ -351,6 +352,7 @@ partial class AppleMediaPlayerBackend : IMediaPlayerBackend
         // to the nearest keyframe, which on a sparse-keyframe stream can be seconds away.
         var time = CMTime.FromSeconds(position.TotalSeconds, 600);
         this.player.Seek(time, CMTime.Zero, CMTime.Zero);
+        this.ResetAudioFilter();
         this.analysisSink?.OnDiscontinuity(position);
         this.PublishNowPlaying();
     }

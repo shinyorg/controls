@@ -69,8 +69,11 @@ public partial class MediaElement : IAsyncDisposable
     /// <summary>Raised when <see cref="IsMuted"/> changes, so it can be bound with <c>@bind-IsMuted</c>.</summary>
     [Parameter] public EventCallback<bool> IsMutedChanged { get; set; }
 
-    /// <summary>Playback speed; 1 is normal.</summary>
+    /// <summary>Playback speed; 1 is normal. Two-way bindable (<c>@bind-PlaybackRate</c>): the speed button reports through <see cref="PlaybackRateChanged"/>.</summary>
     [Parameter] public double PlaybackRate { get; set; } = 1d;
+
+    /// <summary>Raised when the speed button changes <see cref="PlaybackRate"/>.</summary>
+    [Parameter] public EventCallback<double> PlaybackRateChanged { get; set; }
 
     /// <summary>How the video image is scaled into the element.</summary>
     [Parameter] public MediaAspect Aspect { get; set; } = MediaAspect.AspectFit;
@@ -108,6 +111,18 @@ public partial class MediaElement : IAsyncDisposable
 
     /// <summary>Show the elapsed/total time labels.</summary>
     [Parameter] public bool ShowTimeLabels { get; set; } = true;
+
+    /// <summary>
+    /// Show the speed button: it reads the current <see cref="PlaybackRate"/> ("1×") and each click steps to the next
+    /// speed in <see cref="PlaybackRates"/>, wrapping round from the fastest to the slowest. Default <c>false</c>.
+    /// </summary>
+    [Parameter] public bool ShowPlaybackRateButton { get; set; }
+
+    /// <summary>The speeds the speed button steps through. Default 0.5, 0.75, 1, 1.25, 1.5 and 2.</summary>
+    [Parameter] public IReadOnlyList<double> PlaybackRates { get; set; } = MediaPlaybackRates.Default;
+
+    /// <summary>The speed button's tooltip and accessible name, before the current speed ("Playback speed, 1.5×").</summary>
+    [Parameter] public string PlaybackRateText { get; set; } = "Playback speed";
 
     /// <summary>Show the Picture-in-Picture button. Hidden automatically where the browser lacks the API.</summary>
     [Parameter] public bool ShowPictureInPictureButton { get; set; }
@@ -710,6 +725,19 @@ public partial class MediaElement : IAsyncDisposable
         }
 
         this.isScrubbing = false;
+    }
+
+    string PlaybackRateLabel => MediaPlaybackRates.Format(this.PlaybackRate);
+
+    async Task StepPlaybackRateAsync()
+    {
+        this.PlaybackRate = MediaPlaybackRates.Next(this.PlaybackRates, this.PlaybackRate);
+        this.appliedRate = this.PlaybackRate;
+        if (this.module is not null)
+            await this.module.InvokeVoidAsync("setRate", this.mediaEl, this.PlaybackRate).ConfigureAwait(true);
+
+        await this.PlaybackRateChanged.InvokeAsync(this.PlaybackRate).ConfigureAwait(true);
+        this.RestartAutoHide();
     }
 
     async Task OnVolumeChangedAsync(ChangeEventArgs args)

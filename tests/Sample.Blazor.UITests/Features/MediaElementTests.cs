@@ -82,4 +82,56 @@ public class MediaElementTests : BlazorTest
         await Expect(Player.Locator(".shiny-media-volume")).ToHaveCountAsync(0);
         await AssertNoConsoleErrors();
     }
+
+    [Test]
+    public async Task Speed_Button_Steps_The_Rate_And_Wraps()
+    {
+        await Open("/mediaelement");
+        var button = Player.Locator(".shiny-media-rate");
+        await Expect(button).ToHaveTextAsync("1×");
+
+        await button.ClickAsync();
+        await Expect(button).ToHaveTextAsync("1.25×");
+        await Page.WaitForFunctionAsync("() => document.querySelector('.shiny-media video').playbackRate === 1.25");
+
+        // the page's own speed picker follows through @bind-PlaybackRate
+        await Expect(Page.Locator("label.demo-check", new() { HasText = "Speed" }).Locator("select")).ToHaveValueAsync("1.25");
+
+        // 1.25 -> 1.5 -> 2 -> wraps to 0.5
+        await button.ClickAsync();
+        await button.ClickAsync();
+        await button.ClickAsync();
+        await Expect(button).ToHaveTextAsync("0.5×");
+        await Page.WaitForFunctionAsync("() => document.querySelector('.shiny-media video').playbackRate === 0.5");
+        await AssertNoConsoleErrors();
+    }
+
+    [Test]
+    public async Task Speed_Button_Hides_With_Its_Option()
+    {
+        await Open("/mediaelement");
+        await Expect(Player.Locator(".shiny-media-rate")).ToHaveCountAsync(1);
+
+        await Option("Speed button").UncheckAsync();
+
+        await Expect(Player.Locator(".shiny-media-rate")).ToHaveCountAsync(0);
+        await AssertNoConsoleErrors();
+    }
+
+    [Test]
+    public async Task Audio_Filters_Build_And_Rebuild_Without_Errors()
+    {
+        await Open("/mediaelement");
+        var choice = Page.Locator("label.demo-check", new() { HasText = "Filter" }).Locator("select");
+
+        foreach (var option in new[] { "voice", "night", "bass", "phone", "eq", "none", "eq" })
+            await choice.SelectOptionAsync(option);
+
+        // a live equalizer change is a parameter update on the same graph
+        var bass = Page.Locator(".demo-eq input[type=range]").First;
+        await bass.FillAsync("6");
+        await Expect(Page.Locator(".demo-eq")).ToContainTextAsync("+6 dB");
+
+        await AssertNoConsoleErrors();
+    }
 }

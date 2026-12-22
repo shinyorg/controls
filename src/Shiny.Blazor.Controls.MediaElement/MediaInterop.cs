@@ -61,4 +61,7 @@ public class MediaBrowserCapabilities
     /// (Chromecast in Chrome and Edge). Firefox has neither.
     /// </summary>
     public bool RemotePlayback { get; set; }
+
+    /// <summary>Whether Web Audio (with AudioWorklet) is available, so <c>AudioFilter</c> can be applied. Every current browser.</summary>
+    public bool AudioFilters { get; set; }
 }

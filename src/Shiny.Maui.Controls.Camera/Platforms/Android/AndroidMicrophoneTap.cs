@@ -6,7 +6,7 @@ namespace Shiny.Maui.Controls.Camera;
 /// <summary>
 /// Reads the microphone with <see cref="AudioRecord"/> on its own thread for the camera's audio analyzer — CameraX
 /// owns the audio of a recording and has no tap of its own. 16 kHz mono, the speech rate, so the analysis pipeline
-/// rarely has to convert.
+/// rarely has to convert. The camera's audio filter runs on it first.
 /// </summary>
 sealed class AndroidMicrophoneTap
 {
@@ -19,7 +19,7 @@ sealed class AndroidMicrophoneTap
 
     public bool IsRunning => this.running;
 
-    public async Task<bool> StartAsync(AudioAnalysisPipeline pipeline, Action<string> onError)
+    public async Task<bool> StartAsync(AudioAnalysisPipeline pipeline, AudioFilterProcessor filter, Action<string> onError)
     {
         if (this.running)
             return true;
@@ -43,12 +43,13 @@ sealed class AndroidMicrophoneTap
         this.record = record;
         this.running = true;
         record.StartRecording();
-        this.thread = new Thread(() => this.Read(record, pipeline)) { IsBackground = true, Name = "shiny.camera.audio" };
+        filter.Reset();
+        this.thread = new Thread(() => this.Read(record, pipeline, filter)) { IsBackground = true, Name = "shiny.camera.audio" };
         this.thread.Start();
         return true;
     }
 
-    void Read(AudioRecord record, AudioAnalysisPipeline pipeline)
+    void Read(AudioRecord record, AudioAnalysisPipeline pipeline, AudioFilterProcessor filter)
     {
         var pcm = new short[ChunkFrames];
         var floats = new float[ChunkFrames];
@@ -67,6 +68,7 @@ sealed class AndroidMicrophoneTap
 
             for (var i = 0; i < read; i++)
                 floats[i] = pcm[i] / 32768f;
+            filter.Process(floats.AsSpan(0, read), SampleRate, 1);
             pipeline.Push(floats.AsSpan(0, read), SampleRate, 1);
         }
     }

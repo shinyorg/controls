@@ -26,6 +26,12 @@ public partial class MediaElement
     /// <summary>What a screen reader says for the seek bar.</summary>
     public static readonly BindableProperty SeekTextProperty = TextProperty(nameof(SeekText), "Seek");
 
+    /// <summary>What a screen reader says for the speed button, before the current speed ("Playback speed, 1.5×").</summary>
+    public static readonly BindableProperty PlaybackRateTextProperty = TextProperty(nameof(PlaybackRateText), "Playback speed");
+
+    /// <inheritdoc cref="PlaybackRateTextProperty"/>
+    public string PlaybackRateText { get => (string)this.GetValue(PlaybackRateTextProperty); set => this.SetValue(PlaybackRateTextProperty, value); }
+
     /// <summary>What a screen reader says for the volume slider.</summary>
     public static readonly BindableProperty VolumeTextProperty = TextProperty(nameof(VolumeText), "Volume");
 
@@ -92,6 +98,7 @@ public partial class MediaElement
         this.UpdatePlayPauseGlyph();
         this.UpdateMuteGlyph();
         this.UpdateFullScreenGlyph();
+        this.UpdatePlaybackRateButton();
         this.pipButton?.SetDescription(this.PictureInPictureText);
         if (this.seekBar is not null)
             SemanticProperties.SetDescription(this.seekBar, this.SeekText);

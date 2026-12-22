@@ -43,6 +43,23 @@ public partial class MediaElement
     /// </remarks>
     [Parameter] public IAudioAnalyzer? AudioAnalyzer { get; set; }
 
+    /// <summary>
+    /// The filter applied to the audio as it plays (null = none): an <see cref="EqualizerFilter"/>, a
+    /// <see cref="CompressorFilter"/>, a preset from <see cref="AudioFilters"/>, several in an
+    /// <see cref="AudioFilterChain"/>. Changing a setting on it while playing is heard straight away. The
+    /// <see cref="AudioAnalyzer"/> hears the filtered audio.
+    /// </summary>
+    /// <remarks>
+    /// Built from Web Audio nodes, so only the built-in filters run here — a custom <see cref="IAudioFilter"/> is
+    /// reported through <see cref="OnAnalysisError"/> and ignored. ⚠️ As with an audio analyzer, the element is routed
+    /// through Web Audio from the first filter on, and cross-origin media without CORS headers plays as silence: serve
+    /// it with <c>Access-Control-Allow-Origin</c> and set <see cref="CrossOrigin"/> to <c>"anonymous"</c>.
+    /// </remarks>
+    [Parameter] public IAudioFilter? AudioFilter { get; set; }
+
+    readonly BrowserAudioFilter browserFilter = new();
+    bool filterDirty;
+
     /// <summary>Whether the frame analyzer's boxes and scan window are drawn over the video. Default <c>true</c>.</summary>
     [Parameter] public bool ShowAnalysisOverlay { get; set; } = true;
 
@@ -109,6 +126,8 @@ public partial class MediaElement
             await this.frameModule.InvokeVoidAsync("setFit", this.mediaEl, ToObjectFit(this.Aspect)).ConfigureAwait(true);
         }
 
+        await this.ApplyAudioFilterAsync().ConfigureAwait(true);
+
         if (!ReferenceEquals(this.appliedAudioAnalyzer, this.AudioAnalyzer))
         {
             this.appliedAudioAnalyzer = this.AudioAnalyzer;
@@ -122,6 +141,45 @@ public partial class MediaElement
                     await this.BeginSourceAnalysisAsync().ConfigureAwait(true);
             }
         }
+    }
+
+    async Task ApplyAudioFilterAsync()
+    {
+        if (this.module is null)
+            return;
+
+        var changed = this.browserFilter.Track(this.AudioFilter, this.OnAudioFilterSettingChanged);
+        if (!changed && !this.filterDirty)
+            return;
+
+        this.filterDirty = false;
+        var nodes = this.browserFilter.Describe(out var supported);
+        if (changed && !supported)
+            await this.OnAnalysisError.InvokeAsync(BrowserAudioFilter.UnsupportedMessage).ConfigureAwait(true);
+
+        // nothing to send for an element that was never filtered: it keeps the browser's own audio path
+        if (nodes.Count == 0 && this.audioModule is null)
+            return;
+
+        this.audioModule ??= await this.JS.InvokeAsync<IJSObjectReference>("import", "./_content/Shiny.Blazor.Controls.Analysis/audio-analysis.js").ConfigureAwait(true);
+        await this.audioModule.InvokeVoidAsync("setMediaFilters", this.mediaEl, nodes).ConfigureAwait(true);
+    }
+
+    // a setting inside the filter changed (a slider moved) — on whatever thread changed it
+    void OnAudioFilterSettingChanged()
+    {
+        this.filterDirty = true;
+        _ = this.InvokeAsync(async () =>
+        {
+            try
+            {
+                await this.ApplyAudioFilterAsync().ConfigureAwait(true);
+            }
+            catch (JSDisconnectedException)
+            {
+                // the circuit is gone
+            }
+        });
     }
 
     async Task StartPendingFrameAnalysisAsync()
@@ -170,6 +228,7 @@ public partial class MediaElement
 
     async Task DisposeAnalysisAsync()
     {
+        this.browserFilter.Dispose();
         try
         {
             if (this.frameModule is not null)

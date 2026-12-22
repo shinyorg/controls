@@ -63,6 +63,39 @@ public partial class CameraView : View, IZoomableAnalysisHost
         set => this.SetValue(AudioAnalyzerProperty, value);
     }
 
+    /// <summary>
+    /// The filter applied to the microphone (null = none) — a <c>NoiseGateFilter</c>, a <c>HighPassFilter</c>, a
+    /// preset such as <c>AudioFilters.SpeechCleanup()</c>, several in an <c>AudioFilterChain</c>, or your own
+    /// <see cref="IAudioFilter"/>. It changes both what the <see cref="AudioAnalyzer"/> hears and the sound track of a
+    /// recording. Assign, swap or adjust it at any time; a recording picks up changes as it goes.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// Check <see cref="SupportsAudioFilters"/>: iOS, Mac Catalyst, macOS and Android filter, Windows does not yet.
+    /// </para>
+    /// <para>
+    /// On Apple a recording with audio and a filter is written through the AVAssetWriter path (the one effects and
+    /// overlays use), which runs every audio buffer through the filter. On Android CameraX's recorder captures its own
+    /// audio with no way in, so a filtered recording records the picture without sound while Shiny records,
+    /// filters and AAC-encodes the microphone itself, and joins the two into the file when the recording stops —
+    /// <see cref="StopVideoRecordingAsync"/> takes a moment longer for it, and the audio analyzer is fed from that
+    /// same microphone for the duration.
+    /// </para>
+    /// </remarks>
+    public static readonly BindableProperty AudioFilterProperty = BindableProperty.Create(
+        nameof(AudioFilter), typeof(IAudioFilter), typeof(CameraView));
+
+    /// <inheritdoc cref="AudioFilterProperty"/>
+    public IAudioFilter? AudioFilter
+    {
+        get => (IAudioFilter?)this.GetValue(AudioFilterProperty);
+        set => this.SetValue(AudioFilterProperty, value);
+    }
+
+    /// <summary>Whether <see cref="AudioFilter"/> is applied on this platform (iOS, Mac Catalyst, macOS, Android).</summary>
+    public bool SupportsAudioFilters =>
+        OperatingSystem.IsIOS() || OperatingSystem.IsMacCatalyst() || OperatingSystem.IsMacOS() || OperatingSystem.IsAndroid();
+
     static void OnAudioAnalyzerChanged(BindableObject bindable, object oldValue, object newValue)
     {
         var view = (CameraView)bindable;

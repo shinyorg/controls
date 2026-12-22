@@ -34,6 +34,9 @@ Plays local and remote **audio and video** on iOS, Android, Windows, macOS AppKi
 | Volume | double | 1 | Clamped 0..1 |
 | IsMuted | bool | false | Independent of `Volume` |
 | PlaybackRate | double | 1 | Clamped 0.25..4 |
+| ShowPlaybackRateButton | bool | false | The speed button in the transport bar ("1×"); each tap steps through `PlaybackRates` |
+| PlaybackRates | IList&lt;double&gt; | 0.5, 0.75, 1, 1.25, 1.5, 2 | The speeds the speed button steps through |
+| AudioFilter | IAudioFilter | null | EQ, compressor, gate, presets or your own filter on what plays — see [Audio filters](#audio-filters) |
 | Position | TimeSpan | 0 | Two-way; read back every `PositionUpdateInterval`, assigning it seeks |
 | Duration | TimeSpan | 0 | Read-only; zero until opened, and for live streams |
 | CurrentState | MediaElementState | None | None / Opening / Buffering / Playing / Paused / Stopped / Failed |
@@ -58,7 +61,79 @@ Plays local and remote **audio and video** on iOS, Android, Windows, macOS AppKi
 > or changes (an adaptive stream switching rendition changes it mid-playback).
 
 Blazor mirrors all of it as `[Parameter]`s with `On*` `EventCallback`s, and adds `Poster`. Its video size is
-exposed as the `VideoWidth`/`VideoHeight` ints the browser reports, with `OnVideoSizeChanged`. The transport bar's tooltips and screen-reader names are English unless the page passes its own: `PlayText`, `PauseText`, `MuteText`, `UnmuteText`, `FullScreenText`, `ExitFullScreenText`, `SeekText`, `VolumeText`, `PictureInPictureText`, `CastText` and `PlayingElsewhereText` (also the note shown over the picture while another device plays). MAUI has the same bindable properties with the same defaults (screen-reader names there, since its buttons have no tooltips), plus `StopCastingText` (the Windows cast button while casting; `CastButton` has `CastText`/`StopCastingText` of its own) and `PlayingOnFormat` (`"Playing on {0}"`, the note when the device has a name). **Linux** ships separately as `Shiny.Maui.Controls.MediaElement.Linux` — there is no Linux target framework, so the GTK4 backend can't live in the main package — and is registered with `UseShinyMediaElementGtk()` instead of `UseShinyMediaElement()`; decoding needs `gtk4-media-gstreamer` (Fedora/Arch) or `libgtk-4-media-gstreamer` (Debian/Ubuntu) installed.
+exposed as the `VideoWidth`/`VideoHeight` ints the browser reports, with `OnVideoSizeChanged`. The transport bar's tooltips and screen-reader names are English unless the page passes its own: `PlayText`, `PauseText`, `MuteText`, `UnmuteText`, `FullScreenText`, `ExitFullScreenText`, `SeekText`, `VolumeText`, `PlaybackRateText`, `PictureInPictureText`, `CastText` and `PlayingElsewhereText` (also the note shown over the picture while another device plays). MAUI has the same bindable properties with the same defaults (screen-reader names there, since its buttons have no tooltips), plus `StopCastingText` (the Windows cast button while casting; `CastButton` has `CastText`/`StopCastingText` of its own) and `PlayingOnFormat` (`"Playing on {0}"`, the note when the device has a name). **Linux** ships separately as `Shiny.Maui.Controls.MediaElement.Linux` — there is no Linux target framework, so the GTK4 backend can't live in the main package — and is registered with `UseShinyMediaElementGtk()` instead of `UseShinyMediaElement()`; decoding needs `gtk4-media-gstreamer` (Fedora/Arch) or `libgtk-4-media-gstreamer` (Debian/Ubuntu) installed.
+
+## Playback speed
+
+`PlaybackRate` sets the speed from code (0.25–4×). `ShowPlaybackRateButton="True"` adds a speed button to the
+transport bar that reads the current speed ("1×", "1.5×", in the current culture's digits) and steps to the next
+one in `PlaybackRates` on each tap, wrapping from the fastest back to the slowest; a speed set in code that isn't in
+the list steps to the next one above it. Its screen-reader name is `PlaybackRateText` ("Playback speed") followed by
+the speed. In fullscreen the button moves the inline element's `PlaybackRate` too. It is hidden where the backend
+can't change speed (no `MediaPlaybackCapabilities.PlaybackRate` — GTK). On Blazor the same parameters exist, and
+`@bind-PlaybackRate` picks up the button's changes through `PlaybackRateChanged`.
+
+```xml
+<media:MediaElement Source="lecture.mp4" ShowPlaybackRateButton="True" />
+```
+
+```csharp
+player.PlaybackRates = [1, 1.5, 2, 3];   // a podcast player's speeds
+```
+
+`MediaPlaybackRates.Next(rates, current)` and `MediaPlaybackRates.Format(rate)` are the stepping and labelling
+rules, for a speed control of your own.
+
+## Audio filters
+
+`AudioFilter` changes the audio as it plays. Assign one filter, or several in an `AudioFilterChain`; change a
+setting while it plays and it is heard on the next buffer.
+
+| Filter | What it does |
+| --- | --- |
+| `EqualizerFilter` | Any number of `EqualizerBand`s (peaking, shelf, pass, notch). `EqualizerFilter.ThreeBand(bass, mid, treble)` and `EqualizerFilter.Graphic(...)` (10 octave bands) to start from |
+| `BiquadFilter` | One RBJ biquad: `Kind` (`LowPass`, `HighPass`, `BandPass`, `LowShelf`, `HighShelf`, `Peaking`, `Notch`, `AllPass`), `Frequency`, `Q`, `GainDb` |
+| `HighPassFilter` / `LowPassFilter` | Rumble removal (100 Hz) / hiss removal (8 kHz) |
+| `GainFilter` | `GainDb`, ramped so changes don't click |
+| `CompressorFilter` | `ThresholdDb`, `Ratio`, `KneeDb`, `AttackMs`, `ReleaseMs`, `MakeupGainDb` |
+| `NoiseGateFilter` | `ThresholdDb`, `AttackMs`, `HoldMs`, `ReleaseMs`, `RangeDb` — silences the room between phrases |
+| `AudioFilterChain` | Runs its filters in order; a filter itself, so chains nest. In XAML the filters are its children |
+| `AudioFilters.*` | Presets: `VoiceClarity()`, `SpeechCleanup()`, `NightMode()`, `BassBoost()`, `HumRemoval(50 or 60)` |
+
+```xml
+<media:MediaElement Source="podcast.mp3">
+    <media:MediaElement.AudioFilter>
+        <media:AudioFilterChain>
+            <media:HighPassFilter Frequency="90" />
+            <media:CompressorFilter ThresholdDb="-20" Ratio="3" MakeupGainDb="4" />
+        </media:AudioFilterChain>
+    </media:MediaElement.AudioFilter>
+</media:MediaElement>
+```
+
+```csharp
+var eq = EqualizerFilter.ThreeBand();
+player.AudioFilter = eq;
+eq.Bands[0].GainDb = 6;   // bass up, live
+```
+
+Every filter derives from `AudioFilter` (an `IsEnabled` bypass, `PropertyChanged`, and `Changed` for any setting
+inside it). Their properties are plain CLR properties: XAML can set them but not bind them, so keep the filter in
+your view model and set it from there. Implement `IAudioFilter` (`Process(Span<float> interleaved, sampleRate,
+channels)` and `Reset()`) for processing of your own; it runs on the real-time audio thread, so don't allocate,
+lock or block, and an exception bypasses it (logged once) rather than crashing. A filter instance belongs to one
+player at a time. The `AudioAnalyzer` hears the filtered audio.
+
+| Platform | Audio filters |
+| --- | --- |
+| iOS, Mac Catalyst, macOS | Yes, in the item's `MTAudioProcessingTap` — not for HLS streams, which expose no audio track to tap |
+| Android | Yes, an `AudioProcessor` in ExoPlayer's audio sink, ahead of the speed stage |
+| Blazor | Yes, built from Web Audio nodes (`BiquadFilterNode`, `DynamicsCompressorNode`, a gate worklet). Built-in filters only — a custom `IAudioFilter` is reported through `OnAnalysisError` and ignored. Cross-origin media needs CORS headers and `CrossOrigin="anonymous"`, or Web Audio is handed silence |
+| Windows, Linux | Not yet — the audio plays unfiltered |
+
+Check `Capabilities` for `MediaPlaybackCapabilities.AudioFilters`. A custom backend opts in through
+`IMediaPlayerBackend.SetAudioFilter`; `AudioFilterProcessor` does the swapping, resetting and fault containment.
+`CameraView` takes the same filters for its microphone: see [CameraView](camera.md#audio-filters).
 
 ## AirPlay and casting
 
@@ -104,6 +179,7 @@ exposed as the `VideoWidth`/`VideoHeight` ints the browser reports, with `OnVide
   `StopExternalPlaybackAsync`. They have default implementations, so existing backends still compile.
 
 Android (Google Cast) is planned: [docs/mediaelement-cast-android-plan.md](../mediaelement-cast-android-plan.md).
+RTSP sources (IP cameras) are planned too: [docs/mediaelement-rtsp-plan.md](../mediaelement-rtsp-plan.md).
 
 ## Analyzers — OCR, barcodes and captions over what plays
 

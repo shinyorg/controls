@@ -233,15 +233,38 @@ public partial class CameraViewHandler : ViewHandler<CameraView, AWidget.FrameLa
         }
 
         var path = options.FilePath ?? System.IO.Path.Combine(System.IO.Path.GetTempPath(), $"shiny-{Guid.NewGuid():N}.mp4");
-        var outputOptions = new FileOutputOptions.Builder(new Java.IO.File(path)).Build();
+
+        // A filtered sound track: CameraX records the picture alone (into a temp file) while we record, filter and
+        // encode the microphone, and the two are joined into `path` when the recording stops.
+        AndroidFilteredAudioRecorder? filtered = null;
+        if (withAudio && this.AudioFilter.HasFilter)
+        {
+            this.microphone.Stop(); // the recording's microphone feeds the analyzer from here
+            filtered = new AndroidFilteredAudioRecorder(this.AudioFilter, this.AudioPipeline);
+            if (!filtered.Start())
+            {
+                filtered = null;
+                this.MaybeVirtualView?.Dispatcher.Dispatch(() => this.MaybeVirtualView?.OnCameraError(
+                    "The microphone could not be opened for the filtered sound track; recording with unfiltered audio."));
+                this.OnAudioAnalyzerSynced();
+            }
+        }
+
+        var videoPath = filtered is null ? path : System.IO.Path.Combine(System.IO.Path.GetTempPath(), $"shiny-video-{Guid.NewGuid():N}.mp4");
+        var outputOptions = new FileOutputOptions.Builder(new Java.IO.File(videoPath)).Build();
 
         var pending = this.recorder.PrepareRecording(this.Context, outputOptions);
-        if (withAudio)
+        if (withAudio && filtered is null)
             pending = pending.WithAudioEnabled();
 
-        this.recordListener = new VideoRecordListener(path);
+        this.recordListener = new VideoRecordListener(videoPath);
+        this.filteredAudio = filtered;
+        this.filteredOutputPath = path;
         this.activeRecording = pending.Start(ContextCompat.GetMainExecutor(this.Context)!, this.recordListener);
     }
+
+    AndroidFilteredAudioRecorder? filteredAudio;
+    string? filteredOutputPath;
 
 
     public Task<CameraVideo> StopVideoRecordingAsync(CancellationToken ct = default)
@@ -251,6 +274,10 @@ public partial class CameraViewHandler : ViewHandler<CameraView, AWidget.FrameLa
 
         this.activeRecording.Stop();
         var task = this.recordListener.Task;
+        if (this.filteredAudio is { } audio)
+            task = this.FinishFilteredAsync(task, audio, this.recordListener, this.filteredOutputPath!);
+        this.filteredAudio = null;
+        this.filteredOutputPath = null;
         this.activeRecording = null;
         var hadOverlay = this.recordingOverlay != null;
         this.recordingOverlay = null;
@@ -271,6 +298,37 @@ public partial class CameraViewHandler : ViewHandler<CameraView, AWidget.FrameLa
             }),
             TaskScheduler.Default);
         return task;
+    }
+
+    // Wait for CameraX's silent video and the filtered sound track, then join them into the file the caller asked for.
+    async Task<CameraVideo> FinishFilteredAsync(Task<CameraVideo> video, AndroidFilteredAudioRecorder audio, VideoRecordListener listener, string path)
+    {
+        try
+        {
+            var silent = await video.ConfigureAwait(false);
+            await audio.StopAsync().ConfigureAwait(false);
+            await Task.Run(() =>
+            {
+                try
+                {
+                    audio.Mux(silent.FilePath, listener.StartNanos, path);
+                }
+                catch (System.Exception ex)
+                {
+                    // the picture is still worth keeping: hand it back without sound rather than nothing at all
+                    Console.Error.WriteLine("[Shiny.Camera] joining the filtered sound track failed: " + ex);
+                    if (File.Exists(silent.FilePath))
+                        File.Move(silent.FilePath, path, true);
+                }
+            }).ConfigureAwait(false);
+            return new CameraVideo(path, silent.Duration);
+        }
+        finally
+        {
+            await audio.StopAsync().ConfigureAwait(false);
+            // the analyzer goes back to its own microphone tap
+            MainThread.BeginInvokeOnMainThread(this.OnAudioAnalyzerSynced);
+        }
     }
 
 
@@ -417,8 +475,12 @@ public partial class CameraViewHandler : ViewHandler<CameraView, AWidget.FrameLa
     // Open the microphone for an attached audio analyzer, close it when there is none.
     partial void OnAudioAnalyzerSynced()
     {
+        // a filtered recording owns the microphone and feeds the analyzer itself until it stops
+        if (this.filteredAudio is not null)
+            return;
+
         if (this.AudioPipeline.HasAnalyzer)
-            _ = this.microphone.StartAsync(this.AudioPipeline, message => this.MaybeVirtualView?.Dispatcher.Dispatch(() => this.MaybeVirtualView?.OnCameraError(message)));
+            _ = this.microphone.StartAsync(this.AudioPipeline, this.AudioFilter, message => this.MaybeVirtualView?.Dispatcher.Dispatch(() => this.MaybeVirtualView?.OnCameraError(message)));
         else
             this.microphone.Stop();
     }

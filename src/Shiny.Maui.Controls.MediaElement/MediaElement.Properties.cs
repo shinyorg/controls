@@ -36,7 +36,12 @@ public partial class MediaElement
     public static readonly BindableProperty PlaybackRateProperty = BindableProperty.Create(
         nameof(PlaybackRate), typeof(double), typeof(MediaElement), 1d,
         coerceValue: (_, v) => Math.Clamp((double)v, 0.25d, 4d),
-        propertyChanged: (b, _, v) => ((MediaElement)b).backend?.SetRate((double)v));
+        propertyChanged: (b, _, v) =>
+        {
+            var element = (MediaElement)b;
+            element.backend?.SetRate((double)v);
+            element.UpdatePlaybackRateButton();
+        });
 
     /// <summary>
     /// The playhead. Updated from the player every <see cref="PositionUpdateInterval"/> while playing;
@@ -184,6 +189,37 @@ public partial class MediaElement
     public static readonly BindableProperty ShowTimeLabelsProperty = BindableProperty.Create(
         nameof(ShowTimeLabels), typeof(bool), typeof(MediaElement), true,
         propertyChanged: (b, _, _) => ((MediaElement)b).ApplyTransportVisibility());
+
+    /// <summary>
+    /// Show the speed button in the transport bar: it reads the current <see cref="PlaybackRate"/> ("1×") and each tap
+    /// steps to the next speed in <see cref="PlaybackRates"/>, wrapping round from the fastest to the slowest. Default
+    /// <c>false</c>. Hidden where the platform can't change speed (<see cref="MediaPlaybackCapabilities.PlaybackRate"/>).
+    /// </summary>
+    public static readonly BindableProperty ShowPlaybackRateButtonProperty = BindableProperty.Create(
+        nameof(ShowPlaybackRateButton), typeof(bool), typeof(MediaElement), false,
+        propertyChanged: (b, _, _) => ((MediaElement)b).ApplyTransportVisibility());
+
+    /// <inheritdoc cref="ShowPlaybackRateButtonProperty"/>
+    public bool ShowPlaybackRateButton
+    {
+        get => (bool)this.GetValue(ShowPlaybackRateButtonProperty);
+        set => this.SetValue(ShowPlaybackRateButtonProperty, value);
+    }
+
+    /// <summary>
+    /// The speeds the speed button steps through. Default 0.5, 0.75, 1, 1.25, 1.5 and 2 (<see cref="MediaPlaybackRates.Default"/>).
+    /// Each is clamped to 0.25..4 like <see cref="PlaybackRate"/>.
+    /// </summary>
+    public static readonly BindableProperty PlaybackRatesProperty = BindableProperty.Create(
+        nameof(PlaybackRates), typeof(IList<double>), typeof(MediaElement), null,
+        defaultValueCreator: _ => MediaPlaybackRates.Default.ToList());
+
+    /// <inheritdoc cref="PlaybackRatesProperty"/>
+    public IList<double> PlaybackRates
+    {
+        get => (IList<double>)this.GetValue(PlaybackRatesProperty);
+        set => this.SetValue(PlaybackRatesProperty, value);
+    }
 
     /// <summary>
     /// Show the Picture-in-Picture button. Default <c>false</c> — it's opt-in because PiP needs an app-level

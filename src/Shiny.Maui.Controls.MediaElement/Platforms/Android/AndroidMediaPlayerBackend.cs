@@ -42,10 +42,11 @@ partial class AndroidMediaPlayerBackend : IMediaPlayerBackend
     {
         this.context = Android.App.Application.Context;
 
-        // the audio tee for analysis is built into the sink here: ExoPlayer only builds its audio sink with the
-        // player, so it cannot be added later. It does nothing while no analyzer wants audio.
+        // the audio filter and the analysis tee are built into the sink here: ExoPlayer only builds its audio sink with
+        // the player, so they cannot be added later. Each passes audio straight through while it has nothing to do.
         this.audioTee = new AnalysisAudioTee(this);
-        this.player = new ExoPlayerBuilder(this.context, new AnalysisRenderersFactory(this.context, this.audioTee)).Build()!;
+        this.filterAudio = new FilterAudioProcessor(this.filterProcessor);
+        this.player = new ExoPlayerBuilder(this.context, new AnalysisRenderersFactory(this.context, this.filterAudio, this.audioTee)).Build()!;
         this.player.PlayWhenReady = false;
 
         this.listener = new AndroidPlayerListener(
@@ -70,7 +71,8 @@ partial class AndroidMediaPlayerBackend : IMediaPlayerBackend
                 | MediaPlaybackCapabilities.BufferProgress
                 | MediaPlaybackCapabilities.FrameAnalysis
                 | MediaPlaybackCapabilities.AudioAnalysis
-                | MediaPlaybackCapabilities.SourceAudioAnalysis;
+                | MediaPlaybackCapabilities.SourceAudioAnalysis
+                | MediaPlaybackCapabilities.AudioFilters;
 
             if (OperatingSystem.IsAndroidVersionAtLeast(26)
                 && this.context.PackageManager?.HasSystemFeature(PackageManager.FeaturePictureInPicture) == true)

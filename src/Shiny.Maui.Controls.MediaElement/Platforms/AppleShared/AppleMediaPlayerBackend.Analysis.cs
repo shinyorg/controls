@@ -29,11 +29,22 @@ partial class AppleMediaPlayerBackend
     float[] tapBuffer = [];
     float[] tapChannel = [];
 
+    readonly AudioFilterProcessor filterProcessor = new();
+
     public void SetAnalysisSink(IMediaAnalysisSink? sink)
     {
         this.analysisSink = sink;
         this.SyncAnalysis();
     }
+
+    // The filter runs in the same processing tap as the analysis, ahead of it, so analyzers hear what is played.
+    public void SetAudioFilter(IAudioFilter? filter)
+    {
+        this.filterProcessor.Filter = filter;
+        this.SyncAnalysis();
+    }
+
+    void ResetAudioFilter() => this.filterProcessor.Reset();
 
     public IAsyncEnumerable<AudioFrame>? DecodeAudio(MediaSource source, AudioAnalysisFormat format, CancellationToken ct)
     {
@@ -49,6 +60,7 @@ partial class AppleMediaPlayerBackend
     {
         this.asset = asset;
         this.frameRotation = 0;
+        this.filterProcessor.Reset();
         this.analysisSink?.OnDiscontinuity(TimeSpan.Zero);
         this.SyncAnalysis();
     }
@@ -71,9 +83,10 @@ partial class AppleMediaPlayerBackend
         else
             this.RemoveVideoOutput();
 
-        // the tap stays on the item once attached — it costs nothing while the sink does not want audio, and
+        // the tap stays on the item once attached — it costs nothing while nothing wants audio, and
         // removing an audio mix mid-play glitches the output
-        if (sink is { AudioEnabled: true } && current is not null && this.tap is null)
+        var wantsTap = sink is { AudioEnabled: true } || this.filterProcessor.HasFilter;
+        if (wantsTap && current is not null && this.tap is null)
             this.AttachTap(current);
     }
 
@@ -197,8 +210,6 @@ partial class AppleMediaPlayerBackend
         => this.tapFormat = format;
 
     int tapFaulted;
-    int tapTraced; // TRACE
-    int tapFirst; // TRACE
 
     // Runs on Core Audio's real-time thread: copy, interleave, hand over, return. Nothing may escape it — an
     // exception thrown back into MediaToolbox aborts the process.
@@ -213,16 +224,20 @@ partial class AppleMediaPlayerBackend
         catch (Exception ex)
         {
             if (Interlocked.Exchange(ref this.tapFaulted, 1) == 0)
-                Console.Error.WriteLine("[Shiny.MediaElement] audio analysis tap failed: " + ex);
+                Console.Error.WriteLine("[Shiny.MediaElement] audio tap failed: " + ex);
         }
     }
 
     void ProcessTap(MTAudioProcessingTap tap, nint numberFrames, AudioBuffers bufferList, out nint numberFramesOut, out MTAudioProcessingTapFlags flagsOut)
     {
         var status = tap.GetSourceAudio(numberFrames, bufferList, out flagsOut, out _, out numberFramesOut);
+        if (status != MTAudioProcessingTapError.None)
+            return;
+
         var sink = this.analysisSink;
-        if (Interlocked.Exchange(ref this.tapFirst, 1) == 0) Console.Error.WriteLine($"[analysis] tap first call status={status} sink={sink is not null} wants={sink?.WantsAudio()} fmt={this.tapFormat.FormatFlags}/{this.tapFormat.BitsPerChannel}"); // TRACE
-        if (status != MTAudioProcessingTapError.None || sink is null || !sink.WantsAudio())
+        var analyzing = sink is not null && sink.WantsAudio();
+        var filtering = this.filterProcessor.HasFilter;
+        if (!analyzing && !filtering)
             return;
 
         // the tap is float32; anything else (never seen in practice) is skipped rather than misread
@@ -238,13 +253,25 @@ partial class AppleMediaPlayerBackend
         var needed = frames * channels;
         if (this.tapBuffer.Length < needed)
             this.tapBuffer = new float[needed];
+        if (nonInterleaved && this.tapChannel.Length < frames)
+            this.tapChannel = new float[frames];
 
+        this.ReadTap(bufferList, frames, channels, nonInterleaved);
+
+        var rate = (int)this.tapFormat.SampleRate;
+        if (filtering && this.filterProcessor.Process(this.tapBuffer.AsSpan(0, needed), rate, channels))
+            this.WriteTap(bufferList, frames, channels, nonInterleaved);
+
+        if (analyzing)
+            sink!.OnAudio(this.tapBuffer.AsSpan(0, needed), rate, channels);
+    }
+
+    // AudioBuffers -> tapBuffer, interleaved
+    void ReadTap(AudioBuffers bufferList, int frames, int channels, bool nonInterleaved)
+    {
         if (nonInterleaved)
         {
             // one AudioBuffer per channel -> interleave
-            if (this.tapChannel.Length < frames)
-                this.tapChannel = new float[frames];
-
             for (var ch = 0; ch < channels; ch++)
             {
                 var buffer = bufferList[ch];
@@ -257,11 +284,29 @@ partial class AppleMediaPlayerBackend
         else
         {
             var buffer = bufferList[0];
-            Marshal.Copy(buffer.Data, this.tapBuffer, 0, Math.Min(needed, buffer.DataByteSize / 4));
+            Marshal.Copy(buffer.Data, this.tapBuffer, 0, Math.Min(frames * channels, buffer.DataByteSize / 4));
         }
+    }
 
-        if (Interlocked.Exchange(ref this.tapTraced, 1) == 0) Console.Error.WriteLine($"[analysis] tap audio {frames}x{channels} @{this.tapFormat.SampleRate} flags={this.tapFormat.FormatFlags} bits={this.tapFormat.BitsPerChannel}"); // TRACE
-        sink.OnAudio(this.tapBuffer.AsSpan(0, needed), (int)this.tapFormat.SampleRate, channels);
+    // tapBuffer -> AudioBuffers: the filtered audio is what the player goes on to play
+    void WriteTap(AudioBuffers bufferList, int frames, int channels, bool nonInterleaved)
+    {
+        if (nonInterleaved)
+        {
+            for (var ch = 0; ch < channels; ch++)
+            {
+                var buffer = bufferList[ch];
+                var available = Math.Min(frames, buffer.DataByteSize / 4);
+                for (var f = 0; f < available; f++)
+                    this.tapChannel[f] = this.tapBuffer[f * channels + ch];
+                Marshal.Copy(this.tapChannel, 0, buffer.Data, available);
+            }
+        }
+        else
+        {
+            var buffer = bufferList[0];
+            Marshal.Copy(this.tapBuffer, 0, buffer.Data, Math.Min(frames * channels, buffer.DataByteSize / 4));
+        }
     }
 
     // The player and every item it played are gone; nothing can call a tap any more. Kept alive (not disposed) even

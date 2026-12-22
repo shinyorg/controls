@@ -135,6 +135,10 @@
                         <shiny:SwitchCell x:Name="OverlayVideoSwitch"
                                           Title="Burn overlay into video"
                                           Description="Composite a live timestamp + watermark into the recorded file (not just the preview)" />
+                        <!-- CameraView.AudioFilter: the same filters a MediaElement takes, run on the microphone -->
+                        <shiny:SwitchCell x:Name="MicFilterSwitch"
+                                          Title="Clean up the microphone"
+                                          Description="Record through AudioFilters.SpeechCleanup() — a 100 Hz high-pass and a noise gate that silences the room between phrases" />
                         <!-- needs the Face detector selected above: the mask follows the analyzer's landmarks -->
                         <shiny:SwitchCell x:Name="FaceMaskSwitch"
                                           Title="Face mask"

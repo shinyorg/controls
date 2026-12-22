@@ -164,7 +164,11 @@ itself.
 | `IsLooping` | bool | false | suppresses `MediaEnded` |
 | `Volume` | double | 1 | clamped 0..1 |
 | `IsMuted` | bool | false | independent of `Volume` |
-| `PlaybackRate` | double | 1 | clamped 0.25..4 |
+| `PlaybackRate` | double | 1 | clamped 0.25..4; Blazor: `@bind-PlaybackRate` (the speed button raises `PlaybackRateChanged`) |
+| `ShowPlaybackRateButton` | bool | false | speed button in the transport bar ("1×"); each tap steps through `PlaybackRates`, wrapping; hidden without `Capabilities.PlaybackRate` |
+| `PlaybackRates` | `IList<double>` (MAUI) / `IReadOnlyList<double>` (Blazor) | 0.5, 0.75, 1, 1.25, 1.5, 2 | the speed button's steps |
+| `PlaybackRateText` | string | "Playback speed" | the speed button's accessible name (+ ", 1.5×") |
+| `AudioFilter` | `IAudioFilter` | null | EQ / compressor / gate / presets on what plays — see "Audio filters" |
 | `Position` | TimeSpan | 0 | two-way; read back every `PositionUpdateInterval`, assigning it seeks |
 | `Duration` | TimeSpan | 0 | read-only; zero until opened, and for live streams |
 | `CurrentState` | `MediaElementState` | None | None / Opening / Buffering / Playing / Paused / Stopped / Failed |
@@ -383,6 +387,40 @@ first (a stub `IViewHandler` assigned to `element.Handler` is enough).
 - Don't offer a PiP or volume control unconditionally; gate on `Capabilities`, or just let the built-in
   transport bar do it.
 - For AirPlay/casting use `ShowCastButton` or `CastButton`, never a hand-made button on Apple.
+
+## Audio filters
+
+`AudioFilter` (MAUI bindable / Blazor parameter, type `IAudioFilter`, namespace `Shiny.Controls.Analysis` — already
+in the `media` xmlns) changes the audio as it plays. Built-ins (all derive from `AudioFilter`: `IsEnabled`,
+`Changed`; plain CLR properties, so set them in XAML or from code, don't bind them):
+
+- `EqualizerFilter` — `Bands` (`EqualizerBand`: `Kind`, `Frequency`, `GainDb`, `Q`); `EqualizerFilter.ThreeBand(bassDb, midDb, trebleDb)`, `EqualizerFilter.Graphic(params gainsDb)` (10 octave bands).
+- `BiquadFilter(BiquadKind)` — `Kind` (`LowPass`, `HighPass`, `BandPass`, `LowShelf`, `HighShelf`, `Peaking`, `Notch`, `AllPass`), `Frequency`, `Q`, `GainDb`. `HighPassFilter` (100 Hz) / `LowPassFilter` (8 kHz).
+- `GainFilter(gainDb)`, `CompressorFilter` (`ThresholdDb`, `Ratio`, `KneeDb`, `AttackMs`, `ReleaseMs`, `MakeupGainDb`), `NoiseGateFilter` (`ThresholdDb`, `AttackMs`, `HoldMs`, `ReleaseMs`, `RangeDb`).
+- `AudioFilterChain` — a list of filters run in order (collection initializer in C#, child elements in XAML); nests.
+- Presets: `AudioFilters.VoiceClarity()`, `SpeechCleanup(gateThresholdDb)`, `NightMode()`, `BassBoost(db)`, `HumRemoval(50|60)`.
+
+```xml
+<media:MediaElement Source="podcast.mp3">
+    <media:MediaElement.AudioFilter>
+        <media:AudioFilterChain>
+            <media:HighPassFilter Frequency="90" />
+            <media:CompressorFilter ThresholdDb="-20" Ratio="3" MakeupGainDb="4" />
+        </media:AudioFilterChain>
+    </media:MediaElement.AudioFilter>
+</media:MediaElement>
+```
+
+Rules for generated code:
+- Keep one filter instance in the view model and change its properties for live controls (a slider bound to a VM
+  property whose setter writes `eq.Bands[0].GainDb`); don't build a new filter per slider tick.
+- One filter instance per player/camera — filters keep state.
+- Custom `IAudioFilter` (`Process(Span<float> interleaved, int sampleRate, int channels)`, `Reset()`): real-time
+  thread, no allocation/locks/IO; MAUI only (Blazor reports it through `OnAnalysisError` and ignores it).
+- Platforms: iOS/Catalyst/macOS (not HLS), Android, Blazor (CORS needed for cross-origin media). Not Windows/Linux:
+  gate UI on `Capabilities.HasFlag(MediaPlaybackCapabilities.AudioFilters)` (Blazor: `Capabilities.AudioFilters`).
+- The `AudioAnalyzer` hears the filtered audio. `CameraView.AudioFilter` takes the same filters (see camera.md).
+- RTSP sources are not supported yet (planned: `docs/mediaelement-rtsp-plan.md`) — don't generate `rtsp://` sources.
 
 ## Analyzers (frames + audio) — see media-analysis.md
 - `Analyzer` (content property, any `FrameAnalyzer` from `Shiny.Maui.Controls.Analysis.*`) runs over the playing

@@ -79,7 +79,8 @@ function probeCapabilities(video) {
             ? document.fullscreenEnabled
             : typeof video.webkitEnterFullscreen === 'function',
         mediaSession: 'mediaSession' in navigator,
-        remotePlayback: hasAirPlayPicker(video) || hasRemotePlayback(video)
+        remotePlayback: hasAirPlayPicker(video) || hasRemotePlayback(video),
+        audioFilters: typeof AudioWorkletNode !== 'undefined'
     };
 }
 

@@ -159,6 +159,16 @@ public interface IMediaPlayerBackend : IDisposable
     IAsyncEnumerable<AudioFrame>? DecodeAudio(MediaSource source, AudioAnalysisFormat format, CancellationToken ct) => null;
 
 
+    /// <summary>
+    /// Run <paramref name="filter"/> on the audio as it plays (null = none), ahead of the analysis tap, so analyzers
+    /// hear the filtered audio too. Called again whenever <see cref="MediaElement.AudioFilter"/> changes. Advertise
+    /// it with <see cref="MediaPlaybackCapabilities.AudioFilters"/>; an <see cref="AudioFilterProcessor"/> does the
+    /// swapping, resetting and fault containment for you.
+    /// </summary>
+    /// <remarks>A no-op default is supplied so a backend written against an earlier version still compiles; it plays unfiltered.</remarks>
+    void SetAudioFilter(IAudioFilter? filter) { }
+
+
     // ── external playback (AirPlay / Cast) ──────────────────────────────────────────────────────
     // Default members, so a backend written before external playback existed still compiles. Such a backend
     // never plays anywhere else, which is the behaviour it had before.

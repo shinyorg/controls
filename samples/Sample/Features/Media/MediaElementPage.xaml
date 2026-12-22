@@ -6,6 +6,15 @@
              x:Class="Sample.Features.Media.MediaElementPage"
              Title="Media Element">
 
+    <shiny:ShinyContentPage.Resources>
+        <!-- An audio filter chain declared in XAML: its filters are its children. -->
+        <media:AudioFilterChain x:Key="SpeechCleanup">
+            <media:HighPassFilter Frequency="100" />
+            <media:NoiseGateFilter ThresholdDb="-45" />
+            <media:CompressorFilter ThresholdDb="-22" Ratio="3" MakeupGainDb="4" />
+        </media:AudioFilterChain>
+    </shiny:ShinyContentPage.Resources>
+
     <shiny:ShinyContentPage.PageContent>
         <ScrollView>
             <VerticalStackLayout Padding="16" Spacing="14">
@@ -24,6 +33,7 @@
                                     HeightRequest="220"
                                     Aspect="AspectFit"
                                     ShowPictureInPictureButton="True"
+                                    ShowPlaybackRateButton="True"
                                     ShowCastButton="True" />
 
                 <!-- ── live state ─────────────────────────────────────────────────────── -->
@@ -126,7 +136,7 @@
                        FontSize="12"
                        TextColor="Gray" />
 
-                <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto"
+                <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto"
                       RowSpacing="2">
                     <Label Text="Transport bar" VerticalOptions="Center" />
                     <Switch Grid.Column="1"
@@ -157,6 +167,11 @@
                     <Label Grid.Row="6" Text="Auto-hide while playing" VerticalOptions="Center" />
                     <Switch Grid.Row="6" Grid.Column="1"
                             IsToggled="{Binding Source={x:Reference Player}, Path=AutoHideTransportBar, Mode=TwoWay}" />
+
+                    <Label Grid.Row="7" Text="Speed button (tap to step 0.5× – 2×)" VerticalOptions="Center" />
+                    <Switch Grid.Row="7" Grid.Column="1"
+                            AutomationId="PlaybackRateSwitch"
+                            IsToggled="{Binding Source={x:Reference Player}, Path=ShowPlaybackRateButton, Mode=TwoWay}" />
                 </Grid>
 
                 <!-- ── playback options ───────────────────────────────────────────────── -->
@@ -195,6 +210,49 @@
                         </x:Array>
                     </Picker.ItemsSource>
                 </Picker>
+
+                <!-- ── audio filters ──────────────────────────────────────────────────── -->
+                <Label Text="Audio filters" FontAttributes="Bold" FontSize="15" />
+                <Label Text="AudioFilter runs on the audio as it plays: an equalizer, a compressor, a noise gate, a preset, a chain of them, or your own IAudioFilter. Move a slider while it plays and it is heard straight away."
+                       FontSize="12"
+                       TextColor="Gray" />
+
+                <Picker x:Name="FilterPicker" SelectedIndexChanged="OnFilterChanged" AutomationId="AudioFilterPicker">
+                    <Picker.ItemsSource>
+                        <x:Array Type="{x:Type x:String}">
+                            <x:String>None</x:String>
+                            <x:String>3-band equalizer (sliders below)</x:String>
+                            <x:String>Voice clarity</x:String>
+                            <x:String>Night mode</x:String>
+                            <x:String>Bass boost</x:String>
+                            <x:String>Telephone (band-pass)</x:String>
+                            <x:String>Speech cleanup (declared in XAML)</x:String>
+                        </x:Array>
+                    </Picker.ItemsSource>
+                </Picker>
+
+                <Grid x:Name="EqualizerPanel"
+                      ColumnDefinitions="60,*,50"
+                      RowDefinitions="Auto,Auto,Auto"
+                      ColumnSpacing="8"
+                      IsVisible="False">
+                    <Label Text="Bass" VerticalOptions="Center" />
+                    <Slider x:Name="BassSlider" Grid.Column="1" Minimum="-12" Maximum="12" ValueChanged="OnEqualizerChanged" />
+                    <Label Grid.Column="2" VerticalOptions="Center" FontSize="12"
+                           Text="{Binding Source={x:Reference BassSlider}, Path=Value, StringFormat='{0:+0;-0;0} dB'}" />
+
+                    <Label Grid.Row="1" Text="Mid" VerticalOptions="Center" />
+                    <Slider x:Name="MidSlider" Grid.Row="1" Grid.Column="1" Minimum="-12" Maximum="12" ValueChanged="OnEqualizerChanged" />
+                    <Label Grid.Row="1" Grid.Column="2" VerticalOptions="Center" FontSize="12"
+                           Text="{Binding Source={x:Reference MidSlider}, Path=Value, StringFormat='{0:+0;-0;0} dB'}" />
+
+                    <Label Grid.Row="2" Text="Treble" VerticalOptions="Center" />
+                    <Slider x:Name="TrebleSlider" Grid.Row="2" Grid.Column="1" Minimum="-12" Maximum="12" ValueChanged="OnEqualizerChanged" />
+                    <Label Grid.Row="2" Grid.Column="2" VerticalOptions="Center" FontSize="12"
+                           Text="{Binding Source={x:Reference TrebleSlider}, Path=Value, StringFormat='{0:+0;-0;0} dB'}" />
+                </Grid>
+
+                <Label x:Name="FilterSupportLabel" FontSize="11" TextColor="Gray" />
 
                 <!-- ── cast / AirPlay ─────────────────────────────────────────────────── -->
                 <Label Text="Cast and AirPlay" FontAttributes="Bold" FontSize="15" />

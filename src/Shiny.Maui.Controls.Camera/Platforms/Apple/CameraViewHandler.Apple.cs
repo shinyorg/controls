@@ -157,7 +157,8 @@ public partial class CameraViewHandler : ViewHandler<CameraView, CameraPreviewVi
         var chain = this.VirtualView.EffectChain;
         // an attached audio analyzer is reading the session's own audio output: record through the same path so
         // the two share it instead of competing for the microphone
-        if (options.Overlay != null || !chain.IsEmpty || this.AudioPipeline.HasAnalyzer)
+        // and a filtered microphone needs every audio buffer to pass through the delegate, which only this path does
+        if (options.Overlay != null || !chain.IsEmpty || this.AudioPipeline.HasAnalyzer || (options.IncludeAudio && this.AudioFilter.HasFilter))
         {
             var recorder = new AppleVideoOverlayRecorder(
                 path,
@@ -236,7 +237,7 @@ public partial class CameraViewHandler : ViewHandler<CameraView, CameraPreviewVi
         if (this.session == null)
             return;
 
-        this.audioDelegate ??= new AppleAudioDelegate();
+        this.audioDelegate ??= new AppleAudioDelegate { Filter = this.AudioFilter };
         if (recorder != null)
             this.audioDelegate.Recorder = recorder;
 

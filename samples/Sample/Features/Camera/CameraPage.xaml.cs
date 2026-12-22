@@ -605,6 +605,9 @@ public partial class CameraPage : ShinyContentPage
                             HorizontalAlignment.Right, VerticalAlignment.Top);
                     });
 
+                // a filter assigned before the recording starts is part of its sound track
+                this.Camera.AudioFilter = this.MicFilterSwitch.On ? AudioFilters.SpeechCleanup() : null;
+
                 await this.Camera.StartVideoRecordingAsync(options);
                 this.RecordButton.Text = "Stop";
                 this.ShowStatus(this.OverlayVideoSwitch.On ? "Recording with overlay…" : "Recording…");

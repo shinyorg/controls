@@ -133,6 +133,15 @@
                 }
             }
 
+            @if (ShowPlaybackRateButton)
+            {
+                <button type="button"
+                        class="shiny-media-btn shiny-media-rate"
+                        title="@($"{PlaybackRateText}, {PlaybackRateLabel}")"
+                        aria-label="@($"{PlaybackRateText}, {PlaybackRateLabel}")"
+                        @onclick="StepPlaybackRateAsync">@PlaybackRateLabel</button>
+            }
+
             @if (ShowCastButton && CanCast)
             {
                 <button type="button"

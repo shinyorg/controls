@@ -231,6 +231,14 @@ sealed class FakeMediaPlayerBackend : IMediaPlayerBackend
         this.Calls.Add($"SetAnalysisSink({(sink is null ? "null" : $"frames={sink.FramesEnabled},audio={sink.AudioEnabled}")})");
     }
 
+    public IAudioFilter? AudioFilter { get; private set; }
+
+    public void SetAudioFilter(IAudioFilter? filter)
+    {
+        this.AudioFilter = filter;
+        this.Calls.Add($"SetAudioFilter({filter?.GetType().Name ?? "null"})");
+    }
+
     public Func<MediaSource, AudioAnalysisFormat, IAsyncEnumerable<AudioFrame>?>? Decoder { get; set; }
 
     public IAsyncEnumerable<AudioFrame>? DecodeAudio(MediaSource source, AudioAnalysisFormat format, CancellationToken ct)

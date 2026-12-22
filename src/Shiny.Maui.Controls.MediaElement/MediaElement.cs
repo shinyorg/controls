@@ -266,6 +266,9 @@ public partial class MediaElement : ContentView
         this.ShowFullScreenButton = owner.ShowFullScreenButton;
         this.ShowTimeLabels = owner.ShowTimeLabels;
         this.ShowPictureInPictureButton = owner.ShowPictureInPictureButton;
+        this.ShowPlaybackRateButton = owner.ShowPlaybackRateButton;
+        this.PlaybackRates = owner.PlaybackRates;
+        this.PlaybackRate = owner.PlaybackRate;
         this.ShowCastButton = owner.ShowCastButton;
         this.AllowsExternalPlayback = owner.AllowsExternalPlayback;
         this.AutoHideTransportBar = owner.AutoHideTransportBar;
@@ -289,6 +292,7 @@ public partial class MediaElement : ContentView
         this.SeekText = owner.SeekText;
         this.VolumeText = owner.VolumeText;
         this.PictureInPictureText = owner.PictureInPictureText;
+        this.PlaybackRateText = owner.PlaybackRateText;
         this.CastText = owner.CastText;
         this.StopCastingText = owner.StopCastingText;
         this.PlayingElsewhereText = owner.PlayingElsewhereText;
