@@ -37,6 +37,10 @@ partial class AndroidMediaPlayerBackend
 
     public IAsyncEnumerable<AudioFrame>? DecodeAudio(MediaSource source, AudioAnalysisFormat format, CancellationToken ct)
     {
+        // a live stream has no "whole source" to decode ahead; its audio reaches an analyzer through the tee as it plays
+        if (source is RtspMediaSource)
+            return null;
+
         var uri = ResolveUri(source);
         return uri is null ? null : AndroidAudioDecoder.DecodeAsync(this.context, uri, format, ct);
     }
@@ -65,7 +69,7 @@ partial class AndroidMediaPlayerBackend
 
         var position = Math.Max(0, this.player.CurrentPosition);
         this.ApplyAnalysisEffects();
-        this.player.SetMediaItem(item, position);
+        this.SetCurrentItem(item, position);
         this.player.Prepare();
     }
 

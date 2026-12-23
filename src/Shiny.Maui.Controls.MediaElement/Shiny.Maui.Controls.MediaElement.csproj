@@ -23,7 +23,7 @@
         <!-- Media3 (androidx.media3.exoplayer) requires Android API 23+ -->
         <SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'android'">24.0</SupportedOSPlatformVersion>
         <Description>Cross-platform .NET MAUI MediaElement (iOS, Android, Windows, macOS AppKit; Linux GTK4 via the companion .Linux package) playing local and remote audio/video with a themed, per-element-toggleable transport bar (play/pause, seek scrubber, volume, fullscreen), background audio with OS lock-screen controls, and Picture-in-Picture.</Description>
-        <PackageTags>maui mediaelement video audio player avplayer exoplayer media3 background-audio picture-in-picture</PackageTags>
+        <PackageTags>maui mediaelement video audio player avplayer exoplayer media3 rtsp ip-camera background-audio picture-in-picture</PackageTags>
     </PropertyGroup>
 
     <ItemGroup>
@@ -82,6 +82,8 @@
         <PackageReference Include="Xamarin.AndroidX.Media3.ExoPlayer" />
         <PackageReference Include="Xamarin.AndroidX.Media3.ExoPlayer.Dash" />
         <PackageReference Include="Xamarin.AndroidX.Media3.ExoPlayer.Hls" />
+        <!-- RtspMediaSource: RTSP/RTP client inside ExoPlayer -->
+        <PackageReference Include="Xamarin.AndroidX.Media3.ExoPlayer.Rtsp" />
         <!-- the GL readback effect that hands decoded frames to a frame analyzer -->
         <PackageReference Include="Xamarin.AndroidX.Media3.Effect" />
         <PackageReference Include="Xamarin.AndroidX.Media3.Session" />

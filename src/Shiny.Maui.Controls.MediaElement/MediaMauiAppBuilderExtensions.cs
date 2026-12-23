@@ -33,6 +33,8 @@ public static class MediaMauiAppBuilderExtensions
 
 #if IOS || MACCATALYST || MACOS
         MediaPlayerBackends.Factory = () => new AppleMediaPlayerBackend();
+        // AVPlayer has no RTSP client; Shiny's own one plays RtspMediaSource here
+        MediaPlayerBackends.Register<RtspMediaSource>(() => new AppleRtspPlayerBackend());
 #elif ANDROID
         MediaPlayerBackends.Factory = () => new AndroidMediaPlayerBackend();
 #elif WINDOWS

@@ -44,6 +44,7 @@
         <PackageVersion Include="Xamarin.AndroidX.Media3.ExoPlayer" Version="1.10.1.1"/>
         <PackageVersion Include="Xamarin.AndroidX.Media3.ExoPlayer.Dash" Version="1.10.1.1"/>
         <PackageVersion Include="Xamarin.AndroidX.Media3.ExoPlayer.Hls" Version="1.10.1.1"/>
+        <PackageVersion Include="Xamarin.AndroidX.Media3.ExoPlayer.Rtsp" Version="1.10.1.1"/>
         <PackageVersion Include="Xamarin.AndroidX.Media3.Effect" Version="1.10.1.1"/>
         <PackageVersion Include="Xamarin.AndroidX.Media3.Session" Version="1.10.1.2"/>
         <PackageVersion Include="Xamarin.AndroidX.Media3.UI" Version="1.10.1.1"/>

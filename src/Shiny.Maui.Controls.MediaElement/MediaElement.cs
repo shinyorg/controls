@@ -35,6 +35,9 @@ public partial class MediaElement : ContentView
     readonly MediaElement? mirrorOwner;
     IMediaPlayerBackend? backend;
 
+    // What created the backend, so a Source of a kind registered to another factory swaps the player (see SwapBackend).
+    Func<IMediaPlayerBackend>? backendFactory;
+
     IDispatcherTimer? positionTimer;
     IDispatcherTimer? autoHideTimer;
 
@@ -171,11 +174,13 @@ public partial class MediaElement : ContentView
         if (this.backend is not null || this.mirrorOwner is not null)
             return;
 
-        var created = MediaPlayerBackends.Create();
+        var factory = MediaPlayerBackends.GetFactory(RtspMediaSource.Normalize(this.Source));
+        var created = factory?.Invoke();
         if (created is null)
             return;
 
         this.backend = created;
+        this.backendFactory = factory;
         this.Capabilities = created.Capabilities;
         this.SubscribeBackend(created);
         this.surface.Backend = created;
@@ -209,9 +214,69 @@ public partial class MediaElement : ContentView
             this.backend.Dispose();
 
         this.backend = null;
+        this.backendFactory = null;
         this.surface.Backend = null;
         this.SyncExternalPlayback();
         this.RaiseBackendChanged();
+    }
+
+
+    /// <summary>
+    /// Replace the player with one from <paramref name="factory"/>, because the new <see cref="Source"/> is a kind
+    /// registered to a different backend (<see cref="MediaPlayerBackends.Register{TSource}"/>), such as an RTSP camera
+    /// after a file.
+    /// </summary>
+    /// <remarks>
+    /// The surface, the settings, the analyzers and the audio filter carry over: the surface re-binds its view to the new
+    /// player, and everything else is pushed again. A fullscreen mirror is handed the new player too, before the old one
+    /// is disposed, so it never holds a dead one.
+    /// </remarks>
+    void SwapBackend(Func<IMediaPlayerBackend> factory)
+    {
+        var created = factory();
+        var old = this.backend;
+
+        if (old is not null)
+        {
+            this.UnsubscribeBackend(old);
+            old.SetAnalysisSink(null);
+            old.SetAudioFilter(null);
+        }
+
+        this.backend = created;
+        this.backendFactory = factory;
+        this.Capabilities = created.Capabilities;
+        this.SubscribeBackend(created);
+        this.surface.Backend = created;
+
+        if (this.fullScreenPage?.Content is MediaElement mirror)
+            mirror.AdoptBackend(created);
+
+        old?.Dispose();
+
+        this.StopPositionTimer();
+        this.CurrentState = created.State;
+        this.UpdatePlayPauseGlyph();
+        this.UpdateBusyOverlay();
+
+        this.ApplyBackendSettings();
+        this.ApplyAnalysisSink();
+        this.ApplyAudioFilter();
+        this.SyncExternalPlayback();
+        this.ApplyTransportVisibility();
+        this.RaiseBackendChanged();
+    }
+
+    // The fullscreen mirror's half of SwapBackend: follow the owner onto its new player.
+    void AdoptBackend(IMediaPlayerBackend created)
+    {
+        if (this.backend is not null)
+            this.UnsubscribeBackend(this.backend);
+
+        this.backend = created;
+        this.SubscribeBackend(created);
+        this.surface.Backend = created;
+        this.SyncFromBackend();
     }
 
     protected override void OnHandlerChanged()
@@ -297,6 +362,7 @@ public partial class MediaElement : ContentView
         this.StopCastingText = owner.StopCastingText;
         this.PlayingElsewhereText = owner.PlayingElsewhereText;
         this.PlayingOnFormat = owner.PlayingOnFormat;
+        this.isLiveSource = owner.isLiveSource;
 
         // Shows the "collapse" glyph and routes its tap back to the owner, which owns the modal page.
         this.SetValue(IsFullScreenProperty, true);
@@ -310,6 +376,22 @@ public partial class MediaElement : ContentView
     {
         if (this.backend is null)
             return;
+
+        // an rtsp:// URL built by hand as a UriMediaSource still goes to the RTSP player
+        source = RtspMediaSource.Normalize(source);
+
+        if (this.isLiveSource != source is RtspMediaSource)
+        {
+            this.isLiveSource = source is RtspMediaSource;
+            this.ApplyTransportVisibility();
+        }
+
+        if (source is not null && this.mirrorOwner is null)
+        {
+            var factory = MediaPlayerBackends.GetFactory(source);
+            if (factory is not null && !ReferenceEquals(factory, this.backendFactory))
+                this.SwapBackend(factory);
+        }
 
         this.openCts?.Cancel();
         this.openCts?.Dispose();

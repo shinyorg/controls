@@ -220,9 +220,10 @@ public partial class MediaElement
 
         this.transportBar.IsVisible = this.ShowTransportBar && this.isTransportBarShown;
         this.playPauseButton.IsVisible = this.ShowPlayPauseButton;
-        this.seekBar.IsVisible = this.ShowSeekBar;
+        // A live stream (RTSP) has no length to scrub through or to show, and no speed but real time.
+        this.seekBar.IsVisible = this.ShowSeekBar && !this.isLiveSource;
         this.positionLabel.IsVisible = this.ShowTimeLabels;
-        this.durationLabel.IsVisible = this.ShowTimeLabels;
+        this.durationLabel.IsVisible = this.ShowTimeLabels && !this.isLiveSource;
         this.fullScreenButton.IsVisible = this.ShowFullScreenButton;
 
         // Volume is two pieces: the mute toggle works everywhere, but the slider is pointless on a backend
@@ -235,6 +236,7 @@ public partial class MediaElement
             && this.Capabilities.HasFlag(MediaPlaybackCapabilities.PictureInPicture);
 
         this.rateButton.IsVisible = this.ShowPlaybackRateButton
+            && !this.isLiveSource
             && this.Capabilities.HasFlag(MediaPlaybackCapabilities.PlaybackRate);
 
         this.castButton.IsVisible = this.ShowCastButton
@@ -245,6 +247,9 @@ public partial class MediaElement
     }
 
     bool isTransportBarShown = true;
+
+    // Set from the Source's kind when it loads (an RtspMediaSource is live); copied onto a fullscreen mirror.
+    bool isLiveSource;
 
     void ToggleTransportBar()
     {

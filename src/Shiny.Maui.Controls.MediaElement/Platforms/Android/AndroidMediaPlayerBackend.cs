@@ -11,6 +11,7 @@ using Microsoft.Maui.ApplicationModel;
 using MediaItem = AndroidX.Media3.Common.MediaItem;
 using AndroidMediaMetadata = AndroidX.Media3.Common.MediaMetadata;
 using MediaMetadata = Shiny.Controls.Media.MediaMetadata;
+using ExoRtspMediaSource = AndroidX.Media3.ExoPlayer.Rtsp.RtspMediaSource;
 
 namespace Shiny.Maui.Controls.Media;
 
@@ -37,6 +38,10 @@ partial class AndroidMediaPlayerBackend : IMediaPlayerBackend
     bool backgroundEnabled;
     bool serviceStarted;
     bool disposed;
+    bool openedRaised;
+
+    // set while the source is RTSP: ExoPlayer's RTSP module is a MediaSource of its own, not a MediaItem it resolves
+    RtspMediaSource? currentRtsp;
 
     public AndroidMediaPlayerBackend()
     {
@@ -151,6 +156,8 @@ partial class AndroidMediaPlayerBackend : IMediaPlayerBackend
     {
         this.Duration = TimeSpan.Zero;
         this.VideoSize = Size.Zero;
+        this.openedRaised = false;
+        this.currentRtsp = source as RtspMediaSource;
 
         if (source is null)
         {
@@ -168,21 +175,73 @@ partial class AndroidMediaPlayerBackend : IMediaPlayerBackend
 
         this.SetState(MediaElementState.Opening);
 
-        var item = new MediaItem.Builder()
+        var builder = new MediaItem.Builder()
             .SetUri(uri)!
-            .SetMediaMetadata(this.BuildMetadata())!
-            .Build()!;
+            .SetMediaMetadata(this.BuildMetadata())!;
+
+        // a camera feed wants to sit right behind live, not ExoPlayer's default few seconds back
+        if (this.currentRtsp is { LowLatency: true })
+        {
+            builder.SetLiveConfiguration(new MediaItem.LiveConfiguration.Builder()
+                .SetTargetOffsetMs(300)!
+                .SetMinOffsetMs(0)!
+                .Build());
+        }
+
+        var item = builder.Build()!;
 
         this.currentItem = item;
         this.ApplyAnalysisEffects();
         this.analysisSink?.OnDiscontinuity(TimeSpan.Zero);
-        this.player.SetMediaItem(item);
+        this.SetCurrentItem(item, null);
         this.player.Prepare();
         return Task.CompletedTask;
     }
 
+    /// <summary>
+    /// Hand the item to the player: as an ExoPlayer RTSP source for an <see cref="RtspMediaSource"/>, as a plain item
+    /// otherwise. A <c>null</c> position is the item's default, which for a live stream is the live edge.
+    /// </summary>
+    internal void SetCurrentItem(MediaItem item, long? positionMs)
+    {
+        if (this.currentRtsp is not { } rtsp)
+        {
+            if (positionMs is { } position)
+                this.player.SetMediaItem(item, position);
+            else
+                this.player.SetMediaItem(item);
+
+            return;
+        }
+
+        // Auto and Udp both start on UDP and fall back to TCP when no packet arrives, which is ExoPlayer's default.
+        var factory = new ExoRtspMediaSource.Factory()
+            .SetForceUseRtpTcp(rtsp.Transport == RtspTransport.Tcp || IsScheme(rtsp.Uri, "rtspt"))!
+            .SetTimeoutMs((long)Math.Max(1000, rtsp.Timeout.TotalMilliseconds))!;
+
+        // a live RTSP stream has nowhere to resume to: re-preparing it (for frame analysis) goes back to live
+        this.player.SetMediaSource(factory.CreateMediaSource(item));
+    }
+
+    static bool IsScheme(Uri? uri, string scheme) => String.Equals(uri?.Scheme, scheme, StringComparison.OrdinalIgnoreCase);
+
+    static string? ResolveRtspUri(RtspMediaSource rtsp)
+    {
+        var uri = rtsp.GetUriWithCredentials();
+        if (uri is null)
+            return null;
+
+        // ExoPlayer knows only rtsp://; the rtspt/rtspu forms some cameras document just pick the transport
+        if (IsScheme(uri, "rtspt") || IsScheme(uri, "rtspu"))
+            uri = new UriBuilder(uri) { Scheme = "rtsp", Port = uri.IsDefaultPort ? 554 : uri.Port }.Uri;
+
+        return uri.AbsoluteUri;
+    }
+
     static string? ResolveUri(MediaSource source) => source switch
     {
+        // credentials ride in the URL's user info, which ExoPlayer's RTSP client reads for Basic and Digest
+        RtspMediaSource rtsp => ResolveRtspUri(rtsp),
         UriMediaSource { Uri: { } uri } => uri.AbsoluteUri,
         FileMediaSource { Path: { Length: > 0 } path } => path.StartsWith("file://", StringComparison.Ordinal)
             ? path
@@ -424,17 +483,18 @@ partial class AndroidMediaPlayerBackend : IMediaPlayerBackend
     void OnPlaybackStateChanged(int playbackState)
         => OnMain(() =>
         {
-            if (playbackState == BasePlayer.InterfaceConsts.StateReady && this.Duration == TimeSpan.Zero)
+            if (playbackState == BasePlayer.InterfaceConsts.StateReady && !this.openedRaised)
             {
                 var duration = this.player.Duration;
 
                 // C.TIME_UNSET (Long.MinValue + 1) is ExoPlayer's "not known / live"; surfacing it as a
-                // duration would put the scrubber at a nonsense length.
+                // duration would put the scrubber at a nonsense length. A live stream (RTSP, live HLS) still
+                // opens, with no duration.
                 if (duration > 0 && duration != C.TimeUnset)
-                {
                     this.Duration = TimeSpan.FromMilliseconds(duration);
-                    this.MediaOpened?.Invoke(this, EventArgs.Empty);
-                }
+
+                this.openedRaised = true;
+                this.MediaOpened?.Invoke(this, EventArgs.Empty);
             }
 
             if (playbackState == BasePlayer.InterfaceConsts.StateEnded)

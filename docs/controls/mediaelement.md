@@ -63,6 +63,73 @@ Plays local and remote **audio and video** on iOS, Android, Windows, macOS AppKi
 Blazor mirrors all of it as `[Parameter]`s with `On*` `EventCallback`s, and adds `Poster`. Its video size is
 exposed as the `VideoWidth`/`VideoHeight` ints the browser reports, with `OnVideoSizeChanged`. The transport bar's tooltips and screen-reader names are English unless the page passes its own: `PlayText`, `PauseText`, `MuteText`, `UnmuteText`, `FullScreenText`, `ExitFullScreenText`, `SeekText`, `VolumeText`, `PlaybackRateText`, `PictureInPictureText`, `CastText` and `PlayingElsewhereText` (also the note shown over the picture while another device plays). MAUI has the same bindable properties with the same defaults (screen-reader names there, since its buttons have no tooltips), plus `StopCastingText` (the Windows cast button while casting; `CastButton` has `CastText`/`StopCastingText` of its own) and `PlayingOnFormat` (`"Playing on {0}"`, the note when the device has a name). **Linux** ships separately as `Shiny.Maui.Controls.MediaElement.Linux` — there is no Linux target framework, so the GTK4 backend can't live in the main package — and is registered with `UseShinyMediaElementGtk()` instead of `UseShinyMediaElement()`; decoding needs `gtk4-media-gstreamer` (Fedora/Arch) or `libgtk-4-media-gstreamer` (Debian/Ubuntu) installed.
 
+## RTSP streams (IP cameras)
+
+An `rtsp://` or `rtsps://` source plays like any other: a string in XAML becomes an `RtspMediaSource`, and the
+element picks the player that can open it.
+
+```xml
+<media:MediaElement Source="rtsp://viewer:secret@192.168.1.20/stream1" AutoPlay="True" />
+```
+
+```csharp
+player.Source = new RtspMediaSource
+{
+    Uri = new Uri("rtsp://192.168.1.20/stream1"),
+    UserName = "viewer",          // overrides the URL's user info; never logged or shown in ToString()
+    Password = cameraPassword,
+    Transport = RtspTransport.Tcp, // through NAT and VPNs; Auto (default) tries UDP first
+    Timeout = TimeSpan.FromSeconds(10), // no packets for this long fails the stream
+    LowLatency = true,             // default: sit right behind live rather than buffer
+    IncludeAudio = true
+};
+```
+
+| Platform | Player | Notes |
+| --- | --- | --- |
+| Android | ExoPlayer's RTSP module (`Xamarin.AndroidX.Media3.ExoPlayer.Rtsp`) | H.264, H.265, AAC, AC-3, Opus, PCM. `Tcp` forces RTP over TCP; `Auto`/`Udp` start on UDP and fall back. Basic and Digest login from the URL. Analysis and audio filters run through the same ExoPlayer pipeline as any other source. |
+| iOS, Mac Catalyst, macOS | Shiny's own RTSP client (AVPlayer has none) | H.264 or H.265 video, AAC or G.711 (µ-law, A-law) audio, decoded by VideoToolbox/AudioToolbox through an `AVSampleBufferDisplayLayer`. Always RTP over TCP. Basic and Digest login. No PiP, AirPlay, background audio, analysis or audio filters on this path. |
+| Windows | Media Foundation | Credentials from the URL. `LowLatency` turns on `RealTimePlayback`. `Transport` has no effect: Media Foundation picks UDP and falls back to TCP itself. |
+| Linux | GStreamer `rtspsrc` (`gst-plugins-good`, plus `gst-libav` for H.265/AAC) | `Tcp`/`Udp` map to the `rtspt://`/`rtspu://` schemes. `LowLatency` has no effect (rtspsrc keeps its 2 s jitter buffer). |
+| Blazor | — | Not supported: a browser can't open RTSP. Repackage the stream on a server (MediaMTX serves LL-HLS or WebRTC) and play that URL. |
+
+A live stream has no duration: the scrubber, the duration label and the speed button hide themselves, `Duration`
+stays zero and `Position` counts how long it has been shown. `MediaOpened` fires once the stream is connected.
+`Pause` stops showing the stream, and `Play` goes back to live (on Apple at the next keyframe); `Stop` ends the
+session and `Play` after it reconnects. Failures (bad password, unreachable camera, a stream that stops sending)
+arrive through `MediaFailed` with a readable message.
+
+### A player per source type
+
+Like MAUI's `ImageSource`, the kind of `MediaSource` decides what plays it. `MediaPlayerBackends.Register<TSource>`
+gives a source type (and its subclasses) its own `IMediaPlayerBackend`; anything unregistered uses
+`MediaPlayerBackends.Factory`. When `Source` changes to a kind registered to a different player, the element swaps
+players and keeps its surface, settings, analyzers, audio filter and a fullscreen page.
+
+```csharp
+// replace the built-in RTSP player, e.g. with one built on a library the app already ships
+MediaPlayerBackends.Register<RtspMediaSource>(() => new MyVlcBackend());
+
+// or play a source type of your own
+public sealed class MjpegMediaSource : MediaSource { public Uri? Uri { get; set; } }
+MediaPlayerBackends.Register<MjpegMediaSource>(() => new MjpegBackend());
+```
+
+`MediaPlayerBackends.Unregister<TSource>()` goes back to the default, and `GetFactory(source)` says which factory
+would play a source.
+
+### Trying it without a camera
+
+```bash
+docker run --rm -p 8554:8554 bluenviron/mediamtx
+ffmpeg -re -f lavfi -i testsrc2=size=1280x720:rate=30 -f lavfi -i sine \
+  -c:v libx264 -tune zerolatency -g 30 -c:a aac -f rtsp rtsp://localhost:8554/test
+```
+
+Then play `rtsp://localhost:8554/test` (`rtsp://10.0.2.2:8554/test` from the Android emulator). The sample app's
+**RTSP Camera** page has a URL box, credentials and the transport switch. The engine's tests can run against the
+same server: `SHINY_RTSP_URL=rtsp://localhost:8554/test dotnet test --filter RtspLiveServerTests`.
+
 ## Playback speed
 
 `PlaybackRate` sets the speed from code (0.25–4×). `ShowPlaybackRateButton="True"` adds a speed button to the

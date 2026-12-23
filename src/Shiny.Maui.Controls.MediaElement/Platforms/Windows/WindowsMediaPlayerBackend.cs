@@ -116,12 +116,18 @@ class WindowsMediaPlayerBackend : IMediaPlayerBackend
         }
 
         this.SetState(MediaElementState.Opening);
+
+        // Real-time playback drops Media Foundation's buffering, which is what a camera feed wants: no catching up
+        // after a stall, just the latest picture. Media Foundation picks UDP or TCP itself; Transport has no effect.
+        this.player.RealTimePlayback = source is RtspMediaSource { LowLatency: true };
         this.player.Source = WinMediaSource.CreateFromUri(uri);
         return Task.CompletedTask;
     }
 
     static Uri? ResolveUri(MediaSource source) => source switch
     {
+        // Media Foundation's RTSP source reads the credentials from the URL's user info
+        RtspMediaSource rtsp => rtsp.GetUriWithCredentials(),
         UriMediaSource { Uri: { } uri } => uri,
         FileMediaSource { Path: { Length: > 0 } path } => new Uri(path, UriKind.Absolute),
         // MAUI copies Resources/Raw into the package root, so the packaged-content scheme addresses them

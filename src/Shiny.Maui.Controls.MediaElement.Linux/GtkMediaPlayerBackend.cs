@@ -31,6 +31,7 @@ class GtkMediaPlayerBackend : IMediaPlayerBackend
     bool muted;
     bool looping;
     bool endedRaised;
+    bool openedRaised;
     bool disposed;
 
     public MediaPlaybackCapabilities Capabilities => MediaPlaybackCapabilities.Volume;
@@ -89,6 +90,7 @@ class GtkMediaPlayerBackend : IMediaPlayerBackend
         this.Duration = TimeSpan.Zero;
         this.VideoSize = Size.Zero;
         this.endedRaised = false;
+        this.openedRaised = false;
 
         if (source is null)
         {
@@ -130,6 +132,10 @@ class GtkMediaPlayerBackend : IMediaPlayerBackend
 
     static global::Gtk.MediaFile? Create(MediaSource source) => source switch
     {
+        // GStreamer's playbin opens it with rtspsrc (gst-plugins-good), which reads credentials from the URL.
+        RtspMediaSource rtsp when ResolveRtspUri(rtsp) is { } uri =>
+            global::Gtk.MediaFile.NewForFile(Gio.FileHelper.NewForUri(uri)),
+
         UriMediaSource { Uri: { } uri } =>
             global::Gtk.MediaFile.NewForFile(Gio.FileHelper.NewForUri(uri.AbsoluteUri)),
 
@@ -143,6 +149,25 @@ class GtkMediaPlayerBackend : IMediaPlayerBackend
 
         _ => null
     };
+
+    // rtspsrc picks the transport from the scheme: rtspt:// is TCP only, rtspu:// UDP only, rtsp:// tries UDP then TCP.
+    static string? ResolveRtspUri(RtspMediaSource rtsp)
+    {
+        var uri = rtsp.GetUriWithCredentials();
+        if (uri is null)
+            return null;
+
+        var scheme = rtsp.Transport switch
+        {
+            RtspTransport.Tcp when uri.Scheme is "rtsp" => "rtspt",
+            RtspTransport.Udp when uri.Scheme is "rtsp" => "rtspu",
+            _ => uri.Scheme
+        };
+
+        return scheme == uri.Scheme
+            ? uri.AbsoluteUri
+            : new UriBuilder(uri) { Scheme = scheme, Port = uri.IsDefaultPort ? 554 : uri.Port }.Uri.AbsoluteUri;
+    }
 
 
     public void Play() => this.stream?.SetPlaying(true);
@@ -239,8 +264,10 @@ class GtkMediaPlayerBackend : IMediaPlayerBackend
 
         var prepared = this.stream.IsPrepared();
 
-        if (prepared && this.Duration == TimeSpan.Zero)
+        // once per source: a live stream (RTSP) keeps a zero duration, so that can't be the guard
+        if (prepared && !this.openedRaised)
         {
+            this.openedRaised = true;
             var duration = this.stream.GetDuration();
             if (duration > 0)
                 this.Duration = TimeSpan.FromSeconds(duration / (double)MicrosecondsPerSecond);

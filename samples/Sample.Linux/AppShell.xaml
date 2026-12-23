@@ -273,6 +273,9 @@
     <FlyoutItem Title="Media Element">
         <ShellContent ContentTemplate="{DataTemplate mediaelement:MediaElementPage}" Route="mediaelement" />
     </FlyoutItem>
+    <FlyoutItem Title="RTSP Camera">
+        <ShellContent ContentTemplate="{DataTemplate mediaelement:RtspCameraPage}" Route="rtspcamera" />
+    </FlyoutItem>
     <FlyoutItem Title="Video Text">
         <ShellContent ContentTemplate="{DataTemplate mediaelement:VideoTextPage}" Route="videotext" />
     </FlyoutItem>

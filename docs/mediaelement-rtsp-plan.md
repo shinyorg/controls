@@ -1,8 +1,11 @@
 # MediaElement: RTSP sources — plan
 
-**Status:** not started. `MediaElement` plays files, progressive HTTP, HLS and DASH. `rtsp://` and `rtsps://`
-sources (IP cameras, NVRs, drones, some encoders) are not supported on any backend yet. This plan covers what each
-platform's player can already do, what it can't, and the order to build it in.
+**Status:** built for MAUI (Android, Windows, Linux, iOS, Mac Catalyst, macOS) in 3.2.0; Blazor was left out on
+purpose. What shipped differs from this plan in three ways: the options live on `RtspMediaSource` rather than an
+`RtspOptions` property on the element; there is no `MediaPlaybackCapabilities.Rtsp` flag, because each source type
+picks its own player through `MediaPlayerBackends.Register<TSource>`; and Apple's client is in the core package (the
+platform-free engine in `Shiny.Controls.MediaElement.Shared/Rtsp`) rather than an add-on. The user-facing doc is the
+"RTSP streams" section of `docs/controls/mediaelement.md`. The original plan follows.
 
 ## What each player can do today
 

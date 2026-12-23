@@ -40,6 +40,23 @@ public class MediaPlayerNSView : NSView, IApplePlayerOutput
     /// <inheritdoc />
     public AVPlayerLayer PlayerLayer { get; }
 
+    CALayer? sampleLayer;
+
+    void IApplePlayerOutput.SetSampleLayer(CALayer? layer)
+    {
+        if (ReferenceEquals(this.sampleLayer, layer))
+            return;
+
+        this.sampleLayer?.RemoveFromSuperLayer();
+        this.sampleLayer = layer;
+
+        if (layer is null)
+            return;
+
+        this.Layer!.AddSublayer(layer);
+        this.NeedsLayout = true;
+    }
+
     /// <summary>
     /// Give the view the frame MAUI arranged it at. The AppKit host's containers are flipped, so MAUI's top-left
     /// rectangle is the frame as-is. Every arrange, not only the first: the first is rarely the final one.
@@ -72,6 +89,14 @@ public class MediaPlayerNSView : NSView, IApplePlayerOutput
         CATransaction.Begin();
         CATransaction.DisableActions = true;
         this.PlayerLayer.Frame = this.Bounds;
+
+        if (this.sampleLayer is not null)
+        {
+            if (this.Layer is { } host && !ReferenceEquals(this.sampleLayer.SuperLayer, host))
+                host.AddSublayer(this.sampleLayer);
+
+            this.sampleLayer.Frame = this.Bounds;
+        }
         CATransaction.Commit();
     }
 }

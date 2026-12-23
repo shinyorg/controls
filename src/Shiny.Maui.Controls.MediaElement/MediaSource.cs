@@ -9,19 +9,28 @@ namespace Shiny.Maui.Controls.Media;
 /// <see cref="TypeConverter"/> so XAML can say <c>Source="https://…/clip.mp4"</c> directly.
 /// </summary>
 /// <remarks>
-/// A bare string is classified by <see cref="Parse"/>: an absolute URI with a network scheme becomes a
-/// <see cref="UriMediaSource"/>, a rooted filesystem path becomes a <see cref="FileMediaSource"/>, and
+/// <para>
+/// A bare string is classified by <see cref="Parse"/>: an <c>rtsp://</c> or <c>rtsps://</c> URI becomes an
+/// <see cref="RtspMediaSource"/>, any other absolute URI with a network scheme a <see cref="UriMediaSource"/>, a rooted filesystem path becomes a <see cref="FileMediaSource"/>, and
 /// anything else is treated as a <see cref="ResourceMediaSource"/> — a file shipped in the app package
 /// under <c>Resources/Raw</c>.
+/// </para>
+/// <para>
+/// Like MAUI's <c>ImageSource</c>, the kind of source decides what loads it: <see cref="MediaPlayerBackends.Register{TSource}"/>
+/// gives a source type its own player, so a subclass of <see cref="MediaSource"/> plus a backend is all it takes to play
+/// something the platform player can't.
+/// </para>
 /// </remarks>
 [TypeConverter(typeof(MediaSourceConverter))]
 public abstract class MediaSource : Element
 {
-    /// <summary>Stream a remote (or <c>file://</c>) URI.</summary>
-    public static MediaSource FromUri(Uri uri) => new UriMediaSource { Uri = uri };
+    /// <summary>Stream a remote (or <c>file://</c>) URI. An <c>rtsp://</c> or <c>rtsps://</c> URI gives an <see cref="RtspMediaSource"/>.</summary>
+    public static MediaSource FromUri(Uri uri) => RtspMediaSource.IsRtspUri(uri)
+        ? new RtspMediaSource { Uri = uri }
+        : new UriMediaSource { Uri = uri };
 
     /// <summary>Stream a remote URI given as a string.</summary>
-    public static MediaSource FromUri(string uri) => new UriMediaSource { Uri = new Uri(uri, UriKind.Absolute) };
+    public static MediaSource FromUri(string uri) => FromUri(new Uri(uri, UriKind.Absolute));
 
     /// <summary>Play a file already on the device's filesystem (a download, a recording, a cache entry).</summary>
     public static MediaSource FromFile(string path) => new FileMediaSource { Path = path };
@@ -31,6 +40,9 @@ public abstract class MediaSource : Element
     /// Pass the path as it appears there (e.g. <c>"intro.mp4"</c> or <c>"clips/intro.mp4"</c>).
     /// </summary>
     public static MediaSource FromResource(string path) => new ResourceMediaSource { Path = path };
+
+    /// <summary>Play a live RTSP stream (an IP camera, an NVR, an encoder). Credentials may be in the URI's user info.</summary>
+    public static RtspMediaSource FromRtsp(string uri) => new() { Uri = new Uri(uri, UriKind.Absolute) };
 
     /// <summary>Classify a string into the appropriate <see cref="MediaSource"/> kind. See the type remarks.</summary>
     public static MediaSource? Parse(string? value)

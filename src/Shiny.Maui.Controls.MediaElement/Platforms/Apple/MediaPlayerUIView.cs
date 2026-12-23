@@ -19,4 +19,36 @@ public class MediaPlayerUIView : UIView, IApplePlayerOutput
 
     /// <inheritdoc />
     public AVPlayerLayer PlayerLayer => (AVPlayerLayer)this.Layer;
+
+    CALayer? sampleLayer;
+
+    void IApplePlayerOutput.SetSampleLayer(CALayer? layer)
+    {
+        if (ReferenceEquals(this.sampleLayer, layer))
+            return;
+
+        this.sampleLayer?.RemoveFromSuperLayer();
+        this.sampleLayer = layer;
+
+        if (layer is null)
+            return;
+
+        this.Layer.AddSublayer(layer);
+        this.SetNeedsLayout();
+    }
+
+    /// <inheritdoc />
+    public override void LayoutSubviews()
+    {
+        base.LayoutSubviews();
+
+        if (this.sampleLayer is null)
+            return;
+
+        // no implicit animation: the video would otherwise ease to its new size behind the resized view
+        CATransaction.Begin();
+        CATransaction.DisableActions = true;
+        this.sampleLayer.Frame = this.Layer.Bounds;
+        CATransaction.Commit();
+    }
 }

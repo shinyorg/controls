@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<shiny:ShinyContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:shiny="http://shiny.net/maui/controls"
+             xmlns:media="http://shiny.net/maui/media"
+             x:Class="Sample.Features.Media.RtspCameraPage"
+             Title="RTSP Camera">
+
+    <shiny:ShinyContentPage.PageContent>
+        <ScrollView>
+            <VerticalStackLayout Padding="16" Spacing="14">
+
+                <Label Text="Live RTSP streams"
+                       FontSize="22"
+                       FontAttributes="Bold" />
+                <Label Text="An rtsp:// source plays like any other: ExoPlayer on Android, Media Foundation on Windows, GStreamer on Linux, and Shiny's own RTSP client on iOS, Mac Catalyst and macOS. A live stream has no scrubber or speed button."
+                       FontSize="13"
+                       TextColor="Gray" />
+
+                <!-- sized to its content: the player doesn't scroll, the page does -->
+                <Grid HeightRequest="260">
+                    <media:MediaElement x:Name="Player"
+                                        AutoPlay="True"
+                                        KeepScreenOn="True"
+                                        Aspect="AspectFit" />
+                </Grid>
+
+                <Label x:Name="Status"
+                       FontSize="12"
+                       TextColor="Gray"
+                       LineBreakMode="WordWrap" />
+
+                <Label Text="Stream URL" FontAttributes="Bold" />
+                <Entry x:Name="UrlEntry"
+                       Placeholder="rtsp://192.168.1.20/stream1"
+                       Keyboard="Url" />
+
+                <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
+                    <Entry x:Name="UserEntry" Placeholder="User name (optional)" />
+                    <Entry x:Name="PasswordEntry" Grid.Column="1" Placeholder="Password" IsPassword="True" />
+                </Grid>
+
+                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                    <Picker x:Name="TransportPicker" Title="Transport">
+                        <Picker.ItemsSource>
+                            <x:Array Type="{x:Type x:String}">
+                                <x:String>Auto</x:String>
+                                <x:String>TCP</x:String>
+                                <x:String>UDP</x:String>
+                            </x:Array>
+                        </Picker.ItemsSource>
+                    </Picker>
+                    <HorizontalStackLayout Grid.Column="1" Spacing="6" VerticalOptions="Center">
+                        <Label Text="Low latency" VerticalOptions="Center" />
+                        <Switch x:Name="LowLatencySwitch" IsToggled="True" />
+                    </HorizontalStackLayout>
+                </Grid>
+
+                <HorizontalStackLayout Spacing="8">
+                    <Button Text="Connect" Clicked="OnConnectClicked" />
+                    <Button Text="Stop" Clicked="OnStopClicked" />
+                    <Button Text="Play a clip instead" Clicked="OnClipClicked" />
+                </HorizontalStackLayout>
+
+                <Label Text="No camera handy? Run MediaMTX and publish a test pattern with ffmpeg:"
+                       FontSize="12"
+                       TextColor="Gray" />
+                <Label FontFamily="Courier"
+                       FontSize="11"
+                       LineBreakMode="CharacterWrap"
+                       Text="docker run --rm -p 8554:8554 bluenviron/mediamtx&#10;ffmpeg -re -f lavfi -i testsrc2=size=1280x720:rate=30 -f lavfi -i sine -c:v libx264 -tune zerolatency -g 30 -c:a aac -f rtsp rtsp://localhost:8554/test" />
+
+            </VerticalStackLayout>
+        </ScrollView>
+    </shiny:ShinyContentPage.PageContent>
+</shiny:ShinyContentPage>

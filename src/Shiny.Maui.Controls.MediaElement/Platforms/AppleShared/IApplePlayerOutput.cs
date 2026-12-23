@@ -1,4 +1,5 @@
 using AVFoundation;
+using CoreAnimation;
 
 namespace Shiny.Maui.Controls.Media;
 
@@ -17,4 +18,11 @@ interface IApplePlayerOutput
     /// whose video is decoration masked to glyphs rather than something to float over other apps.
     /// </summary>
     bool SupportsPictureInPicture => true;
+
+    /// <summary>
+    /// Host a layer of another player over the player layer, sized to the view, or pass <c>null</c> to remove it. The
+    /// RTSP backend draws into an <c>AVSampleBufferDisplayLayer</c> here, since AVPlayer can't play RTSP.
+    /// </summary>
+    /// <remarks>A view that doesn't implement it (the default) shows nothing for such a player.</remarks>
+    void SetSampleLayer(CALayer? layer) { }
 }

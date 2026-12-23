@@ -254,6 +254,8 @@
                       macos:MacOSShell.SystemImage="play.rectangle" />
         <ShellContent Title="Media Analysis" Route="mediaanalysis" ContentTemplate="{DataTemplate mediaelement:MediaAnalysisPage}"
                       macos:MacOSShell.SystemImage="waveform.and.magnifyingglass" />
+        <ShellContent Title="RTSP Camera" Route="rtspcamera" ContentTemplate="{DataTemplate mediaelement:RtspCameraPage}"
+                      macos:MacOSShell.SystemImage="video.badge.waveform" />
         <ShellContent Title="Video Text" Route="videotext" ContentTemplate="{DataTemplate mediaelement:VideoTextPage}"
                       macos:MacOSShell.SystemImage="textformat.size" />
         <ShellContent Title="Shiny Image" Route="shinyimage" ContentTemplate="{DataTemplate images:ImagesPage}"

@@ -85,11 +85,40 @@ MAUI's `Source` is a `MediaSource` with a `TypeConverter`, so a bare string in X
 | Value | Becomes | Resolves to |
 | --- | --- | --- |
 | `https://…`, `http://…`, an HLS/DASH manifest | `UriMediaSource` | streamed |
+| `rtsp://…`, `rtsps://…` (IP camera, NVR) | `RtspMediaSource` | a live stream — see **RTSP streams** |
 | a rooted path, or `file:///…` | `FileMediaSource` | the device filesystem |
 | anything else (`intro.mp4`, `clips/intro.mp4`) | `ResourceMediaSource` | a `Resources/Raw` file in the app package |
 
-Build them explicitly with `MediaSource.FromUri/FromFile/FromResource`. On Blazor `Source` is just a URL
+Build them explicitly with `MediaSource.FromUri/FromFile/FromResource/FromRtsp`. On Blazor `Source` is just a URL
 string.
+
+### RTSP streams
+
+```xml
+<media:MediaElement Source="rtsp://viewer:secret@192.168.1.20/stream1" AutoPlay="True" />
+```
+
+```csharp
+player.Source = new RtspMediaSource
+{
+    Uri = new Uri("rtsp://192.168.1.20/stream1"),
+    UserName = "viewer", Password = password,   // or user info in the URL; never shown by ToString()
+    Transport = RtspTransport.Tcp,               // Auto (default) | Tcp | Udp — Tcp through NAT/VPN
+    Timeout = TimeSpan.FromSeconds(10),          // silence this long = MediaFailed
+    LowLatency = true,                           // default
+    IncludeAudio = true                          // default
+};
+```
+
+- MAUI only. Android = ExoPlayer RTSP, Windows = Media Foundation (Transport ignored), Linux = GStreamer
+  `rtspsrc` (needs gst-plugins-good; LowLatency ignored), iOS/Catalyst/macOS = Shiny's own client (H.264/H.265 +
+  AAC/G.711, always TCP; no PiP, AirPlay, background audio, analysis or audio filters on Apple for RTSP).
+- **Blazor can't play RTSP** (no sockets in a browser). Generate a server-side repackager (MediaMTX → LL-HLS/WebRTC)
+  and point `Source` at that URL instead.
+- Live: no scrubber, duration label or speed button; `Duration` is zero; `Pause`/`Play` jumps back to live;
+  `Stop` then `Play` reconnects. Handle `MediaFailed` for bad passwords and unreachable cameras.
+- Test without a camera: `docker run --rm -p 8554:8554 bluenviron/mediamtx` and publish with
+  `ffmpeg -re -f lavfi -i testsrc2 -c:v libx264 -tune zerolatency -f rtsp rtsp://localhost:8554/test`.
 
 ---
 
@@ -363,6 +392,16 @@ MediaPlayerBackends.Factory = () => new MyBackend();
 
 Useful for tests (no device needed) and for plugging in a different player.
 
+**A player per source type** (like `ImageSource` services): `MediaPlayerBackends.Register<TSource>(factory)` makes
+sources of that type (and subclasses) play on that backend; the rest use `Factory`. Changing `Source` to a kind
+registered elsewhere swaps the player, keeping surface, settings, analyzers, filter and fullscreen. This is how to
+play a custom protocol: subclass `MediaSource`, implement `IMediaPlayerBackend`, register it.
+
+```csharp
+MediaPlayerBackends.Register<RtspMediaSource>(() => new MyVlcBackend()); // replace the built-in RTSP player
+MediaPlayerBackends.Register<MjpegMediaSource>(() => new MjpegBackend()); // a source type of your own
+```
+
 **The player is created when the element's handler connects, not in its constructor**, and disposed when the
 handler disconnects (a re-shown element creates a fresh one and re-opens its `Source`). A backend registers
 with process-wide sources as soon as it exists (Android's PiP event, `NSNotificationCenter` on Apple,
@@ -387,6 +426,9 @@ first (a stub `IViewHandler` assigned to `element.Handler` is enough).
 - Don't offer a PiP or volume control unconditionally; gate on `Capabilities`, or just let the built-in
   transport bar do it.
 - For AirPlay/casting use `ShowCastButton` or `CastButton`, never a hand-made button on Apple.
+- For IP cameras use an `rtsp://` `Source` (or `RtspMediaSource` for credentials/transport) on MAUI — never a
+  WebView, a VLC wrapper or a hand-rolled decoder; on Blazor, a server-side repackaged HLS/WebRTC URL.
+- Never put a camera password in a string that gets logged; `RtspMediaSource.ToString()` already strips it.
 
 ## Audio filters
 

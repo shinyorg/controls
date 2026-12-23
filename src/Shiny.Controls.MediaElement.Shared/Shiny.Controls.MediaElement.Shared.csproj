@@ -10,5 +10,7 @@
     <ItemGroup>
         <InternalsVisibleTo Include="Shiny.Maui.Controls.MediaElement" />
         <InternalsVisibleTo Include="Shiny.Blazor.Controls.MediaElement" />
+        <!-- the RTSP engine (Rtsp/) is internal and unit-tested there -->
+        <InternalsVisibleTo Include="Shiny.Maui.Controls.MediaElement.Tests" />
     </ItemGroup>
 </Project>

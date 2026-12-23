@@ -1153,6 +1153,14 @@
         <ShellContent ContentTemplate="{DataTemplate mediaelement:MediaAnalysisPage}" Route="mediaanalysis" />
     </FlyoutItem>
 
+    <FlyoutItem Title="RTSP Camera">
+        <FlyoutItem.FlyoutIcon>
+            <FontImageSource Glyph="&#x25C9;" Size="20"
+                             Color="{AppThemeBinding Light=#9333EA, Dark=#C084FC}" />
+        </FlyoutItem.FlyoutIcon>
+        <ShellContent ContentTemplate="{DataTemplate mediaelement:RtspCameraPage}" Route="rtspcamera" />
+    </FlyoutItem>
+
     <FlyoutItem Title="Video Text">
         <FlyoutItem.FlyoutIcon>
             <FontImageSource Glyph="&#x24C9;" Size="20"
