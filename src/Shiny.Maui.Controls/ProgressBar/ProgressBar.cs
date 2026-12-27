@@ -151,8 +151,13 @@ public partial class ProgressBar : ContentView, IDisposable
         base.OnSizeAllocated(width, height);
         if (width > 0)
         {
+            var resized = width != trackWidth;
             trackWidth = width;
             UpdateVisuals();
+
+            // The loop ends if it starts before the bar has a width.
+            if (resized && isAnimatingIndeterminate)
+                RunIndeterminateLoop();
         }
     }
 
@@ -530,12 +535,20 @@ public partial class ProgressBar : ContentView, IDisposable
         while (isAnimatingIndeterminate && run == indeterminateRun && trackWidth > 0)
         {
             var barWidth = trackWidth * 0.3;
+            fillGrid.WidthRequest = trackWidth;
             trackFill.WidthRequest = barWidth;
             trackFill.TranslationX = -barWidth;
 
-            await trackFill.TranslateToAsync(trackWidth, 0, 1200, Easing.CubicInOut);
+            var cancelled = await trackFill.TranslateToAsync(trackWidth, 0, 1200, Easing.CubicInOut);
 
             if (!isAnimatingIndeterminate || run != indeterminateRun) break;
+
+            // With system animations off this returns at once, so looping would block the UI thread.
+            if (cancelled)
+            {
+                trackFill.TranslationX = (trackWidth - barWidth) / 2;
+                break;
+            }
 
             trackFill.TranslationX = -barWidth;
         }
