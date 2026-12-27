@@ -283,10 +283,19 @@ public partial class BadgeView : Grid, IDisposable
             {
                 try
                 {
-                    await this.badgeBorder.ScaleToAsync(1.18, 500, Easing.SinInOut);
+                    var cancelled = await this.badgeBorder.ScaleToAsync(1.18, 500, Easing.SinInOut);
                     if (!this.isPulseRunning || run != this.pulseRun || !this.IsPulsing || !this.currentlyVisible)
                         break;
-                    await this.badgeBorder.ScaleToAsync(1.0, 500, Easing.SinInOut);
+
+                    // With system animations off (Remove animations, Battery Saver, animator scale 0)
+                    // MAUI finishes each scale at once and reports it cancelled. Looping on that never
+                    // gives the UI thread back, so the badge stops pulsing instead (an ANR on Android).
+                    if (cancelled)
+                        break;
+
+                    cancelled = await this.badgeBorder.ScaleToAsync(1.0, 500, Easing.SinInOut);
+                    if (cancelled)
+                        break;
                 }
                 catch
                 {

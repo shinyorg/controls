@@ -408,29 +408,44 @@ public partial class SkeletonView : Grid, IDisposable
         this.SetBandsVisible(true);
         this.ConfigureShimmerBands();
 
-        while (this.isAnimating && run == this.shimmerRun && this.IsBusy)
+        var animationsOff = false;
+        while (this.isAnimating && run == this.shimmerRun && this.IsBusy && !animationsOff)
         {
             if (this.containerWidth <= 0)
             {
                 await Task.Delay(50);
-                continue;
             }
+            else
+            {
+                var bandWidth = this.BandWidth;
+                var sweep = new TaskCompletionSource<bool>();
 
-            var bandWidth = this.BandWidth;
-            var sweep = new TaskCompletionSource();
+                // One animation driving every band keeps the per-placeholder sheens in lockstep, so the
+                // sweep reads as a single highlight crossing the control.
+                new Animation(this.SetBandOffset, -bandWidth, this.containerWidth, Easing.Linear)
+                    .Commit(this, ShimmerAnimationName, length: this.AnimationDuration, finished: (_, cancelled) => sweep.TrySetResult(cancelled));
 
-            // One animation driving every band keeps the per-placeholder sheens in lockstep, so the
-            // sweep reads as a single highlight crossing the control.
-            new Animation(this.SetBandOffset, -bandWidth, this.containerWidth, Easing.Linear)
-                .Commit(this, ShimmerAnimationName, length: this.AnimationDuration, finished: (_, _) => sweep.TrySetResult());
+                // The view can be detached mid-sweep (e.g. navigation) and never report finished; the
+                // timeout lets the loop guard tear down instead of hanging on the continuation.
+                var done = await Task.WhenAny(sweep.Task, Task.Delay((int)this.AnimationDuration + 250));
 
-            // The view can be detached mid-sweep (e.g. navigation) and never report finished; the
-            // timeout lets the loop guard tear down instead of hanging on the continuation.
-            await Task.WhenAny(sweep.Task, Task.Delay((int)this.AnimationDuration + 250));
+                // With system animations off (Remove animations, Battery Saver, animator scale 0) MAUI
+                // finishes the sweep at once and reports it cancelled, so the await above completes
+                // synchronously. Looping on that never gives the UI thread back (an ANR on Android).
+                // StopShimmer is the only other canceller, and it bumps the run.
+                animationsOff = done == sweep.Task && sweep.Task.Result && run == this.shimmerRun;
+            }
         }
 
         if (run == this.shimmerRun)
+        {
             this.SetBandOffset(0);
+
+            // A sheen parked at the left edge reads as a rendering fault, so a skeleton that cannot
+            // animate shows its plain placeholders.
+            if (animationsOff)
+                this.SetBandsVisible(false);
+        }
     }
 
     // Distinguishes a stale loop (still awaiting its last sweep) from the one a restart just began.

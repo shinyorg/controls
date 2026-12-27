@@ -14,10 +14,16 @@ namespace Shiny.Maui.Controls.Tests;
 /// </summary>
 sealed class FrozenAnimationHost
 {
-    readonly FrozenTicker ticker = new();
+    readonly FrozenTicker ticker;
 
-    public FrozenAnimationHost()
+    /// <param name="animationsEnabled">
+    /// False reports system animations as off (Android's Remove animations, Battery Saver, animator
+    /// duration scale 0), which MAUI honours by finishing every animation at once and reporting it
+    /// cancelled.
+    /// </param>
+    public FrozenAnimationHost(bool animationsEnabled = true)
     {
+        this.ticker = new FrozenTicker(animationsEnabled);
         var services = new ServiceCollection()
             .AddSingleton<IAnimationManager>(_ => new AnimationManager(this.ticker))
             .BuildServiceProvider();
@@ -64,9 +70,11 @@ sealed class FrozenAnimationHost
     }
 
 
-    sealed class FrozenTicker : Ticker
+    sealed class FrozenTicker(bool animationsEnabled) : Ticker
     {
         bool running;
+
+        public override bool SystemEnabled => animationsEnabled;
 
         public override bool IsRunning => this.running;
 

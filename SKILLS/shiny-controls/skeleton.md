@@ -61,7 +61,7 @@ The sweep is masked to the template's shapes: the control walks the arranged tem
 | ItemCount | int | 3 | Number of built-in placeholder lines (last line is shortened) |
 | BaseColor | Color? | null (theme `SurfaceContainerHigh`) | Fill color of built-in placeholder shapes |
 | ShimmerColor | Color? | null (derived from `BaseColor`) | Color of the sweeping highlight |
-| ShimmerEnabled | bool | true | When false, placeholders are static (no sweep) |
+| ShimmerEnabled | bool | true | When false, placeholders are static (no sweep). With system animations off (Android's Remove animations, Battery Saver, animator scale 0) the placeholders are static too |
 | AnimationDuration | uint | 1200 | Duration (ms) of a single shimmer sweep |
 | CornerRadius | double | 6 | Corner radius of built-in placeholder lines |
 | ItemHeight | double | 16 | Height of each built-in placeholder line |

@@ -40,7 +40,7 @@ A progress bar control with gradient fill and a configurable Vista-style shimmer
 | TextFormat | string | "{0:0}%" | Text format string |
 | TextColor | Color/string | White | Text color |
 | FontSize | double | 11 | Text font size |
-| IsIndeterminate | bool | false | Indeterminate sliding animation |
+| IsIndeterminate | bool | false | Indeterminate sliding animation; with system animations off (MAUI) the 30% bar stands still in the middle of the track |
 | Segments | int | 0 | Split the bar into this many steps; `0`/`1` = continuous |
 | SegmentSpacing | double | 4 | Gap between segments |
 | AnimateProgress | bool | true | Slide the fill to each new value instead of snapping (both directions) |

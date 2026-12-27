@@ -51,7 +51,7 @@ For the thin line that runs across the **top or bottom of the window** rather th
 | TextFormat | string | "{0:0}%" | Text format (receives %) |
 | TextColor | Color | White | Text color |
 | FontSize | double | 11 | Text font size |
-| IsIndeterminate | bool | false | Indeterminate mode |
+| IsIndeterminate | bool | false | Indeterminate mode; with system animations off the 30% bar stands still in the middle of the track |
 | Segments | int | 0 | Split the bar into this many steps; `0`/`1` = continuous |
 | SegmentSpacing | double | 4 | Gap between segments |
 | AnimateProgress | bool | true | Slide the fill to each new value instead of snapping |
