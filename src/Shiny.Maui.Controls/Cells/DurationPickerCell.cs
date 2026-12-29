@@ -214,7 +214,6 @@ public class DurationPickerCell : CellBase
                 HasBackdrop = true,
                 CloseOnBackdropTap = true,
                 ShowHandle = false,
-                IsLocked = true,
                 PanelCornerRadius = 16
             };
             panel.Closed += (_, _) => ClearSelectionHighlight();
