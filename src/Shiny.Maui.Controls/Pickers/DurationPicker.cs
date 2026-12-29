@@ -278,7 +278,6 @@ public class DurationPicker : ContentView
                 HasBackdrop = true,
                 CloseOnBackdropTap = true,
                 ShowHandle = false,
-                IsLocked = true,
                 PanelCornerRadius = 16
             };
             overlayHost.Children.Add(panel);
