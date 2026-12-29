@@ -109,8 +109,8 @@ public class MotionIconTests
     {
         var view = new MotionIconView();
 
-        view.WidthRequest.ShouldBe(24d);
-        view.HeightRequest.ShouldBe(24d);
+        ((IView)view).Width.ShouldBe(24d);
+        ((IView)view).Height.ShouldBe(24d);
         view.StrokeWidth.ShouldBe(2d);
         view.Motion.ShouldBe(MotionPreset.Default);
         view.Trigger.ShouldBe(MotionTrigger.Hover | MotionTrigger.Press);

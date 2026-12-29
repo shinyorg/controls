@@ -23,8 +23,10 @@ namespace Shiny.Maui.Controls;
 /// from the very same definitions — so an icon picked here and an icon picked there are the same
 /// drawing running the same curves.</para>
 /// </remarks>
-public class MotionIconView : GraphicsView
+public class MotionIconView : GraphicsView, IView
 {
+    const double DefaultSize = 24d;
+
     /// <summary>Backing store for <see cref="Icon"/>.</summary>
     public static readonly BindableProperty IconProperty =
         BindableProperty.Create(nameof(Icon), typeof(string), typeof(MotionIconView),
@@ -134,9 +136,6 @@ public class MotionIconView : GraphicsView
     /// <summary>Creates the view.</summary>
     public MotionIconView()
     {
-        WidthRequest = 24d;
-        HeightRequest = 24d;
-
         // Follows the theme pack rather than a hardcoded pair, so an icon sits correctly on whatever
         // surface the app is using — until Color is given a value by any means (local, Style,
         // Binding, AppThemeBinding), which wins.
@@ -152,6 +151,20 @@ public class MotionIconView : GraphicsView
         HandlerChanged += (_, _) => OnHandlerChangedInternal();
 
         ApplyTriggerGestures();
+    }
+
+    // The default size, without the local value that would outrank a Style. See DefaultAlignment.
+    double IView.Width => SizeOrDefault(WidthRequestProperty);
+
+    double IView.Height => SizeOrDefault(HeightRequestProperty);
+
+    double SizeOrDefault(BindableProperty property)
+    {
+        if (!IsSet(property))
+            return DefaultSize;
+
+        var size = (double)GetValue(property);
+        return size < 0d ? Microsoft.Maui.Primitives.Dimension.Unset : size;
     }
 
     /// <summary>Raised when a play finishes.</summary>
