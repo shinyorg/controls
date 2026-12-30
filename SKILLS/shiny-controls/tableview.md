@@ -397,8 +397,9 @@ table** (a Features switch that reveals that feature's settings section). The re
 just after the change and coalesced, so no workaround — such as pinning cell BindingContexts — is needed.
 
 A **cell's** `IsVisible` is live too: a cell hidden when the table first renders appears when it turns
-true (e.g. a "Sign out" row bound to a signed-in flag), and each change re-renders the table once, the
-same coalesced way, so separators stay between the rows that show.
+true (e.g. a "Sign out" row bound to a signed-in flag), re-rendering the table once, the same coalesced
+way. A cell already drawn hides and shows in place with no re-render, and its separator follows it, so
+the lines stay between the rows that show (filtering a long list by toggling `IsVisible` is fine).
 
 | `TemplateStartIndex` | `int` | `0` |
 

@@ -28,6 +28,7 @@ static class SectionRenderer
 
         // Cells with separators
         var cells = section.GetVisibleCells();
+        var rows = new List<(CellBase Cell, View Row, BoxView? Separator)>(cells.Count);
         for (var i = 0; i < cells.Count; i++)
         {
             var cell = cells[i];
@@ -38,21 +39,19 @@ static class SectionRenderer
             // a radio group's value can arrive before its cells exist - pick it up now
             (cell as Shiny.Maui.Controls.Cells.RadioCell)?.SyncFromGroup();
 
-            if (section.UseDragSort)
-            {
-                sectionLayout.Children.Add(new DragSortRow(parentTableView, section, cell));
-            }
-            else
-            {
-                sectionLayout.Children.Add(cell);
-            }
+            View row = section.UseDragSort ? new DragSortRow(parentTableView, section, cell) : cell;
+            sectionLayout.Children.Add(row);
 
             // Separator between cells (not after last)
+            BoxView? separator = null;
             if (i < cells.Count - 1)
             {
-                sectionLayout.Children.Add(CreateSeparator(parentTableView));
+                separator = CreateSeparator(parentTableView);
+                sectionLayout.Children.Add(separator);
             }
+            rows.Add((cell, row, separator));
         }
+        FollowCellVisibility(sectionLayout, rows);
 
         // Footer
         RenderFooter(sectionLayout, section, parentTableView);
@@ -175,6 +174,51 @@ static class SectionRenderer
             element.SetValue(property, explicitColor);
         else
             element.SetDynamicResource(property, themeKey);
+    }
+
+    /// <summary>
+    /// Keeps the separators between the cells that show. A cell hidden after it was drawn hides itself, but its
+    /// separator stayed: a section whose cells were hidden at run time (a search filtering them, a fold) kept a line
+    /// for each, a band of them where the cells had been. A section only re-renders when a cell it didn't draw is
+    /// shown, so the drawn ones are followed here: a separator shows while its cell does and some cell after it does,
+    /// which is one line between each two cells that show and none after the last.
+    /// </summary>
+    /// <remarks>
+    /// The cells outlive this layout (a re-render moves them to a new one), so each one's handler lets go of itself
+    /// once its row is no longer in this layout, rather than the layout holding on to cells it no longer shows.
+    /// </remarks>
+    static void FollowCellVisibility(VerticalStackLayout layout, List<(CellBase Cell, View Row, BoxView? Separator)> rows)
+    {
+        if (rows.Count < 2)
+            return;
+
+        void Apply()
+        {
+            var laterShown = false;
+            for (var i = rows.Count - 1; i >= 0; i--)
+            {
+                var (cell, _, separator) = rows[i];
+                if (separator != null)
+                    separator.IsVisible = cell.IsVisible && laterShown;
+                laterShown |= cell.IsVisible;
+            }
+        }
+
+        foreach (var (cell, row, _) in rows)
+        {
+            void Changed(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
+            {
+                if (e.PropertyName != VisualElement.IsVisibleProperty.PropertyName)
+                    return;
+                if (row.Parent != layout)
+                {
+                    cell.PropertyChanged -= Changed;
+                    return;
+                }
+                Apply();
+            }
+            cell.PropertyChanged += Changed;
+        }
     }
 
     static BoxView CreateSeparator(TvTableView tableView)
