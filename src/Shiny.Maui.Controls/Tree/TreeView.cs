@@ -36,6 +36,9 @@ public partial class TreeView : ContentView
     readonly List<TreeNode> rootNodes = new();
     readonly Dictionary<TreeNode, TreeNodeView> nodeViews = new();
     readonly List<TreeNode> flatNodes = new();
+    // Whether any row in a sibling group has children, keyed by the group's parent node (or rootNodes
+    // for the roots). Cleared on every Rebuild, which is what follows any change to the hierarchy.
+    readonly Dictionary<object, bool> siblingsHaveChildren = new(ReferenceEqualityComparer.Instance);
 
     IDisposable? sourceSubscription;
     bool isRebuilding;
@@ -204,6 +207,27 @@ public partial class TreeView : ContentView
         return true;
     }
 
+    /// <summary>Whether <paramref name="node"/>'s row keeps room for the chevron, per <see cref="ChevronSpace"/>.</summary>
+    internal bool ReservesChevronSpace(TreeNode node) => ChevronSpace switch
+    {
+        TreeChevronSpace.WhenHasChildren => HasChildren(node.Item),
+        TreeChevronSpace.WhenSiblingsHaveChildren => SiblingsHaveChildren(node),
+        _ => true
+    };
+
+    bool SiblingsHaveChildren(TreeNode node)
+    {
+        object key = node.Parent is null ? rootNodes : node.Parent;
+        if (siblingsHaveChildren.TryGetValue(key, out var any))
+            return any;
+
+        // A node whose parent dropped its children (Refresh) is no longer shown; it answers for itself.
+        IEnumerable<TreeNode> siblings = node.Parent is null ? rootNodes : node.Parent.Children ?? [node];
+        any = siblings.Any(s => HasChildren(s.Item));
+        siblingsHaveChildren[key] = any;
+        return any;
+    }
+
     internal bool CanSelect(object item)
     {
         if (SelectionMode == TreeSelectionMode.None)
@@ -238,6 +262,7 @@ public partial class TreeView : ContentView
         isRebuilding = true;
         try
         {
+            siblingsHaveChildren.Clear();
             flatNodes.Clear();
             foreach (var n in rootNodes)
                 Flatten(n);
@@ -334,6 +359,8 @@ public partial class TreeView : ContentView
             if (nodeViews.TryGetValue(node, out var existing))
             {
                 existing.ApplyAutomationIds(index);
+                // A kept row's siblings may have gained or lost children since it was built.
+                existing.RefreshChevronSpace();
             }
             else
             {

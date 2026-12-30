@@ -2,6 +2,7 @@
 @using Shiny.Blazor.Controls.Theming
 @using Microsoft.AspNetCore.Components.Web.Virtualization
 @typeparam TItem
+@{ siblingsHaveChildren.Clear(); }
 
 <div class="shiny-treeview @(Virtualize ? "shiny-treeview-virtual" : "") @CssClass" tabindex="0"
      style="@(Virtualize ? $"--shiny-treeview-row-height:{RowHeight.ToString(System.Globalization.CultureInfo.InvariantCulture)}px;" : null)" @ref="rootElement" @onkeydown="OnKeyDown" @attributes="AdditionalAttributes">
@@ -85,6 +86,7 @@
         var canSelect = CanSelect(node.Item);
         var indent = FormattableString.Invariant($"padding-left: {node.Depth * IndentSize}px;");
         var showCheck = ShowSelectionCheckBoxes && SelectionMode == BlazorTreeSelectionMode.Multiple;
+        var chevronBox = Math.Max(0, ChevronSize + ChevronPadding);
 
             @* drag/drop is wired natively in tree-view.js — Blazor's synthetic drag
                events can't call dataTransfer.setData(), which Safari/Firefox require *@
@@ -103,58 +105,62 @@
                     }
                 }
 
-                <span class="shiny-treeview-chevron"
-                      style="@(FormattableString.Invariant($"width:{ChevronSize + 6}px;height:{ChevronSize + 6}px;{StyleDefaults.Override("color", ChevronColor, DefaultChevronColor)}opacity:{(canExpand ? 1 : 0.35)};"))"
-                      title="@ChevronName(node, hasChildren)"
-                      aria-label="@ChevronName(node, hasChildren)"
-                      @onclick="@(e => OnChevronClick(e, node, hasChildren, canExpand))"
-                      @onclick:stopPropagation="true">
-                    @if (!hasChildren)
-                    {
-                        <span class="shiny-treeview-leaf"></span>
-                    }
-                    else if (node.LoadState == BlazorTreeLoadState.Loading)
-                    {
-                        <span class="shiny-treeview-spinner" style="@(FormattableString.Invariant($"width:{ChevronSize}px;height:{ChevronSize}px;"))"></span>
-                    }
-                    else if (node.LoadState == BlazorTreeLoadState.Error)
-                    {
-                        @if (RetryIcon is not null)
+                @if (ReservesChevronSpace(node, hasChildren))
+                {
+                    <span class="shiny-treeview-chevron"
+                          style="@(FormattableString.Invariant($"width:{chevronBox}px;height:{chevronBox}px;margin-right:{ChevronSpacing}px;{StyleDefaults.Override("color", ChevronColor, DefaultChevronColor)}opacity:{(canExpand ? 1 : 0.35)};"))"
+                          title="@ChevronName(node, hasChildren)"
+                          aria-label="@ChevronName(node, hasChildren)"
+                          @onclick="@(e => OnChevronClick(e, node, hasChildren, canExpand))"
+                          @onclick:stopPropagation="true">
+                        @if (!hasChildren)
                         {
-                            @RetryIcon
+                            <span class="shiny-treeview-leaf"></span>
+                        }
+                        else if (node.LoadState == BlazorTreeLoadState.Loading)
+                        {
+                            <span class="shiny-treeview-spinner" style="@(FormattableString.Invariant($"width:{ChevronSize}px;height:{ChevronSize}px;"))"></span>
+                        }
+                        else if (node.LoadState == BlazorTreeLoadState.Error)
+                        {
+                            @if (RetryIcon is not null)
+                            {
+                                @RetryIcon
+                            }
+                            else
+                            {
+                                <span style="@(FormattableString.Invariant($"font-size:{ChevronSize * 0.9}px;line-height:1;"))">↻</span>
+                            }
+                        }
+                        else if (node.IsExpanded)
+                        {
+                            @if (ExpandedIcon is not null)
+                            {
+                                @ExpandedIcon
+                            }
+                            else
+                            {
+                                <span style="@(FormattableString.Invariant($"font-size:{ChevronSize * 0.75}px;line-height:1;"))">▼</span>
+                            }
                         }
                         else
                         {
-                            <span style="@(FormattableString.Invariant($"font-size:{ChevronSize * 0.9}px;line-height:1;"))">↻</span>
+                            @if (CollapsedIcon is not null)
+                            {
+                                @CollapsedIcon
+                            }
+                            else
+                            {
+                                <span style="@(FormattableString.Invariant($"font-size:{ChevronSize * 0.75}px;line-height:1;"))">▶</span>
+                            }
                         }
-                    }
-                    else if (node.IsExpanded)
-                    {
-                        @if (ExpandedIcon is not null)
-                        {
-                            @ExpandedIcon
-                        }
-                        else
-                        {
-                            <span style="@(FormattableString.Invariant($"font-size:{ChevronSize * 0.75}px;line-height:1;"))">▼</span>
-                        }
-                    }
-                    else
-                    {
-                        @if (CollapsedIcon is not null)
-                        {
-                            @CollapsedIcon
-                        }
-                        else
-                        {
-                            <span style="@(FormattableString.Invariant($"font-size:{ChevronSize * 0.75}px;line-height:1;"))">▶</span>
-                        }
-                    }
-                </span>
+                    </span>
+                }
 
                 @if (showCheck)
                 {
                     <input type="checkbox" class="shiny-treeview-check"
+                           style="@(FormattableString.Invariant($"margin-right:{CheckBoxSpacing}px;"))"
                            checked="@node.IsSelected"
                            disabled="@(!canSelect)"
                            aria-label="@SelectText"

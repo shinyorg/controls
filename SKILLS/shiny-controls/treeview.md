@@ -62,12 +62,16 @@ swallow the touch and double-toggle), and rows failing `CanSelectSelector` rende
 | `SelectText` | `string` | `"Select"` | The selection check box's screen-reader name |
 | `ChevronColor` | `Color` | `Gray` | Color of the default glyph chevron |
 | `ChevronSize` | `double` | `16` | Pixel size of the chevron |
+| `ChevronPadding` | `double` | `6` | Added to `ChevronSize` for the chevron's tap target (`ChevronSize + ChevronPadding` square, half each side) |
+| `ChevronSpacing` | `double` | `4` | Gap after the chevron, before the checkbox or content; gone with the chevron on rows that keep no chevron space |
+| `ChevronSpace` | `TreeChevronSpace` | `Always` | Which rows keep room for the chevron: `Always` (every row, leaves too), `WhenSiblingsHaveChildren` (a row or one of its siblings has children, so a level lines up), `WhenHasChildren` (only rows with children) |
 
 ### Layout / visuals
 | Property | Type | Default | Description |
 |---|---|---|---|
 | `IndentSize` | `double` | `20` | Horizontal indent per depth level (pixels) |
 | `RowPadding` | `Thickness` | `8,6` | Padding inside each row |
+| `CheckBoxSpacing` | `double` | `4` | Gap after the multi-select checkbox |
 | `RowSpacing` | `double` | `0` | Vertical spacing between rows |
 | `ShowGuideLines` | `bool` | `false` | Vertical connector lines between parents and children |
 | `GuideLineColor` | `Color` | `#E0E0E0` | Color of the guide lines |
@@ -312,6 +316,19 @@ Drops onto descendants of the source are rejected automatically (no cycles).
 | `ICommand` mirrors for every event | `EventCallback<T>` only — no separate command properties |
 | No built-in keyboard nav | Built-in: ↑/↓ navigate, ←/→ collapse/expand, Enter/Space select, Home/End jump to ends |
 | `CssClass` parameter does not exist | `CssClass` parameter adds a class to the root `<div>` |
+| `ChevronSpace` takes `TreeChevronSpace` | `ChevronSpace` takes `BlazorTreeChevronSpace` (same values); `ChevronSize` defaults to 14; no `RowPadding` |
+
+### Compact rows (both hosts)
+
+For a tight tree (a mail app's folder sidebar), shrink the space before the content: no part a row doesn't have takes a gap (no indent gap on root rows, no checkbox gap without checkboxes), and
+
+```xml
+<shiny:TreeView ChevronSpace="WhenSiblingsHaveChildren"
+                IndentSize="14" ChevronSize="12" ChevronPadding="2" ChevronSpacing="2"
+                RowPadding="4,4" />
+```
+
+Rows re-evaluate `ChevronSpace` on every rebuild (expand, lazy load, `Refresh`, `ItemsSource` changes, a new `HasChildrenSelector`).
 
 ### Virtualization (Blazor)
 

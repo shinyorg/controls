@@ -65,6 +65,27 @@ public partial class TreeView<TItem> : IAsyncDisposable
     [Parameter] public double IndentSize { get; set; } = 20;
     [Parameter] public double ChevronSize { get; set; } = 14;
 
+    /// <summary>
+    /// Added to <see cref="ChevronSize"/> for the chevron's click target, which is
+    /// <c>ChevronSize + ChevronPadding</c> square, half of it on each side of the glyph (default 6).
+    /// </summary>
+    [Parameter] public double ChevronPadding { get; set; } = 6;
+
+    /// <summary>
+    /// The gap after the chevron, before the checkbox or the content (default 4). A row that keeps no
+    /// chevron space (see <see cref="ChevronSpace"/>) has no gap either.
+    /// </summary>
+    [Parameter] public double ChevronSpacing { get; set; } = 4;
+
+    /// <summary>
+    /// Which rows keep room for the chevron: every row (<see cref="BlazorTreeChevronSpace.Always"/>, the
+    /// default), rows where the row or a sibling has children, or only rows that have children.
+    /// </summary>
+    [Parameter] public BlazorTreeChevronSpace ChevronSpace { get; set; } = BlazorTreeChevronSpace.Always;
+
+    /// <summary>The gap between the multi-select checkbox and the content (default 4).</summary>
+    [Parameter] public double CheckBoxSpacing { get; set; } = 4;
+
     /// <summary>The tooltip and screen-reader name of a collapsed node's chevron.</summary>
     [Parameter] public string ExpandText { get; set; } = "Expand";
 
@@ -267,6 +288,29 @@ public partial class TreeView<TItem> : IAsyncDisposable
     }
 
     bool CanExpand(TItem item) => CanExpandSelector?.Invoke(item) ?? true;
+
+    // Whether any row in a sibling group has children, keyed by the group's list. Cleared at the top of
+    // every render of the tree, which follows any change to the hierarchy.
+    readonly Dictionary<List<BlazorTreeNode<TItem>>, bool> siblingsHaveChildren = new(ReferenceEqualityComparer.Instance);
+
+    /// <summary>Whether <paramref name="node"/>'s row keeps room for the chevron, per <see cref="ChevronSpace"/>.</summary>
+    bool ReservesChevronSpace(BlazorTreeNode<TItem> node, bool hasChildren) => ChevronSpace switch
+    {
+        BlazorTreeChevronSpace.WhenHasChildren => hasChildren,
+        BlazorTreeChevronSpace.WhenSiblingsHaveChildren => hasChildren || SiblingsHaveChildren(node),
+        _ => true
+    };
+
+    bool SiblingsHaveChildren(BlazorTreeNode<TItem> node)
+    {
+        var siblings = SiblingsOf(node);
+        if (siblingsHaveChildren.TryGetValue(siblings, out var any))
+            return any;
+
+        any = siblings.Any(s => HasChildren(s.Item));
+        siblingsHaveChildren[siblings] = any;
+        return any;
+    }
 
     bool CanSelect(TItem item)
     {

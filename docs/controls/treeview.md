@@ -56,6 +56,10 @@ Tree.CanSelectSelector   = item => item is FileNode f && !f.IsLocked;
 | ExpandedIcon / CollapsedIcon / RetryIcon | ImageSource? | Fall back to ▼ / ▶ / ↻ glyphs |
 | ExpandText / CollapseText / RetryText / SelectText / LoadErrorText | string | What a screen reader says for the chevron, retry glyph and check box, and the failed-root-load message: "Expand" / "Collapse" / "Tap to retry" / "Select" / "Failed to load: {0}" |
 | IndentSize | double | Pixels of indent per depth level (default 20) |
+| ChevronSize / ChevronPadding | double | The chevron glyph (MAUI 16, Blazor 14) and what its tap target adds to it, half each side (default 6) |
+| ChevronSpacing | double | Gap after the chevron, before the checkbox or content (default 4) |
+| CheckBoxSpacing | double | Gap after the multi-select checkbox (default 4) |
+| ChevronSpace | TreeChevronSpace (MAUI) / BlazorTreeChevronSpace | Which rows keep room for the chevron: `Always` (default), `WhenSiblingsHaveChildren`, `WhenHasChildren`. See [Compact rows](#compact-rows) |
 | ShowGuideLines | bool | Vertical connector lines between parent and children |
 | EnableDragDrop | bool | Drag/drop with above/below/into drop positions and visual drop indicators; event-only, never mutates data |
 | IsVirtualized (MAUI) / Virtualize (Blazor) | bool | Build only the rows in and around the viewport. See [Virtualization](#virtualization) |
@@ -71,6 +75,27 @@ Tree.CanSelectSelector   = item => item is FileNode f && !f.IsLocked;
 **Public methods:** `ExpandAll(maxDepth)`, `ExpandAllAsync(maxDepth)`, `CollapseAll`, `Expand(item)`, `Collapse(item)`, `SelectAll()`, `DeselectAll()`, `SetBranchSelected(item, selected)`, `Refresh(item)`, `ReloadAsync`, `FindNode(item)` — Blazor mirrors these as `ExpandAsync` / `CollapseAsync` / `ExpandAllAsync` / `CollapseAll` / `SelectAllAsync` / `DeselectAllAsync` / `SetBranchSelectedAsync` / `RefreshAsync` / `ReloadAsync` / `FindNode`.
 
 `ExpandAll` materializes everything `ChildrenSelector` can supply — it only leaves branches that need `ChildrenLoader`, which `ExpandAllAsync` awaits. Both stop at `maxDepth` (default 32) so a self-referencing or endlessly generated hierarchy can't expand forever. `SelectAll` / `SetBranchSelected` cover collapsed branches too, but only nodes that have been loaded — call `ExpandAllAsync()` first to check a lazy tree in full.
+
+### Compact rows
+
+Everything before a row's content can be set, so a tree can be as tight as a mail app's folder list: the indent (`IndentSize` per level, nothing on a root row), the chevron's tap target (`ChevronSize + ChevronPadding` square), the gap after it (`ChevronSpacing`), the gap after the multi-select checkbox (`CheckBoxSpacing`), and on MAUI the row's own `RowPadding`. A part a row doesn't have takes no gap with it: a root row has no indent gap and a tree without checkboxes no checkbox gap.
+
+`ChevronSpace` decides which rows keep room for the chevron:
+
+- `Always` (default) — every row, leaves too, so content lines up by depth across the whole tree.
+- `WhenSiblingsHaveChildren` — a row keeps it if it or a sibling has children, so the rows under one parent line up, and a level of leaves only gives the width back.
+- `WhenHasChildren` — only rows that have children; a leaf's content starts right after its indent.
+
+"Has children" is the same answer that draws the chevron (`HasChildrenSelector`, a `ChildrenLoader`, or `ChildrenSelector` returning items), and rows re-evaluate whenever the tree rebuilds: an expand or lazy load, `Refresh`, a new or changed `ItemsSource`, or a new `HasChildrenSelector`.
+
+```xml
+<shiny:TreeView ChevronSpace="WhenSiblingsHaveChildren"
+                IndentSize="14"
+                ChevronSize="12"
+                ChevronPadding="2"
+                ChevronSpacing="2"
+                RowPadding="4,4" />
+```
 
 ### Virtualization
 

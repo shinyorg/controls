@@ -334,6 +334,60 @@ public partial class TreeView
         set => SetValue(ChevronSizeProperty, value);
     }
 
+    public static readonly BindableProperty ChevronPaddingProperty = BindableProperty.Create(
+        nameof(ChevronPadding), typeof(double), typeof(TreeView), 6d,
+        propertyChanged: (b, _, _) => StyleGuard.WhenReady(b, typeof(TreeView), () =>
+            {
+                ((TreeView)b).Rebuild();
+            }));
+
+    /// <summary>
+    /// Added to <see cref="ChevronSize"/> for the chevron's tap target, which is
+    /// <c>ChevronSize + ChevronPadding</c> square, half of it on each side of the glyph (default 6).
+    /// </summary>
+    public double ChevronPadding
+    {
+        get => (double)GetValue(ChevronPaddingProperty);
+        set => SetValue(ChevronPaddingProperty, value);
+    }
+
+    public static readonly BindableProperty ChevronSpacingProperty = BindableProperty.Create(
+        nameof(ChevronSpacing), typeof(double), typeof(TreeView), 4d,
+        propertyChanged: (b, _, _) => StyleGuard.WhenReady(b, typeof(TreeView), () =>
+            {
+                ((TreeView)b).Rebuild();
+            }));
+
+    /// <summary>
+    /// The gap after the chevron, before the multi-select checkbox or the content (default 4). A row
+    /// that keeps no chevron space (see <see cref="ChevronSpace"/>) has no gap either.
+    /// </summary>
+    public double ChevronSpacing
+    {
+        get => (double)GetValue(ChevronSpacingProperty);
+        set => SetValue(ChevronSpacingProperty, value);
+    }
+
+    public static readonly BindableProperty ChevronSpaceProperty = BindableProperty.Create(
+        nameof(ChevronSpace), typeof(TreeChevronSpace), typeof(TreeView), TreeChevronSpace.Always,
+        propertyChanged: (b, _, _) => StyleGuard.WhenReady(b, typeof(TreeView), () =>
+            {
+                ((TreeView)b).Rebuild();
+            }));
+
+    /// <summary>
+    /// Which rows keep room for the chevron. <see cref="TreeChevronSpace.Always"/> (the default) keeps it
+    /// on every row, leaves too; <see cref="TreeChevronSpace.WhenSiblingsHaveChildren"/> only where a row
+    /// or one of its siblings has children; <see cref="TreeChevronSpace.WhenHasChildren"/> only on rows
+    /// that have children. "Has children" is <see cref="HasChildrenSelector"/>'s answer, the same one that
+    /// decides whether a chevron is drawn.
+    /// </summary>
+    public TreeChevronSpace ChevronSpace
+    {
+        get => (TreeChevronSpace)GetValue(ChevronSpaceProperty);
+        set => SetValue(ChevronSpaceProperty, value);
+    }
+
     // ------------- Layout -------------
     public static readonly BindableProperty IndentSizeProperty = BindableProperty.Create(
         nameof(IndentSize), typeof(double), typeof(TreeView), 20d,
@@ -346,6 +400,20 @@ public partial class TreeView
     {
         get => (double)GetValue(IndentSizeProperty);
         set => SetValue(IndentSizeProperty, value);
+    }
+
+    public static readonly BindableProperty CheckBoxSpacingProperty = BindableProperty.Create(
+        nameof(CheckBoxSpacing), typeof(double), typeof(TreeView), 4d,
+        propertyChanged: (b, _, _) => StyleGuard.WhenReady(b, typeof(TreeView), () =>
+            {
+                ((TreeView)b).Rebuild();
+            }));
+
+    /// <summary>The gap between the multi-select checkbox and the content (default 4).</summary>
+    public double CheckBoxSpacing
+    {
+        get => (double)GetValue(CheckBoxSpacingProperty);
+        set => SetValue(CheckBoxSpacingProperty, value);
     }
 
     // ------------- Virtualization -------------

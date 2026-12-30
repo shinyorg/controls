@@ -38,8 +38,10 @@ internal class TreeNodeView : Grid
             VerticalOptions = LayoutOptions.Fill
         };
 
-        // Indent + chevron + content layout
-        var inner = new Grid
+        // Indent + chevron + content layout. No ColumnSpacing: a Grid puts it beside empty columns too,
+        // so a root row (no indent) and a tree without checkboxes paid for parts they don't have. Each
+        // part that is there carries its own gap instead.
+        Inner = new Grid
         {
             ColumnDefinitions =
             {
@@ -48,19 +50,21 @@ internal class TreeNodeView : Grid
                 new ColumnDefinition(GridLength.Auto), // multi-select checkbox
                 new ColumnDefinition(GridLength.Star)  // user content
             },
-            ColumnSpacing = 4,
+            ColumnSpacing = 0,
             VerticalOptions = LayoutOptions.Center
         };
 
         // Indent column
         var indent = BuildIndent();
-        inner.Add(indent, 0, 0);
+        Inner.Add(indent, 0, 0);
 
         // Chevron
+        var chevronBox = Math.Max(0, owner.ChevronSize + owner.ChevronPadding);
         chevronHost = new Grid
         {
-            WidthRequest = owner.ChevronSize + 6,
-            HeightRequest = owner.ChevronSize + 6,
+            WidthRequest = chevronBox,
+            HeightRequest = chevronBox,
+            Margin = new Thickness(0, 0, owner.ChevronSpacing, 0),
             VerticalOptions = LayoutOptions.Center,
             HorizontalOptions = LayoutOptions.Center,
             BackgroundColor = Colors.Transparent
@@ -68,7 +72,7 @@ internal class TreeNodeView : Grid
         var chevronTap = new TapGestureRecognizer();
         chevronTap.Tapped += OnChevronTapped;
         chevronHost.GestureRecognizers.Add(chevronTap);
-        inner.Add(chevronHost, 1, 0);
+        Inner.Add(chevronHost, 1, 0);
 
         // Multi-select checkbox. Drawn rather than a native CheckBox: the row tap owns
         // selection, and a native control would either swallow the touch (double-toggling
@@ -98,12 +102,13 @@ internal class TreeNodeView : Grid
                 HeightRequest = 20,
                 Padding = 0,
                 StrokeShape = new Microsoft.Maui.Controls.Shapes.RoundRectangle().WithCornerRadius(ShinyThemeKeys.Shape.CornerExtraSmallRadius),
+                Margin = new Thickness(0, 0, owner.CheckBoxSpacing, 0),
                 VerticalOptions = LayoutOptions.Center,
                 Opacity = owner.CanSelect(node.Item) ? 1.0 : 0.35,
                 Content = checkGlyph
             }.WithStrokeThickness(ShinyThemeKeys.Border.Medium);
             SemanticProperties.SetDescription(checkBox, owner.SelectText);
-            inner.Add(checkBox, 2, 0);
+            Inner.Add(checkBox, 2, 0);
         }
 
         // Content host
@@ -130,9 +135,9 @@ internal class TreeNodeView : Grid
                 VerticalTextAlignment = TextAlignment.Center
             };
         }
-        inner.Add(contentHost, 3, 0);
+        Inner.Add(contentHost, 3, 0);
 
-        background.Content = inner;
+        background.Content = Inner;
 
         // Row tap = selection
         var rowTap = new TapGestureRecognizer();
@@ -160,6 +165,14 @@ internal class TreeNodeView : Grid
     }
 
     public TreeNode Node { get; }
+
+    /// <summary>The row's indent / chevron / checkbox / content grid.</summary>
+    internal Grid Inner { get; }
+
+    /// <summary>The chevron's tap target; hidden, with its gap, on a row that keeps no chevron space.</summary>
+    internal Grid ChevronHost => chevronHost;
+
+    internal Border? CheckBox => checkBox;
 
     /// <summary>This row's index in the visible (flattened) order; the virtualized panel places the row by it.</summary>
     internal int RowIndex { get; private set; }
@@ -221,8 +234,12 @@ internal class TreeNodeView : Grid
         return indicator;
     }
 
+    /// <summary>Shows or hides the chevron column (and the gap after it) per the tree's <see cref="TreeView.ChevronSpace"/>.</summary>
+    internal void RefreshChevronSpace() => chevronHost.IsVisible = owner.ReservesChevronSpace(Node);
+
     public void RefreshChevron()
     {
+        RefreshChevronSpace();
         chevronHost.Children.Clear();
 
         var hasChildren = owner.HasChildren(Node.Item);
