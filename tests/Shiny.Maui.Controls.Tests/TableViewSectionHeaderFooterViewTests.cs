@@ -18,6 +18,8 @@ public class TableViewSectionHeaderFooterViewTests
 {
     static (TableView Table, TvTableSection Section) Build(View? header, View? footer)
     {
+        // The table renders through the dispatcher; installed here, not left to whichever test ran before.
+        TestDispatcherProvider.Install();
         new Application();
 
         var table = new TableView();

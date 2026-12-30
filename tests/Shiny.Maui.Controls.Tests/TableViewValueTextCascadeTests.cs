@@ -22,6 +22,8 @@ public class TableViewValueTextCascadeTests
 
     static (TableView Table, ProbeLabelCell Cell) Build(Action<TableView> configure)
     {
+        // The table renders through the dispatcher; installed here, not left to whichever test ran before.
+        TestDispatcherProvider.Install();
         new Application();
 
         var table = new TableView();
@@ -64,6 +66,8 @@ public class TableViewValueTextCascadeTests
     [Fact]
     public void CellOwnValueStyle_StillBeatsTheTable()
     {
+        // The table renders through the dispatcher; installed here, not left to whichever test ran before.
+        TestDispatcherProvider.Install();
         new Application();
 
         var table = new TableView { CellValueTextFontSize = 16, CellValueTextColor = Colors.Blue };

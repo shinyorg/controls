@@ -17,6 +17,8 @@ public class TableViewSectionSeparatorTests
 {
     static TableView Build(params bool[] sectionVisibility)
     {
+        // The table renders through the dispatcher; installed here, not left to whichever test ran before.
+        TestDispatcherProvider.Install();
         new Application();
 
         var table = new TableView();
