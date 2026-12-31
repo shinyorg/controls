@@ -20,11 +20,18 @@ public class DockTabStrip : ContentView
     internal static readonly Thickness TabPadding = new(12, 6, 6, 6);
     internal static readonly Thickness StripPadding = new(0, 0, 4, 0);
 
+    /// <summary>
+    /// How far the accent bar stays in from the active tab's sides: as far as the group frame's corner radius, so the
+    /// first tab's bar never runs into the frame's rounded corner and is clipped into a curve at one end only.
+    /// </summary>
+    internal static readonly Thickness AccentInset = new(6, 0);
+
     readonly HorizontalStackLayout stack;
     readonly ScrollView scroller;
     readonly HorizontalStackLayout tools;
     readonly List<(DockTab Tab, Border View)> tabViews = new();
     readonly List<BoxView> accentBars = new();
+    readonly List<(BoxView Left, BoxView Right)> tabEdges = new();
     int activeIndex = -1;
     bool isFocused;
     DockArea? collapseDirection;
@@ -124,6 +131,12 @@ public class DockTabStrip : ContentView
 
     public IReadOnlyList<(DockTab Tab, Border View)> TabViews => tabViews;
 
+    /// <summary>Each tab's accent bar, in tab order; only the active tab's shows.</summary>
+    internal IReadOnlyList<BoxView> AccentBars => accentBars;
+
+    /// <summary>Each tab's side lines, in tab order; only the active tab's show.</summary>
+    internal IReadOnlyList<(BoxView Left, BoxView Right)> TabEdges => tabEdges;
+
     /// <summary>The horizontally scrolling host of the tabs (exposed for layout tests).</summary>
     internal ScrollView Scroller => scroller;
 
@@ -173,7 +186,24 @@ public class DockTabStrip : ContentView
             bar.IsVisible = i == activeIndex;
             bar.Tint(BoxView.ColorProperty, isFocused ? Keys.Color.Primary : Keys.Color.Outline);
         }
+        for (var i = 0; i < tabEdges.Count; i++)
+        {
+            var (left, right) = tabEdges[i];
+            // the first tab's left side is the group frame's own stroke
+            left.IsVisible = i == activeIndex && i > 0;
+            right.IsVisible = i == activeIndex;
+        }
     }
+
+    /// <summary>A 1pt line down one side of a tab, in the strip's rule colour.</summary>
+    static BoxView TabEdge(LayoutOptions side) => new BoxView
+    {
+        WidthRequest = 1,
+        HorizontalOptions = side,
+        VerticalOptions = LayoutOptions.Fill,
+        InputTransparent = true,
+        IsVisible = false
+    }.Tint(BoxView.ColorProperty, Keys.Color.OutlineVariant);
 
     public void SetTabs(
         DockGroup group,
@@ -185,6 +215,7 @@ public class DockTabStrip : ContentView
         stack.Children.Clear();
         tabViews.Clear();
         accentBars.Clear();
+        tabEdges.Clear();
         activeIndex = Math.Clamp(group.ActiveTabIndex, 0, Math.Max(0, group.Tabs.Count - 1));
 
         for (var i = 0; i < group.Tabs.Count; i++)
@@ -262,17 +293,27 @@ public class DockTabStrip : ContentView
                 border.GestureRecognizers.Add(pan);
             }
 
-            // the accent bar sits across the top of the active tab
+            // the accent bar sits across the top of the active tab, inset from its sides with rounded ends: full
+            // width and square, the group frame's rounded corner curved the first tab's bar at one end while the
+            // other end stopped square
             var accent = new BoxView
             {
                 HeightRequest = 2,
+                CornerRadius = 1,
+                Margin = AccentInset,
                 VerticalOptions = LayoutOptions.Start,
                 InputTransparent = true,
                 IsVisible = isActive
             };
             accentBars.Add(accent);
 
-            stack.Children.Add(new Grid { Children = { border, accent } });
+            // the active tab's sides, so it reads as a closed page against the strip rather than fading into it (its
+            // background is only a shade off the strip's); they meet the strip's bottom rule, which the tab covers
+            var left = TabEdge(LayoutOptions.Start);
+            var right = TabEdge(LayoutOptions.End);
+            tabEdges.Add((left, right));
+
+            stack.Children.Add(new Grid { Children = { border, accent, left, right } });
             tabViews.Add((tab, border));
         }
         ApplyAccent();
